@@ -1528,6 +1528,7 @@ security definer
 set search_path = ''
 as $$
   select jsonb_build_object(
+    'account_id', auth.uid(),
     'status', coalesce((select status from public.payout_accounts where account_id = auth.uid()), 'none'),
     'stripe_account_id', (select stripe_account_id from public.payout_accounts where account_id = auth.uid()),
     'email', (select email::text from public.accounts where id = auth.uid()),

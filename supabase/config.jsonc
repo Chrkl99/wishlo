@@ -461,8 +461,15 @@
   },
 
   // Webhooks kommen ohne Supabase-JWT; gesichert über die Signatur des Anbieters.
+  // payments: Gäste zahlen ohne Konto; angemeldete Aufrufe prüft PostgREST (auth.uid()).
   "functions": {
     "mux-webhook": {
+      "verify_jwt": false
+    },
+    "stripe-webhook": {
+      "verify_jwt": false
+    },
+    "payments": {
       "verify_jwt": false
     }
   },
