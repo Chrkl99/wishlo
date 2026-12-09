@@ -2512,6 +2512,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wo am günstigsten?'**
   String get wishWhereCheapest;
+
+  /// No description provided for @shareMyList.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunschliste teilen'**
+  String get shareMyList;
+
+  /// No description provided for @sharedListTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche von {name}'**
+  String sharedListTitle(String name);
+
+  /// No description provided for @sharedListGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Liste gibt es nicht mehr, oder der Link ist abgelaufen.'**
+  String get sharedListGone;
+
+  /// No description provided for @sharedListToFeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Feed'**
+  String get sharedListToFeed;
+
+  /// No description provided for @sharedListOwnHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist deine eigene Liste. Was reserviert ist, bleibt eine Überraschung.'**
+  String get sharedListOwnHint;
+
+  /// No description provided for @loginForSharedList.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.'**
+  String get loginForSharedList;
 }
 
 class _AppLocalizationsDelegate

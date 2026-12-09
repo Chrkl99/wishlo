@@ -209,3 +209,27 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Web-Ansicht:** zeigt „Am günstigsten bei …“ und „Zum Shop“, aber nicht bei Wünschen, die schon jemand
   anderes reserviert hat.
 - **Preisalarm** (SPEC) und Preisverlauf sind nicht Teil dieses Meilensteins; der Alarm braucht Push (M8).
+
+## Zwischenschritt: Teilen-Link mit Vorschau
+
+- **Mit einem Klick teilen:** „Meine Wunschliste teilen“ im eigenen Profil nimmt die Standardliste,
+  verwendet einen bestehenden Link weiter oder erzeugt einen ohne Ablauf und öffnet das Teilen-Menü.
+  Gilt für Erwachsene und Kinder gleich.
+- **Vorschau ohne Konto, Details mit Konto:** `get_shared_wishlist` liefert anonym nur Name, Anlass und
+  die Wünsche mit Bild, Titel und Marke (`preview: true`). Preise, Notizen, Budget, Shop-Links und
+  Reservierungsstatus gibt es nur angemeldet mit Profil. Damit ist auch das frühere Restrisiko weg
+  (Inhaber sah abgemeldet im Browser den Status).
+- **Reservieren nur noch mit Konto, für alle Listen.** `reserve_shared_item`/`cancel_shared_reservation`
+  (Gast mit Name/E-Mail/Code) sind entfernt; neu ist `reserve_shared_list_item` für angemeldete Nutzer
+  per Link (Tageslimit wie sonst, Eltern der Liste dürfen nicht). Bereits bestehende Gast-Reservierungen
+  bleiben gültig und erscheinen mit dem Gastnamen.
+- **Eltern** öffnen den Link ihres Kindes wie alle anderen, sehen dort aber nur den Hinweis „deine
+  eigene Liste“ und reservieren nicht (das tun sie über ihre normale Ansicht).
+- **Link → App:** `https://<domain>/l/<token>` (App Links/Universal Links) und `wishlo://app/l/<token>`
+  öffnen die Route `/l/:token`. Ohne Anmeldung merkt sich die App den Link (`PendingLink`), der Login
+  erklärt, warum ein Konto nötig ist, und nach Login/Onboarding geht es direkt in die Liste.
+- **Web-Ansicht** ist jetzt reine Vorschau mit „In der App ansehen“, optionalen Store-Knöpfen und
+  iOS-Smart-Banner (alles per Umgebungsvariable). Die Druckansicht entfällt, weil ohne Preise und Status
+  nicht mehr viel zu drucken ist.
+- **Geschenkgruppen (M7)** bleiben für Gäste per Link zahlbar ohne Konto (SPEC); die Registrierung wird
+  dort nur angeboten.

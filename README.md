@@ -48,6 +48,15 @@ Seed-Link zum Ausprobieren:
 `http://localhost:3000/l/seed-share-token-ben-birthday-2027-0123456789abcdef`.
 Die App baut Links aus `SHARE_BASE_URL` (in `app/.env`), lokal z. B. `http://localhost:3000`.
 
+Ohne Konto zeigt die Web-Ansicht nur eine Vorschau (Name, Anlass, Wünsche mit Bild und Titel) und
+„In der App ansehen“ (`wishlo://app/l/<token>`). Preise, Notizen, Budget und Reservieren gibt es nach
+der Anmeldung in der App; ein Link, der vor dem Login geöffnet wurde, wird danach automatisch geöffnet.
+Auf Android lässt sich das testen mit:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "wishlo://app/l/seed-share-token-ben-birthday-2027-0123456789abcdef"
+```
+
 ## Struktur
 
 ```

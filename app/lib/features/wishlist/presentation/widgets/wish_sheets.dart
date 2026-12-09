@@ -125,6 +125,35 @@ class _WishHeader extends StatelessWidget {
   }
 }
 
+/// Teilen mit einem Klick: Link für die Standardliste erzeugen (falls noch
+/// keiner gilt) und direkt das Teilen-Menü öffnen.
+Future<void> quickShareWishlist(
+  BuildContext context,
+  WidgetRef ref, {
+  required String profileId,
+  required String ownerName,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    final lists = await ref.read(wishlistsProvider(profileId).future);
+    final list = lists.where((l) => l.isDefault).firstOrNull ?? lists.first;
+    final token = list.isShared(DateTime.now())
+        ? list.shareToken!
+        : await ref
+              .read(wishlistActionsProvider(profileId).notifier)
+              .share(list.id);
+    final link = shareLink(MediaEnv.shareBaseUrl, token).toString();
+    await SharePlus.instance.share(
+      ShareParams(
+        text: l10n.listShareMessage(ownerName, link),
+        subject: l10n.listShareSubject(ownerName),
+      ),
+    );
+  } catch (e) {
+    if (context.mounted) showFailure(context, e);
+  }
+}
+
 /// "Wo am günstigsten?" für einen Wunsch.
 class _OffersButton extends StatelessWidget {
   const _OffersButton({required this.wish});
@@ -145,27 +174,67 @@ class _OffersButton extends StatelessWidget {
 }
 
 /// Besucher: Wunsch ansehen, schenken (reservieren), Gruppe starten.
+/// Funktioniert für Listen im Profil und für Listen per Teilen-Link.
 class WishDetailSheet extends ConsumerWidget {
-  const WishDetailSheet({
-    required this.listId,
-    required this.filter,
+  const WishDetailSheet._({
     required this.itemId,
-    super.key,
+    required this.watchWish,
+    required this.reserve,
+    required this.cancel,
+    this.canReserve = true,
   });
 
-  final String listId;
-  final WishFilter filter;
   final String itemId;
+  final Wish? Function(WidgetRef ref, String itemId) watchWish;
+  final Future<void> Function(WidgetRef ref, String itemId) reserve;
+  final Future<void> Function(WidgetRef ref, String itemId) cancel;
+
+  /// false für Eltern auf der Liste ihres Kindes (sie sehen nur, wer schenkt).
+  final bool canReserve;
 
   static Future<void> show(
     BuildContext context, {
     required String listId,
     required WishFilter filter,
     required String itemId,
-  }) => _sheet(
-    context,
-    WishDetailSheet(listId: listId, filter: filter, itemId: itemId),
-  );
+  }) {
+    final provider = wishItemsProvider(listId, filter);
+    return _sheet(
+      context,
+      WishDetailSheet._(
+        itemId: itemId,
+        watchWish: (ref, id) =>
+            ref.watch(provider).value?.where((w) => w.itemId == id).firstOrNull,
+        reserve: (ref, id) => ref.read(provider.notifier).reserve(id),
+        cancel: (ref, id) => ref.read(provider.notifier).cancel(id),
+      ),
+    );
+  }
+
+  /// Wunsch aus einer Liste, die per Link geöffnet wurde.
+  static Future<void> showShared(
+    BuildContext context, {
+    required String token,
+    required String itemId,
+    required bool canReserve,
+  }) {
+    final provider = sharedListProvider(token);
+    return _sheet(
+      context,
+      WishDetailSheet._(
+        itemId: itemId,
+        canReserve: canReserve,
+        watchWish: (ref, id) => ref
+            .watch(provider)
+            .value
+            ?.items
+            .where((w) => w.itemId == id)
+            .firstOrNull,
+        reserve: (ref, id) => ref.read(provider.notifier).reserve(id),
+        cancel: (ref, id) => ref.read(provider.notifier).cancel(id),
+      ),
+    );
+  }
 
   Future<void> _run(
     BuildContext context,
@@ -187,14 +256,8 @@ class WishDetailSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final provider = wishItemsProvider(listId, filter);
-    final wish = ref
-        .watch(provider)
-        .value
-        ?.where((w) => w.itemId == itemId)
-        .firstOrNull;
+    final wish = watchWish(ref, itemId);
     if (wish == null) return const SizedBox(height: 120);
-    final controller = ref.read(provider.notifier);
     final status = wish.status;
 
     return Padding(
@@ -214,12 +277,12 @@ class WishDetailSheet extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 20),
-          if (status == WishStatus.free)
+          if (status == WishStatus.free && canReserve)
             FilledButton.icon(
               key: const Key('wish-give'),
               onPressed: () => _run(
                 context,
-                () => controller.reserve(wish.itemId),
+                () => reserve(ref, wish.itemId),
                 l10n.wishReservedDone,
               ),
               icon: const Icon(Icons.redeem),
@@ -236,7 +299,7 @@ class WishDetailSheet extends ConsumerWidget {
               key: const Key('wish-cancel'),
               onPressed: () => _run(
                 context,
-                () => controller.cancel(wish.itemId),
+                () => cancel(ref, wish.itemId),
                 l10n.wishReservationCancelled,
               ),
               child: Text(l10n.wishCancelReservation),

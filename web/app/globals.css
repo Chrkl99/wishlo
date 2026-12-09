@@ -94,23 +94,9 @@ h1 { font-size: 1.6rem; margin: 2px 0 8px; line-height: 1.2; }
   font-weight: 600;
 }
 
-.pill-strong { background: var(--berry); color: #fff; }
-
 .intro { margin: 0; color: var(--muted); }
 
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
-
 .hint { color: var(--muted); font-size: 0.85rem; }
-
-.flash {
-  background: #eaf7f0;
-  border: 1px solid #bfe6cf;
-  color: #1c5b3a;
-  padding: 10px 14px;
-  border-radius: 12px;
-}
-
-.flash-error { background: #fdeceb; border-color: #f3c3bf; color: #8a2b22; }
 
 .empty { color: var(--muted); text-align: center; padding: 40px 0; }
 
@@ -132,8 +118,6 @@ h1 { font-size: 1.6rem; margin: 2px 0 8px; line-height: 1.2; }
   flex-direction: column;
 }
 
-.card.status-reserved { opacity: 0.72; }
-
 .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--berry-soft); }
 
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -146,37 +130,13 @@ h1 { font-size: 1.6rem; margin: 2px 0 8px; line-height: 1.2; }
     radial-gradient(circle at 70% 70%, rgba(140, 47, 107, 0.3), transparent 55%);
 }
 
-.top {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  background: var(--apricot);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
-
 .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; position: relative; }
 
 .body h2 { font-size: 1.02rem; margin: 0; }
 
-.brand-name, .note { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.brand-name { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
-.note { font-style: italic; }
-
-.price { margin: 0; font-weight: 700; }
-
-.cheapest { margin: 0; font-size: 0.85rem; color: var(--muted); }
-
-.affiliate { margin-top: 18px; }
-
-.status { margin: 2px 0 0; font-size: 0.88rem; font-weight: 600; color: var(--berry); }
-
-.status-free .status { color: #1c7a4c; }
-
-.actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+a.btn { text-decoration: none; display: inline-block; text-align: center; }
 
 .btn {
   appearance: none;
@@ -192,92 +152,38 @@ h1 { font-size: 1.6rem; margin: 2px 0 8px; line-height: 1.2; }
 
 .btn:hover { filter: brightness(1.08); }
 
-.btn:disabled { opacity: 0.6; cursor: default; }
-
-.btn:focus-visible, input:focus-visible { outline: 3px solid var(--apricot); outline-offset: 2px; }
+.btn:focus-visible { outline: 3px solid var(--apricot); outline-offset: 2px; }
 
 .btn-ghost { background: transparent; color: var(--berry); border: 1.5px solid var(--berry); }
 
 .notice { text-align: center; padding: 60px 16px; }
 
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(31, 26, 36, 0.45);
-  display: grid;
-  place-items: end center;
-  padding: 16px;
-}
-
-@media (min-width: 640px) { .backdrop { place-items: center; } }
-
-.dialog {
-  width: min(440px, 100%);
-  background: var(--card);
-  border-radius: 22px;
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.dialog h2 { margin: 0; font-size: 1.2rem; }
-
-.dialog label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }
-
-.dialog input {
-  font: inherit;
-  padding: 10px 12px;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  background: var(--cream);
-}
-
-.dialog small { color: var(--muted); font-weight: 400; }
-
-.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-.print-only, .print-box { display: none; }
-
 /* Handy: Karten quer, kleines Bild links */
 @media (max-width: 520px) {
   .card { flex-direction: row; }
   .thumb { flex: none; width: 104px; aspect-ratio: auto; min-height: 104px; }
-  .top { left: 6px; top: 6px; font-size: 0.68rem; padding: 2px 7px; }
   .hero { flex-direction: column; align-items: center; text-align: center; }
   .meta { justify-content: center; }
 }
 
-/* Druckansicht ("PDF für Großeltern"): schlichte Liste mit Ankreuzkästchen. */
-@media print {
-  @page { margin: 16mm; }
-  body { background: #fff; }
-  .topbar, .footer, .no-print, .thumb { display: none !important; }
-  .print-only { display: block; }
-  .hero { border: 0 !important; padding: 0 0 8px; flex-direction: row; text-align: left; }
-  .meta { justify-content: flex-start; }
-  .card { flex-direction: column; }
-  .avatar { width: 48px; height: 48px; font-size: 1.4rem; box-shadow: none !important; }
-  .pill { border: 1px solid #999; background: none; color: #000; }
-  .grid { display: block; }
-  .card {
-    border: 0;
-    border-bottom: 1px solid #ccc;
-    border-radius: 0;
-    break-inside: avoid;
-    opacity: 1 !important;
-  }
-  .body { padding: 10px 0 10px 34px; }
-  .print-box {
-    display: block;
-    position: absolute;
-    left: 4px;
-    top: 13px;
-    width: 16px;
-    height: 16px;
-    border: 1.5px solid #000;
-    border-radius: 3px;
-  }
-  .status { color: #000 !important; }
-  .print-footer { color: #555; font-size: 0.8rem; margin-top: 12px; }
+
+.cta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 18px 0; }
+
+.cta > .btn { font-size: 1.05rem; padding: 13px 22px; }
+
+.stores { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+
+.stores .btn { padding: 7px 12px; font-size: 0.85rem; }
+
+.card-link { color: inherit; text-decoration: none; display: flex; flex-direction: column; flex: 1; }
+
+.card-link:hover h2 { text-decoration: underline; }
+
+.card-link:focus-visible { outline: 3px solid var(--apricot); outline-offset: -3px; }
+
+.locked { margin: auto 0 0; padding-top: 6px; font-size: 0.85rem; font-weight: 600; color: var(--berry); }
+
+@media (max-width: 520px) {
+  .card-link { flex-direction: row; }
+  .cta { align-items: stretch; }
 }

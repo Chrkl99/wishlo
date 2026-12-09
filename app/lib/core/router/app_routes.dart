@@ -14,4 +14,8 @@ abstract final class AppRoutes {
   static String child(String id) => '/profile/children/$id';
   static String person(String id) => '/u/$id';
   static const settings = '/settings';
+
+  /// Geteilte Wunschliste (gleicher Pfad wie in der Web-Ansicht).
+  static String sharedList(String token) => '/l/$token';
+  static bool isSharedList(String location) => location.startsWith('/l/');
 }

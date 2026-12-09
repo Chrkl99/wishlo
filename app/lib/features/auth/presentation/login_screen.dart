@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure_message.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/pending_link.dart';
 import '../data/auth_repository.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -60,6 +61,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final repo = ref.watch(authRepositoryProvider);
+    // Kommt über einen geteilten Link: erklären, warum ein Konto nötig ist
+    final pending = ref.watch(pendingLinkProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -84,7 +87,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       style: theme.textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 8),
-                    Text(l10n.loginSubtitle, style: theme.textTheme.bodyLarge),
+                    ListenableBuilder(
+                      listenable: pending,
+                      builder: (context, _) {
+                        final fromSharedList = pending.location != null;
+                        return Text(
+                          fromSharedList
+                              ? l10n.loginForSharedList
+                              : l10n.loginSubtitle,
+                          key: fromSharedList
+                              ? const Key('login-shared-list')
+                              : null,
+                          style: theme.textTheme.bodyLarge,
+                        );
+                      },
+                    ),
                     const SizedBox(height: 32),
                     TextFormField(
                       key: const Key('login-email'),

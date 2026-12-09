@@ -41,3 +41,15 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 
 - Stripe-Gebühren in `payment_fee_config` (Startwerte: Karte/Wallets 1,5 % + 0,25 €, SEPA 0,35 €,
   PayPal deaktiviert) mit dem echten Stripe-Vertrag abgleichen.
+
+## Teilen-Links → App
+
+- Domain festlegen (Platzhalter `wishlo.app`: `manifestPlaceholders["shareHost"]` in
+  `app/android/app/build.gradle.kts`, `SHARE_BASE_URL` in `app/.env`).
+- Android App Links: `https://<domain>/.well-known/assetlinks.json` mit Paketname und SHA-256 des
+  Signaturzertifikats ausliefern (z. B. aus `web/public/.well-known/`).
+- iOS Universal Links: Capability „Associated Domains“ (`applinks:<domain>`) im Xcode-Projekt anlegen
+  (braucht Apple-Developer-Team) und `apple-app-site-association` unter `/.well-known/` ausliefern.
+  Bis dahin funktioniert auf iOS nur `wishlo://app/l/<token>`.
+- Nach Store-Veröffentlichung in der Web-Ansicht setzen: `NEXT_PUBLIC_IOS_APP_URL`,
+  `NEXT_PUBLIC_ANDROID_APP_URL`, `NEXT_PUBLIC_IOS_APP_ID` (Smart-App-Banner).

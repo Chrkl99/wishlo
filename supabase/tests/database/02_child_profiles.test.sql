@@ -60,8 +60,8 @@ select is(jsonb_array_length(public.get_shared_wishlist('seed-share-token-ben-bi
   'Geteilte Liste enthält beide Einträge');
 select is((select count(*)::int
            from jsonb_array_elements(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') -> 'items') i
-           where i ->> 'status' = 'reserved'), 1,
-  'Geteilte Liste zeigt den Reservierungsstatus');
+           where i ? 'status'), 0,
+  'Ohne Login zeigt die geteilte Liste keinen Reservierungsstatus (nur Vorschau)');
 select unalike(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef')::text, '%gerda@example.com%',
   'Geteilte Liste zeigt keine E-Mail-Adressen (nur den Namen für andere Schenkende)');
 select is(public.get_shared_wishlist('falsches-token-falsches-token-falsches-token'), null,

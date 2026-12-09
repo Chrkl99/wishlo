@@ -8,6 +8,7 @@ import '../../../core/theme/wishlo_theme.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../upload/presentation/my_videos_screen.dart';
 import '../../wishlist/presentation/widgets/profile_tabs.dart';
+import '../../wishlist/presentation/widgets/wish_sheets.dart';
 import '../../wishlist/presentation/widgets/wishlist_pane.dart';
 import '../../wishlist/presentation/wishlist_controller.dart';
 import '../domain/birthday.dart';
@@ -92,6 +93,20 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: FilledButton.icon(
+                        key: const Key('share-my-list'),
+                        onPressed: () => quickShareWishlist(
+                          context,
+                          ref,
+                          profileId: me.id,
+                          ownerName: me.name,
+                        ),
+                        icon: const Icon(Icons.ios_share),
+                        label: Text(l10n.shareMyList),
                       ),
                     ),
                     const Divider(height: 24),

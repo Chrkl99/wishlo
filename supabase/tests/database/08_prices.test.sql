@@ -149,10 +149,11 @@ select is((select sum(clicks)::int from public.offer_clicks
            where product_id = 'c0000000-0000-4000-8000-000000000001'), 2,
   'Zwei Klicks gezählt, ohne Konto oder Profil');
 
--- Gäste lesen Angebote nur über die geteilte Liste
+-- Anonym keine Angebote; angemeldet nennt die geteilte Liste den günstigsten Händler
 select pg_temp.as_anon();
 select throws_ok($$ select * from public.get_offers('c0000000-0000-4000-8000-000000000001') $$,
   '42501', null, 'Anonym gibt es keine Angebotsliste');
+select pg_temp.login('a0000000-0000-4000-8000-000000000003');
 select is(
   (select i -> 'best_offer' ->> 'merchant'
    from jsonb_array_elements(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') -> 'items') i

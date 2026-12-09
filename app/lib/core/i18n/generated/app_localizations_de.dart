@@ -1371,4 +1371,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get wishWhereCheapest => 'Wo am günstigsten?';
+
+  @override
+  String get shareMyList => 'Wunschliste teilen';
+
+  @override
+  String sharedListTitle(String name) {
+    return 'Wünsche von $name';
+  }
+
+  @override
+  String get sharedListGone =>
+      'Diese Liste gibt es nicht mehr, oder der Link ist abgelaufen.';
+
+  @override
+  String get sharedListToFeed => 'Zum Feed';
+
+  @override
+  String get sharedListOwnHint =>
+      'Das ist deine eigene Liste. Was reserviert ist, bleibt eine Überraschung.';
+
+  @override
+  String get loginForSharedList =>
+      'Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.';
 }

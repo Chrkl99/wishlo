@@ -47,6 +47,12 @@ abstract interface class WishlistRepository {
   Future<void> deleteList(String listId);
   Future<int> addToList(String listId, List<String> productIds);
 
+  /// Liste per Teilen-Link; null bei ungültigem/abgelaufenem Link.
+  Future<SharedWishlist?> sharedList(String token);
+
+  /// Reservieren über den Link (eigenes Hauptprofil).
+  Future<void> reserveShared(String token, String itemId);
+
   Future<void> reserve(String itemId);
   Future<void> cancelReservation(String itemId);
 
@@ -229,6 +235,23 @@ class SupabaseWishlistRepository implements WishlistRepository {
     await _client.rpc<void>(
       'reserve_wishlist_item',
       params: {'p_item_id': itemId},
+    );
+  });
+
+  @override
+  Future<SharedWishlist?> sharedList(String token) => guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>?>(
+      'get_shared_wishlist',
+      params: {'p_token': token},
+    );
+    return json == null ? null : SharedWishlist.fromJson(json);
+  });
+
+  @override
+  Future<void> reserveShared(String token, String itemId) => guard(() async {
+    await _client.rpc<void>(
+      'reserve_shared_list_item',
+      params: {'p_token': token, 'p_item_id': itemId},
     );
   });
 

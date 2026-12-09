@@ -1,7 +1,7 @@
 -- Meilenstein 5: Wunschprofil, Kinderlisten, Reservieren, Teilen-Link
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(51);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
 begin
@@ -164,48 +164,67 @@ select throws_ok(
   '42501', null, 'Art der Liste ist fest');
 
 -- ---------------------------------------------------------------------------
--- Gäste per Teilen-Link
+-- Teilen-Link: ohne Konto nur Vorschau, mit Konto alles und Reservieren
 -- ---------------------------------------------------------------------------
 select pg_temp.as_anon();
+create temp table preview as select public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') as j;
+select is((select (j ->> 'preview')::boolean from preview), true, 'Ohne Konto: Vorschau');
+select is((select count(*)::int from preview, jsonb_array_elements(j -> 'items') i
+           where i ? 'status' or i ? 'price_from_cents' or i ? 'note' or i ? 'best_offer'), 0,
+  'Vorschau ohne Status, Preise, Notizen und Shop-Links');
+select is((select count(*)::int from preview, jsonb_array_elements(j -> 'items') i
+           where i -> 'product' ->> 'title' is not null), 2, 'Vorschau zeigt Titel (und Bilder) aller Wünsche');
+select is((select j -> 'wishlist' ->> 'budget_cents' from preview), null, 'Kein Budget in der Vorschau');
 select throws_ok(
-  format($$ select public.reserve_shared_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L, 'Opa', 'kein-mail') $$,
+  format($$ select public.reserve_shared_list_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L) $$,
     pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005')),
-  '22023', null, 'Gast braucht eine gültige E-Mail');
+  '42501', null, 'Ohne Konto kein Reservieren');
+
+-- David ist nicht mit Anna befreundet, hat aber den Link
+select pg_temp.login('a0000000-0000-4000-8000-000000000003');
+create temp table full_view as select public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') as j;
+select is((select (j ->> 'preview')::boolean from full_view), false, 'Mit Konto: volle Ansicht');
+select is((select (j ->> 'can_reserve')::boolean from full_view), true, 'David darf reservieren');
+select is((select i ->> 'reserved_by_name' from full_view, jsonb_array_elements(j -> 'items') i
+           where i -> 'product' ->> 'id' = 'c0000000-0000-4000-8000-000000000004'), 'Oma Gerda',
+  'David sieht, wer schon reserviert hat');
+select ok((select (i ->> 'price_from_cents') is not null from full_view, jsonb_array_elements(j -> 'items') i
+           where i -> 'product' ->> 'id' = 'c0000000-0000-4000-8000-000000000004'), 'Mit Konto gibt es Preise');
 select throws_ok(
-  format($$ select public.reserve_shared_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L, 'Opa', 'opa@example.com') $$,
+  format($$ select public.reserve_shared_list_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L) $$,
     pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005')),
   'WL409', null, 'Schon reserviert (von Anna)');
 
 select pg_temp.logout();
 delete from public.reservations where wishlist_item_id = pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005');
-select pg_temp.as_anon();
-create temp table guest_code as
-  select public.reserve_shared_item('seed-share-token-ben-birthday-2027-0123456789abcdef',
-    pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005'),
-    '  Opa Heinz ', 'Opa@Example.com') as code;
-select ok(char_length((select code from guest_code)) >= 20, 'Gast bekommt einen Code zum Zurücknehmen');
-select is((select i ->> 'reserved_by_name'
-           from jsonb_array_elements(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') -> 'items') i
-           where i -> 'product' ->> 'id' = 'c0000000-0000-4000-8000-000000000005'), 'Opa Heinz',
-  'Andere Schenkende sehen den Namen');
-select throws_ok(
-  format($$ select public.cancel_shared_reservation('seed-share-token-ben-birthday-2027-0123456789abcdef', %L, 'falscher-code') $$,
-    pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005')),
-  'WL404', null, 'Falscher Code nimmt nichts zurück');
+select pg_temp.login('a0000000-0000-4000-8000-000000000003');
 select lives_ok(
-  format($$ select public.cancel_shared_reservation('seed-share-token-ben-birthday-2027-0123456789abcdef', %L, %L) $$,
-    pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005'),
-    (select code from guest_code)),
-  'Mit dem Code nimmt der Gast seine Reservierung zurück');
-select throws_ok(
-  $$ select * from public.reservations $$, '42501', null, 'Gäste lesen die Tabelle nicht direkt');
+  format($$ select public.reserve_shared_list_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L) $$,
+    pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005')),
+  'David reserviert per Link');
+select is((select i ->> 'status' from jsonb_array_elements(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') -> 'items') i
+           where i -> 'product' ->> 'id' = 'c0000000-0000-4000-8000-000000000005'), 'reserved_by_me',
+  'David sieht seine Reservierung');
+
+-- Anna (Mutter) sieht Davids Namen, reserviert aber nicht über den Link
+select pg_temp.login('a0000000-0000-4000-8000-000000000001');
+select is((select i ->> 'reserved_by_name' from jsonb_array_elements(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') -> 'items') i
+           where i -> 'product' ->> 'id' = 'c0000000-0000-4000-8000-000000000005'), 'David',
+  'Eltern sehen, dass David es kauft');
+select is((public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') ->> 'can_reserve')::boolean, false, 'Eltern reservieren nicht per Link');
+
+select pg_temp.login('a0000000-0000-4000-8000-000000000003');
+select lives_ok(
+  format($$ select public.cancel_reservation(%L) $$,
+    pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005')),
+  'David nimmt seine Reservierung zurück');
 
 select pg_temp.logout();
 update public.wishlists set share_expires_at = now() - interval '1 minute'
 where id = 'e0000000-0000-4000-8000-000000000001';
-select pg_temp.as_anon();
+select pg_temp.login('a0000000-0000-4000-8000-000000000003');
 select throws_ok(
-  format($$ select public.reserve_shared_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L, 'Opa', 'opa@example.com') $$,
+  format($$ select public.reserve_shared_list_item('seed-share-token-ben-birthday-2027-0123456789abcdef', %L) $$,
     pg_temp.item('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005')),
   'WL404', null, 'Abgelaufener Link: kein Reservieren mehr');
 

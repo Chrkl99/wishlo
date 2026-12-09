@@ -402,5 +402,11 @@
   "offersUpdatedMinutes": "As of {count} min ago",
   "offersUpdatedHours": "As of {count} h ago",
   "offersUpdatedDate": "As of {date}",
-  "wishWhereCheapest": "Where is it cheapest?"
+  "wishWhereCheapest": "Where is it cheapest?",
+  "shareMyList": "Share wishlist",
+  "sharedListTitle": "{name}’s wishes",
+  "sharedListGone": "This list no longer exists or the link has expired.",
+  "sharedListToFeed": "To feed",
+  "sharedListOwnHint": "This is your own list. What’s reserved stays a surprise.",
+  "loginForSharedList": "Someone sent you a wishlist. Sign in quickly to see all details and reserve a gift."
 }

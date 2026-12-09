@@ -323,3 +323,98 @@ class SavedVideo {
     );
   }
 }
+
+/// Liste, die per Teilen-Link geöffnet wurde (in der App immer angemeldet,
+/// also mit allen Details).
+class SharedWishlist {
+  const SharedWishlist({
+    required this.listId,
+    required this.ownerName,
+    required this.isChild,
+    required this.items,
+    this.title,
+    this.occasion,
+    this.budgetCents,
+    this.avatarUrl,
+    this.avatarPreset,
+    this.birthday,
+    this.canReserve = false,
+  });
+
+  final String listId;
+
+  /// null = Standardliste ("Wünsche").
+  final String? title;
+  final Occasion? occasion;
+  final int? budgetCents;
+  final String ownerName;
+  final String? avatarUrl;
+  final String? avatarPreset;
+  final Birthday? birthday;
+  final bool isChild;
+
+  /// false, wenn ich die Liste selbst verwalte (eigene oder die meines Kindes).
+  final bool canReserve;
+  final List<Wish> items;
+
+  SharedWishlist withItems(List<Wish> items) => SharedWishlist(
+    listId: listId,
+    title: title,
+    occasion: occasion,
+    budgetCents: budgetCents,
+    ownerName: ownerName,
+    avatarUrl: avatarUrl,
+    avatarPreset: avatarPreset,
+    birthday: birthday,
+    isChild: isChild,
+    canReserve: canReserve,
+    items: items,
+  );
+
+  factory SharedWishlist.fromJson(Map<String, dynamic> json) {
+    final list = json['wishlist'] as Map<String, dynamic>;
+    final profile = json['profile'] as Map<String, dynamic>;
+    final day = profile['birth_day'] as int?;
+    final month = profile['birth_month'] as int?;
+    return SharedWishlist(
+      listId: list['id'] as String,
+      title: list['title'] as String?,
+      occasion: occasionFromDb(list['occasion'] as String?),
+      budgetCents: list['budget_cents'] as int?,
+      ownerName: profile['name'] as String,
+      avatarUrl: profile['avatar_url'] as String?,
+      avatarPreset: profile['avatar_preset'] as String?,
+      birthday: day != null && month != null
+          ? Birthday(day: day, month: month)
+          : null,
+      isChild: profile['type'] == 'child',
+      canReserve: json['can_reserve'] as bool? ?? false,
+      items: [
+        for (final raw in json['items'] as List? ?? const [])
+          _sharedItem(raw as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  static Wish _sharedItem(Map<String, dynamic> json) {
+    final product = json['product'] as Map<String, dynamic>;
+    return Wish(
+      itemId: json['id'] as String,
+      productId: product['id'] as String,
+      title: product['title'] as String,
+      brand: product['brand'] as String?,
+      imageUrl: product['image_url'] as String?,
+      categorySlug: product['category_slug'] as String?,
+      priceFromCents: json['price_from_cents'] as int?,
+      currency: json['currency'] as String? ?? 'EUR',
+      priority: json['priority'] as int? ?? 0,
+      note: json['note'] as String?,
+      occasion: occasionFromDb(json['occasion'] as String?),
+      createdAt: json['created_at'] == null
+          ? DateTime.fromMillisecondsSinceEpoch(0)
+          : DateTime.parse(json['created_at'] as String),
+      status: WishStatus.fromDb(json['status'] as String?),
+      reservedByName: json['reserved_by_name'] as String?,
+    );
+  }
+}

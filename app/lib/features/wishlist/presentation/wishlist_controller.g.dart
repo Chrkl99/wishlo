@@ -628,3 +628,102 @@ abstract class _$WishlistActions extends $Notifier<void> {
     return element.handleCreate(ref, () => build(_$args));
   }
 }
+
+/// Liste, die per Teilen-Link in der App geöffnet wurde.
+
+@ProviderFor(SharedList)
+final sharedListProvider = SharedListFamily._();
+
+/// Liste, die per Teilen-Link in der App geöffnet wurde.
+final class SharedListProvider
+    extends $AsyncNotifierProvider<SharedList, SharedWishlist?> {
+  /// Liste, die per Teilen-Link in der App geöffnet wurde.
+  SharedListProvider._({
+    required SharedListFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'sharedListProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$sharedListHash();
+
+  @override
+  String toString() {
+    return r'sharedListProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  SharedList create() => SharedList();
+
+  @override
+  bool operator ==(Object other) {
+    return other is SharedListProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$sharedListHash() => r'ce62fe57bfea62464afd9e5be526b09fa8595431';
+
+/// Liste, die per Teilen-Link in der App geöffnet wurde.
+
+final class SharedListFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          SharedList,
+          AsyncValue<SharedWishlist?>,
+          SharedWishlist?,
+          FutureOr<SharedWishlist?>,
+          String
+        > {
+  SharedListFamily._()
+    : super(
+        retry: null,
+        name: r'sharedListProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Liste, die per Teilen-Link in der App geöffnet wurde.
+
+  SharedListProvider call(String token) =>
+      SharedListProvider._(argument: token, from: this);
+
+  @override
+  String toString() => r'sharedListProvider';
+}
+
+/// Liste, die per Teilen-Link in der App geöffnet wurde.
+
+abstract class _$SharedList extends $AsyncNotifier<SharedWishlist?> {
+  late final _$args = ref.$arg as String;
+  String get token => _$args;
+
+  FutureOr<SharedWishlist?> build(String token);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<SharedWishlist?>, SharedWishlist?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<SharedWishlist?>, SharedWishlist?>,
+              AsyncValue<SharedWishlist?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}

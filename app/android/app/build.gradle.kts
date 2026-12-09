@@ -17,6 +17,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "de.wishlo.wishlo"
+        // Domain der Teilen-Links (wie SHARE_BASE_URL); siehe docs/TODO-keys.md
+        manifestPlaceholders["shareHost"] = "wishlo.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

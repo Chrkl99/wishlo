@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/errors/app_failure.dart';
 import '../../upload/domain/my_video.dart';
 import '../../upload/domain/tagging.dart';
 import '../data/wishlist_repository.dart';
@@ -183,4 +184,53 @@ class WishlistActions extends _$WishlistActions {
     await _repo.revokeShare(listId);
     _refresh();
   }
+}
+
+/// Liste, die per Teilen-Link in der App geöffnet wurde.
+@riverpod
+class SharedList extends _$SharedList {
+  @override
+  Future<SharedWishlist?> build(String token) =>
+      ref.watch(wishlistRepositoryProvider).sharedList(token);
+
+  WishlistRepository get _repo => ref.read(wishlistRepositoryProvider);
+
+  Future<void> _optimistic(
+    String itemId,
+    Wish Function(Wish) change,
+    Future<void> Function() action,
+  ) async {
+    final before = state.value;
+    if (before != null) {
+      state = AsyncData(
+        before.withItems([
+          for (final w in before.items) w.itemId == itemId ? change(w) : w,
+        ]),
+      );
+    }
+    try {
+      await action();
+    } catch (e) {
+      if (!ref.mounted) rethrow;
+      // Konflikt: jemand anderes war schneller, also neu laden
+      if (e is ConflictFailure) {
+        ref.invalidateSelf();
+      } else if (before != null) {
+        state = AsyncData(before);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> reserve(String itemId) => _optimistic(
+    itemId,
+    (w) => w.copyWith(status: WishStatus.reservedByMe),
+    () => _repo.reserveShared(token, itemId),
+  );
+
+  Future<void> cancel(String itemId) => _optimistic(
+    itemId,
+    (w) => w.copyWith(status: WishStatus.free, reservedByName: null),
+    () => _repo.cancelReservation(itemId),
+  );
 }

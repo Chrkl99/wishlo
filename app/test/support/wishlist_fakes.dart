@@ -247,6 +247,25 @@ class FakeWishlistRepository implements WishlistRepository {
     return n;
   }
 
+  /// token → Liste (für Links, die in der App geöffnet werden).
+  final sharedLists = <String, SharedWishlist>{};
+  final sharedReserved = <(String, String)>[];
+
+  @override
+  Future<SharedWishlist?> sharedList(String token) async {
+    final l = sharedLists[token];
+    if (l == null) return null;
+    // aktueller Stand der Einträge (Reservierungen ändern sich)
+    return l.withItems(itemsByList[l.listId] ?? l.items);
+  }
+
+  @override
+  Future<void> reserveShared(String token, String itemId) async {
+    if (failReserve != null) throw failReserve!;
+    sharedReserved.add((token, itemId));
+    _replace(itemId, (w) => w.copyWith(status: WishStatus.reservedByMe));
+  }
+
   @override
   Future<void> reserve(String itemId) async {
     if (failReserve != null) throw failReserve!;

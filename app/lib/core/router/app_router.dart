@@ -15,17 +15,24 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/upload/presentation/my_videos_screen.dart';
 import '../../features/wishlist/presentation/child_wishes_screen.dart';
 import '../../features/wishlist/presentation/person_profile_screen.dart';
+import '../../features/wishlist/presentation/shared_list_screen.dart';
 import '../../features/upload/presentation/upload_screen.dart';
 import 'app_gate.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
+import 'pending_link.dart';
 
 part 'app_router.g.dart';
 
 /// Ziel für einen Pfad abhängig vom App-Status; null = bleiben.
+/// Geteilte Links (`/l/<token>`) werden vor Anmeldung/Onboarding gemerkt
+/// und danach geöffnet.
 @visibleForTesting
-String? redirectFor(AppGate gate, String location) {
+String? redirectFor(AppGate gate, String location, [PendingLink? pending]) {
   final inLogin = location.startsWith(AppRoutes.login);
+  if (gate != AppGate.ready && AppRoutes.isSharedList(location)) {
+    pending?.remember(location);
+  }
   switch (gate) {
     case AppGate.loading:
     case AppGate.error:
@@ -39,7 +46,7 @@ String? redirectFor(AppGate gate, String location) {
           inLogin ||
           location == AppRoutes.splash ||
           location == AppRoutes.onboarding;
-      return onEntry ? AppRoutes.feed : null;
+      return onEntry ? (pending?.take() ?? AppRoutes.feed) : null;
   }
 }
 
@@ -52,8 +59,11 @@ GoRouter appRouter(Ref ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.splash,
     refreshListenable: gate,
-    redirect: (context, state) =>
-        redirectFor(gate.value, state.matchedLocation),
+    redirect: (context, state) => redirectFor(
+      gate.value,
+      state.matchedLocation,
+      ref.read(pendingLinkProvider),
+    ),
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
@@ -71,6 +81,11 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/l/:token',
+        builder: (_, state) =>
+            SharedListScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
         path: '/u/:id',

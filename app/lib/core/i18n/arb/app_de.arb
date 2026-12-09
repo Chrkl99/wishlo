@@ -678,5 +678,18 @@
       }
     }
   },
-  "wishWhereCheapest": "Wo am günstigsten?"
+  "wishWhereCheapest": "Wo am günstigsten?",
+  "shareMyList": "Wunschliste teilen",
+  "sharedListTitle": "Wünsche von {name}",
+  "@sharedListTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedListGone": "Diese Liste gibt es nicht mehr, oder der Link ist abgelaufen.",
+  "sharedListToFeed": "Zum Feed",
+  "sharedListOwnHint": "Das ist deine eigene Liste. Was reserviert ist, bleibt eine Überraschung.",
+  "loginForSharedList": "Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren."
 }

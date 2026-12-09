@@ -1,12 +1,10 @@
-export type ItemStatus = "free" | "reserved" | null;
-
-export interface SharedItem {
+/**
+ * Was der Browser ohne Konto zu sehen bekommt (Vorschau): Wer wünscht sich
+ * etwas, zu welchem Anlass, und welche Wünsche (Bild + Titel). Preise,
+ * Notizen, Budget und Reservierungen gibt es nur angemeldet in der App.
+ */
+export interface PreviewItem {
   id: string;
-  priority: number;
-  note: string | null;
-  occasion: string | null;
-  price_from_cents: number | null;
-  currency: string;
   product: {
     id: string;
     title: string;
@@ -14,19 +12,15 @@ export interface SharedItem {
     image_url: string | null;
     category_slug: string | null;
   };
-  /** Günstigstes bekanntes Angebot (für "Zum Shop"). */
-  best_offer: { id: string; merchant: string; total_cents: number } | null;
-  status: ItemStatus;
-  reserved_by_name: string | null;
 }
 
-export interface SharedList {
+export interface SharedPreview {
+  preview: boolean;
   wishlist: {
     id: string;
     title: string | null;
     kind: "default" | "custom";
     occasion: string | null;
-    budget_cents: number | null;
     expires_at: string | null;
   };
   profile: {
@@ -38,5 +32,5 @@ export interface SharedList {
     birth_day: number | null;
     birth_month: number | null;
   };
-  items: SharedItem[];
+  items: PreviewItem[];
 }
