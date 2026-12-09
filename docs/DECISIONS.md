@@ -10,16 +10,20 @@ SPEC sieht `wishlist_items.reserved_by` vor. RLS wirkt auf Zeilen, nicht auf Spa
 muss seine Wünsche lesen können und hätte damit auch `reserved_by` gesehen. Deshalb eigene Tabelle
 mit eigener Policy. Gäste (Web-Link) reservieren mit Name + E-Mail.
 
-### Überraschungsmodus pro Liste (`wishlists.surprise_mode`)
-Für Hauptprofile immer an (erzwungen). Für Kinderlisten abschaltbar: dann sehen die Eltern die
-Reservierungen („Name nur für andere Schenkende sichtbar, nicht für die Eltern, wenn die
-Überraschung gewünscht ist“).
+### Empfängerseite = nur der beschenkte Erwachsene (Hauptprofil)
+Wer für sich selbst beschenkt wird, sieht Gruppe, Mitglieder, Zahlungen, Gruppenchat und
+Reservierungen auf seiner Liste nie und kann nicht Mitglied werden (RLS + Trigger, gilt auch
+fürs Backend).
 
-### Empfängerseite = Empfänger + alle Manager seines Profils
-Ist ein Kind Empfänger einer Geschenkgruppe, gelten die Eltern als Empfängerseite: Sie sehen
-Gruppe, Mitglieder, Zahlungen und Gruppenchat nicht und können weder Mitglied noch Organisator
-sein. Abgesichert durch RLS und zusätzlich durch einen Trigger (gilt auch fürs Backend).
-**Offen zur Bestätigung:** Eltern können dadurch keine Geschenkgruppe für ihr eigenes Kind starten.
+**Eltern gehören nicht zur Empfängerseite** (Entscheidung 9.12.2026, Migration 09): Ist ein Kind
+Empfänger, sehen seine Manager (Eltern, zweites Elternteil) Geschenkgruppen, Mitglieder und
+Zahlungen für das Kind, sehen auf Kinderlisten, wer was reserviert hat, können selbst Gruppen
+starten, Mitglied werden und reservieren. Den Gruppenchat lesen sie nur als Mitglied.
+
+### Überraschungsmodus pro Liste (`wishlists.surprise_mode`)
+Für Hauptprofile immer an (erzwungen). Für Kinderlisten standardmäßig aus, also sehen die Eltern
+Reservierungen mit Namen. Laut SPEC optional einschaltbar („nicht für die Eltern, wenn die
+Überraschung gewünscht ist“); dann sehen auch die Eltern keine Reservierungen.
 
 ### Likes → Standard-Wunschliste
 Jedes Profil hat genau eine Liste `kind = 'default'` („Wünsche“). Ein Trigger auf `reactions`

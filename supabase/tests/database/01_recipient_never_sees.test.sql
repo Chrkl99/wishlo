@@ -1,9 +1,10 @@
 -- Regel 2: Der Beschenkte sieht nie, was für ihn geplant wird.
--- Gilt für Geschenkgruppen, Mitglieder, Zahlungen, Reservierungen und den Gruppenchat –
--- auch für die Eltern, wenn ihr Kind der Empfänger ist.
+-- Gilt für Geschenkgruppen, Mitglieder, Zahlungen, Reservierungen und den Gruppenchat.
+-- Eltern gehören NICHT zur Empfängerseite: Ist ihr Kind Empfänger, sehen sie
+-- Gruppen und Reservierungen, um zu koordinieren, wer was kauft.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(30);
 
 -- Hilfsfunktionen (nur in dieser Transaktion)
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
@@ -29,35 +30,61 @@ $$;
 -- Gruppe 1 = für Anna, Gruppe 2 = für Ben
 
 -- ---------------------------------------------------------------------------
--- Anna (Empfängerin und Mutter des Empfängers Ben)
+-- Anna: Empfängerin von Gruppe 1, Mutter des Empfängers Ben (Gruppe 2)
 -- ---------------------------------------------------------------------------
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');
 
-select is((select count(*)::int from public.gift_groups), 0,
-  'Anna sieht keine Geschenkgruppe – weder für sich noch für ihr Kind');
-select is((select count(*)::int from public.group_members), 0,
-  'Anna sieht keine Gruppenmitglieder');
-select is((select count(*)::int from public.payments), 0,
-  'Anna sieht keine Zahlungen');
-select is((select count(*)::int from public.reservations), 0,
-  'Anna sieht keine Reservierungen auf ihren oder Bens Listen');
+select is((select count(*)::int from public.gift_groups where id = '90000000-0000-4000-8000-000000000001'), 0,
+  'Anna sieht die Geschenkgruppe für sich selbst nicht');
+select is((select count(*)::int from public.group_members where group_id = '90000000-0000-4000-8000-000000000001'), 0,
+  'Anna sieht die Mitglieder ihrer eigenen Gruppe nicht');
+select is((select count(*)::int from public.payments where group_id = '90000000-0000-4000-8000-000000000001'), 0,
+  'Anna sieht die Zahlungen für ihr eigenes Geschenk nicht');
+select is((select count(*)::int from public.reservations r
+           join public.wishlist_items wi on wi.id = r.wishlist_item_id
+           join public.wishlists w on w.id = wi.wishlist_id
+           where w.profile_id = pg_temp.pid('anna')), 0,
+  'Anna sieht keine Reservierungen auf ihrer eigenen Liste');
 select is((select count(*)::int from public.conversations where type = 'gift_group'), 0,
-  'Anna sieht den Geschenkgruppen-Chat nicht');
+  'Anna sieht den Chat der Gruppe für sie nicht');
 select is((select count(*)::int from public.messages
            where conversation_id = '80000000-0000-4000-8000-000000000001'), 0,
-  'Anna sieht keine Nachrichten aus dem Geschenkgruppen-Chat');
+  'Anna sieht keine Nachrichten aus dem Chat der Gruppe für sie');
 select is((select count(*)::int from public.conversations where type = 'direct'), 1,
   'Anna sieht ihren normalen Einzelchat weiterhin');
 
-select throws_ok(
-  $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id)
-     values ('b0000000-0000-4000-8000-0000000000b1', pg_temp.pid('anna')) $$,
-  '42501', null,
-  'Eltern können keine Gruppe für ihr eigenes Kind starten');
+-- Als Mutter koordiniert sie die Geschenke für Ben
+select is((select count(*)::int from public.gift_groups where id = '90000000-0000-4000-8000-000000000002'), 1,
+  'Anna sieht als Mutter die Geschenkgruppe für Ben');
+select is((select count(*)::int from public.group_members where group_id = '90000000-0000-4000-8000-000000000002'), 2,
+  'Anna sieht, wer in Bens Gruppe mitmacht');
+select is((select count(*)::int from public.reservations r
+           join public.wishlist_items wi on wi.id = r.wishlist_item_id
+           where wi.wishlist_id = 'e0000000-0000-4000-8000-000000000001'), 1,
+  'Anna sieht, wer was von Bens Liste kaufen will');
+select is((select guest_name from public.reservations r
+           join public.wishlist_items wi on wi.id = r.wishlist_item_id
+           where wi.wishlist_id = 'e0000000-0000-4000-8000-000000000001'), 'Oma Gerda',
+  'Anna sieht auch den Namen der Reservierenden');
+select lives_ok(
+  $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id, title)
+     values ('b0000000-0000-4000-8000-0000000000b1', pg_temp.pid('anna'), 'Fahrrad für Ben') $$,
+  'Eltern können selbst eine Gruppe für ihr Kind starten');
+select lives_ok(
+  $$ insert into public.reservations (wishlist_item_id, reserved_by_profile_id)
+     select wi.id, pg_temp.pid('anna') from public.wishlist_items wi
+     where wi.wishlist_id = 'e0000000-0000-4000-8000-000000000001'
+       and wi.product_id = 'c0000000-0000-4000-8000-000000000005' $$,
+  'Eltern können einen Eintrag auf der Kinderliste selbst reservieren');
 
 select throws_ok(
   $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id)
-     values (pg_temp.pid('anna'), pg_temp.pid('carla')) $$,
+     values (pg_temp.pid('anna'), pg_temp.pid('anna')) $$,
+  '42501', null,
+  'Niemand kann eine Gruppe für sich selbst starten');
+select throws_ok(
+  $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id)
+     values (pg_temp.pid('david'), pg_temp.pid('carla')) $$,
   '42501', null,
   'Niemand kann im Namen eines anderen Profils eine Gruppe starten');
 
@@ -114,7 +141,7 @@ select is((select count(*)::int from public.payments), 0,
   'Eva sieht keine Zahlungen');
 
 -- ---------------------------------------------------------------------------
--- Datenbank-Garantie: Empfängerseite kann nicht Mitglied werden (auch nicht per Backend)
+-- Datenbank-Garantie: Der beschenkte Erwachsene kann nicht Mitglied werden (auch nicht per Backend)
 -- ---------------------------------------------------------------------------
 select pg_temp.logout();
 select throws_ok(
@@ -122,19 +149,18 @@ select throws_ok(
      values ('90000000-0000-4000-8000-000000000001', pg_temp.pid('anna')) $$,
   '23514', null,
   'Die Empfängerin selbst kann nicht Mitglied ihrer Gruppe werden');
-select throws_ok(
+select lives_ok(
   $$ insert into public.group_members (group_id, profile_id)
      values ('90000000-0000-4000-8000-000000000002', pg_temp.pid('anna')) $$,
-  '23514', null,
-  'Die Mutter kann nicht Mitglied der Gruppe für ihr Kind werden');
+  'Die Mutter kann Mitglied der Gruppe für ihr Kind werden');
 
 -- ---------------------------------------------------------------------------
--- Kinderliste ohne Überraschung: Eltern dürfen Reservierungen sehen
+-- Kinderliste mit eingeschalteter Überraschung: Eltern sehen keine Reservierungen
 -- ---------------------------------------------------------------------------
-update public.wishlists set surprise_mode = false where id = 'e0000000-0000-4000-8000-000000000001';
+update public.wishlists set surprise_mode = true where id = 'e0000000-0000-4000-8000-000000000001';
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');
-select is((select count(*)::int from public.reservations), 1,
-  'Mit abgeschalteter Überraschung sieht Anna die Reservierung auf Bens Liste – aber nie auf ihrer eigenen');
+select is((select count(*)::int from public.reservations), 0,
+  'Mit Überraschungsmodus sieht Anna keine Reservierungen auf Bens Liste');
 
 select * from finish();
 rollback;

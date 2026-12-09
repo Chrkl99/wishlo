@@ -198,7 +198,7 @@ update public.group_members gm set paid_at = now()
 from public.profiles p where p.id = gm.profile_id and p.handle = 'david'
   and gm.group_id = '90000000-0000-4000-8000-000000000001';
 
--- Für Ben (Organisator David, Mitglied Carla) – Annas Konto darf das nie sehen
+-- Für Ben (Organisator David, Mitglied Carla) – Anna als Mutter sieht sie (koordiniert)
 insert into public.gift_groups (id, recipient_profile_id, organizer_profile_id, product_id, title,
                                 gift_cents, payout_fee_cents, target_cents)
 select '90000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-0000000000b1', d.id,
