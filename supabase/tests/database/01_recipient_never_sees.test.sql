@@ -67,8 +67,8 @@ select is((select guest_name from public.reservations r
            where wi.wishlist_id = 'e0000000-0000-4000-8000-000000000001'), 'Oma Gerda',
   'Anna sieht auch den Namen der Reservierenden');
 select lives_ok(
-  $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id, title)
-     values ('b0000000-0000-4000-8000-0000000000b1', pg_temp.pid('anna'), 'Fahrrad für Ben') $$,
+  $$ select public.start_gift_group('b0000000-0000-4000-8000-0000000000b1', p_title => 'Fahrrad für Ben',
+                                    p_gift_cents => 19900) $$,
   'Eltern können selbst eine Gruppe für ihr Kind starten');
 select lives_ok(
   $$ insert into public.reservations (wishlist_item_id, reserved_by_profile_id)
@@ -78,15 +78,14 @@ select lives_ok(
   'Eltern können einen Eintrag auf der Kinderliste selbst reservieren');
 
 select throws_ok(
-  $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id)
-     values (pg_temp.pid('anna'), pg_temp.pid('anna')) $$,
+  $$ select public.start_gift_group(pg_temp.pid('anna'), p_gift_cents => 1000) $$,
   '42501', null,
   'Niemand kann eine Gruppe für sich selbst starten');
 select throws_ok(
   $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id)
      values (pg_temp.pid('david'), pg_temp.pid('carla')) $$,
   '42501', null,
-  'Niemand kann im Namen eines anderen Profils eine Gruppe starten');
+  'Gruppen entstehen nur über die Funktion, nie direkt aus der App');
 
 -- ---------------------------------------------------------------------------
 -- Carla (Organisatorin Gruppe 1, Mitglied Gruppe 2)
@@ -107,8 +106,7 @@ select is((select count(*)::int from public.messages
   'Carla liest den Geschenkgruppen-Chat');
 
 select lives_ok(
-  $$ insert into public.gift_groups (recipient_profile_id, organizer_profile_id, title)
-     values (pg_temp.pid('david'), pg_temp.pid('carla'), 'Für David') $$,
+  $$ select public.start_gift_group(pg_temp.pid('david'), p_title => 'Für David', p_gift_cents => 5000) $$,
   'Carla kann eine Gruppe für ihren Freund David starten');
 select is((select count(*)::int from public.group_members gm
            join public.gift_groups g on g.id = gm.group_id
