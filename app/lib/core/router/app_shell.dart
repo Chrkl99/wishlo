@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/profile/presentation/widgets/kid_mode_frame.dart';
 import '../i18n/generated/app_localizations.dart';
 
 /// Grundgerüst mit unterer Navigation (Entdecken, Profil, Einstellungen).
@@ -13,7 +14,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: shell,
+      body: KidModeFrame(child: shell),
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (index) =>

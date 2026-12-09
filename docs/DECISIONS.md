@@ -64,3 +64,25 @@ Reservierungsstatus, aber nicht, wer reserviert hat.
 Trigger verhindern, dass die App diese Felder selbst setzt: Video-Status/Stream-IDs,
 Gruppenstatus/Zielbetrag/Organisator, Zahlungen (nur Webhook), Share-Token, Kommentar-Status.
 Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
+
+## Meilenstein 2: Konto und Profile
+
+- **Login per E-Mail-Code** (6 Ziffern, Supabase OTP) statt Passwort; Vorlagen in `supabase/templates/`.
+  Apple/Google sind vorbereitet, die Buttons bleiben deaktiviert, bis Schlüssel da sind.
+- **Onboarding im Backend:** `complete_onboarding` setzt Name, Geburtstag, 3–5 Interessen und
+  `onboarded_at` in einem Schritt. Grenzen stehen in `app_settings`. `onboarded_at` kann die App nicht selbst setzen.
+- **Altersgruppe wird in der Datenbank berechnet** (Trigger + täglicher pg_cron-Job `refresh_age_groups`),
+  nie von der App gesetzt.
+- **Kinderprofile:** nur gezeichnete Avatare (`avatar_preset`), kein Foto (Constraint `child_no_photo`);
+  vollständiges Geburtsdatum Pflicht (`child_full_birthday`), damit die Altersgruppe stimmt.
+  Anlegen nur über `create_child_profile`.
+- **Handles:** werden aus dem Namen erzeugt (Umlaute → ae/oe/ue/ss, eindeutig per Zähler),
+  frei prüfbar über `is_handle_available`.
+- **Freundschaften nur per RPC** (`send_friend_request`, `respond_friend_request`, `remove_friend`);
+  direkte Schreibrechte auf `friendships` gibt es nicht mehr. Gegenseitige Anfrage = angenommen.
+  Limit `friend_requests_per_day` (20) gegen Spam. Blockierte Personen tauchen in der Suche nicht auf.
+- **Fehlercodes:** eigene SQLSTATEs `WL404` (nicht gefunden), `WL429` (zu viele Anfragen), `22023` mit Hint
+  für ungültige Eingaben. Die App übersetzt sie in `AppFailure`.
+- **Profilfotos** im Storage-Bucket `avatars` (öffentlich lesbar, max. 5 MB, JPEG/PNG/WebP); schreiben nur in
+  den eigenen Ordner `<auth.uid()>/`. Öffentlich, weil Avatare auch in Kommentaren und Suche erscheinen.
+- **Aktives Profil** wird lokal gemerkt (`active_profile_id`); im Kinderprofil umrahmt ein farbiger Rand die App.

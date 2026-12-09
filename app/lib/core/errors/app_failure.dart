@@ -12,6 +12,12 @@ sealed class AppFailure implements Exception {
   const factory AppFailure.notAllowed() = NotAllowedFailure;
   const factory AppFailure.notSignedIn() = NotSignedInFailure;
   const factory AppFailure.notConfigured() = NotConfiguredFailure;
+  const factory AppFailure.invalidCode() = InvalidCodeFailure;
+  const factory AppFailure.rateLimited() = RateLimitedFailure;
+  const factory AppFailure.notFound() = NotFoundFailure;
+  const factory AppFailure.invalidInput([String? hint]) = InvalidInputFailure;
+  const factory AppFailure.conflict() = ConflictFailure;
+  const factory AppFailure.cancelled() = CancelledFailure;
   const factory AppFailure.unexpected([Object? cause]) = UnexpectedFailure;
 
   /// Übersetzt Ausnahmen aus Supabase/Netzwerk in einen [AppFailure].
@@ -19,10 +25,20 @@ sealed class AppFailure implements Exception {
     return switch (error) {
       AppFailure() => error,
       SocketException() => const AppFailure.network(),
+      AuthException(code: 'otp_expired') => const AppFailure.invalidCode(),
+      AuthException(statusCode: '429') => const AppFailure.rateLimited(),
+      AuthException(code: final c?) when c.startsWith('over_') =>
+        const AppFailure.rateLimited(),
       AuthException() => const AppFailure.notSignedIn(),
-      // 42501 = insufficient_privilege (RLS), PGRST301 = JWT ungültig/abgelaufen
+      // 42501 = RLS/insufficient_privilege, PGRST301 = JWT ungültig/abgelaufen
       PostgrestException(code: '42501') => const AppFailure.notAllowed(),
       PostgrestException(code: 'PGRST301') => const AppFailure.notSignedIn(),
+      // Eigene Codes aus den Datenbank-Funktionen
+      PostgrestException(code: 'WL404') => const AppFailure.notFound(),
+      PostgrestException(code: 'WL429') => const AppFailure.rateLimited(),
+      PostgrestException(code: '22023' || '23514', :final hint) =>
+        AppFailure.invalidInput(hint),
+      PostgrestException(code: '23505') => const AppFailure.conflict(),
       _ => AppFailure.unexpected(error),
     };
   }
@@ -44,8 +60,45 @@ final class NotConfiguredFailure extends AppFailure {
   const NotConfiguredFailure();
 }
 
+final class InvalidCodeFailure extends AppFailure {
+  const InvalidCodeFailure();
+}
+
+final class RateLimitedFailure extends AppFailure {
+  const RateLimitedFailure();
+}
+
+final class NotFoundFailure extends AppFailure {
+  const NotFoundFailure();
+}
+
+final class InvalidInputFailure extends AppFailure {
+  const InvalidInputFailure([this.hint]);
+
+  /// Maschinenlesbarer Hinweis aus der Datenbank, z. B. `invalid_interests`.
+  final String? hint;
+}
+
+final class ConflictFailure extends AppFailure {
+  const ConflictFailure();
+}
+
+/// Nutzer hat einen Dialog (z. B. Apple/Google) abgebrochen – keine Meldung.
+final class CancelledFailure extends AppFailure {
+  const CancelledFailure();
+}
+
 final class UnexpectedFailure extends AppFailure {
   const UnexpectedFailure([this.cause]);
 
   final Object? cause;
+}
+
+/// Führt [action] aus und übersetzt jede Ausnahme in einen [AppFailure].
+Future<T> guard<T>(Future<T> Function() action) async {
+  try {
+    return await action();
+  } catch (e) {
+    throw AppFailure.from(e);
+  }
 }

@@ -95,107 +95,833 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// Name der App
+  /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:
   /// **'Wishlo'**
   String get appTitle;
 
-  /// Tab-Leiste: Video-Feed
+  /// No description provided for @navFeed.
   ///
   /// In de, this message translates to:
   /// **'Entdecken'**
   String get navFeed;
 
-  /// Tab-Leiste: eigenes Wunschprofil
+  /// No description provided for @navProfile.
   ///
   /// In de, this message translates to:
   /// **'Profil'**
   String get navProfile;
 
-  /// Tab-Leiste: Einstellungen
+  /// No description provided for @navSettings.
   ///
   /// In de, this message translates to:
   /// **'Einstellungen'**
   String get navSettings;
 
-  /// Feed-Tab mit Empfehlungen
+  /// No description provided for @feedTabForYou.
   ///
   /// In de, this message translates to:
   /// **'Für dich'**
   String get feedTabForYou;
 
-  /// Feed-Tab mit Videos und Likes von Freunden
+  /// No description provided for @feedTabFriends.
   ///
   /// In de, this message translates to:
   /// **'Freunde'**
   String get feedTabFriends;
 
-  /// Platzhalter, solange der Feed leer ist
+  /// No description provided for @feedEmpty.
   ///
   /// In de, this message translates to:
   /// **'Hier erscheinen bald Geschenkideen.'**
   String get feedEmpty;
 
-  /// Platzhalter für das leere Wunschprofil
+  /// No description provided for @settingsEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Dein Wunschprofil entsteht aus deinen Likes.'**
-  String get profileEmpty;
-
-  /// Platzhalter für die Einstellungen
-  ///
-  /// In de, this message translates to:
-  /// **'Einstellungen folgen.'**
+  /// **'Weitere Einstellungen folgen.'**
   String get settingsEmpty;
 
-  /// Überschrift der Anmeldung
+  /// No description provided for @settingsSignOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get settingsSignOut;
+
+  /// No description provided for @actionContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get actionContinue;
+
+  /// No description provided for @actionBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get actionBack;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get actionSave;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get actionCancel;
+
+  /// No description provided for @actionRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Nochmal versuchen'**
+  String get actionRetry;
+
+  /// No description provided for @saved.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert.'**
+  String get saved;
+
+  /// No description provided for @loginTitle.
   ///
   /// In de, this message translates to:
   /// **'Willkommen bei Wishlo'**
   String get loginTitle;
 
-  /// Untertitel der Anmeldung (Kernversprechen)
+  /// No description provided for @loginSubtitle.
   ///
   /// In de, this message translates to:
   /// **'Nie wieder raten, was jemand will.'**
   String get loginSubtitle;
 
-  /// Überschrift des Onboardings
+  /// No description provided for @loginEmailLabel.
   ///
   /// In de, this message translates to:
-  /// **'Erzähl uns kurz von dir'**
-  String get onboardingTitle;
+  /// **'E-Mail-Adresse'**
+  String get loginEmailLabel;
 
-  /// Hinweis im Feed, wenn ein Kinderprofil aktiv ist
+  /// No description provided for @loginEmailInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib eine gültige E-Mail-Adresse ein.'**
+  String get loginEmailInvalid;
+
+  /// No description provided for @loginSendCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code per E-Mail senden'**
+  String get loginSendCode;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In de, this message translates to:
+  /// **'oder'**
+  String get loginOr;
+
+  /// No description provided for @loginWithApple.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Apple anmelden'**
+  String get loginWithApple;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Google anmelden'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginProviderUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht verfügbar'**
+  String get loginProviderUnavailable;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Code eingeben'**
+  String get verifyTitle;
+
+  /// No description provided for @verifySubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir haben dir einen 6-stelligen Code an {email} geschickt.'**
+  String verifySubtitle(String email);
+
+  /// No description provided for @verifyCodeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Code'**
+  String get verifyCodeLabel;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In de, this message translates to:
+  /// **'Code erneut senden'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResent.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein neuer Code ist unterwegs.'**
+  String get verifyResent;
+
+  /// No description provided for @verifyChangeEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere E-Mail-Adresse'**
+  String get verifyChangeEmail;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt {current} von {total}'**
+  String onboardingStep(int current, int total);
+
+  /// No description provided for @onboardingNameTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie heißt du?'**
+  String get onboardingNameTitle;
+
+  /// No description provided for @onboardingNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorname oder Spitzname'**
+  String get onboardingNameLabel;
+
+  /// No description provided for @onboardingBirthdayTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann hast du Geburtstag?'**
+  String get onboardingBirthdayTitle;
+
+  /// No description provided for @onboardingBirthdayHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit deine Freunde rechtzeitig an dich denken. Das Jahr ist optional.'**
+  String get onboardingBirthdayHint;
+
+  /// No description provided for @onboardingInterestsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was magst du?'**
+  String get onboardingInterestsTitle;
+
+  /// No description provided for @onboardingInterestsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle 3 bis 5 Interessen für deinen Feed.'**
+  String get onboardingInterestsHint;
+
+  /// No description provided for @onboardingInterestsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} von 5 gewählt'**
+  String onboardingInterestsCount(int count);
+
+  /// No description provided for @onboardingFinish.
+  ///
+  /// In de, this message translates to:
+  /// **'Los geht\'s'**
+  String get onboardingFinish;
+
+  /// No description provided for @birthdayDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag'**
+  String get birthdayDay;
+
+  /// No description provided for @birthdayMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get birthdayMonth;
+
+  /// No description provided for @birthdayYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get birthdayYear;
+
+  /// No description provided for @birthdayYearOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr (optional)'**
+  String get birthdayYearOptional;
+
+  /// No description provided for @birthdayInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Datum gibt es nicht.'**
+  String get birthdayInvalid;
+
+  /// No description provided for @birthdayToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Hat heute Geburtstag!'**
+  String get birthdayToday;
+
+  /// No description provided for @birthdayIn.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =1{Geburtstag morgen} other{Geburtstag in {days} Tagen}}'**
+  String birthdayIn(int days);
+
+  /// No description provided for @categoryTech.
+  ///
+  /// In de, this message translates to:
+  /// **'Technik'**
+  String get categoryTech;
+
+  /// No description provided for @categoryHome.
+  ///
+  /// In de, this message translates to:
+  /// **'Wohnen'**
+  String get categoryHome;
+
+  /// No description provided for @categoryKitchen.
+  ///
+  /// In de, this message translates to:
+  /// **'Küche'**
+  String get categoryKitchen;
+
+  /// No description provided for @categoryFashion.
+  ///
+  /// In de, this message translates to:
+  /// **'Mode'**
+  String get categoryFashion;
+
+  /// No description provided for @categoryBeauty.
+  ///
+  /// In de, this message translates to:
+  /// **'Beauty'**
+  String get categoryBeauty;
+
+  /// No description provided for @categorySports.
+  ///
+  /// In de, this message translates to:
+  /// **'Sport'**
+  String get categorySports;
+
+  /// No description provided for @categoryOutdoor.
+  ///
+  /// In de, this message translates to:
+  /// **'Draußen'**
+  String get categoryOutdoor;
+
+  /// No description provided for @categoryBooks.
+  ///
+  /// In de, this message translates to:
+  /// **'Bücher'**
+  String get categoryBooks;
+
+  /// No description provided for @categoryGames.
+  ///
+  /// In de, this message translates to:
+  /// **'Spiele'**
+  String get categoryGames;
+
+  /// No description provided for @categoryToys.
+  ///
+  /// In de, this message translates to:
+  /// **'Spielzeug'**
+  String get categoryToys;
+
+  /// No description provided for @categoryMusic.
+  ///
+  /// In de, this message translates to:
+  /// **'Musik'**
+  String get categoryMusic;
+
+  /// No description provided for @categoryTravel.
+  ///
+  /// In de, this message translates to:
+  /// **'Reisen'**
+  String get categoryTravel;
+
+  /// No description provided for @categoryFoodDrink.
+  ///
+  /// In de, this message translates to:
+  /// **'Essen & Trinken'**
+  String get categoryFoodDrink;
+
+  /// No description provided for @categoryDiy.
+  ///
+  /// In de, this message translates to:
+  /// **'Selbermachen'**
+  String get categoryDiy;
+
+  /// No description provided for @categoryPets.
+  ///
+  /// In de, this message translates to:
+  /// **'Haustiere'**
+  String get categoryPets;
+
+  /// No description provided for @categoryExperiences.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlebnisse'**
+  String get categoryExperiences;
+
+  /// No description provided for @ageGroup0to2.
+  ///
+  /// In de, this message translates to:
+  /// **'0–2 Jahre'**
+  String get ageGroup0to2;
+
+  /// No description provided for @ageGroup3to5.
+  ///
+  /// In de, this message translates to:
+  /// **'3–5 Jahre'**
+  String get ageGroup3to5;
+
+  /// No description provided for @ageGroup6to9.
+  ///
+  /// In de, this message translates to:
+  /// **'6–9 Jahre'**
+  String get ageGroup6to9;
+
+  /// No description provided for @ageGroup10to13.
+  ///
+  /// In de, this message translates to:
+  /// **'10–13 Jahre'**
+  String get ageGroup10to13;
+
+  /// No description provided for @ageGroup14to17.
+  ///
+  /// In de, this message translates to:
+  /// **'14–17 Jahre'**
+  String get ageGroup14to17;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil bearbeiten'**
+  String get profileEdit;
+
+  /// No description provided for @profileFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get profileFriends;
+
+  /// No description provided for @profileChildren.
+  ///
+  /// In de, this message translates to:
+  /// **'Kinder'**
+  String get profileChildren;
+
+  /// No description provided for @profileAddChild.
+  ///
+  /// In de, this message translates to:
+  /// **'Kind hinzufügen'**
+  String get profileAddChild;
+
+  /// No description provided for @profileNoChildren.
+  ///
+  /// In de, this message translates to:
+  /// **'Lege ein Profil für dein Kind an und like Geschenkideen stellvertretend.'**
+  String get profileNoChildren;
+
+  /// No description provided for @profileWishesComing.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Wunschprofil entsteht aus deinen Likes.'**
+  String get profileWishesComing;
+
+  /// No description provided for @editName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get editName;
+
+  /// No description provided for @editHandle.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzername'**
+  String get editHandle;
+
+  /// No description provided for @editHandleHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'3–30 Zeichen: a–z, 0–9, Punkt, Unterstrich'**
+  String get editHandleHelp;
+
+  /// No description provided for @editHandleTaken.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Benutzername ist vergeben oder ungültig.'**
+  String get editHandleTaken;
+
+  /// No description provided for @editBio.
+  ///
+  /// In de, this message translates to:
+  /// **'Über mich'**
+  String get editBio;
+
+  /// No description provided for @editBirthday.
+  ///
+  /// In de, this message translates to:
+  /// **'Geburtstag'**
+  String get editBirthday;
+
+  /// No description provided for @editVisibility.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer sieht dein Profil?'**
+  String get editVisibility;
+
+  /// No description provided for @visibilityPublic.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get visibilityPublic;
+
+  /// No description provided for @visibilityFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get visibilityFriends;
+
+  /// No description provided for @visibilityLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur per Link'**
+  String get visibilityLink;
+
+  /// No description provided for @editPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto ändern'**
+  String get editPhoto;
+
+  /// No description provided for @editInterests.
+  ///
+  /// In de, this message translates to:
+  /// **'Interessen'**
+  String get editInterests;
+
+  /// No description provided for @editSizes.
+  ///
+  /// In de, this message translates to:
+  /// **'Größen und Vorlieben'**
+  String get editSizes;
+
+  /// No description provided for @sizeClothing.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleidergröße'**
+  String get sizeClothing;
+
+  /// No description provided for @sizeShoe.
+  ///
+  /// In de, this message translates to:
+  /// **'Schuhgröße'**
+  String get sizeShoe;
+
+  /// No description provided for @sizeRing.
+  ///
+  /// In de, this message translates to:
+  /// **'Ringgröße'**
+  String get sizeRing;
+
+  /// No description provided for @favoriteColors.
+  ///
+  /// In de, this message translates to:
+  /// **'Lieblingsfarben'**
+  String get favoriteColors;
+
+  /// No description provided for @dislikes.
+  ///
+  /// In de, this message translates to:
+  /// **'Mag ich nicht'**
+  String get dislikes;
+
+  /// No description provided for @commaSeparatedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrere mit Komma trennen'**
+  String get commaSeparatedHint;
+
+  /// No description provided for @editAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Lieferadresse'**
+  String get editAddress;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur sichtbar für Gruppen, die für dich sammeln.'**
+  String get addressHint;
+
+  /// No description provided for @addressRecipient.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get addressRecipient;
+
+  /// No description provided for @addressStreet.
+  ///
+  /// In de, this message translates to:
+  /// **'Straße und Hausnummer'**
+  String get addressStreet;
+
+  /// No description provided for @addressPostalCode.
+  ///
+  /// In de, this message translates to:
+  /// **'PLZ'**
+  String get addressPostalCode;
+
+  /// No description provided for @addressCity.
+  ///
+  /// In de, this message translates to:
+  /// **'Ort'**
+  String get addressCity;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflichtfeld'**
+  String get fieldRequired;
+
+  /// No description provided for @childCreateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kind hinzufügen'**
+  String get childCreateTitle;
+
+  /// No description provided for @childNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Name des Kindes'**
+  String get childNameLabel;
+
+  /// No description provided for @childAvatar.
+  ///
+  /// In de, this message translates to:
+  /// **'Avatar'**
+  String get childAvatar;
+
+  /// No description provided for @childAvatarHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Kinder gibt es Avatare statt Fotos.'**
+  String get childAvatarHint;
+
+  /// No description provided for @childInterests.
+  ///
+  /// In de, this message translates to:
+  /// **'Interessen (optional)'**
+  String get childInterests;
+
+  /// No description provided for @childAgeGroupPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Feed zeigt Ideen für {group}.'**
+  String childAgeGroupPreview(String group);
+
+  /// No description provided for @childTooOld.
+  ///
+  /// In de, this message translates to:
+  /// **'Kinderprofile gibt es für 0 bis 17 Jahre.'**
+  String get childTooOld;
+
+  /// No description provided for @childCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil anlegen'**
+  String get childCreate;
+
+  /// No description provided for @switcherTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Für wen likst du?'**
+  String get switcherTitle;
+
+  /// No description provided for @switcherMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich'**
+  String get switcherMe;
+
+  /// No description provided for @switcherOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil wechseln'**
+  String get switcherOpen;
+
+  /// No description provided for @kidModeLabel.
   ///
   /// In de, this message translates to:
   /// **'Du likst gerade für {name}'**
   String kidModeLabel(String name);
 
-  /// Allgemeine Fehlermeldung
+  /// No description provided for @friendsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get friendsTitle;
+
+  /// No description provided for @friendsTabFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get friendsTabFriends;
+
+  /// No description provided for @friendsTabRequests.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfragen'**
+  String get friendsTabRequests;
+
+  /// No description provided for @friendsTabSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get friendsTabSearch;
+
+  /// No description provided for @friendsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Freunde. Such nach Name oder @Benutzername.'**
+  String get friendsEmpty;
+
+  /// No description provided for @requestsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine offenen Anfragen.'**
+  String get requestsEmpty;
+
+  /// No description provided for @requestsIncoming.
+  ///
+  /// In de, this message translates to:
+  /// **'Erhalten'**
+  String get requestsIncoming;
+
+  /// No description provided for @requestsOutgoing.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesendet'**
+  String get requestsOutgoing;
+
+  /// No description provided for @friendAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Annehmen'**
+  String get friendAccept;
+
+  /// No description provided for @friendDecline.
+  ///
+  /// In de, this message translates to:
+  /// **'Ablehnen'**
+  String get friendDecline;
+
+  /// No description provided for @friendAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get friendAdd;
+
+  /// No description provided for @friendPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Angefragt'**
+  String get friendPending;
+
+  /// No description provided for @friendRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get friendRemove;
+
+  /// No description provided for @friendWithdraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückziehen'**
+  String get friendWithdraw;
+
+  /// No description provided for @friendIsFriend.
+  ///
+  /// In de, this message translates to:
+  /// **'Befreundet'**
+  String get friendIsFriend;
+
+  /// No description provided for @friendRemoveConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} als Freund entfernen?'**
+  String friendRemoveConfirm(String name);
+
+  /// No description provided for @searchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name oder @Benutzername'**
+  String get searchHint;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In de, this message translates to:
+  /// **'Niemand gefunden.'**
+  String get searchNoResults;
+
+  /// No description provided for @errorGeneric.
   ///
   /// In de, this message translates to:
   /// **'Da ist etwas schiefgelaufen. Bitte versuch es noch einmal.'**
   String get errorGeneric;
 
-  /// Netzwerkfehler
+  /// No description provided for @errorNetwork.
   ///
   /// In de, this message translates to:
   /// **'Keine Verbindung. Prüf dein Internet.'**
   String get errorNetwork;
 
-  /// Fehlende Berechtigung (RLS)
+  /// No description provided for @errorNotAllowed.
   ///
   /// In de, this message translates to:
   /// **'Dafür fehlt dir die Berechtigung.'**
   String get errorNotAllowed;
 
-  /// Nicht angemeldet
+  /// No description provided for @errorNotSignedIn.
   ///
   /// In de, this message translates to:
   /// **'Bitte melde dich an.'**
   String get errorNotSignedIn;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code stimmt nicht oder ist abgelaufen.'**
+  String get errorInvalidCode;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Bitte warte kurz.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gefunden.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorInvalidInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte prüf deine Eingaben.'**
+  String get errorInvalidInput;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Das gibt es schon.'**
+  String get errorConflict;
 }
 
 class _AppLocalizationsDelegate

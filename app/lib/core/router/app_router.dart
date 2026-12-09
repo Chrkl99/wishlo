@@ -1,30 +1,72 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/auth/presentation/verify_code_screen.dart';
 import '../../features/feed/presentation/feed_screen.dart';
+import '../../features/kids/presentation/create_child_screen.dart';
+import '../../features/profile/presentation/edit_profile_screen.dart';
+import '../../features/profile/presentation/friends_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import 'app_gate.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 
 part 'app_router.g.dart';
 
+/// Ziel für einen Pfad abhängig vom App-Status; null = bleiben.
+@visibleForTesting
+String? redirectFor(AppGate gate, String location) {
+  final inLogin = location.startsWith(AppRoutes.login);
+  switch (gate) {
+    case AppGate.loading:
+    case AppGate.error:
+      return location == AppRoutes.splash ? null : AppRoutes.splash;
+    case AppGate.signedOut:
+      return inLogin ? null : AppRoutes.login;
+    case AppGate.needsOnboarding:
+      return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+    case AppGate.ready:
+      final onEntry =
+          inLogin ||
+          location == AppRoutes.splash ||
+          location == AppRoutes.onboarding;
+      return onEntry ? AppRoutes.feed : null;
+  }
+}
+
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  return GoRouter(
-    initialLocation: AppRoutes.feed,
-    // Meilenstein 2: Auth-Redirect über authStateChangesProvider
-    // (nicht angemeldet -> /login, ohne Onboarding -> /onboarding).
+  final gate = ValueNotifier<AppGate>(ref.read(appGateProvider));
+  ref.listen(appGateProvider, (_, next) => gate.value = next);
+  ref.onDispose(gate.dispose);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: gate,
+    redirect: (context, state) =>
+        redirectFor(gate.value, state.matchedLocation),
     routes: [
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
+        builder: (_, _) => const LoginScreen(),
+        routes: [
+          GoRoute(
+            path: 'code',
+            builder: (_, state) => VerifyCodeScreen(
+              email: state.uri.queryParameters['email'] ?? '',
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (context, state) => const OnboardingScreen(),
+        builder: (_, _) => const OnboardingScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -33,7 +75,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.feed,
-                builder: (context, state) => const FeedScreen(),
+                builder: (_, _) => const FeedScreen(),
               ),
             ],
           ),
@@ -41,7 +83,21 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfileScreen(),
+                builder: (_, _) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, _) => const EditProfileScreen(),
+                  ),
+                  GoRoute(
+                    path: 'friends',
+                    builder: (_, _) => const FriendsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'children/new',
+                    builder: (_, _) => const CreateChildScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -49,7 +105,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.settings,
-                builder: (context, state) => const SettingsScreen(),
+                builder: (_, _) => const SettingsScreen(),
               ),
             ],
           ),
@@ -57,4 +113,6 @@ GoRouter appRouter(Ref ref) {
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 }

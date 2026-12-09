@@ -1,40 +1,197 @@
 {
   "@@locale": "de",
   "appTitle": "Wishlo",
-  "@appTitle": { "description": "Name der App" },
   "navFeed": "Entdecken",
-  "@navFeed": { "description": "Tab-Leiste: Video-Feed" },
   "navProfile": "Profil",
-  "@navProfile": { "description": "Tab-Leiste: eigenes Wunschprofil" },
   "navSettings": "Einstellungen",
-  "@navSettings": { "description": "Tab-Leiste: Einstellungen" },
   "feedTabForYou": "Für dich",
-  "@feedTabForYou": { "description": "Feed-Tab mit Empfehlungen" },
   "feedTabFriends": "Freunde",
-  "@feedTabFriends": { "description": "Feed-Tab mit Videos und Likes von Freunden" },
   "feedEmpty": "Hier erscheinen bald Geschenkideen.",
-  "@feedEmpty": { "description": "Platzhalter, solange der Feed leer ist" },
-  "profileEmpty": "Dein Wunschprofil entsteht aus deinen Likes.",
-  "@profileEmpty": { "description": "Platzhalter für das leere Wunschprofil" },
-  "settingsEmpty": "Einstellungen folgen.",
-  "@settingsEmpty": { "description": "Platzhalter für die Einstellungen" },
+  "settingsEmpty": "Weitere Einstellungen folgen.",
+  "settingsSignOut": "Abmelden",
+  "actionContinue": "Weiter",
+  "actionBack": "Zurück",
+  "actionSave": "Speichern",
+  "actionCancel": "Abbrechen",
+  "actionRetry": "Nochmal versuchen",
+  "saved": "Gespeichert.",
   "loginTitle": "Willkommen bei Wishlo",
-  "@loginTitle": { "description": "Überschrift der Anmeldung" },
   "loginSubtitle": "Nie wieder raten, was jemand will.",
-  "@loginSubtitle": { "description": "Untertitel der Anmeldung (Kernversprechen)" },
-  "onboardingTitle": "Erzähl uns kurz von dir",
-  "@onboardingTitle": { "description": "Überschrift des Onboardings" },
+  "loginEmailLabel": "E-Mail-Adresse",
+  "loginEmailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+  "loginSendCode": "Code per E-Mail senden",
+  "loginOr": "oder",
+  "loginWithApple": "Mit Apple anmelden",
+  "loginWithGoogle": "Mit Google anmelden",
+  "loginProviderUnavailable": "Noch nicht verfügbar",
+  "verifyTitle": "Code eingeben",
+  "verifySubtitle": "Wir haben dir einen 6-stelligen Code an {email} geschickt.",
+  "@verifySubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "anna@example.com"
+      }
+    }
+  },
+  "verifyCodeLabel": "Code",
+  "verifyResend": "Code erneut senden",
+  "verifyResent": "Ein neuer Code ist unterwegs.",
+  "verifyChangeEmail": "Andere E-Mail-Adresse",
+  "onboardingStep": "Schritt {current} von {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingNameTitle": "Wie heißt du?",
+  "onboardingNameLabel": "Vorname oder Spitzname",
+  "onboardingBirthdayTitle": "Wann hast du Geburtstag?",
+  "onboardingBirthdayHint": "Damit deine Freunde rechtzeitig an dich denken. Das Jahr ist optional.",
+  "onboardingInterestsTitle": "Was magst du?",
+  "onboardingInterestsHint": "Wähle 3 bis 5 Interessen für deinen Feed.",
+  "onboardingInterestsCount": "{count} von 5 gewählt",
+  "@onboardingInterestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingFinish": "Los geht's",
+  "birthdayDay": "Tag",
+  "birthdayMonth": "Monat",
+  "birthdayYear": "Jahr",
+  "birthdayYearOptional": "Jahr (optional)",
+  "birthdayInvalid": "Dieses Datum gibt es nicht.",
+  "birthdayToday": "Hat heute Geburtstag!",
+  "birthdayIn": "{days, plural, =1{Geburtstag morgen} other{Geburtstag in {days} Tagen}}",
+  "@birthdayIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryTech": "Technik",
+  "categoryHome": "Wohnen",
+  "categoryKitchen": "Küche",
+  "categoryFashion": "Mode",
+  "categoryBeauty": "Beauty",
+  "categorySports": "Sport",
+  "categoryOutdoor": "Draußen",
+  "categoryBooks": "Bücher",
+  "categoryGames": "Spiele",
+  "categoryToys": "Spielzeug",
+  "categoryMusic": "Musik",
+  "categoryTravel": "Reisen",
+  "categoryFoodDrink": "Essen & Trinken",
+  "categoryDiy": "Selbermachen",
+  "categoryPets": "Haustiere",
+  "categoryExperiences": "Erlebnisse",
+  "ageGroup0to2": "0–2 Jahre",
+  "ageGroup3to5": "3–5 Jahre",
+  "ageGroup6to9": "6–9 Jahre",
+  "ageGroup10to13": "10–13 Jahre",
+  "ageGroup14to17": "14–17 Jahre",
+  "profileEdit": "Profil bearbeiten",
+  "profileFriends": "Freunde",
+  "profileChildren": "Kinder",
+  "profileAddChild": "Kind hinzufügen",
+  "profileNoChildren": "Lege ein Profil für dein Kind an und like Geschenkideen stellvertretend.",
+  "profileWishesComing": "Dein Wunschprofil entsteht aus deinen Likes.",
+  "editName": "Name",
+  "editHandle": "Benutzername",
+  "editHandleHelp": "3–30 Zeichen: a–z, 0–9, Punkt, Unterstrich",
+  "editHandleTaken": "Dieser Benutzername ist vergeben oder ungültig.",
+  "editBio": "Über mich",
+  "editBirthday": "Geburtstag",
+  "editVisibility": "Wer sieht dein Profil?",
+  "visibilityPublic": "Alle",
+  "visibilityFriends": "Freunde",
+  "visibilityLink": "Nur per Link",
+  "editPhoto": "Foto ändern",
+  "editInterests": "Interessen",
+  "editSizes": "Größen und Vorlieben",
+  "sizeClothing": "Kleidergröße",
+  "sizeShoe": "Schuhgröße",
+  "sizeRing": "Ringgröße",
+  "favoriteColors": "Lieblingsfarben",
+  "dislikes": "Mag ich nicht",
+  "commaSeparatedHint": "Mehrere mit Komma trennen",
+  "editAddress": "Lieferadresse",
+  "addressHint": "Nur sichtbar für Gruppen, die für dich sammeln.",
+  "addressRecipient": "Name",
+  "addressStreet": "Straße und Hausnummer",
+  "addressPostalCode": "PLZ",
+  "addressCity": "Ort",
+  "fieldRequired": "Pflichtfeld",
+  "childCreateTitle": "Kind hinzufügen",
+  "childNameLabel": "Name des Kindes",
+  "childAvatar": "Avatar",
+  "childAvatarHint": "Für Kinder gibt es Avatare statt Fotos.",
+  "childInterests": "Interessen (optional)",
+  "childAgeGroupPreview": "Der Feed zeigt Ideen für {group}.",
+  "@childAgeGroupPreview": {
+    "placeholders": {
+      "group": {
+        "type": "String",
+        "example": "6–9 Jahre"
+      }
+    }
+  },
+  "childTooOld": "Kinderprofile gibt es für 0 bis 17 Jahre.",
+  "childCreate": "Profil anlegen",
+  "switcherTitle": "Für wen likst du?",
+  "switcherMe": "Ich",
+  "switcherOpen": "Profil wechseln",
   "kidModeLabel": "Du likst gerade für {name}",
   "@kidModeLabel": {
-    "description": "Hinweis im Feed, wenn ein Kinderprofil aktiv ist",
-    "placeholders": { "name": { "type": "String", "example": "Ben" } }
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ben"
+      }
+    }
   },
+  "friendsTitle": "Freunde",
+  "friendsTabFriends": "Freunde",
+  "friendsTabRequests": "Anfragen",
+  "friendsTabSearch": "Suchen",
+  "friendsEmpty": "Noch keine Freunde. Such nach Name oder @Benutzername.",
+  "requestsEmpty": "Keine offenen Anfragen.",
+  "requestsIncoming": "Erhalten",
+  "requestsOutgoing": "Gesendet",
+  "friendAccept": "Annehmen",
+  "friendDecline": "Ablehnen",
+  "friendAdd": "Hinzufügen",
+  "friendPending": "Angefragt",
+  "friendRemove": "Entfernen",
+  "friendWithdraw": "Zurückziehen",
+  "friendIsFriend": "Befreundet",
+  "friendRemoveConfirm": "{name} als Freund entfernen?",
+  "@friendRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Carla"
+      }
+    }
+  },
+  "searchHint": "Name oder @Benutzername",
+  "searchNoResults": "Niemand gefunden.",
   "errorGeneric": "Da ist etwas schiefgelaufen. Bitte versuch es noch einmal.",
-  "@errorGeneric": { "description": "Allgemeine Fehlermeldung" },
   "errorNetwork": "Keine Verbindung. Prüf dein Internet.",
-  "@errorNetwork": { "description": "Netzwerkfehler" },
   "errorNotAllowed": "Dafür fehlt dir die Berechtigung.",
-  "@errorNotAllowed": { "description": "Fehlende Berechtigung (RLS)" },
   "errorNotSignedIn": "Bitte melde dich an.",
-  "@errorNotSignedIn": { "description": "Nicht angemeldet" }
+  "errorInvalidCode": "Der Code stimmt nicht oder ist abgelaufen.",
+  "errorRateLimited": "Zu viele Versuche. Bitte warte kurz.",
+  "errorNotFound": "Nicht gefunden.",
+  "errorInvalidInput": "Bitte prüf deine Eingaben.",
+  "errorConflict": "Das gibt es schon."
 }

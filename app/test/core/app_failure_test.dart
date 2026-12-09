@@ -29,6 +29,42 @@ void main() {
       expect((failure as UnexpectedFailure).cause, isA<StateError>());
     });
 
+    test('eigene Datenbank-Codes', () {
+      expect(
+        AppFailure.from(const PostgrestException(message: 'x', code: 'WL404')),
+        isA<NotFoundFailure>(),
+      );
+      expect(
+        AppFailure.from(const PostgrestException(message: 'x', code: 'WL429')),
+        isA<RateLimitedFailure>(),
+      );
+      final invalid = AppFailure.from(
+        const PostgrestException(
+          message: 'x',
+          code: '22023',
+          hint: 'invalid_interests',
+        ),
+      );
+      expect((invalid as InvalidInputFailure).hint, 'invalid_interests');
+      expect(
+        AppFailure.from(const PostgrestException(message: 'x', code: '23505')),
+        isA<ConflictFailure>(),
+      );
+    });
+
+    test('Login-Fehler', () {
+      expect(
+        AppFailure.from(const AuthException('x', code: 'otp_expired')),
+        isA<InvalidCodeFailure>(),
+      );
+      expect(
+        AppFailure.from(
+          const AuthException('x', code: 'over_email_send_rate_limit'),
+        ),
+        isA<RateLimitedFailure>(),
+      );
+    });
+
     test('AppFailure bleibt unverändert', () {
       const f = AppFailure.notAllowed();
       expect(AppFailure.from(f), same(f));

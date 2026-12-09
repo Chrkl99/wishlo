@@ -1,0 +1,275 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wishlo/app.dart';
+import 'package:wishlo/core/errors/app_failure.dart';
+import 'package:wishlo/core/storage/preferences.dart';
+import 'package:wishlo/features/auth/data/auth_repository.dart';
+import 'package:wishlo/features/profile/data/friends_repository.dart';
+import 'package:wishlo/features/profile/data/profile_repository.dart';
+import 'package:wishlo/features/profile/domain/birthday.dart';
+import 'package:wishlo/features/profile/domain/friend.dart';
+import 'package:wishlo/features/profile/domain/profile.dart';
+
+const testCategories = [
+  'tech',
+  'home',
+  'kitchen',
+  'books',
+  'toys',
+  'outdoor',
+  'music',
+];
+
+Profile mainProfile({bool onboarded = true, String name = 'Anna'}) => Profile(
+  id: 'p-anna',
+  accountId: 'acc-anna',
+  type: ProfileType.main,
+  name: name,
+  handle: onboarded ? 'anna' : null,
+  visibility: ProfileVisibility.friends,
+  birthday: onboarded ? const Birthday(day: 14, month: 1) : null,
+  onboardedAt: onboarded ? DateTime(2026) : null,
+);
+
+Profile childProfile({String id = 'p-ben', String name = 'Ben'}) => Profile(
+  id: id,
+  accountId: 'acc-anna',
+  type: ProfileType.child,
+  name: name,
+  visibility: ProfileVisibility.link,
+  avatarPreset: 'rocket',
+  birthday: const Birthday(day: 5, month: 3, year: 2019),
+  onboardedAt: DateTime(2026),
+);
+
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({this._signedIn = false});
+
+  final _changes = StreamController<void>.broadcast();
+  bool _signedIn;
+  String? lastCodeSentTo;
+  static const validCode = '123456';
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  bool get isSignedIn => _signedIn;
+
+  @override
+  bool get appleAvailable => false;
+
+  @override
+  bool get googleAvailable => false;
+
+  @override
+  Future<void> sendEmailCode(String email) async => lastCodeSentTo = email;
+
+  @override
+  Future<void> verifyEmailCode({
+    required String email,
+    required String code,
+  }) async {
+    if (code != validCode) throw const AppFailure.invalidCode();
+    _signedIn = true;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> signInWithApple() => throw const AppFailure.notConfigured();
+
+  @override
+  Future<void> signInWithGoogle() => throw const AppFailure.notConfigured();
+
+  @override
+  Future<void> signOut() async {
+    _signedIn = false;
+    _changes.add(null);
+  }
+}
+
+class FakeProfileRepository implements ProfileRepository {
+  FakeProfileRepository(this.profiles);
+
+  MyProfiles profiles;
+  final interests = <String, Set<String>>{};
+  Profile? lastUpdate;
+
+  @override
+  Future<MyProfiles> fetchMyProfiles() async => profiles;
+
+  @override
+  Future<List<String>> fetchCategories() async => testCategories;
+
+  @override
+  Future<Set<String>> fetchInterests(String profileId) async =>
+      interests[profileId] ?? {};
+
+  @override
+  Future<void> setInterests(String profileId, Set<String> value) async =>
+      interests[profileId] = value;
+
+  @override
+  Future<void> completeOnboarding({
+    required String name,
+    required Birthday birthday,
+    required Set<String> interests,
+  }) async {
+    if (interests.length < 3 || interests.length > 5) {
+      throw const AppFailure.invalidInput();
+    }
+    this.interests[profiles.main.id] = interests;
+    profiles = MyProfiles(
+      main: profiles.main.copyWith(
+        name: name,
+        birthday: birthday,
+        handle: name.toLowerCase(),
+        onboardedAt: DateTime(2026),
+      ),
+      children: profiles.children,
+    );
+  }
+
+  @override
+  Future<bool> isHandleAvailable(String handle) async => handle != 'carla';
+
+  @override
+  Future<void> updateProfile(Profile profile) async {
+    lastUpdate = profile;
+    profiles = MyProfiles(main: profile, children: profiles.children);
+  }
+
+  @override
+  Future<String> uploadAvatar(
+    Uint8List bytes, {
+    required String extension,
+  }) async => 'https://example.com/a.$extension';
+
+  @override
+  Future<ProfileDetails?> fetchDetails(String profileId) async => null;
+
+  @override
+  Future<void> saveDetails(String profileId, ProfileDetails details) async {}
+
+  @override
+  Future<Address?> fetchAddress(String profileId) async => null;
+
+  @override
+  Future<void> saveAddress(String profileId, Address? address) async {}
+
+  @override
+  Future<Profile> createChild({
+    required String name,
+    required Birthday birthday,
+    required String avatarPreset,
+    required Set<String> interests,
+  }) async {
+    final child = childProfile(id: 'p-${name.toLowerCase()}', name: name);
+    profiles = MyProfiles(
+      main: profiles.main,
+      children: [...profiles.children, child],
+    );
+    return child;
+  }
+}
+
+class FakeFriendsRepository implements FriendsRepository {
+  FakeFriendsRepository({List<FriendSummary> people = const []})
+    : people = [...people];
+
+  final List<FriendSummary> people;
+
+  void _set(String id, FriendRelation r) {
+    final i = people.indexWhere((p) => p.profileId == id);
+    people[i] = people[i].withRelation(r);
+  }
+
+  @override
+  Future<FriendOverview> fetchOverview(String myProfileId) async =>
+      FriendOverview(
+        friends: people
+            .where((p) => p.relation == FriendRelation.friend)
+            .toList(),
+        incoming: people
+            .where((p) => p.relation == FriendRelation.incoming)
+            .toList(),
+        outgoing: people
+            .where((p) => p.relation == FriendRelation.outgoing)
+            .toList(),
+      );
+
+  @override
+  Future<List<FriendSummary>> search(String query) async => people
+      .where(
+        (p) => p.name.toLowerCase().contains(
+          query.replaceFirst('@', '').toLowerCase(),
+        ),
+      )
+      .toList();
+
+  @override
+  Future<FriendRelation> sendRequest(String profileId) async {
+    _set(profileId, FriendRelation.outgoing);
+    return FriendRelation.outgoing;
+  }
+
+  @override
+  Future<void> respond(String profileId, {required bool accept}) async =>
+      _set(profileId, accept ? FriendRelation.friend : FriendRelation.none);
+
+  @override
+  Future<void> remove(String profileId) async =>
+      _set(profileId, FriendRelation.none);
+}
+
+/// Startet die komplette App mit Fakes statt Supabase.
+Future<void> pumpWishlo(
+  WidgetTester tester, {
+  FakeAuthRepository? auth,
+  FakeProfileRepository? profiles,
+  FakeFriendsRepository? friends,
+  Locale locale = const Locale('de'),
+  Map<String, Object> prefs = const {},
+}) async {
+  tester.platformDispatcher.localesTestValue = [locale];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+
+  SharedPreferences.setMockInitialValues(prefs);
+  final sharedPrefs = await SharedPreferences.getInstance();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sharedPrefs),
+        authRepositoryProvider.overrideWithValue(
+          auth ?? FakeAuthRepository(signedIn: true),
+        ),
+        profileRepositoryProvider.overrideWithValue(
+          profiles ?? FakeProfileRepository(MyProfiles(main: mainProfile())),
+        ),
+        friendsRepositoryProvider.overrideWithValue(
+          friends ?? FakeFriendsRepository(),
+        ),
+      ],
+      child: const WishloApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Wählt in einem DropdownButtonFormField einen Eintrag.
+Future<void> pickDropdown(WidgetTester tester, Key key, String item) async {
+  await tester.tap(find.byKey(key));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(item).last);
+  await tester.pumpAndSettle();
+}

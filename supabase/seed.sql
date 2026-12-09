@@ -44,11 +44,13 @@ update public.profiles set birth_day = 14, birth_month = 1, birth_year = 1990, b
 update public.profiles set birth_day = 3, birth_month = 6 where handle = 'carla';
 update public.profiles set birth_day = 22, birth_month = 9, birth_year = 1988 where handle = 'david';
 update public.profiles set visibility = 'public', bio = 'Ich zeige euch Geschenkideen unter 50 €.' where handle = 'eva';
+update public.profiles set onboarded_at = now() where type = 'main';
+update public.profiles set avatar_preset = 'fox' where handle = 'anna';
 
 -- Kinderprofil Ben (verwaltet von Anna)
-insert into public.profiles (id, account_id, type, name, birth_day, birth_month, birth_year, visibility, age_group)
+insert into public.profiles (id, account_id, type, name, birth_day, birth_month, birth_year, visibility, avatar_preset)
 values ('b0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-000000000001',
-        'child', 'Ben', 5, 3, 2019, 'link', 'age_6_9');
+        'child', 'Ben', 5, 3, 2019, 'link', 'rocket');
 
 insert into public.profile_interests (profile_id, category_slug)
 select p.id, c from public.profiles p, unnest(array['books', 'kitchen', 'outdoor']) c where p.handle = 'anna'

@@ -76,23 +76,21 @@ select lives_ok(
 select is((select status::text from public.videos where id = 'd0000000-0000-4000-8000-0000000000ff'), 'processing',
   'Neues Video startet immer als processing, auch wenn die App etwas anderes sendet');
 
--- Freundschaft: nur die Angefragte nimmt an
+-- Freundschaft: nur die Angefragte nimmt an (nur über RPCs, keine direkten Schreibzugriffe)
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');  -- David (Anfragender)
 select throws_ok(
-  $$ update public.friendships set status = 'accepted'
-     where profile_a = pg_temp.pid('david') and profile_b = pg_temp.pid('eva') $$,
-  '42501', null,
+  $$ select public.respond_friend_request(pg_temp.pid('eva'), true) $$,
+  'WL404', null,
   'Der Anfragende kann seine eigene Anfrage nicht annehmen');
 select throws_ok(
   $$ insert into public.friendships (profile_a, profile_b, status)
-     values (pg_temp.pid('david'), pg_temp.pid('carla'), 'pending') $$,
-  '23505', null,
-  'Ein Paar kann nur einmal befreundet sein (egal in welcher Richtung)');
+     values (pg_temp.pid('david'), pg_temp.pid('eva'), 'accepted') $$,
+  '42501', null,
+  'Freundschaften können nicht direkt in die Tabelle geschrieben werden');
 
 select pg_temp.login('a0000000-0000-4000-8000-000000000004');  -- Eva (Angefragte)
 select lives_ok(
-  $$ update public.friendships set status = 'accepted'
-     where profile_a = pg_temp.pid('david') and profile_b = pg_temp.pid('eva') $$,
+  $$ select public.respond_friend_request(pg_temp.pid('david'), true) $$,
   'Die Angefragte kann die Anfrage annehmen');
 
 -- Nachricht löschen nur innerhalb einer Stunde und nur als "gelöscht markieren"
