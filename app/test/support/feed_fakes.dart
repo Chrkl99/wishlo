@@ -18,10 +18,12 @@ FeedItem feedItem(
   String? friendName,
   FriendActivity? friendActivity,
   String? caption,
+  String? overlayText,
 }) => FeedItem(
   videoId: id,
   playbackId: 'mock-$id',
   caption: caption ?? 'Video $id',
+  overlayText: overlayText,
   isAd: isAd,
   categorySlug: 'kitchen',
   duration: const Duration(seconds: 20),
@@ -210,6 +212,7 @@ class FakeVideoHandle implements FeedVideoHandle {
   bool playing = false;
   bool muted = false;
   bool disposed = false;
+  Duration seekedTo = Duration.zero;
 
   @override
   ValueListenable<FeedVideoPhase> get phase => _phase;
@@ -218,7 +221,7 @@ class FakeVideoHandle implements FeedVideoHandle {
   @override
   Duration get duration => const Duration(seconds: 20);
   @override
-  Duration get position => Duration.zero;
+  Duration get position => seekedTo;
   @override
   bool get isPlaying => playing;
 
@@ -230,6 +233,8 @@ class FakeVideoHandle implements FeedVideoHandle {
   Future<void> pause() async => playing = false;
   @override
   Future<void> setMuted(bool value) async => muted = value;
+  @override
+  Future<void> seekTo(Duration value) async => seekedTo = value;
   @override
   Widget buildView() =>
       ColoredBox(key: Key('player-$url'), color: Colors.black);

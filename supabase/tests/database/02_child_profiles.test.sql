@@ -125,8 +125,8 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.videos (creator_profile_id, product_id)
      values ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000004') $$,
-  '23514', null,
-  'Aus dem Kinderprofil kann nicht hochgeladen werden');
+  '42501', null,
+  'Aus dem Kinderprofil kann nicht hochgeladen werden (Videos nur über begin_video_upload, immer als Hauptprofil)');
 
 -- Auch das Backend kann Kinder nicht in Chats bringen
 select pg_temp.logout();

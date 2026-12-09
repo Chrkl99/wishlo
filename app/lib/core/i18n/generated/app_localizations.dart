@@ -1366,6 +1366,576 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Für wen?'**
   String get actionEarmarkShort;
+
+  /// No description provided for @navUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get navUpload;
+
+  /// No description provided for @uploadTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkidee teilen'**
+  String get uploadTitle;
+
+  /// No description provided for @uploadStepSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Video'**
+  String get uploadStepSource;
+
+  /// No description provided for @uploadStepEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Schnitt'**
+  String get uploadStepEdit;
+
+  /// No description provided for @uploadStepProduct.
+  ///
+  /// In de, this message translates to:
+  /// **'Produkt'**
+  String get uploadStepProduct;
+
+  /// No description provided for @uploadStepDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Details'**
+  String get uploadStepDetails;
+
+  /// No description provided for @uploadStepPublish.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get uploadStepPublish;
+
+  /// No description provided for @uploadStepOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Schritt {current} von {total}'**
+  String uploadStepOf(int current, int total);
+
+  /// No description provided for @uploadNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get uploadNext;
+
+  /// No description provided for @uploadBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get uploadBack;
+
+  /// No description provided for @uploadKidsBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit einem Kinderprofil kann man keine Videos hochladen. Wechsle dafür zu deinem eigenen Profil.'**
+  String get uploadKidsBlocked;
+
+  /// No description provided for @uploadSwitchToMain.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu meinem Profil wechseln'**
+  String get uploadSwitchToMain;
+
+  /// No description provided for @uploadSourceIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.'**
+  String get uploadSourceIntro;
+
+  /// No description provided for @uploadRecord.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnehmen'**
+  String get uploadRecord;
+
+  /// No description provided for @uploadFromGallery.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Galerie'**
+  String get uploadFromGallery;
+
+  /// No description provided for @uploadSourceLandscape.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video ist im Querformat. Bitte nimm es im Hochformat auf.'**
+  String get uploadSourceLandscape;
+
+  /// No description provided for @uploadSourceTooShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video ist zu kurz.'**
+  String get uploadSourceTooShort;
+
+  /// No description provided for @uploadSourceTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video ist länger als 10 Minuten. Bitte wähle ein kürzeres.'**
+  String get uploadSourceTooLong;
+
+  /// No description provided for @uploadSourceInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'{length} · Hochformat'**
+  String uploadSourceInfo(String length);
+
+  /// No description provided for @uploadSourceChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes Video'**
+  String get uploadSourceChange;
+
+  /// No description provided for @uploadTrimTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausschnitt'**
+  String get uploadTrimTitle;
+
+  /// No description provided for @uploadTrimHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens 60 Sekunden. Gekürzt wird nach dem Hochladen, dein Original bleibt unverändert.'**
+  String get uploadTrimHint;
+
+  /// No description provided for @uploadClipLength.
+  ///
+  /// In de, this message translates to:
+  /// **'Länge {length}'**
+  String uploadClipLength(String length);
+
+  /// No description provided for @uploadCoverTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover'**
+  String get uploadCoverTitle;
+
+  /// No description provided for @uploadCoverHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bild sieht man, bevor das Video startet.'**
+  String get uploadCoverHint;
+
+  /// No description provided for @uploadOverlayLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Text im Video'**
+  String get uploadOverlayLabel;
+
+  /// No description provided for @uploadOverlayHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. „Perfekt für Kaffeefans“'**
+  String get uploadOverlayHint;
+
+  /// No description provided for @uploadCaptionLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung'**
+  String get uploadCaptionLabel;
+
+  /// No description provided for @uploadProductTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Welches Produkt zeigst du?'**
+  String get uploadProductTitle;
+
+  /// No description provided for @uploadModeSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche'**
+  String get uploadModeSearch;
+
+  /// No description provided for @uploadModeLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link'**
+  String get uploadModeLink;
+
+  /// No description provided for @uploadModeEan.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN'**
+  String get uploadModeEan;
+
+  /// No description provided for @uploadProductSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, Marke oder EAN'**
+  String get uploadProductSearchHint;
+
+  /// No description provided for @uploadProductNoResults.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts gefunden. Füge stattdessen einen Link zum Produkt ein.'**
+  String get uploadProductNoResults;
+
+  /// No description provided for @uploadProductLinkLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Link zum Produkt'**
+  String get uploadProductLinkLabel;
+
+  /// No description provided for @uploadProductLinkButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get uploadProductLinkButton;
+
+  /// No description provided for @uploadProductLinkFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Seite konnte nicht gelesen werden. Versuch es mit einem anderen Link.'**
+  String get uploadProductLinkFailed;
+
+  /// No description provided for @uploadProductLinkInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib einen vollständigen Link ein (https://…).'**
+  String get uploadProductLinkInvalid;
+
+  /// No description provided for @uploadProductEanLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'EAN (Nummer unter dem Barcode)'**
+  String get uploadProductEanLabel;
+
+  /// No description provided for @uploadProductEanButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get uploadProductEanButton;
+
+  /// No description provided for @uploadProductEanInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese EAN ist ungültig.'**
+  String get uploadProductEanInvalid;
+
+  /// No description provided for @uploadProductEanNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Produkt mit dieser EAN. Füge stattdessen einen Link ein.'**
+  String get uploadProductEanNotFound;
+
+  /// No description provided for @uploadProductSelected.
+  ///
+  /// In de, this message translates to:
+  /// **'Verknüpftes Produkt'**
+  String get uploadProductSelected;
+
+  /// No description provided for @uploadProductChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Ändern'**
+  String get uploadProductChange;
+
+  /// No description provided for @uploadCategoryLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get uploadCategoryLabel;
+
+  /// No description provided for @uploadOccasionsLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass'**
+  String get uploadOccasionsLabel;
+
+  /// No description provided for @uploadAgeGroupsLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Passend für Kinder'**
+  String get uploadAgeGroupsLabel;
+
+  /// No description provided for @uploadAgeGroupsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur wählen, wenn das Geschenk für Kinder gedacht ist.'**
+  String get uploadAgeGroupsHint;
+
+  /// No description provided for @uploadPriceRangeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Preisspanne'**
+  String get uploadPriceRangeLabel;
+
+  /// No description provided for @uploadTagsLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags'**
+  String get uploadTagsLabel;
+
+  /// No description provided for @uploadTagsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'#kaffee #küche'**
+  String get uploadTagsHint;
+
+  /// No description provided for @uploadTagsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} von 10 Tags'**
+  String uploadTagsCount(int count);
+
+  /// No description provided for @occasionBirthday.
+  ///
+  /// In de, this message translates to:
+  /// **'Geburtstag'**
+  String get occasionBirthday;
+
+  /// No description provided for @occasionChristmas.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachten'**
+  String get occasionChristmas;
+
+  /// No description provided for @occasionEaster.
+  ///
+  /// In de, this message translates to:
+  /// **'Ostern'**
+  String get occasionEaster;
+
+  /// No description provided for @occasionCommunion.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommunion & Konfirmation'**
+  String get occasionCommunion;
+
+  /// No description provided for @occasionWedding.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochzeit'**
+  String get occasionWedding;
+
+  /// No description provided for @occasionOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get occasionOther;
+
+  /// No description provided for @priceRangeUnder25.
+  ///
+  /// In de, this message translates to:
+  /// **'unter 25 €'**
+  String get priceRangeUnder25;
+
+  /// No description provided for @priceRange25to50.
+  ///
+  /// In de, this message translates to:
+  /// **'25–50 €'**
+  String get priceRange25to50;
+
+  /// No description provided for @priceRange50to100.
+  ///
+  /// In de, this message translates to:
+  /// **'50–100 €'**
+  String get priceRange50to100;
+
+  /// No description provided for @priceRange100to250.
+  ///
+  /// In de, this message translates to:
+  /// **'100–250 €'**
+  String get priceRange100to250;
+
+  /// No description provided for @priceRangeFrom250.
+  ///
+  /// In de, this message translates to:
+  /// **'ab 250 €'**
+  String get priceRangeFrom250;
+
+  /// No description provided for @uploadAdQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezahlte Partnerschaft?'**
+  String get uploadAdQuestion;
+
+  /// No description provided for @uploadAdHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wenn du für das Video bezahlt wirst oder das Produkt geschenkt bekommen hast, zeigen wir das Label „Werbung“.'**
+  String get uploadAdHint;
+
+  /// No description provided for @uploadAdYes.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja, Werbung'**
+  String get uploadAdYes;
+
+  /// No description provided for @uploadAdNo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nein'**
+  String get uploadAdNo;
+
+  /// No description provided for @uploadSummaryTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles bereit'**
+  String get uploadSummaryTitle;
+
+  /// No description provided for @uploadSummaryHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach dem Hochladen prüfen wir das Video automatisch. Erst dann erscheint es im Feed.'**
+  String get uploadSummaryHint;
+
+  /// No description provided for @uploadPublish.
+  ///
+  /// In de, this message translates to:
+  /// **'Veröffentlichen'**
+  String get uploadPublish;
+
+  /// No description provided for @uploadUploading.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird hochgeladen … {percent} %'**
+  String uploadUploading(int percent);
+
+  /// No description provided for @uploadRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get uploadRetry;
+
+  /// No description provided for @uploadResultLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Video ist live!'**
+  String get uploadResultLive;
+
+  /// No description provided for @uploadResultReview.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Dein Video wird noch geprüft, bevor es im Feed erscheint.'**
+  String get uploadResultReview;
+
+  /// No description provided for @uploadResultProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochgeladen. Dein Video wird jetzt verarbeitet und danach geprüft.'**
+  String get uploadResultProcessing;
+
+  /// No description provided for @uploadToMyVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu meinen Videos'**
+  String get uploadToMyVideos;
+
+  /// No description provided for @uploadAnother.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch ein Video'**
+  String get uploadAnother;
+
+  /// No description provided for @myVideosTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Videos'**
+  String get myVideosTitle;
+
+  /// No description provided for @myVideosEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast noch keine Videos geteilt.'**
+  String get myVideosEmpty;
+
+  /// No description provided for @myVideosUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Video teilen'**
+  String get myVideosUpload;
+
+  /// No description provided for @myVideosDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get myVideosDelete;
+
+  /// No description provided for @myVideosDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Video löschen?'**
+  String get myVideosDeleteTitle;
+
+  /// No description provided for @myVideosDeleteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video verschwindet aus dem Feed. Das lässt sich nicht rückgängig machen.'**
+  String get myVideosDeleteBody;
+
+  /// No description provided for @myVideosDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Video gelöscht'**
+  String get myVideosDeleted;
+
+  /// No description provided for @videoStatusProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird verarbeitet'**
+  String get videoStatusProcessing;
+
+  /// No description provided for @videoStatusReview.
+  ///
+  /// In de, this message translates to:
+  /// **'In Prüfung'**
+  String get videoStatusReview;
+
+  /// No description provided for @videoStatusLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Live'**
+  String get videoStatusLive;
+
+  /// No description provided for @videoStatusRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernt'**
+  String get videoStatusRemoved;
+
+  /// No description provided for @moderationEdited.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach deiner Änderung prüfen wir das Video erneut.'**
+  String get moderationEdited;
+
+  /// No description provided for @moderationNotPortrait.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video ist nicht im Hochformat.'**
+  String get moderationNotPortrait;
+
+  /// No description provided for @moderationTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video ist länger als 60 Sekunden.'**
+  String get moderationTooLong;
+
+  /// No description provided for @moderationContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Unser Team schaut sich den Inhalt noch an.'**
+  String get moderationContent;
+
+  /// No description provided for @moderationRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video verstößt gegen unsere Regeln und wurde nicht veröffentlicht.'**
+  String get moderationRemoved;
+
+  /// No description provided for @moderationFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video konnte nicht verarbeitet werden. Bitte lade es erneut hoch.'**
+  String get moderationFailed;
+
+  /// No description provided for @profileMyVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Videos'**
+  String get profileMyVideos;
 }
 
 class _AppLocalizationsDelegate

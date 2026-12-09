@@ -1,12 +1,11 @@
-// Mux-Webhook: setzt Stream-Felder an `videos`, sobald Mux ein Asset fertig hat.
-// Aufruf ohne Supabase-JWT (verify_jwt = false), gesichert über die Mux-Signatur.
-import { mapMuxEvent, type MuxEvent, verifyMuxSignature } from "./mux.ts";
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+// Mux-Webhook: Asset fertig -> Clip anfordern oder Stream-Felder setzen und
+// automatisch prüfen. Aufruf ohne Supabase-JWT (verify_jwt = false),
+// gesichert über die Mux-Signatur. Idempotent: Wiederholungen ändern nichts.
+import { RuleBasedModeration, type Verdict } from "../_shared/moderation.ts";
+import { muxFromEnv } from "../_shared/mux_api.ts";
+import { json, Rest } from "../_shared/rest.ts";
+import { muxThumbnail, onAssetReady, VIDEO_COLUMNS, type VideoRow } from "../_shared/video_pipeline.ts";
+import { type MuxEvent, parseMuxEvent, verifyMuxSignature } from "./mux.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
@@ -29,28 +28,39 @@ Deno.serve(async (req) => {
     return json(400, { error: "invalid_json" });
   }
 
-  const update = mapMuxEvent(event);
-  if (!update) return json(200, { ignored: event.type ?? null });
+  const parsed = parseMuxEvent(event);
+  if (!parsed) return json(200, { ignored: event.type ?? null });
 
-  // Service-Rolle umgeht RLS; der Guard-Trigger lässt Backend-Updates zu.
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const res = await fetch(
-    `${Deno.env.get("SUPABASE_URL")}/rest/v1/videos?id=eq.${update.videoId}`,
-    {
-      method: "PATCH",
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify(update.fields),
-    },
-  );
-  if (!res.ok) {
-    console.error("mux-webhook update failed", res.status, await res.text());
+  const db = Rest.service();
+  try {
+    if (parsed.kind === "failed") {
+      await db.rpc("apply_moderation", {
+        p_video_id: parsed.videoId,
+        p_provider: "mux",
+        p_verdict: "reject",
+        p_reasons: ["processing_failed"],
+      }).catch(() => {});
+      return json(200, { ok: true });
+    }
+    const outcome = await onAssetReady({
+      loadVideo: async (id) =>
+        (await db.select<VideoRow>("videos", `id=eq.${id}&select=${VIDEO_COLUMNS}`))[0] ?? null,
+      updateVideo: (id, fields) => db.patch("videos", `id=eq.${id}`, fields),
+      applyModeration: (id, provider, verdict: Verdict, reasons) =>
+        db.rpc<string>("apply_moderation", {
+          p_video_id: id,
+          p_provider: provider,
+          p_verdict: verdict,
+          p_reasons: reasons,
+        }),
+      mux: muxFromEnv(),
+      moderation: new RuleBasedModeration(),
+      thumbnailUrl: muxThumbnail,
+    }, parsed);
+    return json(200, { ok: true, outcome });
+  } catch (e) {
+    console.error("mux-webhook failed", e);
     // 500 -> Mux versucht es erneut
     return json(500, { error: "update_failed" });
   }
-  return json(200, { ok: true });
 });

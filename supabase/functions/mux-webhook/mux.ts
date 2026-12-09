@@ -1,5 +1,8 @@
-// Reine Logik für den Mux-Webhook: Signatur prüfen und Ereignisse in
-// Datenbank-Änderungen übersetzen. Ohne Netzwerk, damit sie testbar bleibt.
+// Mux-Webhook: Signatur prüfen und Ereignisse lesen. Ohne Netzwerk testbar.
+
+import { parseAspectRatio } from "../_shared/moderation.ts";
+import { CLIP_SUFFIX } from "../_shared/mux_api.ts";
+import type { AssetReady } from "../_shared/video_pipeline.ts";
 
 /** Toleranz für den Zeitstempel in der Signatur (Schutz vor Wiederholung). */
 export const SIGNATURE_TOLERANCE_SECONDS = 300;
@@ -61,34 +64,23 @@ export interface MuxEvent {
     id?: string;
     passthrough?: string;
     duration?: number;
+    aspect_ratio?: string;
     playback_ids?: { id: string; policy: string }[];
   };
 }
 
-/** Änderung an `videos`, die aus einem Ereignis folgt. */
-export type VideoUpdate =
-  | {
-    videoId: string;
-    fields: {
-      stream_id: string;
-      playback_id: string | null;
-      duration_ms: number | null;
-      thumbnail_url: string | null;
-    };
-  }
-  | { videoId: string; fields: { status: "removed" } };
+export type ParsedEvent =
+  | ({ kind: "ready" } & AssetReady)
+  | { kind: "failed"; videoId: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * Übersetzt ein Mux-Ereignis. `passthrough` trägt beim Upload die Video-ID.
- * Der Status (processing -> review -> live) bleibt Sache der Moderation (Meilenstein 4);
- * hier werden nur Stream-Felder gesetzt. Gleiche Ereignisse ergeben dieselbe
- * Änderung, der Webhook ist damit idempotent.
- */
-export function mapMuxEvent(event: MuxEvent): VideoUpdate | null {
-  const videoId = event.data?.passthrough;
-  if (!videoId || !UUID.test(videoId) || !event.data?.id) return null;
+/** `passthrough` trägt die Video-ID, bei Clips mit Suffix. */
+export function parseMuxEvent(event: MuxEvent): ParsedEvent | null {
+  const raw = event.data?.passthrough ?? "";
+  const clip = raw.endsWith(CLIP_SUFFIX);
+  const videoId = clip ? raw.slice(0, -CLIP_SUFFIX.length) : raw;
+  if (!UUID.test(videoId) || !event.data?.id) return null;
 
   switch (event.type) {
     case "video.asset.ready": {
@@ -96,20 +88,17 @@ export function mapMuxEvent(event: MuxEvent): VideoUpdate | null {
         event.data.playback_ids?.[0];
       const duration = event.data.duration;
       return {
+        kind: "ready",
         videoId,
-        fields: {
-          stream_id: event.data.id,
-          playback_id: playback?.id ?? null,
-          duration_ms: typeof duration === "number"
-            ? Math.min(Math.max(Math.round(duration * 1000), 1), 60000)
-            : null,
-          thumbnail_url: playback ? `https://image.mux.com/${playback.id}/thumbnail.jpg?time=1` : null,
-        },
+        clip,
+        assetId: event.data.id,
+        playbackId: playback?.id ?? null,
+        durationMs: typeof duration === "number" ? Math.round(duration * 1000) : null,
+        aspectRatio: parseAspectRatio(event.data.aspect_ratio),
       };
     }
     case "video.asset.errored":
-    case "video.asset.deleted":
-      return { videoId, fields: { status: "removed" } };
+      return { kind: "failed", videoId };
     default:
       return null;
   }

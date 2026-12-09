@@ -39,7 +39,26 @@ sealed class AppFailure implements Exception {
       PostgrestException(code: '22023' || '23514', :final hint) =>
         AppFailure.invalidInput(hint),
       PostgrestException(code: '23505') => const AppFailure.conflict(),
+      FunctionException(:final status, :final details) => _fromFunction(
+        status,
+        details,
+      ),
       _ => AppFailure.unexpected(error),
+    };
+  }
+
+  /// Edge Functions antworten mit `{code, hint}` und passendem HTTP-Status.
+  static AppFailure _fromFunction(int status, Object? details) {
+    final map = details is Map ? details : const {};
+    final code = map['code'];
+    final hint = map['hint'] as String?;
+    return switch ((status, code)) {
+      (429, _) || (_, 'WL429') => const AppFailure.rateLimited(),
+      (404, _) || (_, 'WL404') => const AppFailure.notFound(),
+      (401, _) => const AppFailure.notSignedIn(),
+      (403, _) || (_, '42501') => const AppFailure.notAllowed(),
+      (400 || 422, _) => AppFailure.invalidInput(hint),
+      _ => AppFailure.unexpected(details),
     };
   }
 }

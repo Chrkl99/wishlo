@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/profile/presentation/widgets/kid_mode_frame.dart';
 import '../i18n/generated/app_localizations.dart';
 
-/// Grundgerüst mit unterer Navigation (Entdecken, Profil, Einstellungen).
+/// Grundgerüst mit unterer Navigation (Entdecken, Teilen, Profil, Einstellungen).
 class AppShell extends StatelessWidget {
   const AppShell({required this.shell, super.key});
 
@@ -24,6 +24,11 @@ class AppShell extends StatelessWidget {
             icon: const Icon(Icons.play_circle_outline),
             selectedIcon: const Icon(Icons.play_circle),
             label: l10n.navFeed,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.add_circle_outline),
+            selectedIcon: const Icon(Icons.add_circle),
+            label: l10n.navUpload,
           ),
           NavigationDestination(
             icon: const Icon(Icons.card_giftcard_outlined),

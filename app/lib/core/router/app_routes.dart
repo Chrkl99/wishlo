@@ -5,9 +5,11 @@ abstract final class AppRoutes {
   static const verifyCode = '/login/code';
   static const onboarding = '/onboarding';
   static const feed = '/feed';
+  static const upload = '/upload';
   static const profile = '/profile';
   static const editProfile = '/profile/edit';
   static const friends = '/profile/friends';
   static const addChild = '/profile/children/new';
+  static const myVideos = '/profile/videos';
   static const settings = '/settings';
 }

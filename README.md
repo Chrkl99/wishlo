@@ -47,5 +47,11 @@ docs/                Spezifikation, Entscheidungen, offene Schlüssel
 ### Edge Functions testen
 
 ```bash
-cd supabase/functions/mux-webhook && deno test
+cd supabase/functions && deno test
+```
+
+Lokal starten (ohne Mux-Schlüssel im Mock-Modus: Uploads werden sofort geprüft und live gestellt):
+
+```bash
+supabase functions serve --env-file supabase/functions/.env
 ```

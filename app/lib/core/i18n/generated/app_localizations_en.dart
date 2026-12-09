@@ -707,4 +707,318 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionEarmarkShort => 'For whom?';
+
+  @override
+  String get navUpload => 'Share';
+
+  @override
+  String get uploadTitle => 'Share a gift idea';
+
+  @override
+  String get uploadStepSource => 'Video';
+
+  @override
+  String get uploadStepEdit => 'Edit';
+
+  @override
+  String get uploadStepProduct => 'Product';
+
+  @override
+  String get uploadStepDetails => 'Details';
+
+  @override
+  String get uploadStepPublish => 'Done';
+
+  @override
+  String uploadStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get uploadNext => 'Next';
+
+  @override
+  String get uploadBack => 'Back';
+
+  @override
+  String get uploadKidsBlocked =>
+      'Child profiles can’t upload videos. Switch to your own profile to share one.';
+
+  @override
+  String get uploadSwitchToMain => 'Switch to my profile';
+
+  @override
+  String get uploadSourceIntro =>
+      'Show a gift idea in a short video: up to 60 seconds, portrait.';
+
+  @override
+  String get uploadRecord => 'Record';
+
+  @override
+  String get uploadFromGallery => 'From gallery';
+
+  @override
+  String get uploadSourceLandscape =>
+      'This video is landscape. Please record it in portrait.';
+
+  @override
+  String get uploadSourceTooShort => 'This video is too short.';
+
+  @override
+  String get uploadSourceTooLong =>
+      'This video is longer than 10 minutes. Please choose a shorter one.';
+
+  @override
+  String uploadSourceInfo(String length) {
+    return '$length · portrait';
+  }
+
+  @override
+  String get uploadSourceChange => 'Choose another';
+
+  @override
+  String get uploadTrimTitle => 'Clip';
+
+  @override
+  String get uploadTrimHint =>
+      'Up to 60 seconds. Trimming happens after upload; your original stays untouched.';
+
+  @override
+  String uploadClipLength(String length) {
+    return 'Length $length';
+  }
+
+  @override
+  String get uploadCoverTitle => 'Cover';
+
+  @override
+  String get uploadCoverHint => 'This frame shows before the video starts.';
+
+  @override
+  String get uploadOverlayLabel => 'Text on video';
+
+  @override
+  String get uploadOverlayHint => 'e.g. “Perfect for coffee lovers”';
+
+  @override
+  String get uploadCaptionLabel => 'Description';
+
+  @override
+  String get uploadProductTitle => 'Which product are you showing?';
+
+  @override
+  String get uploadModeSearch => 'Search';
+
+  @override
+  String get uploadModeLink => 'Link';
+
+  @override
+  String get uploadModeEan => 'EAN';
+
+  @override
+  String get uploadProductSearchHint => 'Name, brand or EAN';
+
+  @override
+  String get uploadProductNoResults =>
+      'Nothing found. Paste a link to the product instead.';
+
+  @override
+  String get uploadProductLinkLabel => 'Link to the product';
+
+  @override
+  String get uploadProductLinkButton => 'Use link';
+
+  @override
+  String get uploadProductLinkFailed =>
+      'We couldn’t read that page. Try another link.';
+
+  @override
+  String get uploadProductLinkInvalid =>
+      'Please enter a full link (https://…).';
+
+  @override
+  String get uploadProductEanLabel => 'EAN (number below the barcode)';
+
+  @override
+  String get uploadProductEanButton => 'Search';
+
+  @override
+  String get uploadProductEanInvalid => 'This EAN is not valid.';
+
+  @override
+  String get uploadProductEanNotFound =>
+      'No product with this EAN. Paste a link instead.';
+
+  @override
+  String get uploadProductSelected => 'Linked product';
+
+  @override
+  String get uploadProductChange => 'Change';
+
+  @override
+  String get uploadCategoryLabel => 'Category';
+
+  @override
+  String get uploadOccasionsLabel => 'Occasion';
+
+  @override
+  String get uploadAgeGroupsLabel => 'Suitable for children';
+
+  @override
+  String get uploadAgeGroupsHint =>
+      'Only pick this if the gift is meant for children.';
+
+  @override
+  String get uploadPriceRangeLabel => 'Price range';
+
+  @override
+  String get uploadTagsLabel => 'Tags';
+
+  @override
+  String get uploadTagsHint => '#coffee #kitchen';
+
+  @override
+  String uploadTagsCount(int count) {
+    return '$count of 10 tags';
+  }
+
+  @override
+  String get occasionBirthday => 'Birthday';
+
+  @override
+  String get occasionChristmas => 'Christmas';
+
+  @override
+  String get occasionEaster => 'Easter';
+
+  @override
+  String get occasionCommunion => 'Communion & confirmation';
+
+  @override
+  String get occasionWedding => 'Wedding';
+
+  @override
+  String get occasionOther => 'Other';
+
+  @override
+  String get priceRangeUnder25 => 'under €25';
+
+  @override
+  String get priceRange25to50 => '€25–50';
+
+  @override
+  String get priceRange50to100 => '€50–100';
+
+  @override
+  String get priceRange100to250 => '€100–250';
+
+  @override
+  String get priceRangeFrom250 => '€250+';
+
+  @override
+  String get uploadAdQuestion => 'Paid partnership?';
+
+  @override
+  String get uploadAdHint =>
+      'If you are paid for this video or got the product for free, we show the label “Ad”.';
+
+  @override
+  String get uploadAdYes => 'Yes, ad';
+
+  @override
+  String get uploadAdNo => 'No';
+
+  @override
+  String get uploadSummaryTitle => 'All set';
+
+  @override
+  String get uploadSummaryHint =>
+      'After upload we check the video automatically. Only then does it appear in the feed.';
+
+  @override
+  String get uploadPublish => 'Publish';
+
+  @override
+  String uploadUploading(int percent) {
+    return 'Uploading … $percent%';
+  }
+
+  @override
+  String get uploadRetry => 'Try again';
+
+  @override
+  String get uploadResultLive => 'Your video is live!';
+
+  @override
+  String get uploadResultReview =>
+      'Thanks! Your video is being reviewed before it appears in the feed.';
+
+  @override
+  String get uploadResultProcessing =>
+      'Uploaded. Your video is being processed and will be checked next.';
+
+  @override
+  String get uploadToMyVideos => 'Go to my videos';
+
+  @override
+  String get uploadAnother => 'Another video';
+
+  @override
+  String get myVideosTitle => 'My videos';
+
+  @override
+  String get myVideosEmpty => 'You haven’t shared any videos yet.';
+
+  @override
+  String get myVideosUpload => 'Share a video';
+
+  @override
+  String get myVideosDelete => 'Delete';
+
+  @override
+  String get myVideosDeleteTitle => 'Delete video?';
+
+  @override
+  String get myVideosDeleteBody =>
+      'The video disappears from the feed. This can’t be undone.';
+
+  @override
+  String get myVideosDeleted => 'Video deleted';
+
+  @override
+  String get videoStatusProcessing => 'Processing';
+
+  @override
+  String get videoStatusReview => 'In review';
+
+  @override
+  String get videoStatusLive => 'Live';
+
+  @override
+  String get videoStatusRemoved => 'Removed';
+
+  @override
+  String get moderationEdited =>
+      'We’re checking the video again after your edit.';
+
+  @override
+  String get moderationNotPortrait => 'The video isn’t in portrait format.';
+
+  @override
+  String get moderationTooLong => 'The video is longer than 60 seconds.';
+
+  @override
+  String get moderationContent =>
+      'Our team is taking a closer look at the content.';
+
+  @override
+  String get moderationRemoved =>
+      'The video breaks our rules and was not published.';
+
+  @override
+  String get moderationFailed =>
+      'The video could not be processed. Please upload it again.';
+
+  @override
+  String get profileMyVideos => 'My videos';
 }

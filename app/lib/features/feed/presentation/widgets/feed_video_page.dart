@@ -9,6 +9,7 @@ import 'action_bar.dart';
 import 'category_visual.dart';
 import 'feed_actions.dart';
 import 'product_card.dart';
+import 'video_text_overlay.dart';
 
 /// Eine Seite im Feed: Video im Vollbild, darunter Creator, Text,
 /// Produktkarte und Aktionsleiste.
@@ -113,6 +114,8 @@ class _FeedVideoPageState extends State<FeedVideoPage>
             ),
           ),
         ),
+        if (item.overlayText != null && item.overlayText!.isNotEmpty)
+          VideoTextOverlay(text: item.overlayText!),
         Positioned(
           left: 12,
           right: 12,

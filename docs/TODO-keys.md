@@ -8,15 +8,20 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 | Supabase (Cloud, Frankfurt) | Staging/Produktion | vor erstem Test auf Gerät | Projekte „wishlo-staging“ und „wishlo-prod“ in Region eu-central-1 anlegen | offen |
 | Apple Sign-In | Login | 2 | Apple-Developer-Konto, Capability „Sign in with Apple“, Service-ID + Key in Supabase Auth (`[auth.external.apple]`); danach `APPLE_SIGN_IN_ENABLED=true` in `app/.env` | offen (Button deaktiviert) |
 | Google Sign-In | Login | 2 | OAuth-Clients (iOS, Android, Web) in Google Cloud; Web-Client in Supabase Auth (`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID/_SECRET`, Provider in `config.jsonc` aktivieren); `GOOGLE_WEB_CLIENT_ID` + `GOOGLE_IOS_CLIENT_ID` in `app/.env`, iOS-URL-Scheme in `Info.plist` | offen (Button deaktiviert) |
-| Mux | Video-Upload, HLS, Thumbnails | 3 | Konto (Region EU), Access Token (ID + Secret), Webhook auf `…/functions/v1/mux-webhook` mit Secret `MUX_WEBHOOK_SECRET`. Bis dahin spielen Seed-Videos ein Testvideo (`MOCK_VIDEO_URL`) | offen (Webhook fertig, Upload folgt in M4) |
+| Mux | Video-Upload, HLS, Thumbnails | 3 | Konto (Region EU), Access Token (ID + Secret), Webhook auf `…/functions/v1/mux-webhook` mit Secret `MUX_WEBHOOK_SECRET`. Dazu `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` in die Function-Secrets. Bis dahin läuft `create-upload` im Mock-Modus (keine Datei, Video wird sofort geprüft) und Seed-Videos spielen ein Testvideo (`MOCK_VIDEO_URL`) | offen (Upload, Schnitt per Clip und Webhook fertig; mit echtem Konto testen) |
 | idealo | Preisvergleich | 6 | Zugangsdaten + Bedingungen (Abruflimits, Pflicht-Hinweise) festhalten | offen |
 | Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto, Connect (Express) aktivieren, Webhook-Secret; **PayPal früh beantragen** | offen |
 | Firebase (FCM) | Push | 8 | Firebase-Projekt, APNs-Key hochladen, Service-Account-JSON | offen |
-| Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key | offen |
+| Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key (`MODERATION_API_KEY`); neue Klasse hinter `ModerationProvider` in `_shared/moderation.ts` | offen (Stub: Wortliste + Format-Regeln) |
 | PostHog | Analytics | 9 | Projekt (EU-Cloud), Projekt-Key | offen |
 | Sentry | Absturzberichte | 9 | Projekt (EU-Region), DSN | offen |
 
 ## Zu prüfen
+
+- Mux mit echtem Konto prüfen: Direct Upload (CORS-Origin, `passthrough` = Video-ID), Clip-Erzeugung
+  über `input: mux://assets/<id>` mit `start_time`/`end_time` und das `:clip`-Suffix im Webhook.
+- Produkt per Link: manche Shops blockieren Server-Abrufe oder liefern ohne JavaScript kaum Daten.
+  Langfristig besser über idealo (Meilenstein 6) oder Partner-Feeds anreichern.
 
 - Eigene Domain für geteilte Links festlegen (`SHARE_BASE_URL`, Platzhalter `wishlo.app`) – die
   Web-Ansicht kommt in Meilenstein 5.

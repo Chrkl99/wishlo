@@ -81,11 +81,11 @@ where a.handle in ('anna', 'carla') and b.handle = 'eva';
 -- Produkte, Angebote, Videos
 -- ---------------------------------------------------------------------------
 insert into public.products (id, title, brand, gtin, category_slug, age_group) values
-  ('c0000000-0000-4000-8000-000000000001', 'Siebträger-Espressomaschine', 'Barista Co.', '4000000000011', 'kitchen', null),
-  ('c0000000-0000-4000-8000-000000000002', 'E-Reader mit Leselicht',      'Pageturn',    '4000000000028', 'books',   null),
-  ('c0000000-0000-4000-8000-000000000003', 'Wanderrucksack 30 l',          'Trailhead',   '4000000000035', 'outdoor', null),
-  ('c0000000-0000-4000-8000-000000000004', 'Klemmbaustein-Feuerwehr',      'Bauklotz',    '4000000000042', 'toys',    'age_6_9'),
-  ('c0000000-0000-4000-8000-000000000005', 'Kinder-Fernglas',              'Entdecker',   '4000000000059', 'outdoor', 'age_6_9');
+  ('c0000000-0000-4000-8000-000000000001', 'Siebträger-Espressomaschine', 'Barista Co.', '4000000000013', 'kitchen', null),
+  ('c0000000-0000-4000-8000-000000000002', 'E-Reader mit Leselicht',      'Pageturn',    '4000000000020', 'books',   null),
+  ('c0000000-0000-4000-8000-000000000003', 'Wanderrucksack 30 l',          'Trailhead',   '4000000000037', 'outdoor', null),
+  ('c0000000-0000-4000-8000-000000000004', 'Klemmbaustein-Feuerwehr',      'Bauklotz',    '4000000000044', 'toys',    'age_6_9'),
+  ('c0000000-0000-4000-8000-000000000005', 'Kinder-Fernglas',              'Entdecker',   '4000000000051', 'outdoor', 'age_6_9');
 
 insert into public.offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
   ('c0000000-0000-4000-8000-000000000001', 'Shop Nord',  12999,   0, '1–2 Tage', 'https://example.com/a1', 'https://example.com/aff/a1'),
@@ -116,15 +116,15 @@ join public.profiles p on p.handle = v.handle;
 
 -- Weitere Feed-Inhalte (Meilenstein 3). playback_id "mock-…" = Testvideo bis Mux steht.
 insert into public.products (id, title, brand, gtin, category_slug, age_group) values
-  ('c0000000-0000-4000-8000-000000000006', 'Kabellose Kopfhörer',        'Klangwerk',  '4000000000066', 'music',   null),
-  ('c0000000-0000-4000-8000-000000000007', 'Smarte Leselampe',            'Lumo',       '4000000000073', 'home',    null),
-  ('c0000000-0000-4000-8000-000000000008', 'Kartenspiel für Gruppen',     'Spielrunde', '4000000000080', 'games',   null),
-  ('c0000000-0000-4000-8000-000000000009', 'Yogamatte aus Kork',          'Ruhepol',    '4000000000097', 'sports',  null),
-  ('c0000000-0000-4000-8000-000000000010', 'Mini-Waffeleisen',            'Frühstück',  '4000000000103', 'kitchen', null),
-  ('c0000000-0000-4000-8000-000000000011', 'Holz-Stapelturm',             'Kleinholz',  '4000000000110', 'toys',    'age_3_5'),
-  ('c0000000-0000-4000-8000-000000000012', 'Detektiv-Set',                'Spürnase',   '4000000000127', 'games',   'age_6_9'),
-  ('c0000000-0000-4000-8000-000000000013', 'Bausatz Roboterarm',          'Tüftler',    '4000000000134', 'tech',    'age_10_13'),
-  ('c0000000-0000-4000-8000-000000000014', 'Sofortbildkamera',            'Moment',     '4000000000141', 'tech',    null);
+  ('c0000000-0000-4000-8000-000000000006', 'Kabellose Kopfhörer',        'Klangwerk',  '4000000000068', 'music',   null),
+  ('c0000000-0000-4000-8000-000000000007', 'Smarte Leselampe',            'Lumo',       '4000000000075', 'home',    null),
+  ('c0000000-0000-4000-8000-000000000008', 'Kartenspiel für Gruppen',     'Spielrunde', '4000000000082', 'games',   null),
+  ('c0000000-0000-4000-8000-000000000009', 'Yogamatte aus Kork',          'Ruhepol',    '4000000000099', 'sports',  null),
+  ('c0000000-0000-4000-8000-000000000010', 'Mini-Waffeleisen',            'Frühstück',  '4000000000105', 'kitchen', null),
+  ('c0000000-0000-4000-8000-000000000011', 'Holz-Stapelturm',             'Kleinholz',  '4000000000112', 'toys',    'age_3_5'),
+  ('c0000000-0000-4000-8000-000000000012', 'Detektiv-Set',                'Spürnase',   '4000000000129', 'games',   'age_6_9'),
+  ('c0000000-0000-4000-8000-000000000013', 'Bausatz Roboterarm',          'Tüftler',    '4000000000136', 'tech',    'age_10_13'),
+  ('c0000000-0000-4000-8000-000000000014', 'Sofortbildkamera',            'Moment',     '4000000000143', 'tech',    null);
 
 insert into public.offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
   ('c0000000-0000-4000-8000-000000000006', 'Shop Nord',   7999,   0, '1–2 Tage', 'https://example.com/f1', 'https://example.com/aff/f1'),
@@ -163,6 +163,9 @@ from (values
    'Erinnerungen zum Anfassen', 'tech', '{birthday,wedding}', '{}', 'r50_100', array['foto'], false, 0)
 ) v(id, handle, product_id, playback, dur, caption, cat, occ, ages, pr, tags, ad, days)
 join public.profiles p on p.handle = v.handle;
+
+-- Seed-Videos gelten als vor dem heutigen Tag hochgeladen (Tageslimit für Uploads)
+update public.videos set created_at = coalesce(published_at, now()) - interval '1 day';
 
 -- ---------------------------------------------------------------------------
 -- Reaktionen (Likes füllen per Trigger die Standard-Wunschliste)

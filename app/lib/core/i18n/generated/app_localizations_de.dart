@@ -714,4 +714,318 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get actionEarmarkShort => 'Für wen?';
+
+  @override
+  String get navUpload => 'Teilen';
+
+  @override
+  String get uploadTitle => 'Geschenkidee teilen';
+
+  @override
+  String get uploadStepSource => 'Video';
+
+  @override
+  String get uploadStepEdit => 'Schnitt';
+
+  @override
+  String get uploadStepProduct => 'Produkt';
+
+  @override
+  String get uploadStepDetails => 'Details';
+
+  @override
+  String get uploadStepPublish => 'Fertig';
+
+  @override
+  String uploadStepOf(int current, int total) {
+    return 'Schritt $current von $total';
+  }
+
+  @override
+  String get uploadNext => 'Weiter';
+
+  @override
+  String get uploadBack => 'Zurück';
+
+  @override
+  String get uploadKidsBlocked =>
+      'Mit einem Kinderprofil kann man keine Videos hochladen. Wechsle dafür zu deinem eigenen Profil.';
+
+  @override
+  String get uploadSwitchToMain => 'Zu meinem Profil wechseln';
+
+  @override
+  String get uploadSourceIntro =>
+      'Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.';
+
+  @override
+  String get uploadRecord => 'Aufnehmen';
+
+  @override
+  String get uploadFromGallery => 'Aus der Galerie';
+
+  @override
+  String get uploadSourceLandscape =>
+      'Das Video ist im Querformat. Bitte nimm es im Hochformat auf.';
+
+  @override
+  String get uploadSourceTooShort => 'Das Video ist zu kurz.';
+
+  @override
+  String get uploadSourceTooLong =>
+      'Das Video ist länger als 10 Minuten. Bitte wähle ein kürzeres.';
+
+  @override
+  String uploadSourceInfo(String length) {
+    return '$length · Hochformat';
+  }
+
+  @override
+  String get uploadSourceChange => 'Anderes Video';
+
+  @override
+  String get uploadTrimTitle => 'Ausschnitt';
+
+  @override
+  String get uploadTrimHint =>
+      'Höchstens 60 Sekunden. Gekürzt wird nach dem Hochladen, dein Original bleibt unverändert.';
+
+  @override
+  String uploadClipLength(String length) {
+    return 'Länge $length';
+  }
+
+  @override
+  String get uploadCoverTitle => 'Cover';
+
+  @override
+  String get uploadCoverHint =>
+      'Dieses Bild sieht man, bevor das Video startet.';
+
+  @override
+  String get uploadOverlayLabel => 'Text im Video';
+
+  @override
+  String get uploadOverlayHint => 'z. B. „Perfekt für Kaffeefans“';
+
+  @override
+  String get uploadCaptionLabel => 'Beschreibung';
+
+  @override
+  String get uploadProductTitle => 'Welches Produkt zeigst du?';
+
+  @override
+  String get uploadModeSearch => 'Suche';
+
+  @override
+  String get uploadModeLink => 'Link';
+
+  @override
+  String get uploadModeEan => 'EAN';
+
+  @override
+  String get uploadProductSearchHint => 'Name, Marke oder EAN';
+
+  @override
+  String get uploadProductNoResults =>
+      'Nichts gefunden. Füge stattdessen einen Link zum Produkt ein.';
+
+  @override
+  String get uploadProductLinkLabel => 'Link zum Produkt';
+
+  @override
+  String get uploadProductLinkButton => 'Übernehmen';
+
+  @override
+  String get uploadProductLinkFailed =>
+      'Die Seite konnte nicht gelesen werden. Versuch es mit einem anderen Link.';
+
+  @override
+  String get uploadProductLinkInvalid =>
+      'Bitte gib einen vollständigen Link ein (https://…).';
+
+  @override
+  String get uploadProductEanLabel => 'EAN (Nummer unter dem Barcode)';
+
+  @override
+  String get uploadProductEanButton => 'Suchen';
+
+  @override
+  String get uploadProductEanInvalid => 'Diese EAN ist ungültig.';
+
+  @override
+  String get uploadProductEanNotFound =>
+      'Kein Produkt mit dieser EAN. Füge stattdessen einen Link ein.';
+
+  @override
+  String get uploadProductSelected => 'Verknüpftes Produkt';
+
+  @override
+  String get uploadProductChange => 'Ändern';
+
+  @override
+  String get uploadCategoryLabel => 'Kategorie';
+
+  @override
+  String get uploadOccasionsLabel => 'Anlass';
+
+  @override
+  String get uploadAgeGroupsLabel => 'Passend für Kinder';
+
+  @override
+  String get uploadAgeGroupsHint =>
+      'Nur wählen, wenn das Geschenk für Kinder gedacht ist.';
+
+  @override
+  String get uploadPriceRangeLabel => 'Preisspanne';
+
+  @override
+  String get uploadTagsLabel => 'Tags';
+
+  @override
+  String get uploadTagsHint => '#kaffee #küche';
+
+  @override
+  String uploadTagsCount(int count) {
+    return '$count von 10 Tags';
+  }
+
+  @override
+  String get occasionBirthday => 'Geburtstag';
+
+  @override
+  String get occasionChristmas => 'Weihnachten';
+
+  @override
+  String get occasionEaster => 'Ostern';
+
+  @override
+  String get occasionCommunion => 'Kommunion & Konfirmation';
+
+  @override
+  String get occasionWedding => 'Hochzeit';
+
+  @override
+  String get occasionOther => 'Sonstiges';
+
+  @override
+  String get priceRangeUnder25 => 'unter 25 €';
+
+  @override
+  String get priceRange25to50 => '25–50 €';
+
+  @override
+  String get priceRange50to100 => '50–100 €';
+
+  @override
+  String get priceRange100to250 => '100–250 €';
+
+  @override
+  String get priceRangeFrom250 => 'ab 250 €';
+
+  @override
+  String get uploadAdQuestion => 'Bezahlte Partnerschaft?';
+
+  @override
+  String get uploadAdHint =>
+      'Wenn du für das Video bezahlt wirst oder das Produkt geschenkt bekommen hast, zeigen wir das Label „Werbung“.';
+
+  @override
+  String get uploadAdYes => 'Ja, Werbung';
+
+  @override
+  String get uploadAdNo => 'Nein';
+
+  @override
+  String get uploadSummaryTitle => 'Alles bereit';
+
+  @override
+  String get uploadSummaryHint =>
+      'Nach dem Hochladen prüfen wir das Video automatisch. Erst dann erscheint es im Feed.';
+
+  @override
+  String get uploadPublish => 'Veröffentlichen';
+
+  @override
+  String uploadUploading(int percent) {
+    return 'Wird hochgeladen … $percent %';
+  }
+
+  @override
+  String get uploadRetry => 'Erneut versuchen';
+
+  @override
+  String get uploadResultLive => 'Dein Video ist live!';
+
+  @override
+  String get uploadResultReview =>
+      'Danke! Dein Video wird noch geprüft, bevor es im Feed erscheint.';
+
+  @override
+  String get uploadResultProcessing =>
+      'Hochgeladen. Dein Video wird jetzt verarbeitet und danach geprüft.';
+
+  @override
+  String get uploadToMyVideos => 'Zu meinen Videos';
+
+  @override
+  String get uploadAnother => 'Noch ein Video';
+
+  @override
+  String get myVideosTitle => 'Meine Videos';
+
+  @override
+  String get myVideosEmpty => 'Du hast noch keine Videos geteilt.';
+
+  @override
+  String get myVideosUpload => 'Video teilen';
+
+  @override
+  String get myVideosDelete => 'Löschen';
+
+  @override
+  String get myVideosDeleteTitle => 'Video löschen?';
+
+  @override
+  String get myVideosDeleteBody =>
+      'Das Video verschwindet aus dem Feed. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get myVideosDeleted => 'Video gelöscht';
+
+  @override
+  String get videoStatusProcessing => 'Wird verarbeitet';
+
+  @override
+  String get videoStatusReview => 'In Prüfung';
+
+  @override
+  String get videoStatusLive => 'Live';
+
+  @override
+  String get videoStatusRemoved => 'Entfernt';
+
+  @override
+  String get moderationEdited =>
+      'Nach deiner Änderung prüfen wir das Video erneut.';
+
+  @override
+  String get moderationNotPortrait => 'Das Video ist nicht im Hochformat.';
+
+  @override
+  String get moderationTooLong => 'Das Video ist länger als 60 Sekunden.';
+
+  @override
+  String get moderationContent => 'Unser Team schaut sich den Inhalt noch an.';
+
+  @override
+  String get moderationRemoved =>
+      'Das Video verstößt gegen unsere Regeln und wurde nicht veröffentlicht.';
+
+  @override
+  String get moderationFailed =>
+      'Das Video konnte nicht verarbeitet werden. Bitte lade es erneut hoch.';
+
+  @override
+  String get profileMyVideos => 'Meine Videos';
 }

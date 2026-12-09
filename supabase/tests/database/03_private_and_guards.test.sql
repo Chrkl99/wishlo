@@ -69,12 +69,17 @@ select throws_ok(
   $$ update public.videos set status = 'live' where id = 'd0000000-0000-4000-8000-000000000005' $$,
   '42501', null,
   'Video-Status setzt nur das Backend (Moderation)');
-select lives_ok(
+select throws_ok(
   $$ insert into public.videos (id, creator_profile_id, product_id, status)
      values ('d0000000-0000-4000-8000-0000000000ff', pg_temp.pid('eva'), 'c0000000-0000-4000-8000-000000000001', 'live') $$,
-  'Eva kann ein Video hochladen');
-select is((select status::text from public.videos where id = 'd0000000-0000-4000-8000-0000000000ff'), 'processing',
-  'Neues Video startet immer als processing, auch wenn die App etwas anderes sendet');
+  '42501', null,
+  'Videos lassen sich nicht direkt anlegen');
+create temp table eva_upload as
+  select public.begin_video_upload('c0000000-0000-4000-8000-000000000001', 20000) as id;
+select is(
+  (select status::text from public.videos where id = (select id from eva_upload)),
+  'processing',
+  'Upload über begin_video_upload startet immer als processing');
 
 -- Freundschaft: nur die Angefragte nimmt an (nur über RPCs, keine direkten Schreibzugriffe)
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');  -- David (Anfragender)

@@ -56,6 +56,7 @@ class FeedItem {
     this.thumbnailUrl,
     this.duration,
     this.caption,
+    this.overlayText,
     this.isAd = false,
     this.categorySlug,
     this.productBrand,
@@ -77,6 +78,9 @@ class FeedItem {
   final String? thumbnailUrl;
   final Duration? duration;
   final String? caption;
+
+  /// Kurzer Text, den die App über das Video legt (Text-Overlay beim Upload).
+  final String? overlayText;
   final bool isAd;
   final String? categorySlug;
   final FeedCreator creator;
@@ -103,6 +107,7 @@ class FeedItem {
       thumbnailUrl: json['thumbnail_url'] as String?,
       duration: durationMs == null ? null : Duration(milliseconds: durationMs),
       caption: json['caption'] as String?,
+      overlayText: json['overlay_text'] as String?,
       isAd: json['is_ad'] as bool? ?? false,
       categorySlug: json['category_slug'] as String?,
       creator: FeedCreator(
@@ -142,6 +147,7 @@ class FeedItem {
     thumbnailUrl: thumbnailUrl,
     duration: duration,
     caption: caption,
+    overlayText: overlayText,
     isAd: isAd,
     categorySlug: categorySlug,
     creator: creator,

@@ -12,6 +12,8 @@ import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/upload/presentation/my_videos_screen.dart';
+import '../../features/upload/presentation/upload_screen.dart';
 import 'app_gate.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
@@ -82,6 +84,14 @@ GoRouter appRouter(Ref ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.upload,
+                builder: (_, _) => const UploadScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.profile,
                 builder: (_, _) => const ProfileScreen(),
                 routes: [
@@ -96,6 +106,10 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'children/new',
                     builder: (_, _) => const CreateChildScreen(),
+                  ),
+                  GoRoute(
+                    path: 'videos',
+                    builder: (_, _) => const MyVideosScreen(),
                   ),
                 ],
               ),

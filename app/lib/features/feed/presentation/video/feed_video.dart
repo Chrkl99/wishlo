@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -24,6 +26,7 @@ abstract class FeedVideoHandle {
   Future<void> play();
   Future<void> pause();
   Future<void> setMuted(bool muted);
+  Future<void> seekTo(Duration position);
   Widget buildView();
   Future<void> dispose();
 }
@@ -39,13 +42,19 @@ PlaybackConfig playbackConfig(Ref ref) => const PlaybackConfig(
   mockVideoUrl: MediaEnv.mockVideoUrl,
 );
 
-/// Echte Wiedergabe mit `video_player` (HLS), in Schleife.
+/// Echte Wiedergabe mit `video_player` (HLS oder lokale Datei beim Upload),
+/// in Schleife.
 class VideoPlayerHandle implements FeedVideoHandle {
   VideoPlayerHandle(Uri url)
-    : _controller = VideoPlayerController.networkUrl(
-        url,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+    : _controller = url.isScheme('file')
+          ? VideoPlayerController.file(
+              File(url.toFilePath()),
+              videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+            )
+          : VideoPlayerController.networkUrl(
+              url,
+              videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+            );
 
   final VideoPlayerController _controller;
   final _phase = ValueNotifier(FeedVideoPhase.loading);
@@ -93,6 +102,13 @@ class VideoPlayerHandle implements FeedVideoHandle {
   @override
   Future<void> setMuted(bool muted) async {
     if (!_disposed) await _controller.setVolume(muted ? 0 : 1);
+  }
+
+  @override
+  Future<void> seekTo(Duration position) async {
+    if (_controller.value.isInitialized && !_disposed) {
+      await _controller.seekTo(position);
+    }
   }
 
   @override

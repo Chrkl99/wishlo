@@ -117,3 +117,34 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
   Tab-Umschalter als Pille.
 - **„Wo am günstigsten?“** liest bis Meilenstein 6 die Angebote aus dem Zwischenspeicher (Seed),
   mit Affiliate-Hinweis.
+
+## Meilenstein 4: Upload
+
+- **Videos entstehen nur über `begin_video_upload`** (Postgres, security definer). Die Funktion prüft
+  Hauptprofil (Kinder nie), Onboarding, Produkt, Längen (Quelle bis 10 min, Ausschnitt 1–60 s, Cover im
+  Ausschnitt), Texte, Tags (max. 10, bereinigt) und das Tageslimit `uploads_per_day` (10). Direkte Inserts
+  aus der App sind gesperrt; Status, Stream-Felder, Schnittmarken und Moderationsfelder setzt nur das Backend.
+- **Nachträgliche Änderung** an Text, Overlay, Tags oder Produkt eines Live-Videos schickt es zurück in die
+  Prüfung (Begründung `edited`).
+- **Schneiden macht Mux**, nicht das Gerät: Die App speichert Start/Ende/Cover. Ist das Video gekürzt, fordert
+  der Webhook nach `asset.ready` einen Clip an; erst der Clip wird geprüft und ausgeliefert. Kein
+  FFmpeg in der App (Größe, Lizenz, Akku).
+- **Text-Overlay** wird von der App über das Video gelegt (nicht eingebrannt), damit es änderbar und
+  übersetzbar bleibt; `get_feed` liefert es mit.
+- **Moderation** hinter einer Schnittstelle (`ModerationProvider`: ok / review / reject mit Gründen).
+  Der Stub prüft Wortlisten in Text, Overlay und Tags sowie Hochformat und Länge. ok → live,
+  review → Warteschlange, reject → entfernt. Jede Entscheidung landet in `moderation_events`; die
+  Begründung steht am Video und wird in „Meine Videos“ verständlich angezeigt (DSA).
+- **Ohne Mux-Schlüssel (Mock):** `create-upload` legt das Video an und lässt die Pipeline sofort mit
+  einer Mock-Playback-ID laufen; die App überspringt den Datei-Upload. So ist der ganze Ablauf lokal testbar.
+- **Produkt verknüpfen:** Katalogsuche (`search_products`: Titel, Marke, exakte EAN), per Link
+  (Edge Function liest JSON-LD/Open Graph, legt das Produkt an oder findet es über EAN/URL wieder) und
+  per EAN-Eingabe mit Prüfziffer. Barcode-Scan per Kamera folgt später (eigene Abhängigkeit). Der
+  Link-Abruf ist gegen interne Adressen abgesichert (nur öffentliche Hosts, Weiterleitungen geprüft,
+  Größen- und Zeitlimit) und begrenzt (`product_links_per_day`).
+- **Seed-EANs** haben jetzt gültige Prüfziffern, weil App und Link-Parser sie prüfen.
+- **Upload als eigener Tab „Teilen“** in der unteren Leiste; fünf Schritte mit eigener Fortschrittsleiste.
+  Kinderprofile sehen stattdessen einen Hinweis mit Wechsel zum eigenen Profil.
+- **„Meine Videos“** vorerst als Seite im Profil (Status, Begründung, Löschen); entfernte Videos bleiben
+  30 Tage sichtbar. In Meilenstein 5 wird daraus der Tab im Wunschprofil.
+
