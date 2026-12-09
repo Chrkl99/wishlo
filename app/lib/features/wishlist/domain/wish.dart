@@ -1,0 +1,325 @@
+import '../../profile/domain/age_group.dart';
+import '../../profile/domain/birthday.dart';
+import '../../upload/domain/tagging.dart';
+
+/// Reservierungsstatus aus Sicht des Betrachters. Der Inhaber eines
+/// Hauptprofils bekommt nie einen Status (Überraschung).
+enum WishStatus {
+  free,
+  reserved,
+  reservedByMe;
+
+  static WishStatus? fromDb(String? v) => switch (v) {
+    'free' => free,
+    'reserved' => reserved,
+    'reserved_by_me' => reservedByMe,
+    _ => null,
+  };
+}
+
+Occasion? occasionFromDb(String? v) {
+  for (final o in Occasion.values) {
+    if (o.dbValue == v) return o;
+  }
+  return null; // 'any' oder unbekannt = egal
+}
+
+PriceRange? priceRangeFromDb(String? v) {
+  for (final r in PriceRange.values) {
+    if (r.dbValue == v) return r;
+  }
+  return null;
+}
+
+/// Ein Wunsch auf einer Liste.
+class Wish {
+  const Wish({
+    required this.itemId,
+    required this.productId,
+    required this.title,
+    required this.createdAt,
+    this.brand,
+    this.imageUrl,
+    this.categorySlug,
+    this.priceFromCents,
+    this.currency = 'EUR',
+    this.priority = 0,
+    this.note,
+    this.occasion,
+    this.hidden = false,
+    this.sortOrder = 0,
+    this.status,
+    this.reservedByName,
+  });
+
+  final String itemId;
+  final String productId;
+  final String title;
+  final String? brand;
+  final String? imageUrl;
+  final String? categorySlug;
+  final int? priceFromCents;
+  final String currency;
+
+  /// 2 = "wünsche ich mir sehr".
+  final int priority;
+  final String? note;
+
+  /// null = Anlass egal.
+  final Occasion? occasion;
+  final bool hidden;
+  final int sortOrder;
+  final DateTime createdAt;
+  final WishStatus? status;
+  final String? reservedByName;
+
+  bool get isTopWish => priority >= 2;
+
+  factory Wish.fromJson(Map<String, dynamic> json) => Wish(
+    itemId: json['item_id'] as String,
+    productId: json['product_id'] as String,
+    title: json['title'] as String,
+    brand: json['brand'] as String?,
+    imageUrl: json['image_url'] as String?,
+    categorySlug: json['category_slug'] as String?,
+    priceFromCents: json['price_from_cents'] as int?,
+    currency: json['currency'] as String? ?? 'EUR',
+    priority: json['priority'] as int? ?? 0,
+    note: json['note'] as String?,
+    occasion: occasionFromDb(json['occasion'] as String?),
+    hidden: json['hidden'] as bool? ?? false,
+    sortOrder: json['sort_order'] as int? ?? 0,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    status: WishStatus.fromDb(json['status'] as String?),
+    reservedByName: json['reserved_by_name'] as String?,
+  );
+
+  static const _keep = Object();
+
+  Wish copyWith({
+    int? priority,
+    Object? note = _keep,
+    Object? occasion = _keep,
+    bool? hidden,
+    int? sortOrder,
+    Object? status = _keep,
+    Object? reservedByName = _keep,
+  }) => Wish(
+    itemId: itemId,
+    productId: productId,
+    title: title,
+    brand: brand,
+    imageUrl: imageUrl,
+    categorySlug: categorySlug,
+    priceFromCents: priceFromCents,
+    currency: currency,
+    priority: priority ?? this.priority,
+    note: identical(note, _keep) ? this.note : note as String?,
+    occasion: identical(occasion, _keep)
+        ? this.occasion
+        : occasion as Occasion?,
+    hidden: hidden ?? this.hidden,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt,
+    status: identical(status, _keep) ? this.status : status as WishStatus?,
+    reservedByName: identical(reservedByName, _keep)
+        ? this.reservedByName
+        : reservedByName as String?,
+  );
+}
+
+/// Filter der Besucheransicht.
+class WishFilter {
+  const WishFilter({this.priceRange, this.categorySlug, this.occasion});
+
+  final PriceRange? priceRange;
+  final String? categorySlug;
+  final Occasion? occasion;
+
+  bool get isEmpty =>
+      priceRange == null && categorySlug == null && occasion == null;
+
+  Map<String, Object?> toParams() => {
+    'p_price_range': priceRange?.dbValue,
+    'p_category': categorySlug,
+    'p_occasion': occasion?.dbValue,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is WishFilter &&
+      other.priceRange == priceRange &&
+      other.categorySlug == categorySlug &&
+      other.occasion == occasion;
+
+  @override
+  int get hashCode => Object.hash(priceRange, categorySlug, occasion);
+}
+
+enum WishlistKind { standard, custom }
+
+/// Eine Liste eines Profils (Standardliste "Wünsche" oder eigene Liste).
+class Wishlist {
+  const Wishlist({
+    required this.id,
+    required this.kind,
+    this.title,
+    this.occasion,
+    this.budgetCents,
+    this.itemCount = 0,
+    this.shareToken,
+    this.shareExpiresAt,
+  });
+
+  final String id;
+  final WishlistKind kind;
+
+  /// null bei der Standardliste (Anzeigename kommt aus i18n).
+  final String? title;
+  final Occasion? occasion;
+  final int? budgetCents;
+  final int itemCount;
+
+  /// Nur für Inhaber/Eltern.
+  final String? shareToken;
+  final DateTime? shareExpiresAt;
+
+  bool get isDefault => kind == WishlistKind.standard;
+
+  bool isShared(DateTime now) =>
+      shareToken != null &&
+      (shareExpiresAt == null || shareExpiresAt!.isAfter(now));
+
+  factory Wishlist.fromJson(Map<String, dynamic> json) => Wishlist(
+    id: json['id'] as String,
+    kind: json['kind'] == 'default'
+        ? WishlistKind.standard
+        : WishlistKind.custom,
+    title: json['title'] as String?,
+    occasion: occasionFromDb(json['occasion'] as String?),
+    budgetCents: json['budget_cents'] as int?,
+    itemCount: json['item_count'] as int? ?? 0,
+    shareToken: json['share_token'] as String?,
+    shareExpiresAt: json['share_expires_at'] == null
+        ? null
+        : DateTime.parse(json['share_expires_at'] as String),
+  );
+}
+
+/// Link für die Web-Ansicht einer geteilten Liste.
+Uri shareLink(String baseUrl, String token) =>
+    Uri.parse('${baseUrl.replaceFirst(RegExp(r'/+$'), '')}/l/$token');
+
+/// Kopf eines (eigenen oder fremden) Wunschprofils.
+class ProfileOverview {
+  const ProfileOverview({
+    required this.id,
+    required this.name,
+    required this.isChild,
+    this.handle,
+    this.bio,
+    this.avatarUrl,
+    this.avatarPreset,
+    this.birthday,
+    this.ageGroup,
+    this.isManager = false,
+    this.isMe = false,
+    this.isFriend = false,
+    this.wishCount = 0,
+    this.views30d,
+  });
+
+  final String id;
+  final String name;
+  final bool isChild;
+  final String? handle;
+  final String? bio;
+  final String? avatarUrl;
+  final String? avatarPreset;
+  final Birthday? birthday;
+  final AgeGroup? ageGroup;
+  final bool isManager;
+  final bool isMe;
+  final bool isFriend;
+  final int wishCount;
+
+  /// Nur für Inhaber/Eltern: Aufrufe der letzten 30 Tage.
+  final int? views30d;
+
+  factory ProfileOverview.fromJson(Map<String, dynamic> json) {
+    final day = json['birth_day'] as int?;
+    final month = json['birth_month'] as int?;
+    return ProfileOverview(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      isChild: json['type'] == 'child',
+      handle: json['handle'] as String?,
+      bio: json['bio'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      avatarPreset: json['avatar_preset'] as String?,
+      birthday: day != null && month != null
+          ? Birthday(day: day, month: month)
+          : null,
+      ageGroup: AgeGroup.fromDb(json['age_group'] as String?),
+      isManager: json['is_manager'] as bool? ?? false,
+      isMe: json['is_me'] as bool? ?? false,
+      isFriend: json['is_friend'] as bool? ?? false,
+      wishCount: json['wish_count'] as int? ?? 0,
+      views30d: json['views_30d'] as int?,
+    );
+  }
+}
+
+/// "Hab ich schon".
+class OwnedProduct {
+  const OwnedProduct({
+    required this.productId,
+    required this.title,
+    this.brand,
+    this.imageUrl,
+  });
+
+  final String productId;
+  final String title;
+  final String? brand;
+  final String? imageUrl;
+
+  factory OwnedProduct.fromJson(Map<String, dynamic> json) => OwnedProduct(
+    productId: json['product_id'] as String,
+    title: json['title'] as String,
+    brand: json['brand'] as String?,
+    imageUrl: json['image_url'] as String?,
+  );
+}
+
+/// Gespeichertes Video (nur für mich sichtbar).
+class SavedVideo {
+  const SavedVideo({
+    required this.videoId,
+    required this.productTitle,
+    this.folderId,
+    this.thumbnailUrl,
+    this.caption,
+    this.productImageUrl,
+  });
+
+  final String videoId;
+  final String productTitle;
+  final String? folderId;
+  final String? thumbnailUrl;
+  final String? caption;
+  final String? productImageUrl;
+
+  factory SavedVideo.fromJson(Map<String, dynamic> json) {
+    final video = json['videos'] as Map<String, dynamic>? ?? const {};
+    final product = video['products'] as Map<String, dynamic>? ?? const {};
+    return SavedVideo(
+      videoId: json['video_id'] as String,
+      folderId: json['folder_id'] as String?,
+      thumbnailUrl: video['thumbnail_url'] as String?,
+      caption: video['caption'] as String?,
+      productTitle: product['title'] as String? ?? '',
+      productImageUrl: product['image_url'] as String?,
+    );
+  }
+}

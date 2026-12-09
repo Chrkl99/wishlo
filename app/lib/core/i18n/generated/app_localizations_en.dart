@@ -1021,4 +1021,297 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileMyVideos => 'My videos';
+
+  @override
+  String get wishTabWishes => 'Wishes';
+
+  @override
+  String get wishTabOwned => 'Already have';
+
+  @override
+  String get wishTabMyVideos => 'My videos';
+
+  @override
+  String get wishTabVideos => 'Videos';
+
+  @override
+  String get wishTabSaved => 'Saved';
+
+  @override
+  String get wishDefaultListTitle => 'Wishes';
+
+  @override
+  String get wishEmptyOwn =>
+      'No wishes yet. What you like in the feed shows up here.';
+
+  @override
+  String wishEmptyOther(String name) {
+    return '$name has no wishes here yet.';
+  }
+
+  @override
+  String get wishEmptyFiltered => 'No wishes match this filter.';
+
+  @override
+  String get wishTopLabel => 'Really want this';
+
+  @override
+  String get wishStatusFree => 'Available';
+
+  @override
+  String wishStatusReservedBy(String name) {
+    return 'Reserved by $name';
+  }
+
+  @override
+  String get wishStatusReserved => 'Reserved';
+
+  @override
+  String get wishStatusMine => 'Reserved by you';
+
+  @override
+  String get wishGive => 'Give this';
+
+  @override
+  String get wishCancelReservation => 'Cancel reservation';
+
+  @override
+  String get wishStartGroup => 'Start a group';
+
+  @override
+  String get wishStartGroupSoon => 'Gift groups are coming soon.';
+
+  @override
+  String get wishReservedDone =>
+      'Reserved. Other givers can see you’re buying it.';
+
+  @override
+  String get wishReservationCancelled => 'Reservation cancelled';
+
+  @override
+  String get wishAlreadyReserved => 'Someone else just reserved this.';
+
+  @override
+  String get wishHiddenBadge => 'Hidden';
+
+  @override
+  String get wishEditTitle => 'Edit wish';
+
+  @override
+  String get wishNoteLabel => 'Note';
+
+  @override
+  String get wishNoteHint => 'e.g. in blue, size M';
+
+  @override
+  String get wishOccasionLabel => 'Occasion';
+
+  @override
+  String get occasionAny => 'Any';
+
+  @override
+  String get wishHideLabel => 'Hide';
+
+  @override
+  String get wishHideHint => 'Visitors won’t see this wish.';
+
+  @override
+  String get wishSave => 'Save';
+
+  @override
+  String get wishRemove => 'Delete';
+
+  @override
+  String get wishRemoveTitle => 'Delete wish?';
+
+  @override
+  String get wishRemoveBody => 'This also removes the like.';
+
+  @override
+  String get wishRemoveFromListBody =>
+      'The wish is only removed from this list.';
+
+  @override
+  String get wishRemoved => 'Wish deleted';
+
+  @override
+  String get wishSort => 'Reorder';
+
+  @override
+  String get wishSortDone => 'Done';
+
+  @override
+  String get wishFilter => 'Filter';
+
+  @override
+  String get wishFilterReset => 'Reset';
+
+  @override
+  String get wishFilterApply => 'Show';
+
+  @override
+  String get wishFilterAll => 'All';
+
+  @override
+  String get wishFilterPrice => 'Price';
+
+  @override
+  String get wishFilterCategory => 'Category';
+
+  @override
+  String get wishFilterOccasion => 'Occasion';
+
+  @override
+  String wishBudget(String amount) {
+    return 'Budget up to $amount';
+  }
+
+  @override
+  String wishViews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits in the last 30 days',
+      one: '1 visit in the last 30 days',
+      zero: 'No visits in the last 30 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wishParentsHint => 'As a parent you can see who reserved what.';
+
+  @override
+  String get listNew => 'New list';
+
+  @override
+  String get listEdit => 'Edit list';
+
+  @override
+  String get listTitleLabel => 'List name';
+
+  @override
+  String get listTitleHint => 'e.g. Christmas';
+
+  @override
+  String get listBudgetLabel => 'Budget in € (optional)';
+
+  @override
+  String get listBudgetHint => 'e.g. 30';
+
+  @override
+  String get listSave => 'Save';
+
+  @override
+  String get listDelete => 'Delete list';
+
+  @override
+  String get listDeleteTitle => 'Delete list?';
+
+  @override
+  String get listDeleteBody => 'Wishes stay in your other lists.';
+
+  @override
+  String get listDeleted => 'List deleted';
+
+  @override
+  String get listAddWishes => 'Add wishes';
+
+  @override
+  String get listAddWishesTitle => 'Pick from wishes';
+
+  @override
+  String get listAddNone => 'All wishes are already on this list.';
+
+  @override
+  String listAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wishes added',
+      one: '1 wish added',
+      zero: 'Nothing new added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listAddConfirm => 'Add';
+
+  @override
+  String get listShare => 'Share';
+
+  @override
+  String get listShareTitle => 'Share list';
+
+  @override
+  String get listShareHint =>
+      'Anyone with the link can see the list without the app and reserve wishes.';
+
+  @override
+  String get listShareNoExpiry => 'No expiry';
+
+  @override
+  String get listShare30 => '30 days';
+
+  @override
+  String get listShare90 => '90 days';
+
+  @override
+  String get listShareCreate => 'Create link';
+
+  @override
+  String get listShareSend => 'Send link';
+
+  @override
+  String get listShareRevoke => 'Revoke link';
+
+  @override
+  String get listShareRevoked => 'Link revoked. The old link no longer works.';
+
+  @override
+  String get listShareActive => 'Link active';
+
+  @override
+  String listShareActiveUntil(String date) {
+    return 'Link active until $date';
+  }
+
+  @override
+  String listShareMessage(String name, String link) {
+    return '$name’s wish list: $link';
+  }
+
+  @override
+  String listShareSubject(String name) {
+    return '$name’s wish list';
+  }
+
+  @override
+  String get ownedEmptyOwn =>
+      'Things you already have show up here. Tap “Already have” in the feed.';
+
+  @override
+  String get ownedEmptyOther => 'Nothing here yet.';
+
+  @override
+  String get savedEmpty =>
+      'Only you can see saved videos. Tap “Save” in the feed.';
+
+  @override
+  String get savedAll => 'All';
+
+  @override
+  String get savedRemove => 'Remove';
+
+  @override
+  String get creatorVideosEmpty => 'No videos yet.';
+
+  @override
+  String childWishesTitle(String name) {
+    return '$name’s wishes';
+  }
+
+  @override
+  String get friendsViewProfile => 'View profile';
 }

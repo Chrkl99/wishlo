@@ -155,12 +155,14 @@ select lives_ok(
   'Die Mutter kann Mitglied der Gruppe für ihr Kind werden');
 
 -- ---------------------------------------------------------------------------
--- Kinderliste mit eingeschalteter Überraschung: Eltern sehen keine Reservierungen
+-- Überraschung ist keine Einstellung: Kinderlisten bleiben für Eltern sichtbar,
+-- auch wenn jemand das Feld setzen will
 -- ---------------------------------------------------------------------------
 update public.wishlists set surprise_mode = true where id = 'e0000000-0000-4000-8000-000000000001';
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');
-select is((select count(*)::int from public.reservations), 0,
-  'Mit Überraschungsmodus sieht Anna keine Reservierungen auf Bens Liste');
+select is((select count(*)::int from public.reservations r
+           where r.wishlist_id = 'e0000000-0000-4000-8000-000000000001' and r.guest_name = 'Oma Gerda'), 1,
+  'Eltern sehen Reservierungen auf Bens Liste immer');
 
 select * from finish();
 rollback;

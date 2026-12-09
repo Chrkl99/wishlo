@@ -1028,4 +1028,300 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileMyVideos => 'Meine Videos';
+
+  @override
+  String get wishTabWishes => 'Wünsche';
+
+  @override
+  String get wishTabOwned => 'Hab ich schon';
+
+  @override
+  String get wishTabMyVideos => 'Meine Videos';
+
+  @override
+  String get wishTabVideos => 'Videos';
+
+  @override
+  String get wishTabSaved => 'Gespeichert';
+
+  @override
+  String get wishDefaultListTitle => 'Wünsche';
+
+  @override
+  String get wishEmptyOwn =>
+      'Noch keine Wünsche. Was du im Feed likst, landet hier.';
+
+  @override
+  String wishEmptyOther(String name) {
+    return '$name hat hier noch keine Wünsche.';
+  }
+
+  @override
+  String get wishEmptyFiltered => 'Keine Wünsche für diesen Filter.';
+
+  @override
+  String get wishTopLabel => 'Wünsche ich mir sehr';
+
+  @override
+  String get wishStatusFree => 'Frei';
+
+  @override
+  String wishStatusReservedBy(String name) {
+    return 'Reserviert von $name';
+  }
+
+  @override
+  String get wishStatusReserved => 'Reserviert';
+
+  @override
+  String get wishStatusMine => 'Von dir reserviert';
+
+  @override
+  String get wishGive => 'Schenken';
+
+  @override
+  String get wishCancelReservation => 'Reservierung zurücknehmen';
+
+  @override
+  String get wishStartGroup => 'Gruppe starten';
+
+  @override
+  String get wishStartGroupSoon => 'Geschenkgruppen kommen bald.';
+
+  @override
+  String get wishReservedDone =>
+      'Reserviert. Andere Schenkende sehen, dass du es kaufst.';
+
+  @override
+  String get wishReservationCancelled => 'Reservierung zurückgenommen';
+
+  @override
+  String get wishAlreadyReserved => 'Das hat gerade jemand anderes reserviert.';
+
+  @override
+  String get wishHiddenBadge => 'Ausgeblendet';
+
+  @override
+  String get wishEditTitle => 'Wunsch bearbeiten';
+
+  @override
+  String get wishNoteLabel => 'Notiz';
+
+  @override
+  String get wishNoteHint => 'z. B. in Blau, Größe M';
+
+  @override
+  String get wishOccasionLabel => 'Anlass';
+
+  @override
+  String get occasionAny => 'Egal';
+
+  @override
+  String get wishHideLabel => 'Ausblenden';
+
+  @override
+  String get wishHideHint => 'Besucher sehen den Wunsch dann nicht.';
+
+  @override
+  String get wishSave => 'Speichern';
+
+  @override
+  String get wishRemove => 'Löschen';
+
+  @override
+  String get wishRemoveTitle => 'Wunsch löschen?';
+
+  @override
+  String get wishRemoveBody => 'Das Like wird dabei ebenfalls zurückgenommen.';
+
+  @override
+  String get wishRemoveFromListBody =>
+      'Der Wunsch wird nur aus dieser Liste entfernt.';
+
+  @override
+  String get wishRemoved => 'Wunsch gelöscht';
+
+  @override
+  String get wishSort => 'Sortieren';
+
+  @override
+  String get wishSortDone => 'Fertig';
+
+  @override
+  String get wishFilter => 'Filter';
+
+  @override
+  String get wishFilterReset => 'Zurücksetzen';
+
+  @override
+  String get wishFilterApply => 'Anzeigen';
+
+  @override
+  String get wishFilterAll => 'Alle';
+
+  @override
+  String get wishFilterPrice => 'Preis';
+
+  @override
+  String get wishFilterCategory => 'Kategorie';
+
+  @override
+  String get wishFilterOccasion => 'Anlass';
+
+  @override
+  String wishBudget(String amount) {
+    return 'Budget bis $amount';
+  }
+
+  @override
+  String wishViews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In den letzten 30 Tagen $count Aufrufe',
+      one: 'In den letzten 30 Tagen 1 Aufruf',
+      zero: 'In den letzten 30 Tagen hat noch niemand hineingeschaut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wishParentsHint =>
+      'Als Elternteil siehst du, wer was reserviert hat.';
+
+  @override
+  String get listNew => 'Neue Liste';
+
+  @override
+  String get listEdit => 'Liste bearbeiten';
+
+  @override
+  String get listTitleLabel => 'Name der Liste';
+
+  @override
+  String get listTitleHint => 'z. B. Weihnachten';
+
+  @override
+  String get listBudgetLabel => 'Budget in € (optional)';
+
+  @override
+  String get listBudgetHint => 'z. B. 30';
+
+  @override
+  String get listSave => 'Speichern';
+
+  @override
+  String get listDelete => 'Liste löschen';
+
+  @override
+  String get listDeleteTitle => 'Liste löschen?';
+
+  @override
+  String get listDeleteBody =>
+      'Die Wünsche bleiben in den anderen Listen erhalten.';
+
+  @override
+  String get listDeleted => 'Liste gelöscht';
+
+  @override
+  String get listAddWishes => 'Wünsche hinzufügen';
+
+  @override
+  String get listAddWishesTitle => 'Aus den Wünschen übernehmen';
+
+  @override
+  String get listAddNone => 'Alle Wünsche sind schon in dieser Liste.';
+
+  @override
+  String listAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wünsche hinzugefügt',
+      one: '1 Wunsch hinzugefügt',
+      zero: 'Nichts Neues hinzugefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listAddConfirm => 'Hinzufügen';
+
+  @override
+  String get listShare => 'Teilen';
+
+  @override
+  String get listShareTitle => 'Liste teilen';
+
+  @override
+  String get listShareHint =>
+      'Wer den Link hat, sieht die Liste ohne App und kann Wünsche reservieren.';
+
+  @override
+  String get listShareNoExpiry => 'Ohne Ablauf';
+
+  @override
+  String get listShare30 => '30 Tage';
+
+  @override
+  String get listShare90 => '90 Tage';
+
+  @override
+  String get listShareCreate => 'Link erstellen';
+
+  @override
+  String get listShareSend => 'Link senden';
+
+  @override
+  String get listShareRevoke => 'Link widerrufen';
+
+  @override
+  String get listShareRevoked =>
+      'Link widerrufen. Der alte Link funktioniert nicht mehr.';
+
+  @override
+  String get listShareActive => 'Link aktiv';
+
+  @override
+  String listShareActiveUntil(String date) {
+    return 'Link aktiv bis $date';
+  }
+
+  @override
+  String listShareMessage(String name, String link) {
+    return 'Wunschliste von $name: $link';
+  }
+
+  @override
+  String listShareSubject(String name) {
+    return 'Wunschliste von $name';
+  }
+
+  @override
+  String get ownedEmptyOwn =>
+      'Hier steht, was du schon hast. Tipp im Feed auf „Hab ich schon“.';
+
+  @override
+  String get ownedEmptyOther => 'Noch nichts eingetragen.';
+
+  @override
+  String get savedEmpty =>
+      'Gespeicherte Videos siehst nur du. Tipp im Feed auf „Merken“.';
+
+  @override
+  String get savedAll => 'Alle';
+
+  @override
+  String get savedRemove => 'Nicht mehr merken';
+
+  @override
+  String get creatorVideosEmpty => 'Noch keine Videos.';
+
+  @override
+  String childWishesTitle(String name) {
+    return 'Wünsche von $name';
+  }
+
+  @override
+  String get friendsViewProfile => 'Profil ansehen';
 }

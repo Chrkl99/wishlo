@@ -1,0 +1,930 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../../core/config/env.dart';
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/app_failure_message.dart';
+import '../../../../core/format/money.dart';
+import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/widgets/snack.dart';
+import '../../../profile/presentation/categories_provider.dart';
+import '../../../profile/presentation/widgets/labels.dart';
+import '../../../upload/domain/tagging.dart';
+import '../../../upload/presentation/upload_labels.dart';
+import '../../domain/wish.dart';
+import '../wishlist_controller.dart';
+import 'wish_card.dart';
+
+Future<T?> _sheet<T>(BuildContext context, Widget child) =>
+    showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: child,
+      ),
+    );
+
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirm,
+  Key? confirmKey,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton(
+          key: confirmKey,
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(confirm),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
+class _WishHeader extends StatelessWidget {
+  const _WishHeader({required this.wish});
+
+  final Wish wish;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox.square(
+            dimension: 88,
+            child: ProductImage(
+              url: wish.imageUrl,
+              categorySlug: wish.categorySlug,
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(wish.title, style: theme.textTheme.titleMedium),
+              if (wish.brand != null) Text(wish.brand!),
+              if (wish.priceFromCents != null)
+                Text(
+                  l10n.feedPriceFrom(
+                    formatCentsIn(
+                      context,
+                      wish.priceFromCents!,
+                      currency: wish.currency,
+                    ),
+                  ),
+                  style: theme.textTheme.titleSmall,
+                ),
+              if (wish.isTopWish)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.favorite,
+                        size: 16,
+                        color: theme.colorScheme.secondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(child: Text(l10n.wishTopLabel)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Besucher: Wunsch ansehen, schenken (reservieren), Gruppe starten.
+class WishDetailSheet extends ConsumerWidget {
+  const WishDetailSheet({
+    required this.listId,
+    required this.filter,
+    required this.itemId,
+    super.key,
+  });
+
+  final String listId;
+  final WishFilter filter;
+  final String itemId;
+
+  static Future<void> show(
+    BuildContext context, {
+    required String listId,
+    required WishFilter filter,
+    required String itemId,
+  }) => _sheet(
+    context,
+    WishDetailSheet(listId: listId, filter: filter, itemId: itemId),
+  );
+
+  Future<void> _run(
+    BuildContext context,
+    Future<void> Function() action,
+    String done,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await action();
+      if (context.mounted) showSnack(context, done);
+    } on ConflictFailure {
+      if (context.mounted) showSnack(context, l10n.wishAlreadyReserved);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final provider = wishItemsProvider(listId, filter);
+    final wish = ref
+        .watch(provider)
+        .value
+        ?.where((w) => w.itemId == itemId)
+        .firstOrNull;
+    if (wish == null) return const SizedBox(height: 120);
+    final controller = ref.read(provider.notifier);
+    final status = wish.status;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _WishHeader(wish: wish),
+          if (wish.note != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              wish.note!,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+          const SizedBox(height: 20),
+          if (status == WishStatus.free)
+            FilledButton.icon(
+              key: const Key('wish-give'),
+              onPressed: () => _run(
+                context,
+                () => controller.reserve(wish.itemId),
+                l10n.wishReservedDone,
+              ),
+              icon: const Icon(Icons.redeem),
+              label: Text(l10n.wishGive),
+            )
+          else if (status == WishStatus.reservedByMe) ...[
+            Text(
+              l10n.wishStatusMine,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('wish-cancel'),
+              onPressed: () => _run(
+                context,
+                () => controller.cancel(wish.itemId),
+                l10n.wishReservationCancelled,
+              ),
+              child: Text(l10n.wishCancelReservation),
+            ),
+          ] else if (status == WishStatus.reserved)
+            Text(
+              wishStatusLabel(l10n, wish),
+              key: const Key('wish-reserved-info'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall,
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('wish-start-group'),
+            onPressed: null,
+            icon: const Icon(Icons.groups_outlined),
+            label: Text(l10n.wishStartGroup),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.wishStartGroupSoon,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Inhaber/Eltern: Priorität, Notiz, Anlass, ausblenden, löschen.
+class WishEditSheet extends ConsumerStatefulWidget {
+  const WishEditSheet({
+    required this.listId,
+    required this.wish,
+    required this.isDefaultList,
+    this.filter = const WishFilter(),
+    super.key,
+  });
+
+  final String listId;
+  final Wish wish;
+  final bool isDefaultList;
+
+  /// Filter der offenen Liste, damit derselbe (beobachtete) Provider
+  /// optimistisch aktualisiert wird.
+  final WishFilter filter;
+
+  static Future<void> show(
+    BuildContext context, {
+    required String listId,
+    required Wish wish,
+    required bool isDefaultList,
+    WishFilter filter = const WishFilter(),
+  }) => _sheet(
+    context,
+    WishEditSheet(
+      listId: listId,
+      wish: wish,
+      isDefaultList: isDefaultList,
+      filter: filter,
+    ),
+  );
+
+  @override
+  ConsumerState<WishEditSheet> createState() => _WishEditSheetState();
+}
+
+class _WishEditSheetState extends ConsumerState<WishEditSheet> {
+  late var _wish = widget.wish;
+  late final _note = TextEditingController(text: widget.wish.note);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  WishItems get _controller =>
+      ref.read(wishItemsProvider(widget.listId, widget.filter).notifier);
+
+  Future<void> _save() async {
+    final note = _note.text.trim();
+    try {
+      await _controller.save(_wish.copyWith(note: note.isEmpty ? null : note));
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    }
+  }
+
+  Future<void> _remove() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: l10n.wishRemoveTitle,
+      body: widget.isDefaultList
+          ? l10n.wishRemoveBody
+          : l10n.wishRemoveFromListBody,
+      confirm: l10n.wishRemove,
+      confirmKey: const Key('confirm-remove-wish'),
+    );
+    if (!ok || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    try {
+      await _controller.remove(_wish.itemId);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.wishRemoved)));
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(AppFailure.from(e).message(l10n))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _WishHeader(wish: _wish),
+          // Eltern sehen auf Kinderlisten, wer was reserviert hat
+          if (_wish.status != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('wish-edit-status'),
+                leading: const Icon(Icons.redeem),
+                title: Text(wishStatusLabel(l10n, _wish)),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          SwitchListTile(
+            key: const Key('wish-priority'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.wishTopLabel),
+            secondary: const Icon(Icons.favorite_border),
+            value: _wish.isTopWish,
+            onChanged: (v) =>
+                setState(() => _wish = _wish.copyWith(priority: v ? 2 : 0)),
+          ),
+          TextField(
+            key: const Key('wish-note'),
+            controller: _note,
+            maxLength: 300,
+            decoration: InputDecoration(
+              labelText: l10n.wishNoteLabel,
+              hintText: l10n.wishNoteHint,
+            ),
+          ),
+          Text(l10n.wishOccasionLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              ChoiceChip(
+                label: Text(l10n.occasionAny),
+                selected: _wish.occasion == null,
+                onSelected: (_) =>
+                    setState(() => _wish = _wish.copyWith(occasion: null)),
+              ),
+              for (final o in Occasion.values)
+                ChoiceChip(
+                  key: Key('wish-occasion-${o.dbValue}'),
+                  label: Text(occasionLabel(l10n, o)),
+                  selected: _wish.occasion == o,
+                  onSelected: (_) =>
+                      setState(() => _wish = _wish.copyWith(occasion: o)),
+                ),
+            ],
+          ),
+          SwitchListTile(
+            key: const Key('wish-hidden'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.wishHideLabel),
+            subtitle: Text(l10n.wishHideHint),
+            secondary: const Icon(Icons.visibility_off_outlined),
+            value: _wish.hidden,
+            onChanged: (v) => setState(() => _wish = _wish.copyWith(hidden: v)),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            key: const Key('wish-save'),
+            onPressed: _save,
+            child: Text(l10n.wishSave),
+          ),
+          TextButton.icon(
+            key: const Key('wish-remove'),
+            onPressed: _remove,
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.wishRemove),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Filter: Preisspanne, Kategorie, Anlass.
+class WishFilterSheet extends ConsumerStatefulWidget {
+  const WishFilterSheet({required this.initial, super.key});
+
+  final WishFilter initial;
+
+  static Future<WishFilter?> show(BuildContext context, WishFilter initial) =>
+      _sheet<WishFilter>(context, WishFilterSheet(initial: initial));
+
+  @override
+  ConsumerState<WishFilterSheet> createState() => _WishFilterSheetState();
+}
+
+class _WishFilterSheetState extends ConsumerState<WishFilterSheet> {
+  late PriceRange? _price = widget.initial.priceRange;
+  late String? _category = widget.initial.categorySlug;
+  late Occasion? _occasion = widget.initial.occasion;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final categories = ref.watch(categoriesProvider).value ?? const [];
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.wishFilterPrice, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final r in PriceRange.values)
+                ChoiceChip(
+                  key: Key('filter-price-${r.dbValue}'),
+                  label: Text(priceRangeLabel(l10n, r)),
+                  selected: _price == r,
+                  onSelected: (on) => setState(() => _price = on ? r : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.wishFilterCategory, style: theme.textTheme.titleSmall),
+          DropdownButton<String?>(
+            key: const Key('filter-category'),
+            isExpanded: true,
+            value: _category,
+            items: [
+              DropdownMenuItem(child: Text(l10n.wishFilterAll)),
+              for (final c in categories)
+                DropdownMenuItem(value: c, child: Text(categoryLabel(l10n, c))),
+            ],
+            onChanged: (v) => setState(() => _category = v),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.wishFilterOccasion, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final o in Occasion.values)
+                ChoiceChip(
+                  key: Key('filter-occasion-${o.dbValue}'),
+                  label: Text(occasionLabel(l10n, o)),
+                  selected: _occasion == o,
+                  onSelected: (on) => setState(() => _occasion = on ? o : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context, const WishFilter()),
+                  child: Text(l10n.wishFilterReset),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  key: const Key('filter-apply'),
+                  onPressed: () => Navigator.pop(
+                    context,
+                    WishFilter(
+                      priceRange: _price,
+                      categorySlug: _category,
+                      occasion: _occasion,
+                    ),
+                  ),
+                  child: Text(l10n.wishFilterApply),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Werte einer Liste (Name, Anlass, Budget).
+typedef ListValues = ({String title, Occasion? occasion, int? budgetCents});
+
+class ListEditSheet extends StatefulWidget {
+  const ListEditSheet({this.initial, super.key});
+
+  final Wishlist? initial;
+
+  static Future<ListValues?> show(BuildContext context, {Wishlist? initial}) =>
+      _sheet<ListValues>(context, ListEditSheet(initial: initial));
+
+  @override
+  State<ListEditSheet> createState() => _ListEditSheetState();
+}
+
+class _ListEditSheetState extends State<ListEditSheet> {
+  late final _title = TextEditingController(text: widget.initial?.title);
+  late final _budget = TextEditingController(
+    text: widget.initial?.budgetCents == null
+        ? ''
+        : (widget.initial!.budgetCents! ~/ 100).toString(),
+  );
+  late Occasion? _occasion = widget.initial?.occasion;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _budget.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            widget.initial == null ? l10n.listNew : l10n.listEdit,
+            style: theme.textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('list-title'),
+            controller: _title,
+            maxLength: 80,
+            autofocus: widget.initial == null,
+            decoration: InputDecoration(
+              labelText: l10n.listTitleLabel,
+              hintText: l10n.listTitleHint,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          TextField(
+            key: const Key('list-budget'),
+            controller: _budget,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(5),
+            ],
+            decoration: InputDecoration(
+              labelText: l10n.listBudgetLabel,
+              hintText: l10n.listBudgetHint,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.wishOccasionLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final o in Occasion.values)
+                ChoiceChip(
+                  key: Key('list-occasion-${o.dbValue}'),
+                  label: Text(occasionLabel(l10n, o)),
+                  selected: _occasion == o,
+                  onSelected: (on) => setState(() => _occasion = on ? o : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            key: const Key('list-save'),
+            onPressed: _title.text.trim().isEmpty
+                ? null
+                : () {
+                    final euros = int.tryParse(_budget.text);
+                    Navigator.pop<ListValues>(context, (
+                      title: _title.text.trim(),
+                      occasion: _occasion,
+                      budgetCents: euros == null ? null : euros * 100,
+                    ));
+                  },
+            child: Text(l10n.listSave),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Wünsche der Standardliste in eine eigene Liste übernehmen.
+class AddWishesSheet extends ConsumerStatefulWidget {
+  const AddWishesSheet({
+    required this.profileId,
+    required this.defaultListId,
+    required this.targetListId,
+    super.key,
+  });
+
+  final String profileId;
+  final String defaultListId;
+  final String targetListId;
+
+  static Future<void> show(
+    BuildContext context, {
+    required String profileId,
+    required String defaultListId,
+    required String targetListId,
+  }) => _sheet(
+    context,
+    AddWishesSheet(
+      profileId: profileId,
+      defaultListId: defaultListId,
+      targetListId: targetListId,
+    ),
+  );
+
+  @override
+  ConsumerState<AddWishesSheet> createState() => _AddWishesSheetState();
+}
+
+class _AddWishesSheetState extends ConsumerState<AddWishesSheet> {
+  final _picked = <String>{};
+  var _busy = false;
+
+  Future<void> _add() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final n = await ref
+          .read(wishlistActionsProvider(widget.profileId).notifier)
+          .add(widget.targetListId, _picked.toList());
+      if (!mounted) return;
+      Navigator.pop(context);
+      showSnack(context, l10n.listAdded(n));
+    } catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        showFailure(context, e);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final source = ref
+        .watch(wishItemsProvider(widget.defaultListId, const WishFilter()))
+        .value;
+    final existing = ref
+        .watch(wishItemsProvider(widget.targetListId, const WishFilter()))
+        .value;
+    if (source == null || existing == null) {
+      return const SizedBox(
+        height: 160,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final have = {for (final w in existing) w.productId};
+    final candidates = source
+        .where((w) => !have.contains(w.productId))
+        .toList();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            l10n.listAddWishesTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        if (candidates.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l10n.listAddNone),
+          )
+        else
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                for (final w in candidates)
+                  CheckboxListTile(
+                    key: Key('add-wish-${w.productId}'),
+                    value: _picked.contains(w.productId),
+                    onChanged: (v) => setState(
+                      () => v == true
+                          ? _picked.add(w.productId)
+                          : _picked.remove(w.productId),
+                    ),
+                    secondary: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox.square(
+                        dimension: 44,
+                        child: ProductImage(
+                          url: w.imageUrl,
+                          categorySlug: w.categorySlug,
+                        ),
+                      ),
+                    ),
+                    title: Text(w.title),
+                  ),
+              ],
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: FilledButton(
+            key: const Key('add-wishes-confirm'),
+            onPressed: _picked.isEmpty || _busy ? null : _add,
+            child: Text(l10n.listAddConfirm),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Teilen-Link erstellen, senden, widerrufen.
+class ShareListSheet extends ConsumerStatefulWidget {
+  const ShareListSheet({
+    required this.profileId,
+    required this.listId,
+    required this.ownerName,
+    super.key,
+  });
+
+  final String profileId;
+  final String listId;
+  final String ownerName;
+
+  static Future<void> show(
+    BuildContext context, {
+    required String profileId,
+    required String listId,
+    required String ownerName,
+  }) => _sheet(
+    context,
+    ShareListSheet(profileId: profileId, listId: listId, ownerName: ownerName),
+  );
+
+  @override
+  ConsumerState<ShareListSheet> createState() => _ShareListSheetState();
+}
+
+enum _Expiry { none, days30, days90 }
+
+class _ShareListSheetState extends ConsumerState<ShareListSheet> {
+  var _expiry = _Expiry.none;
+  var _busy = false;
+
+  WishlistActions get _actions =>
+      ref.read(wishlistActionsProvider(widget.profileId).notifier);
+
+  Future<void> _guarded(Future<void> Function() f) async {
+    setState(() => _busy = true);
+    try {
+      await f();
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _send(String token) async {
+    final l10n = AppLocalizations.of(context);
+    final link = shareLink(MediaEnv.shareBaseUrl, token).toString();
+    await SharePlus.instance.share(
+      ShareParams(
+        text: l10n.listShareMessage(widget.ownerName, link),
+        subject: l10n.listShareSubject(widget.ownerName),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final lists = ref.watch(wishlistsProvider(widget.profileId)).value;
+    final list = lists?.where((l) => l.id == widget.listId).firstOrNull;
+    if (list == null) return const SizedBox(height: 120);
+    final now = DateTime.now();
+    final shared = list.isShared(now);
+    final token = list.shareToken;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.listShareTitle, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(l10n.listShareHint),
+          const SizedBox(height: 16),
+          if (shared && token != null) ...[
+            Card(
+              child: ListTile(
+                key: const Key('share-active'),
+                leading: const Icon(Icons.link),
+                title: Text(
+                  list.shareExpiresAt == null
+                      ? l10n.listShareActive
+                      : l10n.listShareActiveUntil(
+                          DateFormat.yMd(
+                            Localizations.localeOf(context).toLanguageTag(),
+                          ).format(list.shareExpiresAt!.toLocal()),
+                        ),
+                ),
+                subtitle: Text(
+                  shareLink(MediaEnv.shareBaseUrl, token).toString(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              key: const Key('share-send'),
+              onPressed: _busy ? null : () => _guarded(() => _send(token)),
+              icon: const Icon(Icons.send),
+              label: Text(l10n.listShareSend),
+            ),
+            TextButton(
+              key: const Key('share-revoke'),
+              onPressed: _busy
+                  ? null
+                  : () => _guarded(() async {
+                      await _actions.revoke(list.id);
+                      if (!mounted) return;
+                      showSnack(this.context, l10n.listShareRevoked);
+                    }),
+              child: Text(l10n.listShareRevoke),
+            ),
+          ] else ...[
+            SegmentedButton<_Expiry>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: _Expiry.none,
+                  label: Text(l10n.listShareNoExpiry),
+                ),
+                ButtonSegment(
+                  value: _Expiry.days30,
+                  label: Text(l10n.listShare30),
+                ),
+                ButtonSegment(
+                  value: _Expiry.days90,
+                  label: Text(l10n.listShare90),
+                ),
+              ],
+              selected: {_expiry},
+              onSelectionChanged: (s) => setState(() => _expiry = s.first),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              key: const Key('share-create'),
+              onPressed: _busy
+                  ? null
+                  : () => _guarded(() async {
+                      final expires = switch (_expiry) {
+                        _Expiry.none => null,
+                        _Expiry.days30 => now.add(const Duration(days: 30)),
+                        _Expiry.days90 => now.add(const Duration(days: 90)),
+                      };
+                      final t = await _actions.share(
+                        list.id,
+                        expiresAt: expires,
+                      );
+                      await _send(t);
+                    }),
+              icon: const Icon(Icons.add_link),
+              label: Text(l10n.listShareCreate),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -4,9 +4,11 @@ import 'package:wishlo/features/feed/domain/comment.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../../support/fakes.dart';
 import '../../support/feed_fakes.dart';
+import '../../support/wishlist_fakes.dart';
 
 final items = [
   feedItem('v1', title: 'Siebträger', likes: 2, comments: 1, isAd: true),
@@ -63,6 +65,36 @@ void main() {
     expect(playing.single.url.toString(), isNot(contains('v1')));
     expect(videos.alive, hasLength(4), reason: 'vorige + aktuelle + 2 voraus');
     expect(repo.views.map((v) => v.$1), ['v1']);
+  });
+
+  testWidgets('Tipp auf den Ersteller öffnet sein Wunschprofil', (
+    tester,
+  ) async {
+    final wishes = FakeWishlistRepository(
+      overviews: {
+        'p-Eva': const ProfileOverview(
+          id: 'p-Eva',
+          name: 'Eva',
+          isChild: false,
+          handle: 'eva',
+        ),
+      },
+      lists: {
+        'p-Eva': [const Wishlist(id: 'l-eva', kind: WishlistKind.standard)],
+      },
+      items: {
+        'l-eva': [wish('e1', title: 'Hängematte', status: WishStatus.free)],
+      },
+    );
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(forYou: items),
+      wishes: wishes,
+    );
+    await tester.tap(find.byKey(const Key('creator-v1')));
+    await tester.pumpAndSettle();
+    expect(find.text('@eva'), findsOneWidget);
+    expect(find.text('Hängematte'), findsOneWidget);
   });
 
   testWidgets('Wunsch per Button und per Doppeltipp', (tester) async {

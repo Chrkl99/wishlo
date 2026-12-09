@@ -23,8 +23,9 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 - Produkt per Link: manche Shops blockieren Server-Abrufe oder liefern ohne JavaScript kaum Daten.
   Langfristig besser über idealo (Meilenstein 6) oder Partner-Feeds anreichern.
 
-- Eigene Domain für geteilte Links festlegen (`SHARE_BASE_URL`, Platzhalter `wishlo.app`) – die
-  Web-Ansicht kommt in Meilenstein 5.
+- Eigene Domain für geteilte Links festlegen (`SHARE_BASE_URL`, Platzhalter `wishlo.app`) und die
+  Web-Ansicht `web/` dort hosten (z. B. Vercel mit Region Frankfurt). Dort `NEXT_PUBLIC_SUPABASE_URL` und
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` (öffentlicher Schlüssel, nie Service-Role) setzen.
 - E-Mail-Versand (SMTP, z. B. Postmark/Resend mit EU-Region) für den Login-Code in der Cloud einrichten;
   lokal landen die Mails in Mailpit (http://127.0.0.1:54324).
 

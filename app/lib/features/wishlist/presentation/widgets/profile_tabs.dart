@@ -1,0 +1,272 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/app_failure_message.dart';
+import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../feed/presentation/feed_controller.dart';
+import '../wishlist_controller.dart';
+import 'wish_card.dart';
+
+Widget _error(AppLocalizations l10n, Object e) => EmptyState(
+  icon: Icons.cloud_off,
+  message: AppFailure.from(e).message(l10n),
+);
+
+const _loading = Center(child: CircularProgressIndicator());
+
+const _grid = SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 200,
+  mainAxisSpacing: 12,
+  crossAxisSpacing: 12,
+  childAspectRatio: 0.8,
+);
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.title,
+    required this.image,
+    this.subtitle,
+    this.trailing,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget image;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                image,
+                if (trailing != null)
+                  Positioned(top: 2, right: 2, child: trailing!),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Hab ich schon" – damit Schenkende Doppelte vermeiden.
+class OwnedView extends ConsumerWidget {
+  const OwnedView({required this.profileId, required this.isOwn, super.key});
+
+  final String profileId;
+  final bool isOwn;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return ref
+        .watch(ownedProductsProvider(profileId))
+        .when(
+          loading: () => _loading,
+          error: (e, _) => _error(l10n, e),
+          data: (items) => items.isEmpty
+              ? EmptyState(
+                  icon: Icons.inventory_2_outlined,
+                  message: isOwn ? l10n.ownedEmptyOwn : l10n.ownedEmptyOther,
+                )
+              : GridView.builder(
+                  key: const PageStorageKey('owned'),
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: _grid,
+                  itemCount: items.length,
+                  itemBuilder: (_, i) => _Tile(
+                    key: Key('owned-${items[i].productId}'),
+                    title: items[i].title,
+                    subtitle: items[i].brand,
+                    image: ProductImage(
+                      url: items[i].imageUrl,
+                      categorySlug: null,
+                    ),
+                  ),
+                ),
+        );
+  }
+}
+
+/// Gespeicherte Videos mit Ordnern – nur für mich sichtbar.
+class SavedView extends ConsumerStatefulWidget {
+  const SavedView({required this.profileId, super.key});
+
+  final String profileId;
+
+  @override
+  ConsumerState<SavedView> createState() => _SavedViewState();
+}
+
+class _SavedViewState extends ConsumerState<SavedView> {
+  String? _folderId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final folders =
+        ref.watch(saveFoldersProvider(widget.profileId)).value ?? const [];
+    final provider = savedVideosProvider(widget.profileId);
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => _loading,
+          error: (e, _) => _error(l10n, e),
+          data: (all) {
+            if (all.isEmpty) {
+              return EmptyState(
+                icon: Icons.bookmark_border,
+                message: l10n.savedEmpty,
+              );
+            }
+            final shown = _folderId == null
+                ? all
+                : all.where((v) => v.folderId == _folderId).toList();
+            return CustomScrollView(
+              key: const PageStorageKey('saved'),
+              slivers: [
+                if (folders.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 52,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(l10n.savedAll),
+                              selected: _folderId == null,
+                              onSelected: (_) =>
+                                  setState(() => _folderId = null),
+                            ),
+                          ),
+                          for (final f in folders)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                key: Key('saved-folder-${f.id}'),
+                                label: Text(f.name),
+                                selected: _folderId == f.id,
+                                onSelected: (_) =>
+                                    setState(() => _folderId = f.id),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                SliverPadding(
+                  padding: const EdgeInsets.all(16),
+                  sliver: SliverGrid.builder(
+                    gridDelegate: _grid,
+                    itemCount: shown.length,
+                    itemBuilder: (_, i) {
+                      final v = shown[i];
+                      return _Tile(
+                        key: Key('saved-${v.videoId}'),
+                        title: v.productTitle,
+                        subtitle: v.caption,
+                        image: ProductImage(
+                          url: v.thumbnailUrl ?? v.productImageUrl,
+                          categorySlug: null,
+                        ),
+                        trailing: IconButton.filledTonal(
+                          key: Key('unsave-${v.videoId}'),
+                          tooltip: l10n.savedRemove,
+                          iconSize: 18,
+                          icon: const Icon(Icons.bookmark_remove_outlined),
+                          onPressed: () async {
+                            try {
+                              await ref
+                                  .read(provider.notifier)
+                                  .remove(v.videoId);
+                            } catch (e) {
+                              if (context.mounted) showFailure(context, e);
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+  }
+}
+
+/// Live-Videos eines anderen Profils.
+class CreatorVideosView extends ConsumerWidget {
+  const CreatorVideosView({required this.profileId, super.key});
+
+  final String profileId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return ref
+        .watch(creatorVideosProvider(profileId))
+        .when(
+          loading: () => _loading,
+          error: (e, _) => _error(l10n, e),
+          data: (videos) => videos.isEmpty
+              ? EmptyState(
+                  icon: Icons.videocam_off_outlined,
+                  message: l10n.creatorVideosEmpty,
+                )
+              : GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: _grid,
+                  itemCount: videos.length,
+                  itemBuilder: (_, i) => _Tile(
+                    key: Key('creator-video-${videos[i].id}'),
+                    title: videos[i].caption?.isNotEmpty == true
+                        ? videos[i].caption!
+                        : videos[i].productTitle,
+                    subtitle: videos[i].productTitle,
+                    image: ProductImage(
+                      url: videos[i].thumbnailUrl,
+                      categorySlug: null,
+                    ),
+                  ),
+                ),
+        );
+  }
+}

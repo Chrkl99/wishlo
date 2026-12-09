@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure_message.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../domain/friend.dart';
@@ -307,6 +309,7 @@ class _PersonTile extends StatelessWidget {
       title: Text(person.name),
       subtitle: person.handle == null ? null : Text('@${person.handle}'),
       trailing: trailing,
+      onTap: () => context.push(AppRoutes.person(person.profileId)),
     );
   }
 }

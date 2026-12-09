@@ -38,7 +38,8 @@ sealed class AppFailure implements Exception {
       PostgrestException(code: 'WL429') => const AppFailure.rateLimited(),
       PostgrestException(code: '22023' || '23514', :final hint) =>
         AppFailure.invalidInput(hint),
-      PostgrestException(code: '23505') => const AppFailure.conflict(),
+      PostgrestException(code: '23505' || 'WL409') =>
+        const AppFailure.conflict(),
       FunctionException(:final status, :final details) => _fromFunction(
         status,
         details,

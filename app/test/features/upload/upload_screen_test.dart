@@ -294,7 +294,9 @@ void main() {
     await pumpWishlo(tester, uploads: uploads);
     await tester.tap(find.byIcon(Icons.card_giftcard_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('open-my-videos')));
+    await tester.ensureVisible(find.byKey(const Key('tab-my-videos')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tab-my-videos')));
     await tester.pumpAndSettle();
 
     expect(find.text('In Prüfung'), findsOneWidget);

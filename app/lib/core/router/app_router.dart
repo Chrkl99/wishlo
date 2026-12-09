@@ -13,6 +13,8 @@ import '../../features/profile/presentation/friends_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/upload/presentation/my_videos_screen.dart';
+import '../../features/wishlist/presentation/child_wishes_screen.dart';
+import '../../features/wishlist/presentation/person_profile_screen.dart';
 import '../../features/upload/presentation/upload_screen.dart';
 import 'app_gate.dart';
 import 'app_routes.dart';
@@ -70,6 +72,11 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.onboarding,
         builder: (_, _) => const OnboardingScreen(),
       ),
+      GoRoute(
+        path: '/u/:id',
+        builder: (_, state) =>
+            PersonProfileScreen(profileId: state.pathParameters['id']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -110,6 +117,12 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'videos',
                     builder: (_, _) => const MyVideosScreen(),
+                  ),
+                  GoRoute(
+                    path: 'children/:id',
+                    builder: (_, state) => ChildWishesScreen(
+                      profileId: state.pathParameters['id']!,
+                    ),
                   ),
                 ],
               ),

@@ -494,5 +494,156 @@
   "moderationContent": "Unser Team schaut sich den Inhalt noch an.",
   "moderationRemoved": "Das Video verstößt gegen unsere Regeln und wurde nicht veröffentlicht.",
   "moderationFailed": "Das Video konnte nicht verarbeitet werden. Bitte lade es erneut hoch.",
-  "profileMyVideos": "Meine Videos"
+  "profileMyVideos": "Meine Videos",
+  "wishTabWishes": "Wünsche",
+  "wishTabOwned": "Hab ich schon",
+  "wishTabMyVideos": "Meine Videos",
+  "wishTabVideos": "Videos",
+  "wishTabSaved": "Gespeichert",
+  "wishDefaultListTitle": "Wünsche",
+  "wishEmptyOwn": "Noch keine Wünsche. Was du im Feed likst, landet hier.",
+  "wishEmptyOther": "{name} hat hier noch keine Wünsche.",
+  "@wishEmptyOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishEmptyFiltered": "Keine Wünsche für diesen Filter.",
+  "wishTopLabel": "Wünsche ich mir sehr",
+  "wishStatusFree": "Frei",
+  "wishStatusReservedBy": "Reserviert von {name}",
+  "@wishStatusReservedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishStatusReserved": "Reserviert",
+  "wishStatusMine": "Von dir reserviert",
+  "wishGive": "Schenken",
+  "wishCancelReservation": "Reservierung zurücknehmen",
+  "wishStartGroup": "Gruppe starten",
+  "wishStartGroupSoon": "Geschenkgruppen kommen bald.",
+  "wishReservedDone": "Reserviert. Andere Schenkende sehen, dass du es kaufst.",
+  "wishReservationCancelled": "Reservierung zurückgenommen",
+  "wishAlreadyReserved": "Das hat gerade jemand anderes reserviert.",
+  "wishHiddenBadge": "Ausgeblendet",
+  "wishEditTitle": "Wunsch bearbeiten",
+  "wishNoteLabel": "Notiz",
+  "wishNoteHint": "z. B. in Blau, Größe M",
+  "wishOccasionLabel": "Anlass",
+  "occasionAny": "Egal",
+  "wishHideLabel": "Ausblenden",
+  "wishHideHint": "Besucher sehen den Wunsch dann nicht.",
+  "wishSave": "Speichern",
+  "wishRemove": "Löschen",
+  "wishRemoveTitle": "Wunsch löschen?",
+  "wishRemoveBody": "Das Like wird dabei ebenfalls zurückgenommen.",
+  "wishRemoveFromListBody": "Der Wunsch wird nur aus dieser Liste entfernt.",
+  "wishRemoved": "Wunsch gelöscht",
+  "wishSort": "Sortieren",
+  "wishSortDone": "Fertig",
+  "wishFilter": "Filter",
+  "wishFilterReset": "Zurücksetzen",
+  "wishFilterApply": "Anzeigen",
+  "wishFilterAll": "Alle",
+  "wishFilterPrice": "Preis",
+  "wishFilterCategory": "Kategorie",
+  "wishFilterOccasion": "Anlass",
+  "wishBudget": "Budget bis {amount}",
+  "@wishBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wishViews": "{count, plural, =0{In den letzten 30 Tagen hat noch niemand hineingeschaut} =1{In den letzten 30 Tagen 1 Aufruf} other{In den letzten 30 Tagen {count} Aufrufe}}",
+  "@wishViews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wishParentsHint": "Als Elternteil siehst du, wer was reserviert hat.",
+  "listNew": "Neue Liste",
+  "listEdit": "Liste bearbeiten",
+  "listTitleLabel": "Name der Liste",
+  "listTitleHint": "z. B. Weihnachten",
+  "listBudgetLabel": "Budget in € (optional)",
+  "listBudgetHint": "z. B. 30",
+  "listSave": "Speichern",
+  "listDelete": "Liste löschen",
+  "listDeleteTitle": "Liste löschen?",
+  "listDeleteBody": "Die Wünsche bleiben in den anderen Listen erhalten.",
+  "listDeleted": "Liste gelöscht",
+  "listAddWishes": "Wünsche hinzufügen",
+  "listAddWishesTitle": "Aus den Wünschen übernehmen",
+  "listAddNone": "Alle Wünsche sind schon in dieser Liste.",
+  "listAdded": "{count, plural, =0{Nichts Neues hinzugefügt} =1{1 Wunsch hinzugefügt} other{{count} Wünsche hinzugefügt}}",
+  "@listAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listAddConfirm": "Hinzufügen",
+  "listShare": "Teilen",
+  "listShareTitle": "Liste teilen",
+  "listShareHint": "Wer den Link hat, sieht die Liste ohne App und kann Wünsche reservieren.",
+  "listShareNoExpiry": "Ohne Ablauf",
+  "listShare30": "30 Tage",
+  "listShare90": "90 Tage",
+  "listShareCreate": "Link erstellen",
+  "listShareSend": "Link senden",
+  "listShareRevoke": "Link widerrufen",
+  "listShareRevoked": "Link widerrufen. Der alte Link funktioniert nicht mehr.",
+  "listShareActive": "Link aktiv",
+  "listShareActiveUntil": "Link aktiv bis {date}",
+  "@listShareActiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "listShareMessage": "Wunschliste von {name}: {link}",
+  "@listShareMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "listShareSubject": "Wunschliste von {name}",
+  "@listShareSubject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownedEmptyOwn": "Hier steht, was du schon hast. Tipp im Feed auf „Hab ich schon“.",
+  "ownedEmptyOther": "Noch nichts eingetragen.",
+  "savedEmpty": "Gespeicherte Videos siehst nur du. Tipp im Feed auf „Merken“.",
+  "savedAll": "Alle",
+  "savedRemove": "Nicht mehr merken",
+  "creatorVideosEmpty": "Noch keine Videos.",
+  "childWishesTitle": "Wünsche von {name}",
+  "@childWishesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsViewProfile": "Profil ansehen"
 }

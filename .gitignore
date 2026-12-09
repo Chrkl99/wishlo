@@ -18,3 +18,7 @@ supabase/.branches/
 # Web (ab Meilenstein 5)
 web/node_modules/
 web/.next/
+
+# Next.js Build-Artefakte
+web/*.tsbuildinfo
+web/out/

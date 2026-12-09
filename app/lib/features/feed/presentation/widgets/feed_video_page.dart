@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/wishlo_theme.dart';
 import '../../../../core/widgets/profile_avatar.dart';
 import '../../domain/feed_item.dart';
@@ -145,21 +147,35 @@ class _FeedVideoPageState extends State<FeedVideoPage>
                 ),
               Row(
                 children: [
-                  ProfileAvatar(
-                    name: item.creator.name,
-                    avatarUrl: item.creator.avatarUrl,
-                    avatarPreset: item.creator.avatarPreset,
-                    radius: 16,
-                  ),
-                  const SizedBox(width: 8),
                   Flexible(
-                    child: Text(
-                      item.creator.handle != null
-                          ? '${item.creator.name} · @${item.creator.handle}'
-                          : item.creator.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: onVideo.labelLarge,
+                    child: InkWell(
+                      key: Key('creator-${item.videoId}'),
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => context.push(
+                        AppRoutes.person(item.creator.profileId),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ProfileAvatar(
+                            name: item.creator.name,
+                            avatarUrl: item.creator.avatarUrl,
+                            avatarPreset: item.creator.avatarPreset,
+                            radius: 16,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              item.creator.handle != null
+                                  ? '${item.creator.name} · @${item.creator.handle}'
+                                  : item.creator.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: onVideo.labelLarge,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   if (item.isAd) ...[

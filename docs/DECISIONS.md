@@ -148,3 +148,36 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **„Meine Videos“** vorerst als Seite im Profil (Status, Begründung, Löschen); entfernte Videos bleiben
   30 Tage sichtbar. In Meilenstein 5 wird daraus der Tab im Wunschprofil.
 
+
+## Meilenstein 5: Wunschprofil und Kinderliste
+
+- **Überraschung hängt am Profiltyp, nicht an einem Schalter.** Listen eines Hauptprofils sind immer im
+  Überraschungsmodus: Der Inhaber bekommt von `get_wishlist_items` / `get_shared_wishlist` keinen Status und
+  kann `reservations` per RLS nicht lesen. Listen eines Kinderprofils zeigen den Eltern (Manager) immer,
+  was reserviert ist und von wem – sie müssen Doppelkäufe vermeiden können. `surprise_mode` wird vom
+  Trigger gesetzt und kann vom Client nicht geändert werden.
+- **Like = Wunsch.** Ein Like legt den Eintrag in der Standardliste an; Löschen aus der Standardliste nimmt
+  das Like zurück (Trigger), damit Feed und Profil übereinstimmen. Eigene Listen (z. B. „Weihnachten“, mit
+  Budget in Cent) bekommen Wünsche aus der Standardliste; bis zu `wishlists_per_profile` (20) Listen je Profil.
+- **Pro Eintrag:** Priorität („wünsche ich mir sehr“), Notiz, Anlass, ausblenden, eigene Reihenfolge
+  (`reorder_wishlist`). Ausgeblendete Wünsche sehen nur Inhaber/Eltern.
+- **Besucheransicht** über RPCs mit Filtern (Preisbereich, Kategorie, Anlass). Reservieren
+  (`reserve_wishlist_item`) mit Tageslimit (`reservations_per_day`); schon reserviert → Fehlercode `WL409`,
+  den App und Web als „gerade jemand anderes“ erklären.
+- **Aufrufe:** Ansichten werden pro Tag und Betrachter gezählt (`wishlist_views`, ohne Policies, nur über
+  Funktionen); Inhaber/Eltern sehen „Aufrufe (30 Tage)“. Eigene Aufrufe zählen nicht, anonyme sind gedeckelt.
+- **Geteilte Listen:** Token mit 32 Zufallsbytes, optional mit Ablauf (30/90 Tage), jederzeit widerrufbar.
+  Gäste reservieren ohne Konto mit Name und E-Mail. Die E-Mail sieht niemand außer dem Backend; andere sehen
+  nur den Namen. Zum Zurücknehmen bekommt der Gast einen Code, der nur als SHA-256 gespeichert wird und im
+  Browser (localStorage) liegt. Gast-Reservierungen sind pro Liste und Stunde begrenzt.
+- **Bekanntes Restrisiko:** Öffnet der Inhaber eines Hauptprofils seinen eigenen Link abgemeldet im Browser,
+  sieht er den Status wie jeder Gast. Abhilfe wäre nur eine Anmeldung für alle Gäste; das widerspricht
+  „ohne App reservieren“. Angemeldet (App) bleibt der Status verborgen.
+- **Web-Ansicht** (`web/`, Next.js): serverseitig gerendert mit dem öffentlichen Schlüssel, nur die
+  Share-RPCs. `noindex`, `Referrer-Policy: no-referrer`, kein Caching. Druckansicht per Print-CSS
+  (Ankreuzliste, „Als PDF speichern“) statt eigener PDF-Erzeugung – keine Serverlast, funktioniert überall.
+  Eigenes Design in den Wishlo-Farben, Kinderlisten mit türkisem Rahmen wie in der App.
+- **Profil-Tabs:** Wünsche / Hab ich schon / Meine Videos / Gespeichert (Ordner). Fremde Profile (aus
+  Freundesliste oder Feed) zeigen Wünsche, „Hab ich schon“ und Videos.
+- **„Gruppe starten“** ist sichtbar, aber bis Meilenstein 7 deaktiviert („bald verfügbar“). Die Erinnerung
+  drei Wochen vor dem Geburtstag kommt mit Push in Meilenstein 8.

@@ -5,13 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/wishlo_theme.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/profile_avatar.dart';
+import '../../upload/presentation/my_videos_screen.dart';
+import '../../wishlist/presentation/widgets/profile_tabs.dart';
+import '../../wishlist/presentation/widgets/wishlist_pane.dart';
+import '../../wishlist/presentation/wishlist_controller.dart';
+import '../domain/birthday.dart';
 import '../domain/profile.dart';
 import 'my_profiles_controller.dart';
 import 'widgets/labels.dart';
 
-/// Eigenes Profil: Kopf, Freunde, Kinder. Die Wunsch-Tabs folgen in Meilenstein 5.
+/// Eigenes Profil: Kopf, Freunde, Kinder und die Tabs Wünsche / Hab ich
+/// schon / Meine Videos / Gespeichert.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -23,97 +28,182 @@ class ProfileScreen extends ConsumerWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final me = profiles.main;
+    final views = ref.watch(profileOverviewProvider(me.id)).value?.views30d;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
-        actions: [
-          IconButton(
-            key: const Key('open-friends'),
-            tooltip: l10n.profileFriends,
-            icon: const Icon(Icons.people_outline),
-            onPressed: () => context.push(AppRoutes.friends),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () =>
-            ref.read(myProfilesControllerProvider.notifier).reload(),
-        child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          children: [
-            _Header(profile: me),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('edit-profile'),
-                      onPressed: () => context.push(AppRoutes.editProfile),
-                      child: Text(l10n.profileEdit),
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
+          actions: [
+            IconButton(
+              key: const Key('open-friends'),
+              tooltip: l10n.profileFriends,
+              icon: const Icon(Icons.people_outline),
+              onPressed: () => context.push(AppRoutes.friends),
+            ),
+          ],
+        ),
+        body: NestedScrollView(
+          headerSliverBuilder: (context, _) => [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ProfileHeader(
+                      name: me.name,
+                      avatarUrl: me.avatarUrl,
+                      avatarPreset: me.avatarPreset,
+                      bio: me.bio,
+                      birthday: me.birthday,
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => context.push(AppRoutes.friends),
-                      child: Text(l10n.profileFriends),
+                    if (views != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          l10n.wishViews(views),
+                          key: const Key('profile-views'),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              key: const Key('edit-profile'),
+                              onPressed: () =>
+                                  context.push(AppRoutes.editProfile),
+                              child: Text(l10n.profileEdit),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => context.push(AppRoutes.friends),
+                              child: Text(l10n.profileFriends),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const Divider(height: 24),
+                    _ChildrenSection(children: profiles.children),
+                    const SizedBox(height: 8),
+                  ],
+                ),
               ),
             ),
-            ListTile(
-              key: const Key('open-my-videos'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.video_library_outlined),
-              title: Text(l10n.profileMyVideos),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(AppRoutes.myVideos),
-            ),
-            const Divider(height: 32),
-            _ChildrenSection(children: profiles.children),
-            const Divider(height: 32),
-            SizedBox(
-              height: 160,
-              child: EmptyState(
-                icon: Icons.favorite_border,
-                message: l10n.profileWishesComing,
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: TabBarHeader(
+                TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [
+                    Tab(text: l10n.wishTabWishes),
+                    Tab(text: l10n.wishTabOwned),
+                    Tab(
+                      key: const Key('tab-my-videos'),
+                      text: l10n.wishTabMyVideos,
+                    ),
+                    Tab(key: const Key('tab-saved'), text: l10n.wishTabSaved),
+                  ],
+                ),
+                color: Theme.of(context).colorScheme.surface,
               ),
             ),
           ],
+          body: TabBarView(
+            children: [
+              WishlistPane(
+                profileId: me.id,
+                ownerName: me.name,
+                isManager: true,
+              ),
+              OwnedView(profileId: me.id, isOwn: true),
+              const MyVideosView(),
+              SavedView(profileId: me.id),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.profile});
+/// Angeheftete Tab-Leiste unter einem scrollenden Kopf.
+class TabBarHeader extends SliverPersistentHeaderDelegate {
+  TabBarHeader(this.tabBar, {required this.color});
 
-  final Profile profile;
+  final TabBar tabBar;
+  final Color color;
+
+  @override
+  double get minExtent => tabBar.preferredSize.height;
+  @override
+  double get maxExtent => tabBar.preferredSize.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
+      ColoredBox(color: color, child: tabBar);
+
+  @override
+  bool shouldRebuild(TabBarHeader old) =>
+      old.tabBar != tabBar || old.color != color;
+}
+
+/// Kopf eines Profils (eigenes, Kind oder fremdes).
+class ProfileHeader extends StatelessWidget {
+  const ProfileHeader({
+    required this.name,
+    this.avatarUrl,
+    this.avatarPreset,
+    this.bio,
+    this.birthday,
+    this.subtitle,
+    this.ringColor,
+    super.key,
+  });
+
+  final String name;
+  final String? avatarUrl;
+  final String? avatarPreset;
+  final String? bio;
+  final Birthday? birthday;
+  final String? subtitle;
+  final Color? ringColor;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final days = profile.birthday?.daysUntilNext(DateTime.now());
+    final days = birthday?.daysUntilNext(DateTime.now());
     return Column(
       children: [
         ProfileAvatar(
-          name: profile.name,
-          avatarUrl: profile.avatarUrl,
-          avatarPreset: profile.avatarPreset,
+          name: name,
+          avatarUrl: avatarUrl,
+          avatarPreset: avatarPreset,
           radius: 44,
+          ringColor: ringColor,
         ),
         const SizedBox(height: 12),
-        Text(profile.name, style: theme.textTheme.headlineMedium),
-        if (profile.bio != null) ...[
+        Text(name, style: theme.textTheme.headlineMedium),
+        if (subtitle != null)
+          Text(subtitle!, style: theme.textTheme.bodyMedium),
+        if (bio != null) ...[
           const SizedBox(height: 4),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(profile.bio!, textAlign: TextAlign.center),
+            child: Text(bio!, textAlign: TextAlign.center),
           ),
         ],
         if (days != null) ...[
@@ -179,6 +269,8 @@ class _ChildrenSection extends StatelessWidget {
             subtitle: child.ageGroup == null
                 ? null
                 : Text(ageGroupLabel(l10n, child.ageGroup!)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.child(child.id)),
           ),
       ],
     );

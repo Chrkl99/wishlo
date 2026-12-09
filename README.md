@@ -32,7 +32,21 @@ Testkonten aus `supabase/seed.sql` (Passwort `wishlo-dev-123`): `anna@`, `carla@
 ```bash
 supabase test db                 # Datenbank / RLS
 cd app && flutter analyze && flutter test
+cd web && npm test && npm run lint
 ```
+
+## Web-Ansicht für geteilte Listen
+
+```bash
+cd web
+cp .env.example .env.local   # URL + öffentlichen Schlüssel aus `supabase status`
+npm install
+npm run dev                  # http://localhost:3000/l/<token>
+```
+
+Seed-Link zum Ausprobieren:
+`http://localhost:3000/l/seed-share-token-ben-birthday-2027-0123456789abcdef`.
+Die App baut Links aus `SHARE_BASE_URL` (in `app/.env`), lokal z. B. `http://localhost:3000`.
 
 ## Struktur
 
@@ -41,6 +55,7 @@ app/                 Flutter-App (Riverpod, go_router, i18n DE/EN)
 supabase/migrations  Schema, RLS, Funktionen
 supabase/tests       pgTAP-Tests
 supabase/seed.sql    Testdaten
+web/                 Next.js-Ansicht geteilter Wunschlisten
 docs/                Spezifikation, Entscheidungen, offene Schlüssel
 ```
 

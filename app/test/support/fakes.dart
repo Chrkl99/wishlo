@@ -19,9 +19,11 @@ import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/upload/data/media_picker.dart';
 import 'package:wishlo/features/upload/data/upload_repository.dart';
+import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
 import 'feed_fakes.dart';
 import 'upload_fakes.dart';
+import 'wishlist_fakes.dart';
 
 const testCategories = [
   'tech',
@@ -246,6 +248,7 @@ Future<void> pumpWishlo(
   FakeVideoFactory? videos,
   FakeUploadRepository? uploads,
   FakeMediaPicker? picker,
+  FakeWishlistRepository? wishes,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 }) async {
@@ -283,6 +286,9 @@ Future<void> pumpWishlo(
           uploads ?? FakeUploadRepository(),
         ),
         mediaPickerProvider.overrideWithValue(picker ?? FakeMediaPicker()),
+        wishlistRepositoryProvider.overrideWithValue(
+          wishes ?? FakeWishlistRepository(),
+        ),
       ],
       child: const WishloApp(),
     ),

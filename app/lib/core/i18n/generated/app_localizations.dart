@@ -1936,6 +1936,516 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Meine Videos'**
   String get profileMyVideos;
+
+  /// No description provided for @wishTabWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche'**
+  String get wishTabWishes;
+
+  /// No description provided for @wishTabOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich schon'**
+  String get wishTabOwned;
+
+  /// No description provided for @wishTabMyVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Videos'**
+  String get wishTabMyVideos;
+
+  /// No description provided for @wishTabVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Videos'**
+  String get wishTabVideos;
+
+  /// No description provided for @wishTabSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert'**
+  String get wishTabSaved;
+
+  /// No description provided for @wishDefaultListTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche'**
+  String get wishDefaultListTitle;
+
+  /// No description provided for @wishEmptyOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Wünsche. Was du im Feed likst, landet hier.'**
+  String get wishEmptyOwn;
+
+  /// No description provided for @wishEmptyOther.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat hier noch keine Wünsche.'**
+  String wishEmptyOther(String name);
+
+  /// No description provided for @wishEmptyFiltered.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Wünsche für diesen Filter.'**
+  String get wishEmptyFiltered;
+
+  /// No description provided for @wishTopLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche ich mir sehr'**
+  String get wishTopLabel;
+
+  /// No description provided for @wishStatusFree.
+  ///
+  /// In de, this message translates to:
+  /// **'Frei'**
+  String get wishStatusFree;
+
+  /// No description provided for @wishStatusReservedBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Reserviert von {name}'**
+  String wishStatusReservedBy(String name);
+
+  /// No description provided for @wishStatusReserved.
+  ///
+  /// In de, this message translates to:
+  /// **'Reserviert'**
+  String get wishStatusReserved;
+
+  /// No description provided for @wishStatusMine.
+  ///
+  /// In de, this message translates to:
+  /// **'Von dir reserviert'**
+  String get wishStatusMine;
+
+  /// No description provided for @wishGive.
+  ///
+  /// In de, this message translates to:
+  /// **'Schenken'**
+  String get wishGive;
+
+  /// No description provided for @wishCancelReservation.
+  ///
+  /// In de, this message translates to:
+  /// **'Reservierung zurücknehmen'**
+  String get wishCancelReservation;
+
+  /// No description provided for @wishStartGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe starten'**
+  String get wishStartGroup;
+
+  /// No description provided for @wishStartGroupSoon.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkgruppen kommen bald.'**
+  String get wishStartGroupSoon;
+
+  /// No description provided for @wishReservedDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Reserviert. Andere Schenkende sehen, dass du es kaufst.'**
+  String get wishReservedDone;
+
+  /// No description provided for @wishReservationCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Reservierung zurückgenommen'**
+  String get wishReservationCancelled;
+
+  /// No description provided for @wishAlreadyReserved.
+  ///
+  /// In de, this message translates to:
+  /// **'Das hat gerade jemand anderes reserviert.'**
+  String get wishAlreadyReserved;
+
+  /// No description provided for @wishHiddenBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgeblendet'**
+  String get wishHiddenBadge;
+
+  /// No description provided for @wishEditTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunsch bearbeiten'**
+  String get wishEditTitle;
+
+  /// No description provided for @wishNoteLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz'**
+  String get wishNoteLabel;
+
+  /// No description provided for @wishNoteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. in Blau, Größe M'**
+  String get wishNoteHint;
+
+  /// No description provided for @wishOccasionLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass'**
+  String get wishOccasionLabel;
+
+  /// No description provided for @occasionAny.
+  ///
+  /// In de, this message translates to:
+  /// **'Egal'**
+  String get occasionAny;
+
+  /// No description provided for @wishHideLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausblenden'**
+  String get wishHideLabel;
+
+  /// No description provided for @wishHideHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Besucher sehen den Wunsch dann nicht.'**
+  String get wishHideHint;
+
+  /// No description provided for @wishSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get wishSave;
+
+  /// No description provided for @wishRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get wishRemove;
+
+  /// No description provided for @wishRemoveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunsch löschen?'**
+  String get wishRemoveTitle;
+
+  /// No description provided for @wishRemoveBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Like wird dabei ebenfalls zurückgenommen.'**
+  String get wishRemoveBody;
+
+  /// No description provided for @wishRemoveFromListBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Wunsch wird nur aus dieser Liste entfernt.'**
+  String get wishRemoveFromListBody;
+
+  /// No description provided for @wishRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunsch gelöscht'**
+  String get wishRemoved;
+
+  /// No description provided for @wishSort.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortieren'**
+  String get wishSort;
+
+  /// No description provided for @wishSortDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get wishSortDone;
+
+  /// No description provided for @wishFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter'**
+  String get wishFilter;
+
+  /// No description provided for @wishFilterReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurücksetzen'**
+  String get wishFilterReset;
+
+  /// No description provided for @wishFilterApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeigen'**
+  String get wishFilterApply;
+
+  /// No description provided for @wishFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get wishFilterAll;
+
+  /// No description provided for @wishFilterPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis'**
+  String get wishFilterPrice;
+
+  /// No description provided for @wishFilterCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get wishFilterCategory;
+
+  /// No description provided for @wishFilterOccasion.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass'**
+  String get wishFilterOccasion;
+
+  /// No description provided for @wishBudget.
+  ///
+  /// In de, this message translates to:
+  /// **'Budget bis {amount}'**
+  String wishBudget(String amount);
+
+  /// No description provided for @wishViews.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{In den letzten 30 Tagen hat noch niemand hineingeschaut} =1{In den letzten 30 Tagen 1 Aufruf} other{In den letzten 30 Tagen {count} Aufrufe}}'**
+  String wishViews(int count);
+
+  /// No description provided for @wishParentsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Elternteil siehst du, wer was reserviert hat.'**
+  String get wishParentsHint;
+
+  /// No description provided for @listNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Liste'**
+  String get listNew;
+
+  /// No description provided for @listEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste bearbeiten'**
+  String get listEdit;
+
+  /// No description provided for @listTitleLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Liste'**
+  String get listTitleLabel;
+
+  /// No description provided for @listTitleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Weihnachten'**
+  String get listTitleHint;
+
+  /// No description provided for @listBudgetLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Budget in € (optional)'**
+  String get listBudgetLabel;
+
+  /// No description provided for @listBudgetHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 30'**
+  String get listBudgetHint;
+
+  /// No description provided for @listSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get listSave;
+
+  /// No description provided for @listDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste löschen'**
+  String get listDelete;
+
+  /// No description provided for @listDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste löschen?'**
+  String get listDeleteTitle;
+
+  /// No description provided for @listDeleteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Wünsche bleiben in den anderen Listen erhalten.'**
+  String get listDeleteBody;
+
+  /// No description provided for @listDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste gelöscht'**
+  String get listDeleted;
+
+  /// No description provided for @listAddWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche hinzufügen'**
+  String get listAddWishes;
+
+  /// No description provided for @listAddWishesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus den Wünschen übernehmen'**
+  String get listAddWishesTitle;
+
+  /// No description provided for @listAddNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Wünsche sind schon in dieser Liste.'**
+  String get listAddNone;
+
+  /// No description provided for @listAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Nichts Neues hinzugefügt} =1{1 Wunsch hinzugefügt} other{{count} Wünsche hinzugefügt}}'**
+  String listAdded(int count);
+
+  /// No description provided for @listAddConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get listAddConfirm;
+
+  /// No description provided for @listShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get listShare;
+
+  /// No description provided for @listShareTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste teilen'**
+  String get listShareTitle;
+
+  /// No description provided for @listShareHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer den Link hat, sieht die Liste ohne App und kann Wünsche reservieren.'**
+  String get listShareHint;
+
+  /// No description provided for @listShareNoExpiry.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Ablauf'**
+  String get listShareNoExpiry;
+
+  /// No description provided for @listShare30.
+  ///
+  /// In de, this message translates to:
+  /// **'30 Tage'**
+  String get listShare30;
+
+  /// No description provided for @listShare90.
+  ///
+  /// In de, this message translates to:
+  /// **'90 Tage'**
+  String get listShare90;
+
+  /// No description provided for @listShareCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Link erstellen'**
+  String get listShareCreate;
+
+  /// No description provided for @listShareSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Link senden'**
+  String get listShareSend;
+
+  /// No description provided for @listShareRevoke.
+  ///
+  /// In de, this message translates to:
+  /// **'Link widerrufen'**
+  String get listShareRevoke;
+
+  /// No description provided for @listShareRevoked.
+  ///
+  /// In de, this message translates to:
+  /// **'Link widerrufen. Der alte Link funktioniert nicht mehr.'**
+  String get listShareRevoked;
+
+  /// No description provided for @listShareActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Link aktiv'**
+  String get listShareActive;
+
+  /// No description provided for @listShareActiveUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Link aktiv bis {date}'**
+  String listShareActiveUntil(String date);
+
+  /// No description provided for @listShareMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunschliste von {name}: {link}'**
+  String listShareMessage(String name, String link);
+
+  /// No description provided for @listShareSubject.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunschliste von {name}'**
+  String listShareSubject(String name);
+
+  /// No description provided for @ownedEmptyOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier steht, was du schon hast. Tipp im Feed auf „Hab ich schon“.'**
+  String get ownedEmptyOwn;
+
+  /// No description provided for @ownedEmptyOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts eingetragen.'**
+  String get ownedEmptyOther;
+
+  /// No description provided for @savedEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Videos siehst nur du. Tipp im Feed auf „Merken“.'**
+  String get savedEmpty;
+
+  /// No description provided for @savedAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get savedAll;
+
+  /// No description provided for @savedRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr merken'**
+  String get savedRemove;
+
+  /// No description provided for @creatorVideosEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Videos.'**
+  String get creatorVideosEmpty;
+
+  /// No description provided for @childWishesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche von {name}'**
+  String childWishesTitle(String name);
+
+  /// No description provided for @friendsViewProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil ansehen'**
+  String get friendsViewProfile;
 }
 
 class _AppLocalizationsDelegate

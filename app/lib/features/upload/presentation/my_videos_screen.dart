@@ -15,8 +15,19 @@ import 'upload_labels.dart';
 
 /// Eigene Videos mit Status (verarbeitet / in Prüfung / live / entfernt),
 /// Begründung der Prüfung und Löschen.
-class MyVideosScreen extends ConsumerWidget {
+class MyVideosScreen extends StatelessWidget {
   const MyVideosScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(AppLocalizations.of(context).myVideosTitle)),
+    body: const MyVideosView(),
+  );
+}
+
+/// Liste der eigenen Videos (auch als Tab im Profil).
+class MyVideosView extends ConsumerWidget {
+  const MyVideosView({super.key});
 
   Future<void> _delete(
     BuildContext context,
@@ -55,37 +66,33 @@ class MyVideosScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final videos = ref.watch(myVideosProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.myVideosTitle)),
-      body: videos.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => EmptyState(
-          icon: Icons.cloud_off,
-          message: AppFailure.from(e).message(l10n),
-        ),
-        data: (list) => list.isEmpty
-            ? EmptyState(
-                icon: Icons.videocam_outlined,
-                message: l10n.myVideosEmpty,
-                action: FilledButton(
-                  onPressed: () => context.go(AppRoutes.upload),
-                  child: Text(l10n.myVideosUpload),
-                ),
-              )
-            : RefreshIndicator(
-                onRefresh: () => ref.refresh(myVideosProvider.future),
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) => _VideoRow(
-                    video: list[i],
-                    onDelete: () => _delete(context, ref, list[i]),
-                  ),
+    return videos.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => EmptyState(
+        icon: Icons.cloud_off,
+        message: AppFailure.from(e).message(l10n),
+      ),
+      data: (list) => list.isEmpty
+          ? EmptyState(
+              icon: Icons.videocam_outlined,
+              message: l10n.myVideosEmpty,
+              action: FilledButton(
+                onPressed: () => context.go(AppRoutes.upload),
+                child: Text(l10n.myVideosUpload),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: () => ref.refresh(myVideosProvider.future),
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, i) => _VideoRow(
+                  video: list[i],
+                  onDelete: () => _delete(context, ref, list[i]),
                 ),
               ),
-      ),
+            ),
     );
   }
 }
