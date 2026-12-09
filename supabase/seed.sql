@@ -114,6 +114,56 @@ from (values
 ) v(id, handle, product_id, playback, dur, caption, cat, occ, ages, pr, tags, ad, st)
 join public.profiles p on p.handle = v.handle;
 
+-- Weitere Feed-Inhalte (Meilenstein 3). playback_id "mock-…" = Testvideo bis Mux steht.
+insert into public.products (id, title, brand, gtin, category_slug, age_group) values
+  ('c0000000-0000-4000-8000-000000000006', 'Kabellose Kopfhörer',        'Klangwerk',  '4000000000066', 'music',   null),
+  ('c0000000-0000-4000-8000-000000000007', 'Smarte Leselampe',            'Lumo',       '4000000000073', 'home',    null),
+  ('c0000000-0000-4000-8000-000000000008', 'Kartenspiel für Gruppen',     'Spielrunde', '4000000000080', 'games',   null),
+  ('c0000000-0000-4000-8000-000000000009', 'Yogamatte aus Kork',          'Ruhepol',    '4000000000097', 'sports',  null),
+  ('c0000000-0000-4000-8000-000000000010', 'Mini-Waffeleisen',            'Frühstück',  '4000000000103', 'kitchen', null),
+  ('c0000000-0000-4000-8000-000000000011', 'Holz-Stapelturm',             'Kleinholz',  '4000000000110', 'toys',    'age_3_5'),
+  ('c0000000-0000-4000-8000-000000000012', 'Detektiv-Set',                'Spürnase',   '4000000000127', 'games',   'age_6_9'),
+  ('c0000000-0000-4000-8000-000000000013', 'Bausatz Roboterarm',          'Tüftler',    '4000000000134', 'tech',    'age_10_13'),
+  ('c0000000-0000-4000-8000-000000000014', 'Sofortbildkamera',            'Moment',     '4000000000141', 'tech',    null);
+
+insert into public.offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
+  ('c0000000-0000-4000-8000-000000000006', 'Shop Nord',   7999,   0, '1–2 Tage', 'https://example.com/f1', 'https://example.com/aff/f1'),
+  ('c0000000-0000-4000-8000-000000000007', 'Wohnwerk',    3499, 495, '2–4 Tage', 'https://example.com/g1', 'https://example.com/aff/g1'),
+  ('c0000000-0000-4000-8000-000000000008', 'Spielwelt',   1499, 299, '1–2 Tage', 'https://example.com/h1', 'https://example.com/aff/h1'),
+  ('c0000000-0000-4000-8000-000000000009', 'Sportlager',  4490,   0, '2–3 Tage', 'https://example.com/i1', 'https://example.com/aff/i1'),
+  ('c0000000-0000-4000-8000-000000000010', 'Shop Süd',    2799, 395, '3–5 Tage', 'https://example.com/j1', 'https://example.com/aff/j1'),
+  ('c0000000-0000-4000-8000-000000000011', 'Spielwelt',   2299,   0, '1–2 Tage', 'https://example.com/k1', 'https://example.com/aff/k1'),
+  ('c0000000-0000-4000-8000-000000000012', 'Spielwelt',   1899, 299, '1–2 Tage', 'https://example.com/l1', 'https://example.com/aff/l1'),
+  ('c0000000-0000-4000-8000-000000000013', 'Technikhaus', 5999,   0, '2–3 Tage', 'https://example.com/m1', 'https://example.com/aff/m1'),
+  ('c0000000-0000-4000-8000-000000000014', 'Technikhaus', 8999,   0, '1–2 Tage', 'https://example.com/n1', 'https://example.com/aff/n1');
+
+insert into public.videos (id, creator_profile_id, product_id, playback_id, duration_ms, caption, category_slug,
+                           occasions, age_groups, price_range, tags, is_ad, status, published_at)
+select v.id::uuid, p.id, v.product_id::uuid, v.playback, v.dur, v.caption, v.cat,
+       v.occ::public.occasion[], v.ages::public.age_group[], v.pr::public.price_range, v.tags, v.ad,
+       'live', now() - (v.days || ' days')::interval
+from (values
+  ('d0000000-0000-4000-8000-000000000006', 'eva',   'c0000000-0000-4000-8000-000000000006', 'mock-playback-6', 35000,
+   'Ruhe im Zug', 'music', '{birthday,christmas}', '{age_14_17}', 'r50_100', array['musik'], false, 1),
+  ('d0000000-0000-4000-8000-000000000007', 'carla', 'c0000000-0000-4000-8000-000000000007', 'mock-playback-7', 28000,
+   'Gemütliche Leseecke', 'home', '{any}', '{}', 'r25_50', array['wohnen'], false, 2),
+  ('d0000000-0000-4000-8000-000000000008', 'david', 'c0000000-0000-4000-8000-000000000008', 'mock-playback-8', 40000,
+   'Spieleabend gerettet', 'games', '{birthday}', '{age_10_13,age_14_17}', 'lt_25', array['spieleabend'], false, 3),
+  ('d0000000-0000-4000-8000-000000000009', 'eva',   'c0000000-0000-4000-8000-000000000009', 'mock-playback-9', 33000,
+   'Morgenroutine', 'sports', '{any}', '{}', 'r25_50', array['yoga'], true, 4),
+  ('d0000000-0000-4000-8000-000000000010', 'eva',   'c0000000-0000-4000-8000-000000000010', 'mock-playback-10', 22000,
+   'Sonntagsfrühstück', 'kitchen', '{christmas}', '{}', 'r25_50', array['frühstück'], false, 6),
+  ('d0000000-0000-4000-8000-000000000011', 'eva',   'c0000000-0000-4000-8000-000000000011', 'mock-playback-11', 18000,
+   'Erstes Stapeln', 'toys', '{birthday}', '{age_3_5}', 'lt_25', array['kleinkind'], false, 2),
+  ('d0000000-0000-4000-8000-000000000012', 'carla', 'c0000000-0000-4000-8000-000000000012', 'mock-playback-12', 26000,
+   'Fall gelöst!', 'games', '{birthday,christmas}', '{age_6_9}', 'lt_25', array['rätsel'], false, 1),
+  ('d0000000-0000-4000-8000-000000000013', 'eva',   'c0000000-0000-4000-8000-000000000013', 'mock-playback-13', 47000,
+   'Selbst gebaut', 'tech', '{christmas}', '{age_10_13}', 'r50_100', array['basteln'], false, 5),
+  ('d0000000-0000-4000-8000-000000000014', 'david', 'c0000000-0000-4000-8000-000000000014', 'mock-playback-14', 31000,
+   'Erinnerungen zum Anfassen', 'tech', '{birthday,wedding}', '{}', 'r50_100', array['foto'], false, 0)
+) v(id, handle, product_id, playback, dur, caption, cat, occ, ages, pr, tags, ad, days)
+join public.profiles p on p.handle = v.handle;
+
 -- ---------------------------------------------------------------------------
 -- Reaktionen (Likes füllen per Trigger die Standard-Wunschliste)
 -- ---------------------------------------------------------------------------
@@ -123,7 +173,9 @@ from (values
   ('anna',  'c0000000-0000-4000-8000-000000000001', 'like',           'd0000000-0000-4000-8000-000000000001'),
   ('anna',  'c0000000-0000-4000-8000-000000000002', 'like',           'd0000000-0000-4000-8000-000000000002'),
   ('anna',  'c0000000-0000-4000-8000-000000000003', 'owned',          'd0000000-0000-4000-8000-000000000003'),
-  ('david', 'c0000000-0000-4000-8000-000000000002', 'not_interested', 'd0000000-0000-4000-8000-000000000002')
+  ('david', 'c0000000-0000-4000-8000-000000000002', 'not_interested', 'd0000000-0000-4000-8000-000000000002'),
+  ('carla', 'c0000000-0000-4000-8000-000000000010', 'like',           'd0000000-0000-4000-8000-000000000010'),
+  ('david', 'c0000000-0000-4000-8000-000000000006', 'like',           'd0000000-0000-4000-8000-000000000006')
 ) r(handle, product, t, video)
 join public.profiles p on p.handle = r.handle;
 

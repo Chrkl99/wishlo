@@ -23,3 +23,23 @@ abstract final class Env {
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   static bool get googleSignInEnabled => googleWebClientId.isNotEmpty;
 }
+
+/// Video- und Link-Einstellungen (ohne Secrets, mit Standardwerten).
+abstract final class MediaEnv {
+  static const muxStreamBase = String.fromEnvironment(
+    'MUX_STREAM_BASE',
+    defaultValue: 'https://stream.mux.com',
+  );
+
+  /// Testvideo für Seed-Daten ("mock-…"), bis echte Uploads über Mux laufen.
+  static const mockVideoUrl = String.fromEnvironment(
+    'MOCK_VIDEO_URL',
+    defaultValue: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+  );
+
+  /// Basis für geteilte Links (Web-Ansicht kommt in Meilenstein 5).
+  static const shareBaseUrl = String.fromEnvironment(
+    'SHARE_BASE_URL',
+    defaultValue: 'https://wishlo.app',
+  );
+}

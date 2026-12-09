@@ -9,11 +9,16 @@ import 'package:wishlo/app.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/core/storage/preferences.dart';
 import 'package:wishlo/features/auth/data/auth_repository.dart';
+import 'package:wishlo/features/feed/data/comments_repository.dart';
+import 'package:wishlo/features/feed/data/feed_repository.dart';
+import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
 import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
 import 'package:wishlo/features/profile/domain/birthday.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
+
+import 'feed_fakes.dart';
 
 const testCategories = [
   'tech',
@@ -233,6 +238,9 @@ Future<void> pumpWishlo(
   FakeAuthRepository? auth,
   FakeProfileRepository? profiles,
   FakeFriendsRepository? friends,
+  FakeFeedRepository? feed,
+  FakeCommentsRepository? comments,
+  FakeVideoFactory? videos,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 }) async {
@@ -258,6 +266,13 @@ Future<void> pumpWishlo(
         ),
         friendsRepositoryProvider.overrideWithValue(
           friends ?? FakeFriendsRepository(),
+        ),
+        feedRepositoryProvider.overrideWithValue(feed ?? FakeFeedRepository()),
+        commentsRepositoryProvider.overrideWithValue(
+          comments ?? FakeCommentsRepository(),
+        ),
+        feedVideoFactoryProvider.overrideWithValue(
+          (videos ?? FakeVideoFactory()).call,
         ),
       ],
       child: const WishloApp(),

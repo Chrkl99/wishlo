@@ -1,0 +1,343 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wishlo/features/feed/domain/comment.dart';
+import 'package:wishlo/features/feed/domain/feed_item.dart';
+import 'package:wishlo/features/profile/domain/friend.dart';
+import 'package:wishlo/features/profile/domain/profile.dart';
+
+import '../../support/fakes.dart';
+import '../../support/feed_fakes.dart';
+
+final items = [
+  feedItem('v1', title: 'Siebträger', likes: 2, comments: 1, isAd: true),
+  feedItem('v2', title: 'E-Reader', price: null),
+  feedItem('v3', title: 'Rucksack'),
+  feedItem('v4', title: 'Kopfhörer'),
+  feedItem('v5', title: 'Kartenspiel'),
+];
+
+Finder onPage(String videoId, Finder f) =>
+    find.descendant(of: find.byKey(ValueKey(videoId)), matching: f);
+
+void main() {
+  testWidgets(
+    'Feed zeigt Video mit Produktkarte, lädt zwei voraus, spielt nur eins',
+    (tester) async {
+      final videos = FakeVideoFactory();
+      await pumpWishlo(
+        tester,
+        feed: FakeFeedRepository(forYou: items),
+        videos: videos,
+      );
+
+      expect(find.text('Siebträger'), findsOneWidget);
+      expect(find.text('ab 129,94 €'), findsOneWidget);
+      expect(find.byKey(const Key('ad-label')), findsOneWidget);
+      expect(find.text('Wo am günstigsten?'), findsOneWidget);
+
+      expect(videos.alive, hasLength(3), reason: 'aktuelle + 2 voraus');
+      expect(videos.alive.where((h) => h.playing), hasLength(1));
+      expect(videos.created.first.playing, isTrue);
+    },
+  );
+
+  testWidgets('Wischen: nächstes Video spielt, Verweildauer wird gemeldet', (
+    tester,
+  ) async {
+    final videos = FakeVideoFactory();
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo, videos: videos);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.fling(
+      find.byKey(const ValueKey('v1')),
+      const Offset(0, -600),
+      2000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('E-Reader'), findsOneWidget);
+    expect(find.text('Preise vergleichen'), findsOneWidget);
+    final playing = videos.alive.where((h) => h.playing).toList();
+    expect(playing, hasLength(1));
+    expect(playing.single.url.toString(), isNot(contains('v1')));
+    expect(videos.alive, hasLength(4), reason: 'vorige + aktuelle + 2 voraus');
+    expect(repo.views.map((v) => v.$1), ['v1']);
+  });
+
+  testWidgets('Wunsch per Button und per Doppeltipp', (tester) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo);
+
+    await tester.tap(onPage('v1', find.byKey(const Key('action-like'))));
+    await tester.pump();
+    expect(find.text('Auf deiner Wunschliste'), findsOneWidget);
+    expect(onPage('v1', find.text('3')), findsOneWidget);
+    expect(repo.reactions.single, ('prod-v1', Reaction.like, true));
+
+    // Doppeltipp auf ein schon gewünschtes Video entfernt nichts
+    await tester.tap(find.byKey(const Key('video-v1')));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.byKey(const Key('video-v1')));
+    await tester.pumpAndSettle();
+    expect(repo.reactions, hasLength(1));
+  });
+
+  testWidgets('Lange drücken: "Nicht mein Ding" nimmt das Video raus', (
+    tester,
+  ) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo);
+
+    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-not-interested')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Siebträger'), findsNothing);
+    expect(find.text('E-Reader'), findsOneWidget);
+    expect(find.text('Verstanden – du siehst weniger davon.'), findsOneWidget);
+    expect(repo.reactions.single.$2, Reaction.notInterested);
+  });
+
+  testWidgets('Video melden', (tester) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo);
+
+    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-report')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-spam')));
+    await tester.pumpAndSettle();
+
+    expect(repo.reports.single, (ReportTarget.video, 'v1'));
+    expect(find.text('Siebträger'), findsNothing);
+  });
+
+  testWidgets('Tab Freunde zeigt, wer sich was wünscht', (tester) async {
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(
+        forYou: items,
+        friends: [
+          feedItem(
+            'f1',
+            title: 'Leselampe',
+            friendName: 'David',
+            friendActivity: FriendActivity.liked,
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('tab-friends')));
+    await tester.pumpAndSettle();
+    expect(find.text('Leselampe'), findsOneWidget);
+    expect(find.text('David wünscht sich das'), findsOneWidget);
+  });
+
+  testWidgets('Leerer Freunde-Tab führt zur Freundessuche', (tester) async {
+    await pumpWishlo(tester, feed: FakeFeedRepository(forYou: items));
+    await tester.tap(find.byKey(const Key('tab-friends')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Hier erscheinen Videos und Likes deiner Freunde.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Freunde finden'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('friend-search')), findsNothing);
+    expect(find.text('Suchen'), findsOneWidget);
+  });
+
+  testWidgets('Kinderprofil: eigener Feed, ohne Kommentare und Vormerken', (
+    tester,
+  ) async {
+    final repo = FakeFeedRepository(
+      forYou: items,
+      byProfile: {
+        'p-ben': [feedItem('k1', title: 'Feuerwehr')],
+      },
+    );
+    await pumpWishlo(
+      tester,
+      feed: repo,
+      profiles: FakeProfileRepository(
+        MyProfiles(main: mainProfile(), children: [childProfile()]),
+      ),
+      prefs: {'active_profile_id': 'p-ben'},
+    );
+
+    expect(find.text('Feuerwehr'), findsOneWidget);
+    expect(repo.fetchCalls.first.profileId, 'p-ben');
+    expect(find.byKey(const Key('action-comments')), findsNothing);
+    expect(find.byKey(const Key('action-earmark')), findsNothing);
+    expect(find.byKey(const Key('kid-mode-frame')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('action-like')));
+    await tester.pump();
+    expect(find.text('Auf der Wunschliste von Ben'), findsOneWidget);
+  });
+
+  testWidgets('Kommentare: lesen, antworten, melden; Zähler im Feed', (
+    tester,
+  ) async {
+    final comments = FakeCommentsRepository([
+      Comment(
+        id: 'c1',
+        body: 'Welche Mühle nutzt du?',
+        createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+        authorProfileId: 'p-carla',
+        authorName: 'Carla',
+      ),
+      Comment(
+        id: 'c2',
+        parentId: 'c1',
+        body: 'Eine Handmühle!',
+        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+        authorProfileId: 'p-eva',
+        authorName: 'Eva',
+        byCreator: true,
+      ),
+    ]);
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo, comments: comments);
+
+    await tester.tap(onPage('v1', find.byKey(const Key('action-comments'))));
+    await tester.pumpAndSettle();
+    expect(find.text('Welche Mühle nutzt du?'), findsOneWidget);
+    expect(find.text('Eine Handmühle!'), findsOneWidget);
+    expect(find.text('Creator'), findsOneWidget);
+    expect(find.text('vor 2 Std.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('reply-c1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Antwort an Carla'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('comment-input')), 'Danke!');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('comment-send')));
+    await tester.pumpAndSettle();
+    expect(find.text('Danke!'), findsOneWidget);
+    expect(comments.comments.last.parentId, 'c1');
+
+    await tester.tap(find.byKey(const Key('comment-menu-c2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Melden').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-offensive')));
+    await tester.pumpAndSettle();
+    expect(find.text('Eine Handmühle!'), findsNothing);
+    expect(repo.reports.single, (ReportTarget.comment, 'c2'));
+
+    // Sheet schließen: Zähler im Feed ist aktuell (2 sichtbar)
+    Navigator.of(tester.element(find.byKey(const Key('comment-input')))).pop();
+    await tester.pumpAndSettle();
+    expect(
+      onPage(
+        'v1',
+        find.descendant(
+          of: find.byKey(const Key('action-comments')),
+          matching: find.text('2'),
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('"Wo am günstigsten?" listet Angebote nach Gesamtpreis', (
+    tester,
+  ) async {
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(
+        forYou: items,
+        offersByProduct: {
+          'prod-v1': const [
+            Offer(
+              merchant: 'Shop Süd',
+              priceCents: 12499,
+              shippingCents: 495,
+              url: 'https://a',
+            ),
+            Offer(
+              merchant: 'Shop Nord',
+              priceCents: 12999,
+              shippingCents: 0,
+              url: 'https://b',
+            ),
+          ],
+        },
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('compare-v1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Shop Süd'), findsOneWidget);
+    expect(find.text('Am günstigsten'), findsOneWidget);
+    expect(find.text('+ 4,95 € Versand'), findsOneWidget);
+    expect(find.text('Versandkostenfrei'), findsOneWidget);
+    expect(find.textContaining('Affiliate-Links'), findsOneWidget);
+  });
+
+  testWidgets('Merken: sofort gespeichert, danach Ordner anlegen', (
+    tester,
+  ) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo);
+
+    await tester.tap(onPage('v1', find.byKey(const Key('action-save'))));
+    await tester.pump();
+    expect(find.text('Gespeichert'), findsOneWidget);
+    expect(repo.saves.single, ('v1', true, null));
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ordner wählen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('folder-name')),
+      'Ideen für Papa',
+    );
+    await tester.tap(find.byKey(const Key('folder-create')));
+    await tester.pumpAndSettle();
+    expect(repo.saves.last, ('v1', true, 'f-1'));
+    expect(find.text('In „Ideen für Papa“ gespeichert'), findsOneWidget);
+  });
+
+  testWidgets('Für jemanden vormerken: Freund oder freier Name', (
+    tester,
+  ) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(
+      tester,
+      feed: repo,
+      friends: FakeFriendsRepository(
+        people: const [
+          FriendSummary(
+            profileId: 'p-carla',
+            name: 'Carla',
+            relation: FriendRelation.friend,
+          ),
+        ],
+      ),
+    );
+
+    await tester.tap(onPage('v1', find.byKey(const Key('action-earmark'))));
+    await tester.pumpAndSettle();
+    expect(find.text('Nur du siehst deine Vormerkungen.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('earmark-friend-p-carla')));
+    await tester.pumpAndSettle();
+    expect(find.text('Für Carla vorgemerkt'), findsOneWidget);
+    expect(repo.earmarkList.single, ('prod-v1', 'p-carla', null));
+    await tester.pump(const Duration(seconds: 5)); // Snackbar weg
+    await tester.pumpAndSettle();
+
+    await tester.tap(onPage('v1', find.byKey(const Key('action-earmark'))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('earmark-friend-p-carla')), findsNothing);
+    await tester.enterText(find.byKey(const Key('earmark-label')), 'Mama');
+    await tester.tap(find.byKey(const Key('earmark-save')));
+    await tester.pumpAndSettle();
+    expect(repo.earmarkList.last, ('prod-v1', null, 'Mama'));
+  });
+}

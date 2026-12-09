@@ -444,4 +444,267 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorConflict => 'That already exists.';
+
+  @override
+  String get feedEmptyForYou => 'You\'re all caught up. Check back later!';
+
+  @override
+  String get feedEmptyFriends =>
+      'Videos and likes from your friends show up here.';
+
+  @override
+  String get feedFindFriends => 'Find friends';
+
+  @override
+  String get feedLoadError => 'The feed couldn\'t be loaded.';
+
+  @override
+  String get feedAdLabel => 'Ad';
+
+  @override
+  String feedFriendCreated(String name) {
+    return '$name posted this';
+  }
+
+  @override
+  String feedFriendLiked(String name) {
+    return '$name wants this';
+  }
+
+  @override
+  String feedPriceFrom(String price) {
+    return 'from $price';
+  }
+
+  @override
+  String get feedPriceUnknown => 'Compare prices';
+
+  @override
+  String get feedWhereCheapest => 'Where is it cheapest?';
+
+  @override
+  String get feedMute => 'Mute';
+
+  @override
+  String get feedUnmute => 'Unmute';
+
+  @override
+  String get feedVideoUnavailable => 'Video currently unavailable';
+
+  @override
+  String get actionLike => 'Wish';
+
+  @override
+  String get actionOwned => 'Got it';
+
+  @override
+  String get actionSaveVideo => 'Save';
+
+  @override
+  String get actionEarmark => 'Earmark';
+
+  @override
+  String get actionComments => 'Comments';
+
+  @override
+  String get actionShare => 'Share';
+
+  @override
+  String get feedLikedForMe => 'Added to your wishlist';
+
+  @override
+  String feedLikedFor(String name) {
+    return 'Added to $name\'s wishlist';
+  }
+
+  @override
+  String get feedOwnedSnack =>
+      'Marked as \"Got it\" – nobody will gift it twice.';
+
+  @override
+  String get feedNotInterestedSnack => 'Got it – you\'ll see less like this.';
+
+  @override
+  String get feedSavedSnack => 'Saved';
+
+  @override
+  String get feedUnsavedSnack => 'Removed from saved';
+
+  @override
+  String get feedChooseFolder => 'Choose folder';
+
+  @override
+  String get feedMenuNotInterested => 'Not for me';
+
+  @override
+  String get feedMenuOwned => 'I already have it';
+
+  @override
+  String get feedMenuNotOwned => 'Undo \"I already have it\"';
+
+  @override
+  String get feedMenuReport => 'Report video';
+
+  @override
+  String shareText(String title, String url) {
+    return 'Look: $title – found on Wishlo $url';
+  }
+
+  @override
+  String get offersTitle => 'Where is it cheapest?';
+
+  @override
+  String get offersEmpty => 'No current offers right now.';
+
+  @override
+  String offersShipping(String price) {
+    return '+ $price shipping';
+  }
+
+  @override
+  String get offersFreeShipping => 'Free shipping';
+
+  @override
+  String get offersCheapest => 'Cheapest';
+
+  @override
+  String get offersAffiliateHint =>
+      'Affiliate links: if you buy through them, Wishlo may earn a commission. Your price doesn\'t change.';
+
+  @override
+  String get offersOpenFailed => 'The link couldn\'t be opened.';
+
+  @override
+  String get foldersTitle => 'Save to …';
+
+  @override
+  String get foldersNone => 'No folder';
+
+  @override
+  String get foldersNewHint => 'New folder, e.g. Ideas for Dad';
+
+  @override
+  String get foldersCreate => 'Create';
+
+  @override
+  String foldersSavedIn(String name) {
+    return 'Saved to \"$name\"';
+  }
+
+  @override
+  String get earmarkTitle => 'Earmark for someone';
+
+  @override
+  String get earmarkPrivateHint => 'Only you can see your earmarks.';
+
+  @override
+  String get earmarkForLabel => 'For whom? (e.g. Mom)';
+
+  @override
+  String get earmarkExisting => 'Already earmarked for';
+
+  @override
+  String earmarkDone(String name) {
+    return 'Earmarked for $name';
+  }
+
+  @override
+  String get earmarkRemove => 'Remove earmark';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentsEmpty => 'No comments yet. Be the first!';
+
+  @override
+  String get commentsHint => 'Write a comment …';
+
+  @override
+  String commentsReplyTo(String name) {
+    return 'Reply to $name';
+  }
+
+  @override
+  String get commentsReply => 'Reply';
+
+  @override
+  String get commentsSend => 'Send';
+
+  @override
+  String get commentsCreator => 'Creator';
+
+  @override
+  String get commentsDelete => 'Delete';
+
+  @override
+  String get commentsReport => 'Report';
+
+  @override
+  String get commentsDeleted => 'Comment deleted';
+
+  @override
+  String get commentsLike => 'Like comment';
+
+  @override
+  String get reportTitle => 'Why are you reporting this?';
+
+  @override
+  String get reportReasonSpam => 'Spam or scam';
+
+  @override
+  String get reportReasonOffensive => 'Offensive or hateful';
+
+  @override
+  String get reportReasonInappropriate => 'Inappropriate or adult content';
+
+  @override
+  String get reportReasonDangerous => 'Dangerous or illegal';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportSend => 'Report';
+
+  @override
+  String get reportThanks => 'Thanks! We\'ll review it and hide it for you.';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+      one: '1 week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actionEarmarkShort => 'For whom?';
 }

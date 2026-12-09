@@ -86,3 +86,34 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Profilfotos** im Storage-Bucket `avatars` (öffentlich lesbar, max. 5 MB, JPEG/PNG/WebP); schreiben nur in
   den eigenen Ordner `<auth.uid()>/`. Öffentlich, weil Avatare auch in Kommentaren und Suche erscheinen.
 - **Aktives Profil** wird lokal gemerkt (`active_profile_id`); im Kinderprofil umrahmt ein farbiger Rand die App.
+
+## Meilenstein 3: Video-Feed
+
+- **Feed-Gewichtung in Postgres** (`get_feed`), regelbasiert. Signale des aktiven Profils: Interessen,
+  Likes/„hab ich“/„nicht mein Ding“, Speichern, Teilen und Verweildauer, jeweils nach Kategorie,
+  Preisspanne und Creator; dazu Freunde als Creator, Beliebtheit (Likes 30 Tage) und Frische.
+  Gesehenes und schon Gewünschtes rutscht nach hinten. Alle Gewichte stehen in `app_settings.feed_weights`.
+- **Nachladen per Ausschlussliste** statt Offset: Die App schickt die schon gezeigten IDs mit, damit
+  sich die Reihenfolge zwischen zwei Seiten ändern darf, ohne Doppelte.
+- **Tab „Freunde“:** Videos von Freunden und Videos, die Freunde sich wünschen (nur wenn deren Profil
+  für mich sichtbar ist), neueste Aktivität zuerst. Für Kinderprofile zählen die Freunde des Elternteils.
+- **Kinderprofil im Backend abgesichert:** Feed, Reaktionen und Aufrufe nur für Videos der passenden
+  Altersgruppe; **keine Werbung** im Kinder-Feed (nicht in der SPEC, aber naheliegend für Kinder).
+- **Reaktionen schließen sich aus** (Trigger): Wunsch, „hab ich schon“ und „nicht mein Ding“. „Hab ich
+  schon“ entfernt damit auch den Wunschlisten-Eintrag; beides blendet das Produkt im Feed aus.
+- **Kommentare und Meldungen** dürfen direkt in die Tabellen geschrieben werden (RLS), Trigger
+  begrenzen die Menge (`comments_per_hour`, `reports_per_day`). Lesen über `get_comments`
+  (ohne Blockierte und ohne selbst Gemeldetes = „Ausblenden“).
+- **Melden:** einmal pro Person und Ziel. Ab `report_hide_threshold` (3) verschiedenen Meldungen wird
+  ein Kommentar ausgeblendet bzw. ein Video zurück in `review` gesetzt (Warteschlange, Meilenstein 9).
+- **Neue Tabellen** `video_views` (Verweildauer) und `video_shares`; Schreiben nur per RPC.
+- **Mux-Webhook** (`supabase/functions/mux-webhook`): prüft die Signatur, setzt Stream-ID,
+  Playback-ID, Dauer und Vorschaubild. Den Status ändert er nicht (das macht die Moderation in M4).
+  Ohne npm-Abhängigkeit, schreibt per PostgREST mit der Service-Rolle.
+- **Wiedergabe:** `video_player` (HLS), Vorladen von aktueller, nächsten zwei und voriger Seite, alles
+  andere wird freigegeben. Spielt nur, wenn Tab und App sichtbar sind. Seed-Videos (`mock-…`) nutzen
+  ein Testvideo; fällt ein Video aus, zeigt die Seite Kategorie-Platzhalter, Produkt und Aktionen trotzdem.
+- **Design:** Aktionen als waagerechte Leiste unter der Produktkarte statt einer Seitenleiste;
+  Tab-Umschalter als Pille.
+- **„Wo am günstigsten?“** liest bis Meilenstein 6 die Angebote aus dem Zwischenspeicher (Seed),
+  mit Affiliate-Hinweis.

@@ -1,0 +1,171 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../../core/config/env.dart';
+import '../../../../core/errors/app_failure_message.dart';
+import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/widgets/snack.dart';
+import '../../../profile/domain/profile.dart';
+import '../../../profile/presentation/my_profiles_controller.dart';
+import '../../data/feed_repository.dart';
+import '../../domain/feed_item.dart';
+import '../feed_controller.dart';
+import '../sheets/comments_sheet.dart';
+import '../sheets/earmark_sheet.dart';
+import '../sheets/offers_sheet.dart';
+import '../sheets/report_sheet.dart';
+import '../sheets/save_folder_sheet.dart';
+import '../sheets/video_menu_sheet.dart';
+
+/// Alle Aktionen auf einem Feed-Video mit Rückmeldung an den Nutzer.
+class FeedActions {
+  FeedActions(
+    this.context,
+    this.ref, {
+    required this.profile,
+    required this.tab,
+  });
+
+  final BuildContext context;
+  final WidgetRef ref;
+  final Profile profile;
+  final FeedTab tab;
+
+  FeedController get _controller =>
+      ref.read(feedControllerProvider(profile.id, tab).notifier);
+  AppLocalizations get _l10n => AppLocalizations.of(context);
+
+  Future<void> _run(Future<void> Function() action, {String? success}) async {
+    try {
+      await action();
+      if (success != null && context.mounted) showSnack(context, success);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
+
+  String get _likedMessage =>
+      profile.isChild ? _l10n.feedLikedFor(profile.name) : _l10n.feedLikedForMe;
+
+  Future<void> toggleLike(FeedItem item) => _run(
+    () => _controller.toggleLike(item.videoId),
+    success: item.liked ? null : _likedMessage,
+  );
+
+  /// Doppeltipp: nur hinzufügen, nie entfernen.
+  Future<void> likeOnly(FeedItem item) async {
+    if (item.liked) return;
+    await toggleLike(item);
+  }
+
+  Future<void> toggleOwned(FeedItem item) => _run(
+    () => _controller.setReaction(item.videoId, Reaction.owned, !item.owned),
+    success: item.owned ? null : _l10n.feedOwnedSnack,
+  );
+
+  Future<void> notInterested(FeedItem item) => _run(
+    () => _controller.notInterested(item.videoId),
+    success: _l10n.feedNotInterestedSnack,
+  );
+
+  /// Tippen: sofort speichern (ohne Ordner) oder wieder entfernen.
+  Future<void> toggleSave(FeedItem item) async {
+    final l10n = _l10n;
+    if (item.saved) {
+      return _run(
+        () => _controller.setSaved(item.videoId, false),
+        success: l10n.feedUnsavedSnack,
+      );
+    }
+    try {
+      await _controller.setSaved(item.videoId, true);
+      if (!context.mounted) return;
+      showSnack(
+        context,
+        l10n.feedSavedSnack,
+        action: SnackBarAction(
+          label: l10n.feedChooseFolder,
+          onPressed: () => saveToFolder(item),
+        ),
+      );
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
+
+  /// Lange drücken auf "Merken" oder über die Snackbar: Ordner wählen.
+  Future<void> saveToFolder(FeedItem item) async {
+    final choice = await chooseSaveFolder(context, profile.id);
+    if (choice == null || !context.mounted) return;
+    final l10n = _l10n;
+    await _run(
+      () =>
+          _controller.setSaved(item.videoId, true, folderId: choice.folder?.id),
+      success: choice.folder == null
+          ? l10n.feedSavedSnack
+          : l10n.foldersSavedIn(choice.folder!.name),
+    );
+  }
+
+  Future<void> earmark(FeedItem item) async {
+    final result = await showEarmarkSheet(context, item);
+    if (result != null) _controller.setEarmarked(item.videoId, result);
+  }
+
+  Future<void> comments(FeedItem item) => showCommentsSheet(
+    context,
+    videoId: item.videoId,
+    onCountChanged: (n) => _controller.setCommentCount(item.videoId, n),
+  );
+
+  Future<void> compare(FeedItem item) => OffersSheet.show(context, item);
+
+  Future<void> share(FeedItem item) async {
+    final url = '${MediaEnv.shareBaseUrl}/v/${item.videoId}';
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          text: _l10n.shareText(item.productTitle, url),
+          subject: item.productTitle,
+        ),
+      );
+      _controller.recordShare(item.videoId);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
+
+  Future<void> report(FeedItem item) async {
+    final reason = await askReportReason(context);
+    if (reason == null || !context.mounted) return;
+    final l10n = _l10n;
+    await _run(() async {
+      final me = await ref.read(myProfilesControllerProvider.future);
+      await ref
+          .read(feedRepositoryProvider)
+          .report(
+            reporterProfileId: me.main.id,
+            target: ReportTarget.video,
+            targetId: item.videoId,
+            reason: reason,
+          );
+      _controller.removeItem(item.videoId);
+    }, success: l10n.reportThanks);
+  }
+
+  Future<void> menu(FeedItem item) async {
+    final choice = await showVideoMenu(context, item);
+    if (!context.mounted) return;
+    switch (choice) {
+      case VideoMenuChoice.notInterested:
+        await notInterested(item);
+      case VideoMenuChoice.toggleOwned:
+        await toggleOwned(item);
+      case VideoMenuChoice.report:
+        await report(item);
+      case null:
+        break;
+    }
+  }
+}

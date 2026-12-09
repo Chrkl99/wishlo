@@ -43,3 +43,9 @@ supabase/tests       pgTAP-Tests
 supabase/seed.sql    Testdaten
 docs/                Spezifikation, Entscheidungen, offene Schlüssel
 ```
+
+### Edge Functions testen
+
+```bash
+cd supabase/functions/mux-webhook && deno test
+```

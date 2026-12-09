@@ -922,6 +922,450 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das gibt es schon.'**
   String get errorConflict;
+
+  /// No description provided for @feedEmptyForYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast alles gesehen. Schau später wieder rein!'**
+  String get feedEmptyForYou;
+
+  /// No description provided for @feedEmptyFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier erscheinen Videos und Likes deiner Freunde.'**
+  String get feedEmptyFriends;
+
+  /// No description provided for @feedFindFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde finden'**
+  String get feedFindFriends;
+
+  /// No description provided for @feedLoadError.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Feed konnte nicht geladen werden.'**
+  String get feedLoadError;
+
+  /// No description provided for @feedAdLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Werbung'**
+  String get feedAdLabel;
+
+  /// No description provided for @feedFriendCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat das gepostet'**
+  String feedFriendCreated(String name);
+
+  /// No description provided for @feedFriendLiked.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wünscht sich das'**
+  String feedFriendLiked(String name);
+
+  /// No description provided for @feedPriceFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'ab {price}'**
+  String feedPriceFrom(String price);
+
+  /// No description provided for @feedPriceUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise vergleichen'**
+  String get feedPriceUnknown;
+
+  /// No description provided for @feedWhereCheapest.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo am günstigsten?'**
+  String get feedWhereCheapest;
+
+  /// No description provided for @feedMute.
+  ///
+  /// In de, this message translates to:
+  /// **'Ton aus'**
+  String get feedMute;
+
+  /// No description provided for @feedUnmute.
+  ///
+  /// In de, this message translates to:
+  /// **'Ton an'**
+  String get feedUnmute;
+
+  /// No description provided for @feedVideoUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Video gerade nicht verfügbar'**
+  String get feedVideoUnavailable;
+
+  /// No description provided for @actionLike.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunsch'**
+  String get actionLike;
+
+  /// No description provided for @actionOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich'**
+  String get actionOwned;
+
+  /// No description provided for @actionSaveVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Merken'**
+  String get actionSaveVideo;
+
+  /// No description provided for @actionEarmark.
+  ///
+  /// In de, this message translates to:
+  /// **'Vormerken'**
+  String get actionEarmark;
+
+  /// No description provided for @actionComments.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentare'**
+  String get actionComments;
+
+  /// No description provided for @actionShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get actionShare;
+
+  /// No description provided for @feedLikedForMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf deiner Wunschliste'**
+  String get feedLikedForMe;
+
+  /// No description provided for @feedLikedFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Wunschliste von {name}'**
+  String feedLikedFor(String name);
+
+  /// No description provided for @feedOwnedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Als „Hab ich schon“ markiert – niemand schenkt es doppelt.'**
+  String get feedOwnedSnack;
+
+  /// No description provided for @feedNotInterestedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstanden – du siehst weniger davon.'**
+  String get feedNotInterestedSnack;
+
+  /// No description provided for @feedSavedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert'**
+  String get feedSavedSnack;
+
+  /// No description provided for @feedUnsavedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr gespeichert'**
+  String get feedUnsavedSnack;
+
+  /// No description provided for @feedChooseFolder.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner wählen'**
+  String get feedChooseFolder;
+
+  /// No description provided for @feedMenuNotInterested.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mein Ding'**
+  String get feedMenuNotInterested;
+
+  /// No description provided for @feedMenuOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich schon'**
+  String get feedMenuOwned;
+
+  /// No description provided for @feedMenuNotOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'„Hab ich schon“ zurücknehmen'**
+  String get feedMenuNotOwned;
+
+  /// No description provided for @feedMenuReport.
+  ///
+  /// In de, this message translates to:
+  /// **'Video melden'**
+  String get feedMenuReport;
+
+  /// No description provided for @shareText.
+  ///
+  /// In de, this message translates to:
+  /// **'Schau mal: {title} – gefunden auf Wishlo {url}'**
+  String shareText(String title, String url);
+
+  /// No description provided for @offersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo am günstigsten?'**
+  String get offersTitle;
+
+  /// No description provided for @offersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade keine aktuellen Angebote.'**
+  String get offersEmpty;
+
+  /// No description provided for @offersShipping.
+  ///
+  /// In de, this message translates to:
+  /// **'+ {price} Versand'**
+  String offersShipping(String price);
+
+  /// No description provided for @offersFreeShipping.
+  ///
+  /// In de, this message translates to:
+  /// **'Versandkostenfrei'**
+  String get offersFreeShipping;
+
+  /// No description provided for @offersCheapest.
+  ///
+  /// In de, this message translates to:
+  /// **'Am günstigsten'**
+  String get offersCheapest;
+
+  /// No description provided for @offersAffiliateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Affiliate-Links: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht.'**
+  String get offersAffiliateHint;
+
+  /// No description provided for @offersOpenFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Link konnte nicht geöffnet werden.'**
+  String get offersOpenFailed;
+
+  /// No description provided for @foldersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern in …'**
+  String get foldersTitle;
+
+  /// No description provided for @foldersNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Ordner'**
+  String get foldersNone;
+
+  /// No description provided for @foldersNewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Ordner, z. B. Ideen für Papa'**
+  String get foldersNewHint;
+
+  /// No description provided for @foldersCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get foldersCreate;
+
+  /// No description provided for @foldersSavedIn.
+  ///
+  /// In de, this message translates to:
+  /// **'In „{name}“ gespeichert'**
+  String foldersSavedIn(String name);
+
+  /// No description provided for @earmarkTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Für jemanden vormerken'**
+  String get earmarkTitle;
+
+  /// No description provided for @earmarkPrivateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur du siehst deine Vormerkungen.'**
+  String get earmarkPrivateHint;
+
+  /// No description provided for @earmarkForLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Für wen? (z. B. Mama)'**
+  String get earmarkForLabel;
+
+  /// No description provided for @earmarkExisting.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon vorgemerkt für'**
+  String get earmarkExisting;
+
+  /// No description provided for @earmarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} vorgemerkt'**
+  String earmarkDone(String name);
+
+  /// No description provided for @earmarkRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Vormerkung entfernen'**
+  String get earmarkRemove;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentare'**
+  String get commentsTitle;
+
+  /// No description provided for @commentsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Kommentare. Schreib den ersten!'**
+  String get commentsEmpty;
+
+  /// No description provided for @commentsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar schreiben …'**
+  String get commentsHint;
+
+  /// No description provided for @commentsReplyTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Antwort an {name}'**
+  String commentsReplyTo(String name);
+
+  /// No description provided for @commentsReply.
+  ///
+  /// In de, this message translates to:
+  /// **'Antworten'**
+  String get commentsReply;
+
+  /// No description provided for @commentsSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden'**
+  String get commentsSend;
+
+  /// No description provided for @commentsCreator.
+  ///
+  /// In de, this message translates to:
+  /// **'Creator'**
+  String get commentsCreator;
+
+  /// No description provided for @commentsDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get commentsDelete;
+
+  /// No description provided for @commentsReport.
+  ///
+  /// In de, this message translates to:
+  /// **'Melden'**
+  String get commentsReport;
+
+  /// No description provided for @commentsDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar gelöscht'**
+  String get commentsDeleted;
+
+  /// No description provided for @commentsLike.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar liken'**
+  String get commentsLike;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Warum meldest du das?'**
+  String get reportTitle;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In de, this message translates to:
+  /// **'Spam oder Betrug'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOffensive.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleidigend oder hasserfüllt'**
+  String get reportReasonOffensive;
+
+  /// No description provided for @reportReasonInappropriate.
+  ///
+  /// In de, this message translates to:
+  /// **'Unangemessen oder nicht jugendfrei'**
+  String get reportReasonInappropriate;
+
+  /// No description provided for @reportReasonDangerous.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefährlich oder illegal'**
+  String get reportReasonDangerous;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas anderes'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Melden'**
+  String get reportSend;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Wir sehen uns das an und blenden es für dich aus.'**
+  String get reportThanks;
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In de, this message translates to:
+  /// **'gerade eben'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In de, this message translates to:
+  /// **'vor {count} Min.'**
+  String timeMinutesAgo(int count);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In de, this message translates to:
+  /// **'vor {count} Std.'**
+  String timeHoursAgo(int count);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{vor 1 Tag} other{vor {count} Tagen}}'**
+  String timeDaysAgo(int count);
+
+  /// No description provided for @timeWeeksAgo.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{vor 1 Woche} other{vor {count} Wochen}}'**
+  String timeWeeksAgo(int count);
+
+  /// No description provided for @actionEarmarkShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Für wen?'**
+  String get actionEarmarkShort;
 }
 
 class _AppLocalizationsDelegate

@@ -193,5 +193,173 @@
   "errorRateLimited": "Zu viele Versuche. Bitte warte kurz.",
   "errorNotFound": "Nicht gefunden.",
   "errorInvalidInput": "Bitte prüf deine Eingaben.",
-  "errorConflict": "Das gibt es schon."
+  "errorConflict": "Das gibt es schon.",
+  "feedEmptyForYou": "Du hast alles gesehen. Schau später wieder rein!",
+  "feedEmptyFriends": "Hier erscheinen Videos und Likes deiner Freunde.",
+  "feedFindFriends": "Freunde finden",
+  "feedLoadError": "Der Feed konnte nicht geladen werden.",
+  "feedAdLabel": "Werbung",
+  "feedFriendCreated": "{name} hat das gepostet",
+  "@feedFriendCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedFriendLiked": "{name} wünscht sich das",
+  "@feedFriendLiked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPriceFrom": "ab {price}",
+  "@feedPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPriceUnknown": "Preise vergleichen",
+  "feedWhereCheapest": "Wo am günstigsten?",
+  "feedMute": "Ton aus",
+  "feedUnmute": "Ton an",
+  "feedVideoUnavailable": "Video gerade nicht verfügbar",
+  "actionLike": "Wunsch",
+  "actionOwned": "Hab ich",
+  "actionSaveVideo": "Merken",
+  "actionEarmark": "Vormerken",
+  "actionComments": "Kommentare",
+  "actionShare": "Teilen",
+  "feedLikedForMe": "Auf deiner Wunschliste",
+  "feedLikedFor": "Auf der Wunschliste von {name}",
+  "@feedLikedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedOwnedSnack": "Als „Hab ich schon“ markiert – niemand schenkt es doppelt.",
+  "feedNotInterestedSnack": "Verstanden – du siehst weniger davon.",
+  "feedSavedSnack": "Gespeichert",
+  "feedUnsavedSnack": "Nicht mehr gespeichert",
+  "feedChooseFolder": "Ordner wählen",
+  "feedMenuNotInterested": "Nicht mein Ding",
+  "feedMenuOwned": "Hab ich schon",
+  "feedMenuNotOwned": "„Hab ich schon“ zurücknehmen",
+  "feedMenuReport": "Video melden",
+  "shareText": "Schau mal: {title} – gefunden auf Wishlo {url}",
+  "@shareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "offersTitle": "Wo am günstigsten?",
+  "offersEmpty": "Gerade keine aktuellen Angebote.",
+  "offersShipping": "+ {price} Versand",
+  "@offersShipping": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "offersFreeShipping": "Versandkostenfrei",
+  "offersCheapest": "Am günstigsten",
+  "offersAffiliateHint": "Affiliate-Links: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht.",
+  "offersOpenFailed": "Der Link konnte nicht geöffnet werden.",
+  "foldersTitle": "Speichern in …",
+  "foldersNone": "Ohne Ordner",
+  "foldersNewHint": "Neuer Ordner, z. B. Ideen für Papa",
+  "foldersCreate": "Anlegen",
+  "foldersSavedIn": "In „{name}“ gespeichert",
+  "@foldersSavedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarkTitle": "Für jemanden vormerken",
+  "earmarkPrivateHint": "Nur du siehst deine Vormerkungen.",
+  "earmarkForLabel": "Für wen? (z. B. Mama)",
+  "earmarkExisting": "Schon vorgemerkt für",
+  "earmarkDone": "Für {name} vorgemerkt",
+  "@earmarkDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarkRemove": "Vormerkung entfernen",
+  "commentsTitle": "Kommentare",
+  "commentsEmpty": "Noch keine Kommentare. Schreib den ersten!",
+  "commentsHint": "Kommentar schreiben …",
+  "commentsReplyTo": "Antwort an {name}",
+  "@commentsReplyTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commentsReply": "Antworten",
+  "commentsSend": "Senden",
+  "commentsCreator": "Creator",
+  "commentsDelete": "Löschen",
+  "commentsReport": "Melden",
+  "commentsDeleted": "Kommentar gelöscht",
+  "commentsLike": "Kommentar liken",
+  "reportTitle": "Warum meldest du das?",
+  "reportReasonSpam": "Spam oder Betrug",
+  "reportReasonOffensive": "Beleidigend oder hasserfüllt",
+  "reportReasonInappropriate": "Unangemessen oder nicht jugendfrei",
+  "reportReasonDangerous": "Gefährlich oder illegal",
+  "reportReasonOther": "Etwas anderes",
+  "reportSend": "Melden",
+  "reportThanks": "Danke! Wir sehen uns das an und blenden es für dich aus.",
+  "timeJustNow": "gerade eben",
+  "timeMinutesAgo": "vor {count} Min.",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "vor {count} Std.",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count, plural, =1{vor 1 Tag} other{vor {count} Tagen}}",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeWeeksAgo": "{count, plural, =1{vor 1 Woche} other{vor {count} Wochen}}",
+  "@timeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actionEarmarkShort": "Für wen?"
 }

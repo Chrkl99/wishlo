@@ -1,0 +1,318 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/theme/wishlo_theme.dart';
+import '../../../../core/widgets/profile_avatar.dart';
+import '../../domain/feed_item.dart';
+import '../video/feed_video.dart';
+import 'action_bar.dart';
+import 'category_visual.dart';
+import 'feed_actions.dart';
+import 'product_card.dart';
+
+/// Eine Seite im Feed: Video im Vollbild, darunter Creator, Text,
+/// Produktkarte und Aktionsleiste.
+/// Tippen = Pause/Weiter, Doppeltipp = Wunsch, lange drücken = Menü.
+class FeedVideoPage extends StatefulWidget {
+  const FeedVideoPage({
+    required this.item,
+    required this.handle,
+    required this.actions,
+    required this.kidMode,
+    super.key,
+  });
+
+  final FeedItem item;
+  final FeedVideoHandle? handle;
+  final FeedActions actions;
+  final bool kidMode;
+
+  @override
+  State<FeedVideoPage> createState() => _FeedVideoPageState();
+}
+
+class _FeedVideoPageState extends State<FeedVideoPage>
+    with SingleTickerProviderStateMixin {
+  late final _heart = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+  bool _userPaused = false;
+
+  @override
+  void dispose() {
+    _heart.dispose();
+    super.dispose();
+  }
+
+  void _togglePause() {
+    final handle = widget.handle;
+    if (handle == null) return;
+    setState(() => _userPaused = !_userPaused);
+    _userPaused ? handle.pause() : handle.play();
+  }
+
+  void _doubleTap() {
+    _heart.forward(from: 0);
+    widget.actions.likeOnly(widget.item);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final actions = widget.actions;
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final onVideo = theme.textTheme.apply(
+      bodyColor: Colors.white,
+      displayColor: Colors.white,
+    );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Colors.black),
+        _VideoSurface(item: item, handle: widget.handle),
+        const _Scrims(),
+        GestureDetector(
+          key: Key('video-${item.videoId}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _togglePause,
+          onDoubleTap: _doubleTap,
+          onLongPress: () => actions.menu(item),
+        ),
+        if (_userPaused)
+          const IgnorePointer(
+            child: Center(
+              child: Icon(
+                Icons.play_arrow_rounded,
+                size: 84,
+                color: Colors.white70,
+              ),
+            ),
+          ),
+        IgnorePointer(
+          child: Center(
+            child: ScaleTransition(
+              scale: CurvedAnimation(parent: _heart, curve: Curves.elasticOut),
+              child: FadeTransition(
+                opacity: ReverseAnimation(
+                  CurvedAnimation(
+                    parent: _heart,
+                    curve: const Interval(0.6, 1),
+                  ),
+                ),
+                child: Icon(
+                  Icons.favorite,
+                  size: 120,
+                  color: _heart.isDismissed
+                      ? Colors.transparent
+                      : theme.colorScheme.secondary,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 12,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (item.friendName != null && item.friendActivity != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Chip(
+                    key: Key('friend-activity-${item.videoId}'),
+                    visualDensity: VisualDensity.compact,
+                    avatar: Icon(
+                      item.friendActivity == FriendActivity.liked
+                          ? Icons.favorite
+                          : Icons.videocam,
+                      size: 16,
+                    ),
+                    label: Text(
+                      item.friendActivity == FriendActivity.liked
+                          ? l10n.feedFriendLiked(item.friendName!)
+                          : l10n.feedFriendCreated(item.friendName!),
+                    ),
+                  ),
+                ),
+              Row(
+                children: [
+                  ProfileAvatar(
+                    name: item.creator.name,
+                    avatarUrl: item.creator.avatarUrl,
+                    avatarPreset: item.creator.avatarPreset,
+                    radius: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      item.creator.handle != null
+                          ? '${item.creator.name} · @${item.creator.handle}'
+                          : item.creator.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: onVideo.labelLarge,
+                    ),
+                  ),
+                  if (item.isAd) ...[
+                    const SizedBox(width: 8),
+                    _AdLabel(text: l10n.feedAdLabel),
+                  ],
+                ],
+              ),
+              if (item.caption != null && item.caption!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    item.caption!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: onVideo.bodyMedium,
+                  ),
+                ),
+              const SizedBox(height: 10),
+              ProductCard(item: item, onCompare: () => actions.compare(item)),
+              const SizedBox(height: 8),
+              FeedActionBar(
+                item: item,
+                kidMode: widget.kidMode,
+                onLike: () => actions.toggleLike(item),
+                onOwned: () => actions.toggleOwned(item),
+                onSave: () => actions.toggleSave(item),
+                onSaveLongPress: () => actions.saveToFolder(item),
+                onEarmark: () => actions.earmark(item),
+                onComments: () => actions.comments(item),
+                onShare: () => actions.share(item),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AdLabel extends StatelessWidget {
+  const _AdLabel({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('ad-label'),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: WishloTheme.of(context).adLabel,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: Colors.black, fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+/// Verläufe oben/unten, damit Text auf hellen Videos lesbar bleibt.
+class _Scrims extends StatelessWidget {
+  const _Scrims();
+
+  @override
+  Widget build(BuildContext context) => const IgnorePointer(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.black54,
+            Colors.transparent,
+            Colors.transparent,
+            Colors.black87,
+          ],
+          stops: [0, 0.18, 0.5, 1],
+        ),
+      ),
+    ),
+  );
+}
+
+class _VideoSurface extends StatelessWidget {
+  const _VideoSurface({required this.item, required this.handle});
+
+  final FeedItem item;
+  final FeedVideoHandle? handle;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = _Placeholder(item: item);
+    final h = handle;
+    if (h == null) return placeholder;
+    return ValueListenableBuilder(
+      valueListenable: h.phase,
+      builder: (context, phase, _) => switch (phase) {
+        FeedVideoPhase.ready => ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              width: 1000 * h.aspectRatio,
+              height: 1000,
+              child: h.buildView(),
+            ),
+          ),
+        ),
+        FeedVideoPhase.loading => Stack(
+          fit: StackFit.expand,
+          children: [
+            placeholder,
+            const Center(
+              child: SizedBox.square(
+                dimension: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white54,
+                ),
+              ),
+            ),
+          ],
+        ),
+        FeedVideoPhase.error => Stack(
+          fit: StackFit.expand,
+          children: [
+            placeholder,
+            Align(
+              alignment: const Alignment(0, -0.3),
+              child: Text(
+                AppLocalizations.of(context).feedVideoUnavailable,
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ),
+          ],
+        ),
+      },
+    );
+  }
+}
+
+class _Placeholder extends StatelessWidget {
+  const _Placeholder({required this.item});
+
+  final FeedItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = CategoryTile(slug: item.categorySlug, iconSize: 96);
+    final thumb = item.thumbnailUrl;
+    if (thumb == null) return tile;
+    return Image.network(
+      thumb,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => tile,
+    );
+  }
+}
