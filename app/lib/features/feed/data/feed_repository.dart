@@ -46,8 +46,6 @@ abstract interface class FeedRepository {
     required String videoId,
   });
 
-  Future<List<Offer>> offers(String productId);
-
   Future<List<Earmark>> earmarks({
     required String mainProfileId,
     required String productId,
@@ -202,25 +200,6 @@ class SupabaseFeedRepository implements FeedRepository {
       params: {'p_profile_id': profileId, 'p_video_id': videoId},
     ),
   );
-
-  @override
-  Future<List<Offer>> offers(String productId) => guard(() async {
-    final freshSince = DateTime.now()
-        .toUtc()
-        .subtract(const Duration(hours: 6))
-        .toIso8601String();
-    final rows = await _client
-        .from('offers')
-        .select(
-          'merchant, price_cents, shipping_cents, currency, delivery_time, '
-          'url, affiliate_url',
-        )
-        .eq('product_id', productId)
-        .eq('country', 'DE')
-        .gte('fetched_at', freshSince);
-    return rows.map(Offer.fromJson).toList()
-      ..sort((a, b) => a.totalCents.compareTo(b.totalCents));
-  });
 
   @override
   Future<List<Earmark>> earmarks({

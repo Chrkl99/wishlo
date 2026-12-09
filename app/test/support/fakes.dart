@@ -12,6 +12,7 @@ import 'package:wishlo/features/auth/data/auth_repository.dart';
 import 'package:wishlo/features/feed/data/comments_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
+import 'package:wishlo/features/prices/data/prices_repository.dart';
 import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
 import 'package:wishlo/features/profile/domain/birthday.dart';
@@ -22,6 +23,7 @@ import 'package:wishlo/features/upload/data/upload_repository.dart';
 import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
 import 'feed_fakes.dart';
+import 'prices_fakes.dart';
 import 'upload_fakes.dart';
 import 'wishlist_fakes.dart';
 
@@ -249,6 +251,8 @@ Future<void> pumpWishlo(
   FakeUploadRepository? uploads,
   FakeMediaPicker? picker,
   FakeWishlistRepository? wishes,
+  FakePricesRepository? prices,
+  FakeLinkOpener? links,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 }) async {
@@ -289,6 +293,10 @@ Future<void> pumpWishlo(
         wishlistRepositoryProvider.overrideWithValue(
           wishes ?? FakeWishlistRepository(),
         ),
+        pricesRepositoryProvider.overrideWithValue(
+          prices ?? FakePricesRepository(),
+        ),
+        linkOpenerProvider.overrideWithValue((links ?? FakeLinkOpener()).call),
       ],
       child: const WishloApp(),
     ),

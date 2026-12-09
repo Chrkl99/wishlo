@@ -182,35 +182,6 @@ class FeedItem {
 }
 
 /// Ein Angebot aus dem Preisvergleich (Beträge in Cent).
-class Offer {
-  const Offer({
-    required this.merchant,
-    required this.priceCents,
-    required this.shippingCents,
-    required this.url,
-    this.currency = 'EUR',
-    this.deliveryTime,
-  });
-
-  final String merchant;
-  final int priceCents;
-  final int shippingCents;
-  final String currency;
-  final String? deliveryTime;
-  final String url;
-
-  int get totalCents => priceCents + shippingCents;
-
-  factory Offer.fromJson(Map<String, dynamic> json) => Offer(
-    merchant: json['merchant'] as String,
-    priceCents: json['price_cents'] as int,
-    shippingCents: json['shipping_cents'] as int? ?? 0,
-    currency: json['currency'] as String? ?? 'EUR',
-    deliveryTime: json['delivery_time'] as String?,
-    url: (json['affiliate_url'] ?? json['url']) as String,
-  );
-}
-
 class SaveFolder {
   const SaveFolder({required this.id, required this.name});
   final String id;

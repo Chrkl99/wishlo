@@ -30,6 +30,7 @@ const list = (over: Partial<SharedList> = {}): SharedList => ({
       price_from_cents: 5999,
       currency: "EUR",
       product: { id: "p1", title: "Lego Raumstation", brand: "Lego", image_url: null, category_slug: "toys" },
+      best_offer: { id: "o1", merchant: "Spielwelt", total_cents: 5999 },
       status: "reserved",
       reserved_by_name: "Oma Gerda",
     },
@@ -41,6 +42,7 @@ const list = (over: Partial<SharedList> = {}): SharedList => ({
       price_from_cents: null,
       currency: "EUR",
       product: { id: "p2", title: "Ball", brand: null, image_url: null, category_slug: null },
+      best_offer: { id: "o2", merchant: "Sportlager", total_cents: 1999 },
       status: "free",
       reserved_by_name: null,
     },
@@ -88,6 +90,23 @@ describe("SharedListView", () => {
     expect(html).toContain("Wünsche von Ben");
     expect(html).not.toContain("Budget");
     expect(html).toContain("Auf dieser Liste steht gerade nichts.");
+  });
+
+  it("nennt den günstigsten Händler mit Shop-Link und Affiliate-Hinweis", () => {
+    const html = render(list());
+    expect(html).toContain("Am günstigsten bei Spielwelt");
+    // nur beim freien Wunsch: Reserviertes soll niemand doppelt kaufen
+    expect(html.match(/Zum Shop/g)).toHaveLength(1);
+    expect(html).toContain("Am günstigsten bei Sportlager");
+    expect(html).toContain("Affiliate-Links (Anzeige)");
+  });
+
+  it("ohne Angebote kein Affiliate-Hinweis", () => {
+    const l = list();
+    l.items = l.items.map((i) => ({ ...i, best_offer: null }));
+    const html = render(l);
+    expect(html).not.toContain("Zum Shop");
+    expect(html).not.toContain("Affiliate");
   });
 
   it("Druckansicht ist vorbereitet", () => {

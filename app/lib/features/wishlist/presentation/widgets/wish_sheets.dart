@@ -10,6 +10,7 @@ import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../prices/presentation/offers_sheet.dart';
 import '../../../profile/presentation/categories_provider.dart';
 import '../../../profile/presentation/widgets/labels.dart';
 import '../../../upload/domain/tagging.dart';
@@ -122,6 +123,25 @@ class _WishHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Wo am günstigsten?" für einen Wunsch.
+class _OffersButton extends StatelessWidget {
+  const _OffersButton({required this.wish});
+
+  final Wish wish;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    key: const Key('wish-offers'),
+    onPressed: () => OffersSheet.show(
+      context,
+      productId: wish.productId,
+      productTitle: wish.title,
+    ),
+    icon: const Icon(Icons.storefront_outlined),
+    label: Text(AppLocalizations.of(context).wishWhereCheapest),
+  );
 }
 
 /// Besucher: Wunsch ansehen, schenken (reservieren), Gruppe starten.
@@ -241,6 +261,8 @@ class WishDetailSheet extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),
+          const SizedBox(height: 8),
+          _OffersButton(wish: wish),
         ],
       ),
     );
@@ -343,6 +365,10 @@ class _WishEditSheetState extends ConsumerState<WishEditSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _WishHeader(wish: _wish),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _OffersButton(wish: _wish),
+          ),
           // Eltern sehen auf Kinderlisten, wer was reserviert hat
           if (_wish.status != null) ...[
             const SizedBox(height: 12),

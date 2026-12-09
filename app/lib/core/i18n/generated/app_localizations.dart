@@ -2446,6 +2446,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Profil ansehen'**
   String get friendsViewProfile;
+
+  /// No description provided for @offersAdLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeige'**
+  String get offersAdLabel;
+
+  /// No description provided for @offersStale.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Preise sind älter als 6 Stunden und können sich geändert haben.'**
+  String get offersStale;
+
+  /// No description provided for @offersLastKnown.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuelle Preise sind gerade nicht abrufbar. Du siehst den letzten bekannten Stand.'**
+  String get offersLastKnown;
+
+  /// No description provided for @offersUpdating.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Preise werden gerade aktualisiert. Schau gleich noch mal rein.'**
+  String get offersUpdating;
+
+  /// No description provided for @offersUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade keine Preise abrufbar. Versuch es später noch einmal.'**
+  String get offersUnavailable;
+
+  /// No description provided for @offersChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Angebote haben sich geändert. Die Liste ist jetzt aktuell.'**
+  String get offersChanged;
+
+  /// No description provided for @offersUpdatedJustNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise gerade aktualisiert'**
+  String get offersUpdatedJustNow;
+
+  /// No description provided for @offersUpdatedMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand: vor {count} Min.'**
+  String offersUpdatedMinutes(int count);
+
+  /// No description provided for @offersUpdatedHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand: vor {count} Std.'**
+  String offersUpdatedHours(int count);
+
+  /// No description provided for @offersUpdatedDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand: {date}'**
+  String offersUpdatedDate(DateTime date);
+
+  /// No description provided for @wishWhereCheapest.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo am günstigsten?'**
+  String get wishWhereCheapest;
 }
 
 class _AppLocalizationsDelegate

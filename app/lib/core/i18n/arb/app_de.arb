@@ -645,5 +645,38 @@
       }
     }
   },
-  "friendsViewProfile": "Profil ansehen"
+  "friendsViewProfile": "Profil ansehen",
+  "offersAdLabel": "Anzeige",
+  "offersStale": "Diese Preise sind älter als 6 Stunden und können sich geändert haben.",
+  "offersLastKnown": "Aktuelle Preise sind gerade nicht abrufbar. Du siehst den letzten bekannten Stand.",
+  "offersUpdating": "Die Preise werden gerade aktualisiert. Schau gleich noch mal rein.",
+  "offersUnavailable": "Gerade keine Preise abrufbar. Versuch es später noch einmal.",
+  "offersChanged": "Die Angebote haben sich geändert. Die Liste ist jetzt aktuell.",
+  "offersUpdatedJustNow": "Preise gerade aktualisiert",
+  "offersUpdatedMinutes": "Stand: vor {count} Min.",
+  "@offersUpdatedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offersUpdatedHours": "Stand: vor {count} Std.",
+  "@offersUpdatedHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offersUpdatedDate": "Stand: {date}",
+  "@offersUpdatedDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
+  "wishWhereCheapest": "Wo am günstigsten?"
 }

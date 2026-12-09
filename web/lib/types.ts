@@ -14,6 +14,8 @@ export interface SharedItem {
     image_url: string | null;
     category_slug: string | null;
   };
+  /** Günstigstes bekanntes Angebot (für "Zum Shop"). */
+  best_offer: { id: string; merchant: string; total_cents: number } | null;
   status: ItemStatus;
   reserved_by_name: string | null;
 }

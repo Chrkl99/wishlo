@@ -391,5 +391,16 @@
   "savedRemove": "Remove",
   "creatorVideosEmpty": "No videos yet.",
   "childWishesTitle": "{name}’s wishes",
-  "friendsViewProfile": "View profile"
+  "friendsViewProfile": "View profile",
+  "offersAdLabel": "Ad",
+  "offersStale": "These prices are older than 6 hours and may have changed.",
+  "offersLastKnown": "Current prices can’t be loaded right now. You’re seeing the last known prices.",
+  "offersUpdating": "Prices are being updated. Check back in a moment.",
+  "offersUnavailable": "No prices available right now. Please try again later.",
+  "offersChanged": "The offers have changed. The list is up to date now.",
+  "offersUpdatedJustNow": "Prices just updated",
+  "offersUpdatedMinutes": "As of {count} min ago",
+  "offersUpdatedHours": "As of {count} h ago",
+  "offersUpdatedDate": "As of {date}",
+  "wishWhereCheapest": "Where is it cheapest?"
 }

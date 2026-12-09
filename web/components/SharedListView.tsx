@@ -5,6 +5,8 @@ import {
   ApiError,
   type ApiConfig,
   cancelReservation,
+  isSafeShopUrl,
+  openOffer,
   readCodes,
   reserveItem,
   writeCodes,
@@ -111,7 +113,27 @@ export function SharedListView({ list, token, locale, api, today }: Props) {
     }
   }
 
+  async function onShop(item: SharedItem) {
+    if (!item.best_offer) return;
+    // Fenster sofort öffnen (sonst blockt der Browser das Pop-up), Link danach setzen
+    const win = window.open("about:blank", "_blank");
+    try {
+      const url = await openOffer(api, item.best_offer.id);
+      if (!isSafeShopUrl(url)) throw new ApiError("generic");
+      if (win) {
+        win.opener = null;
+        win.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (e) {
+      win?.close();
+      setFlash({ text: e instanceof ApiError && e.kind === "notFound" ? t.errOfferGone : errorText(e), error: true });
+    }
+  }
+
   const money = (cents: number, currency = "EUR") => formatCents(cents, currency, locale);
+  const hasShopLinks = items.some((i) => i.best_offer);
 
   return (
     <article className={isChild ? "list list-child" : "list"}>
@@ -180,6 +202,7 @@ export function SharedListView({ list, token, locale, api, today }: Props) {
                       ? t.priceFrom(money(item.price_from_cents, item.currency))
                       : t.priceUnknown}
                   </p>
+                  {item.best_offer && <p className="cheapest">{t.cheapestAt(item.best_offer.merchant)}</p>}
                   {item.note && <p className="note">{item.note}</p>}
                   {item.status !== null && (
                     <p className="status">
@@ -198,6 +221,12 @@ export function SharedListView({ list, token, locale, api, today }: Props) {
                         {t.give}
                       </button>
                     )}
+                    {/* Schon reserviert (von jemand anderem): nicht zum Kauf schicken */}
+                    {item.best_offer && (item.status !== "reserved" || mine) && (
+                      <button type="button" className="btn btn-ghost" onClick={() => onShop(item)}>
+                        {t.toShop}
+                      </button>
+                    )}
                     {mine && (
                       <button type="button" className="btn btn-ghost" onClick={() => onCancel(item)}>
                         {t.cancel}
@@ -210,6 +239,8 @@ export function SharedListView({ list, token, locale, api, today }: Props) {
           })}
         </ul>
       )}
+
+      {hasShopLinks && <p className="hint affiliate no-print">{t.affiliateNote}</p>}
 
       <p className="print-only print-footer">{t.printFooter(formatDate(today, locale))}</p>
       {list.wishlist.expires_at && (

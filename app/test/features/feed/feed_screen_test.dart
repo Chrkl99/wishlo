@@ -277,41 +277,6 @@ void main() {
     );
   });
 
-  testWidgets('"Wo am günstigsten?" listet Angebote nach Gesamtpreis', (
-    tester,
-  ) async {
-    await pumpWishlo(
-      tester,
-      feed: FakeFeedRepository(
-        forYou: items,
-        offersByProduct: {
-          'prod-v1': const [
-            Offer(
-              merchant: 'Shop Süd',
-              priceCents: 12499,
-              shippingCents: 495,
-              url: 'https://a',
-            ),
-            Offer(
-              merchant: 'Shop Nord',
-              priceCents: 12999,
-              shippingCents: 0,
-              url: 'https://b',
-            ),
-          ],
-        },
-      ),
-    );
-
-    await tester.tap(find.byKey(const Key('compare-v1')));
-    await tester.pumpAndSettle();
-    expect(find.text('Shop Süd'), findsOneWidget);
-    expect(find.text('Am günstigsten'), findsOneWidget);
-    expect(find.text('+ 4,95 € Versand'), findsOneWidget);
-    expect(find.text('Versandkostenfrei'), findsOneWidget);
-    expect(find.textContaining('Affiliate-Links'), findsOneWidget);
-  });
-
   testWidgets('Merken: sofort gespeichert, danach Ordner anlegen', (
     tester,
   ) async {

@@ -37,6 +37,11 @@ const de = {
   errName: "Bitte gib deinen Namen an.",
   errEmail: "Bitte gib eine gültige E-Mail-Adresse an.",
   errGeneric: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+  cheapestAt: (merchant: string) => `Am günstigsten bei ${merchant}`,
+  toShop: "Zum Shop",
+  affiliateNote:
+    "Links zu Shops sind Affiliate-Links (Anzeige): Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht.",
+  errOfferGone: "Das Angebot hat sich geändert. Lade die Seite neu für aktuelle Preise.",
   notFoundTitle: "Liste nicht gefunden",
   notFoundBody: "Der Link ist abgelaufen oder wurde zurückgezogen. Frag am besten direkt nach einem neuen Link.",
   footer: "Wunschlisten zum Teilen – mit Wishlo",
@@ -91,6 +96,11 @@ const en: Messages = {
   errName: "Please enter your name.",
   errEmail: "Please enter a valid email address.",
   errGeneric: "That didn't work. Please try again.",
+  cheapestAt: (merchant) => `Cheapest at ${merchant}`,
+  toShop: "Go to shop",
+  affiliateNote:
+    "Shop links are affiliate links (ad): if you buy through them, Wishlo may earn a commission. Your price stays the same.",
+  errOfferGone: "This offer has changed. Reload the page for current prices.",
   notFoundTitle: "List not found",
   notFoundBody: "The link has expired or was revoked. Ask for a new link.",
   footer: "Shareable wishlists – by Wishlo",

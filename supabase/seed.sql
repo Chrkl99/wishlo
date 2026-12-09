@@ -295,3 +295,9 @@ from public.profiles where handle = 'eva';
 insert into public.reports (reporter_profile_id, target_type, target_id, reason)
 select id, 'video', 'd0000000-0000-4000-8000-000000000002', 'Werbung nicht gekennzeichnet?'
 from public.profiles where handle = 'carla';
+
+-- Preisvergleich: Stand der Seed-Angebote (sonst gälten sie als nie abgerufen)
+insert into public.offer_fetches (product_id, country, status, started_at, finished_at, fetched_at)
+select product_id, country, 'ok', max(fetched_at), max(fetched_at), max(fetched_at)
+from public.offers group by product_id, country
+on conflict do nothing;

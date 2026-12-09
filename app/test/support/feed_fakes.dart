@@ -48,13 +48,11 @@ class FakeFeedRepository implements FeedRepository {
     this._forYou = const [],
     this._friends = const [],
     this._byProfile = const {},
-    this.offersByProduct = const {},
   });
 
   final List<FeedItem> _forYou;
   final List<FeedItem> _friends;
   final Map<String, List<FeedItem>> _byProfile;
-  final Map<String, List<Offer>> offersByProduct;
 
   final fetchCalls =
       <({String profileId, FeedTab tab, List<String> exclude})>[];
@@ -125,10 +123,6 @@ class FakeFeedRepository implements FeedRepository {
     required String profileId,
     required String videoId,
   }) async {}
-
-  @override
-  Future<List<Offer>> offers(String productId) async =>
-      offersByProduct[productId] ?? const [];
 
   @override
   Future<List<Earmark>> earmarks({

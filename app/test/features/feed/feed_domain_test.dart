@@ -59,18 +59,6 @@ void main() {
 
       expect(liked.withReaction(Reaction.like, on: false).likeCount, 3);
     });
-
-    test('Angebot: Gesamtpreis inkl. Versand, Affiliate-Link bevorzugt', () {
-      final o = Offer.fromJson({
-        'merchant': 'Shop',
-        'price_cents': 12499,
-        'shipping_cents': 495,
-        'url': 'https://a',
-        'affiliate_url': 'https://aff',
-      });
-      expect(o.totalCents, 12994);
-      expect(o.url, 'https://aff');
-    });
   });
 
   group('Kommentare', () {

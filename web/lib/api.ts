@@ -97,6 +97,21 @@ export async function cancelReservation(
   await rpc<null>(config, "cancel_shared_reservation", { p_token: token, p_item_id: itemId, p_code: code });
 }
 
+/** Zählt den Klick (anonym) und liefert den Shop-Link (Affiliate). */
+export function openOffer(config: ApiConfig, offerId: string): Promise<string> {
+  return rpc<string>(config, "open_offer", { p_offer_id: offerId, p_source: "web" });
+}
+
+/** Nur https-Links öffnen. */
+export function isSafeShopUrl(url: unknown): url is string {
+  if (typeof url !== "string") return false;
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /** Abbruch-Codes liegen nur im Browser des Gastes (localStorage), je Liste. */
 export const codeStorageKey = (token: string) => `wishlo.codes.${token.slice(0, 16)}`;
 

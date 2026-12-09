@@ -181,3 +181,31 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
   Freundesliste oder Feed) zeigen Wünsche, „Hab ich schon“ und Videos.
 - **„Gruppe starten“** ist sichtbar, aber bis Meilenstein 7 deaktiviert („bald verfügbar“). Die Erinnerung
   drei Wochen vor dem Geburtstag kommt mit Push in Meilenstein 8.
+
+## Meilenstein 6: Preisvergleich
+
+- **Ein Weg zu den Preisen:** Die App fragt nur die Edge Function `offers`. Sie prüft per
+  `request_offer_refresh` (im Namen des Nutzers), ob der Zwischenspeicher noch gilt
+  (`offers_cache_ttl_hours`, 6 h). Nur wenn nicht, ruft sie die Quelle ab und speichert per
+  `store_offers` (nur Service-Rolle). Die Quelle ist hinter `PriceSource` austauschbar (idealo, Mock).
+- **Kein doppelter Abruf:** Eine Sperre in `offer_fetches` (30 s) sorgt dafür, dass gleichzeitige Anfragen
+  nur einen Abruf auslösen; die anderen bekommen den letzten Stand mit Status `busy`.
+- **Limit:** `offer_refreshes_per_hour` (60) je Konto zählt nur echte Abrufe. Darüber gibt es den letzten
+  Stand (Status `limited`) statt eines Fehlers.
+- **Fehler der Quelle** (Zeitüberschreitung 6 s, 5xx, unerwartete Antwort) ersetzen nichts: Die letzten
+  Angebote bleiben stehen, die App sagt „letzter bekannter Stand“.
+- **„Preis ab“ bleibt sichtbar**, auch wenn der Cache abgelaufen ist (`product_best_prices` ohne 6-h-Filter).
+  Sonst verschwänden Preise im Feed, bis jemand die Angebote öffnet. Die Angebotsliste zeigt den Stand
+  („vor 3 Std.“) und warnt ab 6 h.
+- **Angebote werden geprüft**, bevor sie gespeichert werden: nur https-Links, Beträge als ganze Cent,
+  höchstens 30 je Produkt, je Händler nur das günstigste. idealo-Anfragen nur mit EAN – lieber keine als
+  falsch zugeordnete Angebote.
+- **Klicks:** Shop-Links holt die App erst beim Antippen über `open_offer`. Gezählt wird nur je Produkt,
+  Händler, Tag und Quelle (App/Web), ohne Konto oder Profil. Wurde ein Angebot zwischendurch ersetzt,
+  lädt die Liste neu.
+- **Mock ohne idealo-Schlüssel:** deterministische Angebote je Produkt, deren Bestpreis dem bekannten
+  „Preis ab“ entspricht (keine wandernden Preise).
+- **Kennzeichnung:** „Anzeige“ und Affiliate-Hinweis in App und Web-Ansicht.
+- **Web-Ansicht:** zeigt „Am günstigsten bei …“ und „Zum Shop“, aber nicht bei Wünschen, die schon jemand
+  anderes reserviert hat.
+- **Preisalarm** (SPEC) und Preisverlauf sind nicht Teil dieses Meilensteins; der Alarm braucht Push (M8).

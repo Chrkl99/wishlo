@@ -6,6 +6,7 @@ import '../../../../core/config/env.dart';
 import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../prices/presentation/offers_sheet.dart';
 import '../../../profile/domain/profile.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../data/feed_repository.dart';
@@ -13,7 +14,6 @@ import '../../domain/feed_item.dart';
 import '../feed_controller.dart';
 import '../sheets/comments_sheet.dart';
 import '../sheets/earmark_sheet.dart';
-import '../sheets/offers_sheet.dart';
 import '../sheets/report_sheet.dart';
 import '../sheets/save_folder_sheet.dart';
 import '../sheets/video_menu_sheet.dart';
@@ -119,7 +119,11 @@ class FeedActions {
     onCountChanged: (n) => _controller.setCommentCount(item.videoId, n),
   );
 
-  Future<void> compare(FeedItem item) => OffersSheet.show(context, item);
+  Future<void> compare(FeedItem item) => OffersSheet.show(
+    context,
+    productId: item.productId,
+    productTitle: item.productTitle,
+  );
 
   Future<void> share(FeedItem item) async {
     final url = '${MediaEnv.shareBaseUrl}/v/${item.videoId}';

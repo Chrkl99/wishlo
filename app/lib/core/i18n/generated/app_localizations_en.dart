@@ -1314,4 +1314,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsViewProfile => 'View profile';
+
+  @override
+  String get offersAdLabel => 'Ad';
+
+  @override
+  String get offersStale =>
+      'These prices are older than 6 hours and may have changed.';
+
+  @override
+  String get offersLastKnown =>
+      'Current prices can’t be loaded right now. You’re seeing the last known prices.';
+
+  @override
+  String get offersUpdating =>
+      'Prices are being updated. Check back in a moment.';
+
+  @override
+  String get offersUnavailable =>
+      'No prices available right now. Please try again later.';
+
+  @override
+  String get offersChanged =>
+      'The offers have changed. The list is up to date now.';
+
+  @override
+  String get offersUpdatedJustNow => 'Prices just updated';
+
+  @override
+  String offersUpdatedMinutes(int count) {
+    return 'As of $count min ago';
+  }
+
+  @override
+  String offersUpdatedHours(int count) {
+    return 'As of $count h ago';
+  }
+
+  @override
+  String offersUpdatedDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'As of $dateString';
+  }
+
+  @override
+  String get wishWhereCheapest => 'Where is it cheapest?';
 }

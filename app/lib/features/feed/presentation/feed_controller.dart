@@ -227,11 +227,6 @@ class FeedMuted extends _$FeedMuted {
   void toggle() => state = !state;
 }
 
-/// Angebote für "Wo am günstigsten?".
-@riverpod
-Future<List<Offer>> productOffers(Ref ref, String productId) =>
-    ref.watch(feedRepositoryProvider).offers(productId);
-
 /// Ordner für "Gespeichert".
 @riverpod
 Future<List<SaveFolder>> saveFolders(Ref ref, String profileId) =>

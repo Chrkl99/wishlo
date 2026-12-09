@@ -5,6 +5,8 @@ import {
   errorKind,
   getSharedList,
   isPlausibleToken,
+  isSafeShopUrl,
+  openOffer,
   readCodes,
   reserveItem,
   writeCodes,
@@ -87,6 +89,20 @@ describe("RPC-Aufrufe", () => {
     await expect(getSharedList({ url: "http://db.test", anonKey: "a", fetch }, TOKEN)).rejects.toMatchObject({
       kind: "generic",
     });
+  });
+});
+
+describe("Shop-Links", () => {
+  it("open_offer zählt als Web-Klick", async () => {
+    const fetch = fakeFetch(200, "https://partner.example/c?id=1");
+    expect(await openOffer({ url: "http://db.test", anonKey: "a", fetch }, "o1")).toBe("https://partner.example/c?id=1");
+    expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)).toEqual({ p_offer_id: "o1", p_source: "web" });
+  });
+  it("öffnet nur https-Links", () => {
+    expect(isSafeShopUrl("https://shop.example/p")).toBe(true);
+    expect(isSafeShopUrl("javascript:alert(1)")).toBe(false);
+    expect(isSafeShopUrl("http://shop.example")).toBe(false);
+    expect(isSafeShopUrl(null)).toBe(false);
   });
 });
 
