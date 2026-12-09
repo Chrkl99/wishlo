@@ -1,0 +1,240 @@
+-- =============================================================================
+-- Testdaten für die lokale Entwicklung (supabase db reset)
+-- Login für alle: Passwort "wishlo-dev-123"
+--
+--   Anna  (@anna)   – Mutter von Ben (Kinderprofil), hat Geburtstag -> Gruppe für sie
+--   Carla (@carla)  – Freundin von Anna, Organisatorin der Gruppe für Anna
+--   David (@david)  – Freund von Anna und Carla, Mitglied der Gruppe
+--   Eva   (@eva)    – öffentliche Creatorin, mit niemandem befreundet
+--
+-- Die pgTAP-Tests in supabase/tests bauen auf diesen Daten auf.
+-- =============================================================================
+
+-- ---------------------------------------------------------------------------
+-- Konten (Trigger legt accounts + Hauptprofil + Standard-Wunschliste an)
+-- ---------------------------------------------------------------------------
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+)
+select
+  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+  extensions.crypt('wishlo-dev-123', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  jsonb_build_object('name', u.name, 'handle', u.handle),
+  now(), now(), '', '', '', ''
+from (values
+  ('a0000000-0000-4000-8000-000000000001'::uuid, 'anna@example.com',  'Anna',  'anna'),
+  ('a0000000-0000-4000-8000-000000000002'::uuid, 'carla@example.com', 'Carla', 'carla'),
+  ('a0000000-0000-4000-8000-000000000003'::uuid, 'david@example.com', 'David', 'david'),
+  ('a0000000-0000-4000-8000-000000000004'::uuid, 'eva@example.com',   'Eva',   'eva')
+) as u(id, email, name, handle);
+
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id, u.id::text,
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+       'email', now(), now(), now()
+from auth.users u
+where u.id::text like 'a0000000-0000-4000-8000-%';
+
+-- Profile ergänzen
+update public.profiles set birth_day = 14, birth_month = 1, birth_year = 1990, bio = 'Liebt Kaffee und Bücher.'
+ where handle = 'anna';
+update public.profiles set birth_day = 3, birth_month = 6 where handle = 'carla';
+update public.profiles set birth_day = 22, birth_month = 9, birth_year = 1988 where handle = 'david';
+update public.profiles set visibility = 'public', bio = 'Ich zeige euch Geschenkideen unter 50 €.' where handle = 'eva';
+
+-- Kinderprofil Ben (verwaltet von Anna)
+insert into public.profiles (id, account_id, type, name, birth_day, birth_month, birth_year, visibility, age_group)
+values ('b0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-000000000001',
+        'child', 'Ben', 5, 3, 2019, 'link', 'age_6_9');
+
+insert into public.profile_interests (profile_id, category_slug)
+select p.id, c from public.profiles p, unnest(array['books', 'kitchen', 'outdoor']) c where p.handle = 'anna'
+union all
+select 'b0000000-0000-4000-8000-0000000000b1'::uuid, c from unnest(array['toys', 'games', 'outdoor']) c;
+
+insert into public.profile_details (profile_id, clothing_size, shoe_size, favorite_colors, dislikes)
+select id, 'M', '39', array['blau', 'grün'], array['Duftkerzen'] from public.profiles where handle = 'anna';
+
+insert into public.profile_addresses (profile_id, recipient, street, postal_code, city)
+select id, 'Anna Beispiel', 'Musterstraße 1', '10115', 'Berlin' from public.profiles where handle = 'anna';
+
+-- ---------------------------------------------------------------------------
+-- Freundschaften
+-- ---------------------------------------------------------------------------
+insert into public.friendships (profile_a, profile_b, status)
+select a.id, b.id, s::public.friendship_status
+from (values ('carla', 'anna', 'accepted'), ('david', 'anna', 'accepted'),
+             ('carla', 'david', 'accepted'), ('david', 'eva', 'pending')) f(x, y, s)
+join public.profiles a on a.handle = f.x
+join public.profiles b on b.handle = f.y;
+
+insert into public.follows (follower_id, creator_id)
+select a.id, b.id from public.profiles a, public.profiles b
+where a.handle in ('anna', 'carla') and b.handle = 'eva';
+
+-- ---------------------------------------------------------------------------
+-- Produkte, Angebote, Videos
+-- ---------------------------------------------------------------------------
+insert into public.products (id, title, brand, gtin, category_slug, age_group) values
+  ('c0000000-0000-4000-8000-000000000001', 'Siebträger-Espressomaschine', 'Barista Co.', '4000000000011', 'kitchen', null),
+  ('c0000000-0000-4000-8000-000000000002', 'E-Reader mit Leselicht',      'Pageturn',    '4000000000028', 'books',   null),
+  ('c0000000-0000-4000-8000-000000000003', 'Wanderrucksack 30 l',          'Trailhead',   '4000000000035', 'outdoor', null),
+  ('c0000000-0000-4000-8000-000000000004', 'Klemmbaustein-Feuerwehr',      'Bauklotz',    '4000000000042', 'toys',    'age_6_9'),
+  ('c0000000-0000-4000-8000-000000000005', 'Kinder-Fernglas',              'Entdecker',   '4000000000059', 'outdoor', 'age_6_9');
+
+insert into public.offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
+  ('c0000000-0000-4000-8000-000000000001', 'Shop Nord',  12999,   0, '1–2 Tage', 'https://example.com/a1', 'https://example.com/aff/a1'),
+  ('c0000000-0000-4000-8000-000000000001', 'Shop Süd',   12499, 495, '3–5 Tage', 'https://example.com/a2', 'https://example.com/aff/a2'),
+  ('c0000000-0000-4000-8000-000000000002', 'Shop Nord',   9999,   0, '1–2 Tage', 'https://example.com/b1', 'https://example.com/aff/b1'),
+  ('c0000000-0000-4000-8000-000000000003', 'Outdoorhaus', 7990, 390, '2–3 Tage', 'https://example.com/c1', 'https://example.com/aff/c1'),
+  ('c0000000-0000-4000-8000-000000000004', 'Spielwelt',   2999,   0, '1–2 Tage', 'https://example.com/d1', 'https://example.com/aff/d1'),
+  ('c0000000-0000-4000-8000-000000000005', 'Spielwelt',   1999, 299, '1–2 Tage', 'https://example.com/e1', 'https://example.com/aff/e1');
+
+insert into public.videos (id, creator_profile_id, product_id, playback_id, duration_ms, caption, category_slug,
+                           occasions, age_groups, price_range, tags, is_ad, status, published_at)
+select v.id::uuid, p.id, v.product_id::uuid, v.playback, v.dur, v.caption, v.cat,
+       v.occ::public.occasion[], v.ages::public.age_group[], v.pr::public.price_range, v.tags, v.ad,
+       v.st::public.video_status, case when v.st = 'live' then now() end
+from (values
+  ('d0000000-0000-4000-8000-000000000001', 'eva',   'c0000000-0000-4000-8000-000000000001', 'mock-playback-1', 42000,
+   'Perfekter Espresso zu Hause', 'kitchen', '{birthday,christmas}', '{}', 'r100_250', array['kaffee'], false, 'live'),
+  ('d0000000-0000-4000-8000-000000000002', 'eva',   'c0000000-0000-4000-8000-000000000002', 'mock-playback-2', 30000,
+   'Für Leseratten', 'books', '{birthday}', '{}', 'r50_100', array['lesen'], true, 'live'),
+  ('d0000000-0000-4000-8000-000000000003', 'carla', 'c0000000-0000-4000-8000-000000000003', 'mock-playback-3', 55000,
+   'Mein Lieblingsrucksack', 'outdoor', '{any}', '{}', 'r50_100', array['wandern'], false, 'live'),
+  ('d0000000-0000-4000-8000-000000000004', 'eva',   'c0000000-0000-4000-8000-000000000004', 'mock-playback-4', 25000,
+   'Feuerwehr zum Selberbauen', 'toys', '{birthday,christmas}', '{age_6_9}', 'r25_50', array['bauen'], false, 'live'),
+  ('d0000000-0000-4000-8000-000000000005', 'eva',   'c0000000-0000-4000-8000-000000000005', 'mock-playback-5', 20000,
+   'Kleine Entdecker', 'outdoor', '{birthday}', '{age_6_9}', 'lt_25', array['natur'], false, 'review')
+) v(id, handle, product_id, playback, dur, caption, cat, occ, ages, pr, tags, ad, st)
+join public.profiles p on p.handle = v.handle;
+
+-- ---------------------------------------------------------------------------
+-- Reaktionen (Likes füllen per Trigger die Standard-Wunschliste)
+-- ---------------------------------------------------------------------------
+insert into public.reactions (profile_id, product_id, type, video_id)
+select p.id, r.product::uuid, r.t::public.reaction_type, r.video::uuid
+from (values
+  ('anna',  'c0000000-0000-4000-8000-000000000001', 'like',           'd0000000-0000-4000-8000-000000000001'),
+  ('anna',  'c0000000-0000-4000-8000-000000000002', 'like',           'd0000000-0000-4000-8000-000000000002'),
+  ('anna',  'c0000000-0000-4000-8000-000000000003', 'owned',          'd0000000-0000-4000-8000-000000000003'),
+  ('david', 'c0000000-0000-4000-8000-000000000002', 'not_interested', 'd0000000-0000-4000-8000-000000000002')
+) r(handle, product, t, video)
+join public.profiles p on p.handle = r.handle;
+
+insert into public.reactions (profile_id, product_id, type, video_id) values
+  ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000004', 'like', 'd0000000-0000-4000-8000-000000000004'),
+  ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000005', 'like', null);
+
+update public.wishlist_items wi set priority = 2, note = 'Am liebsten in Schwarz'
+from public.wishlists w join public.profiles p on p.id = w.profile_id
+where wi.wishlist_id = w.id and p.handle = 'anna' and wi.product_id = 'c0000000-0000-4000-8000-000000000001';
+
+-- Kinderliste "Geburtstag 2027" mit Budget und Teilen-Link
+insert into public.wishlists (id, profile_id, kind, title, occasion, budget_cents, share_token, share_expires_at)
+values ('e0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000b1', 'custom',
+        'Geburtstag 2027', 'birthday', 3000,
+        'seed-share-token-ben-birthday-2027-0123456789abcdef', '2030-01-01T00:00:00Z');
+
+insert into public.wishlist_items (wishlist_id, product_id, priority, note) values
+  ('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000004', 2, 'Lego, keine Duplo mehr'),
+  ('e0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000005', 0, null);
+
+-- ---------------------------------------------------------------------------
+-- Privates: Speichern mit Ordner, Vormerkung
+-- ---------------------------------------------------------------------------
+insert into public.save_folders (id, profile_id, name)
+select 'f0000000-0000-4000-8000-000000000001', id, 'Ideen für Anna' from public.profiles where handle = 'carla';
+
+insert into public.saves (profile_id, video_id, folder_id)
+select id, 'd0000000-0000-4000-8000-000000000003', 'f0000000-0000-4000-8000-000000000001'
+from public.profiles where handle = 'carla';
+
+insert into public.earmarks (profile_id, product_id, for_profile_id)
+select c.id, 'c0000000-0000-4000-8000-000000000002', a.id
+from public.profiles c, public.profiles a where c.handle = 'carla' and a.handle = 'anna';
+
+-- ---------------------------------------------------------------------------
+-- Reservierungen: Carla reserviert Annas E-Reader, David einen Eintrag auf Bens Liste
+-- ---------------------------------------------------------------------------
+insert into public.reservations (wishlist_item_id, reserved_by_profile_id)
+select wi.id, c.id
+from public.wishlist_items wi
+join public.wishlists w on w.id = wi.wishlist_id
+join public.profiles a on a.id = w.profile_id and a.handle = 'anna'
+cross join public.profiles c
+where c.handle = 'carla' and wi.product_id = 'c0000000-0000-4000-8000-000000000002';
+
+insert into public.reservations (wishlist_item_id, guest_name, guest_email)
+select wi.id, 'Oma Gerda', 'gerda@example.com'
+from public.wishlist_items wi
+where wi.wishlist_id = 'e0000000-0000-4000-8000-000000000001'
+  and wi.product_id = 'c0000000-0000-4000-8000-000000000004';
+
+-- ---------------------------------------------------------------------------
+-- Geschenkgruppen
+-- ---------------------------------------------------------------------------
+-- Für Anna (Organisatorin Carla, Mitglied David)
+-- Ziel: 12999 Geschenk + 200 + 32 (0,25 %) + 10 = 13241 Cent
+insert into public.gift_groups (id, recipient_profile_id, organizer_profile_id, product_id, title,
+                                gift_cents, payout_fee_cents, target_cents, deadline)
+select '90000000-0000-4000-8000-000000000001', a.id, c.id, 'c0000000-0000-4000-8000-000000000001',
+       'Espressomaschine für Anna', 12999, 242, 13241, make_date(extract(year from now())::int + 1, 1, 9)
+from public.profiles a, public.profiles c where a.handle = 'anna' and c.handle = 'carla';
+
+insert into public.group_members (group_id, profile_id, share_cents)
+select '90000000-0000-4000-8000-000000000001', id, 6621 from public.profiles where handle = 'david';
+update public.group_members set share_cents = 6620
+where group_id = '90000000-0000-4000-8000-000000000001' and role = 'organizer';
+
+insert into public.payments (group_id, member_id, amount_cents, fee_cents, method, provider_ref, status)
+select gm.group_id, gm.id, 6621, 124, 'card', 'pi_seed_david_1', 'succeeded'
+from public.group_members gm join public.profiles p on p.id = gm.profile_id
+where gm.group_id = '90000000-0000-4000-8000-000000000001' and p.handle = 'david';
+update public.group_members gm set paid_at = now()
+from public.profiles p where p.id = gm.profile_id and p.handle = 'david'
+  and gm.group_id = '90000000-0000-4000-8000-000000000001';
+
+-- Für Ben (Organisator David, Mitglied Carla) – Annas Konto darf das nie sehen
+insert into public.gift_groups (id, recipient_profile_id, organizer_profile_id, product_id, title,
+                                gift_cents, payout_fee_cents, target_cents)
+select '90000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-0000000000b1', d.id,
+       'c0000000-0000-4000-8000-000000000005', 'Fernglas für Ben', 2298, 216, 2514
+from public.profiles d where d.handle = 'david';
+
+insert into public.group_members (group_id, profile_id)
+select '90000000-0000-4000-8000-000000000002', id from public.profiles where handle = 'carla';
+
+-- ---------------------------------------------------------------------------
+-- Chat
+-- ---------------------------------------------------------------------------
+insert into public.conversations (id, type, gift_group_id, title)
+values ('80000000-0000-4000-8000-000000000001', 'gift_group', '90000000-0000-4000-8000-000000000001', null),
+       ('80000000-0000-4000-8000-000000000002', 'direct', null, null);
+
+insert into public.conversation_members (conversation_id, profile_id)
+select '80000000-0000-4000-8000-000000000001'::uuid, id from public.profiles where handle in ('carla', 'david')
+union all
+select '80000000-0000-4000-8000-000000000002'::uuid, id from public.profiles where handle in ('carla', 'anna');
+
+insert into public.messages (conversation_id, sender_profile_id, type, body)
+select '80000000-0000-4000-8000-000000000001'::uuid, id, 'text'::public.message_type, 'Ich hab schon eingezahlt!' from public.profiles where handle = 'david'
+union all
+select '80000000-0000-4000-8000-000000000002'::uuid, id, 'text'::public.message_type, 'Hast du am Samstag Zeit?' from public.profiles where handle = 'carla';
+
+-- ---------------------------------------------------------------------------
+-- Kommentare und Meldung
+-- ---------------------------------------------------------------------------
+insert into public.comments (id, video_id, profile_id, body)
+select '70000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000001', id, 'Welche Mühle nutzt du dazu?'
+from public.profiles where handle = 'david';
+insert into public.comments (video_id, profile_id, parent_id, body)
+select 'd0000000-0000-4000-8000-000000000001', id, '70000000-0000-4000-8000-000000000001', 'Eine einfache Handmühle!'
+from public.profiles where handle = 'eva';
+
+insert into public.reports (reporter_profile_id, target_type, target_id, reason)
+select id, 'video', 'd0000000-0000-4000-8000-000000000002', 'Werbung nicht gekennzeichnet?'
+from public.profiles where handle = 'carla';

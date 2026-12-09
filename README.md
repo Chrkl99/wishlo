@@ -1,0 +1,45 @@
+# Wishlo
+
+Social-Gifting-App: vertikaler Video-Feed mit Geschenkideen, Wunschprofile, Kinder-Wunschlisten
+und Geschenkgruppen mit Geldtopf. Spezifikation: [`docs/SPEC.md`](docs/SPEC.md),
+Arbeitsregeln: [`CLAUDE.md`](CLAUDE.md).
+
+## Voraussetzungen
+
+- Flutter (stable), Docker, [Supabase CLI](https://supabase.com/docs/guides/local-development)
+
+## Lokal starten
+
+```bash
+supabase start          # Postgres, Auth, Storage, Realtime lokal (Docker)
+supabase db reset       # Migrationen + seed.sql neu einspielen
+supabase test db        # pgTAP-Tests (RLS)
+```
+
+```bash
+cd app
+cp .env.example .env    # Key aus `supabase status` eintragen
+flutter pub get
+dart run build_runner build
+flutter run --dart-define-from-file=.env
+```
+
+Testkonten aus `supabase/seed.sql` (Passwort `wishlo-dev-123`): `anna@`, `carla@`, `david@`,
+`eva@example.com`.
+
+## Tests
+
+```bash
+supabase test db                 # Datenbank / RLS
+cd app && flutter analyze && flutter test
+```
+
+## Struktur
+
+```
+app/                 Flutter-App (Riverpod, go_router, i18n DE/EN)
+supabase/migrations  Schema, RLS, Funktionen
+supabase/tests       pgTAP-Tests
+supabase/seed.sql    Testdaten
+docs/                Spezifikation, Entscheidungen, offene Schlüssel
+```

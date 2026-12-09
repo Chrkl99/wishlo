@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "Wishlo",
+  "navFeed": "Discover",
+  "navProfile": "Profile",
+  "navSettings": "Settings",
+  "feedTabForYou": "For you",
+  "feedTabFriends": "Friends",
+  "feedEmpty": "Gift ideas will appear here soon.",
+  "profileEmpty": "Your wish profile grows from your likes.",
+  "settingsEmpty": "Settings are coming.",
+  "loginTitle": "Welcome to Wishlo",
+  "loginSubtitle": "Never guess what someone wants again.",
+  "onboardingTitle": "Tell us a bit about you",
+  "kidModeLabel": "You're liking for {name}",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "No connection. Check your internet.",
+  "errorNotAllowed": "You don't have permission for that.",
+  "errorNotSignedIn": "Please sign in."
+}

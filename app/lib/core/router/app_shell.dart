@@ -1,0 +1,41 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../i18n/generated/app_localizations.dart';
+
+/// Grundgerüst mit unterer Navigation (Entdecken, Profil, Einstellungen).
+class AppShell extends StatelessWidget {
+  const AppShell({required this.shell, super.key});
+
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (index) =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.play_circle_outline),
+            selectedIcon: const Icon(Icons.play_circle),
+            label: l10n.navFeed,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.card_giftcard_outlined),
+            selectedIcon: const Icon(Icons.card_giftcard),
+            label: l10n.navProfile,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.tune_outlined),
+            selectedIcon: const Icon(Icons.tune),
+            label: l10n.navSettings,
+          ),
+        ],
+      ),
+    );
+  }
+}
