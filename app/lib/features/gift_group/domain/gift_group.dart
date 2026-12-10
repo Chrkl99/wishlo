@@ -109,6 +109,7 @@ class GroupMember {
   const GroupMember({
     required this.id,
     required this.name,
+    this.profileId,
     this.avatarUrl,
     this.avatarPreset,
     this.isGuest = false,
@@ -121,6 +122,9 @@ class GroupMember {
 
   final String id;
   final String name;
+
+  /// null bei Gästen.
+  final String? profileId;
   final String? avatarUrl;
   final String? avatarPreset;
   final bool isGuest;
@@ -139,6 +143,7 @@ class GroupMember {
   factory GroupMember.fromJson(Map<String, dynamic> j) => GroupMember(
     id: j['id'] as String,
     name: j['name'] as String? ?? '',
+    profileId: j['profile_id'] as String?,
     avatarUrl: j['avatar_url'] as String?,
     avatarPreset: j['avatar_preset'] as String?,
     isGuest: j['is_guest'] as bool? ?? false,

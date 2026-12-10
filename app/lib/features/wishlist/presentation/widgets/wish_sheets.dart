@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -9,8 +12,13 @@ import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../gift_group/presentation/gift_group_controller.dart';
+import '../../../gift_group/presentation/start_group_sheet.dart';
+import '../../../gift_group/presentation/widgets/group_widgets.dart';
 import '../../../prices/presentation/offers_sheet.dart';
+import '../../../profile/domain/birthday.dart';
 import '../../../profile/presentation/categories_provider.dart';
 import '../../../profile/presentation/widgets/labels.dart';
 import '../../../upload/domain/tagging.dart';
@@ -181,10 +189,22 @@ class WishDetailSheet extends ConsumerWidget {
     required this.watchWish,
     required this.reserve,
     required this.cancel,
+    required this.recipientName,
     this.canReserve = true,
+    this.shareToken,
+    this.birthday,
   });
 
   final String itemId;
+
+  /// Für wen der Wunsch ist (Gruppe starten).
+  final String recipientName;
+
+  /// Liste per Link geöffnet: der Link berechtigt zum Starten einer Gruppe.
+  final String? shareToken;
+
+  /// Für den Fristvorschlag beim Starten einer Gruppe.
+  final Birthday? birthday;
   final Wish? Function(WidgetRef ref, String itemId) watchWish;
   final Future<void> Function(WidgetRef ref, String itemId) reserve;
   final Future<void> Function(WidgetRef ref, String itemId) cancel;
@@ -197,12 +217,16 @@ class WishDetailSheet extends ConsumerWidget {
     required String listId,
     required WishFilter filter,
     required String itemId,
+    required String recipientName,
+    Birthday? birthday,
   }) {
     final provider = wishItemsProvider(listId, filter);
     return _sheet(
       context,
       WishDetailSheet._(
         itemId: itemId,
+        recipientName: recipientName,
+        birthday: birthday,
         watchWish: (ref, id) =>
             ref.watch(provider).value?.where((w) => w.itemId == id).firstOrNull,
         reserve: (ref, id) => ref.read(provider.notifier).reserve(id),
@@ -217,6 +241,8 @@ class WishDetailSheet extends ConsumerWidget {
     required String token,
     required String itemId,
     required bool canReserve,
+    required String recipientName,
+    Birthday? birthday,
   }) {
     final provider = sharedListProvider(token);
     return _sheet(
@@ -224,6 +250,9 @@ class WishDetailSheet extends ConsumerWidget {
       WishDetailSheet._(
         itemId: itemId,
         canReserve: canReserve,
+        shareToken: token,
+        recipientName: recipientName,
+        birthday: birthday,
         watchWish: (ref, id) => ref
             .watch(provider)
             .value
@@ -311,23 +340,99 @@ class WishDetailSheet extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall,
             ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            key: const Key('wish-start-group'),
-            onPressed: null,
-            icon: const Icon(Icons.groups_outlined),
-            label: Text(l10n.wishStartGroup),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.wishStartGroupSoon,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
+          if (status == WishStatus.group && wish.group != null)
+            _WishGroupInfo(wish: wish)
+          else if (status == WishStatus.free ||
+              status == WishStatus.reservedByMe) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const Key('wish-start-group'),
+              onPressed: () {
+                final navigator = Navigator.of(context);
+                final parent = navigator.context;
+                navigator.pop();
+                StartGroupSheet.show(
+                  parent,
+                  itemId: wish.itemId,
+                  giftTitle: wish.title,
+                  recipientName: recipientName,
+                  priceCents: wish.priceFromCents,
+                  shareToken: shareToken,
+                  birthDay: birthday?.day,
+                  birthMonth: birthday?.month,
+                );
+              },
+              icon: const Icon(Icons.groups_outlined),
+              label: Text(l10n.wishStartGroup),
+            ),
+          ],
           const SizedBox(height: 8),
           _OffersButton(wish: wish),
         ],
       ),
+    );
+  }
+}
+
+/// Wunsch, für den eine Gruppe sammelt: Fortschritt und mitmachen.
+class _WishGroupInfo extends ConsumerStatefulWidget {
+  const _WishGroupInfo({required this.wish});
+
+  final Wish wish;
+
+  @override
+  ConsumerState<_WishGroupInfo> createState() => _WishGroupInfoState();
+}
+
+class _WishGroupInfoState extends ConsumerState<_WishGroupInfo> {
+  var _busy = false;
+
+  Future<void> _open() async {
+    final group = widget.wish.group!;
+    final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
+    if (group.isMember) {
+      navigator.pop();
+      unawaited(router.push(AppRoutes.group(group.id)));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final id = await ref
+          .read(giftGroupActionsProvider.notifier)
+          .join(groupId: group.id);
+      navigator.pop();
+      unawaited(router.push(AppRoutes.group(id)));
+    } catch (e) {
+      if (mounted) {
+        setState(() => _busy = false);
+        showFailure(context, e);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final group = widget.wish.group!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GroupProgress(
+          key: const Key('wish-group-progress'),
+          collectedCents: group.collectedCents,
+          targetCents: group.targetCents,
+          currency: widget.wish.currency,
+          dense: true,
+        ),
+        const SizedBox(height: 12),
+        FilledButton.tonalIcon(
+          key: const Key('wish-group-open'),
+          onPressed: _busy ? null : _open,
+          icon: const Icon(Icons.groups),
+          label: Text(group.isMember ? l10n.wishGroupOpen : l10n.wishGroupJoin),
+        ),
+      ],
     );
   }
 }
@@ -339,12 +444,18 @@ class WishEditSheet extends ConsumerStatefulWidget {
     required this.wish,
     required this.isDefaultList,
     this.filter = const WishFilter(),
+    this.recipientName,
+    this.birthday,
     super.key,
   });
 
   final String listId;
   final Wish wish;
   final bool isDefaultList;
+
+  /// Name des Kindes: Eltern dürfen für ihr Kind eine Gruppe starten.
+  final String? recipientName;
+  final Birthday? birthday;
 
   /// Filter der offenen Liste, damit derselbe (beobachtete) Provider
   /// optimistisch aktualisiert wird.
@@ -356,6 +467,8 @@ class WishEditSheet extends ConsumerStatefulWidget {
     required Wish wish,
     required bool isDefaultList,
     WishFilter filter = const WishFilter(),
+    String? recipientName,
+    Birthday? birthday,
   }) => _sheet(
     context,
     WishEditSheet(
@@ -363,6 +476,8 @@ class WishEditSheet extends ConsumerStatefulWidget {
       wish: wish,
       isDefaultList: isDefaultList,
       filter: filter,
+      recipientName: recipientName,
+      birthday: birthday,
     ),
   );
 
@@ -442,6 +557,30 @@ class _WishEditSheetState extends ConsumerState<WishEditSheet> {
                 title: Text(wishStatusLabel(l10n, _wish)),
               ),
             ),
+            if (_wish.status == WishStatus.group && _wish.group != null)
+              _WishGroupInfo(wish: _wish)
+            else if ((_wish.status == WishStatus.free ||
+                    _wish.status == WishStatus.reservedByMe) &&
+                widget.recipientName != null)
+              OutlinedButton.icon(
+                key: const Key('wish-start-group'),
+                onPressed: () {
+                  final navigator = Navigator.of(context);
+                  final parent = navigator.context;
+                  navigator.pop();
+                  StartGroupSheet.show(
+                    parent,
+                    itemId: _wish.itemId,
+                    giftTitle: _wish.title,
+                    recipientName: widget.recipientName!,
+                    priceCents: _wish.priceFromCents,
+                    birthDay: widget.birthday?.day,
+                    birthMonth: widget.birthday?.month,
+                  );
+                },
+                icon: const Icon(Icons.groups_outlined),
+                label: Text(l10n.wishStartGroup),
+              ),
           ],
           const SizedBox(height: 8),
           SwitchListTile(

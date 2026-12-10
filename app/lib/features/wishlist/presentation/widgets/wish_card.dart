@@ -33,6 +33,7 @@ String wishStatusLabel(AppLocalizations l10n, Wish wish) =>
     switch (wish.status) {
       WishStatus.free => l10n.wishStatusFree,
       WishStatus.reservedByMe => l10n.wishStatusMine,
+      WishStatus.group => l10n.wishStatusGroup,
       WishStatus.reserved when wish.reservedByName != null =>
         l10n.wishStatusReservedBy(wish.reservedByName!),
       _ => l10n.wishStatusReserved,
@@ -100,14 +101,20 @@ class WishCard extends StatelessWidget {
                       bottom: 6,
                       child: _Badge(
                         key: Key('wish-status-${wish.itemId}'),
-                        icon: Icons.redeem,
+                        icon: status == WishStatus.group
+                            ? Icons.groups
+                            : Icons.redeem,
                         text: wishStatusLabel(l10n, wish),
-                        background: status == WishStatus.reservedByMe
-                            ? scheme.primary
-                            : scheme.inverseSurface,
-                        foreground: status == WishStatus.reservedByMe
-                            ? scheme.onPrimary
-                            : scheme.onInverseSurface,
+                        background: switch (status) {
+                          WishStatus.reservedByMe => scheme.primary,
+                          WishStatus.group => scheme.tertiary,
+                          _ => scheme.inverseSurface,
+                        },
+                        foreground: switch (status) {
+                          WishStatus.reservedByMe => scheme.onPrimary,
+                          WishStatus.group => scheme.onTertiary,
+                          _ => scheme.onInverseSurface,
+                        },
                       ),
                     ),
                 ],

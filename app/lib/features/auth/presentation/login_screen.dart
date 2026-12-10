@@ -90,14 +90,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ListenableBuilder(
                       listenable: pending,
                       builder: (context, _) {
-                        final fromSharedList = pending.location != null;
+                        final location = pending.location;
+                        final fromGroup =
+                            location != null &&
+                            AppRoutes.isGroupInvite(location);
                         return Text(
-                          fromSharedList
-                              ? l10n.loginForSharedList
-                              : l10n.loginSubtitle,
-                          key: fromSharedList
-                              ? const Key('login-shared-list')
-                              : null,
+                          location == null
+                              ? l10n.loginSubtitle
+                              : fromGroup
+                              ? l10n.loginForGroup
+                              : l10n.loginForSharedList,
+                          key: location == null
+                              ? null
+                              : Key(
+                                  fromGroup
+                                      ? 'login-group-invite'
+                                      : 'login-shared-list',
+                                ),
                           style: theme.textTheme.bodyLarge,
                         );
                       },

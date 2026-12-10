@@ -2039,12 +2039,6 @@ abstract class AppLocalizations {
   /// **'Gruppe starten'**
   String get wishStartGroup;
 
-  /// No description provided for @wishStartGroupSoon.
-  ///
-  /// In de, this message translates to:
-  /// **'Geschenkgruppen kommen bald.'**
-  String get wishStartGroupSoon;
-
   /// No description provided for @wishReservedDone.
   ///
   /// In de, this message translates to:
@@ -2548,6 +2542,798 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.'**
   String get loginForSharedList;
+
+  /// No description provided for @navGroups.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get navGroups;
+
+  /// No description provided for @groupsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkgruppen'**
+  String get groupsTitle;
+
+  /// No description provided for @groupsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.'**
+  String get groupsEmpty;
+
+  /// No description provided for @groupsActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Laufend'**
+  String get groupsActive;
+
+  /// No description provided for @groupsDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgeschlossen'**
+  String get groupsDone;
+
+  /// No description provided for @groupsNotices.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuigkeiten'**
+  String get groupsNotices;
+
+  /// No description provided for @groupsNoticesRead.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle gelesen'**
+  String get groupsNoticesRead;
+
+  /// No description provided for @groupFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name}'**
+  String groupFor(String name);
+
+  /// No description provided for @groupGiftFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk für {name}'**
+  String groupGiftFor(String name);
+
+  /// No description provided for @groupProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{collected} von {target}'**
+  String groupProgress(String collected, String target);
+
+  /// No description provided for @groupPaidCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{paid} von {total} haben bezahlt'**
+  String groupPaidCount(int paid, int total);
+
+  /// No description provided for @groupDaysLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =0{Frist endet heute} =1{Noch 1 Tag} other{Noch {days} Tage}}'**
+  String groupDaysLeft(int days);
+
+  /// No description provided for @groupDeadlineOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Frist: {date}'**
+  String groupDeadlineOn(String date);
+
+  /// No description provided for @groupStatusOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Sammelt'**
+  String get groupStatusOpen;
+
+  /// No description provided for @groupStatusFunded.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel erreicht'**
+  String get groupStatusFunded;
+
+  /// No description provided for @groupStatusPaidOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgezahlt'**
+  String get groupStatusPaidOut;
+
+  /// No description provided for @groupStatusCompleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gekauft'**
+  String get groupStatusCompleted;
+
+  /// No description provided for @groupStatusRefunded.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstattet'**
+  String get groupStatusRefunded;
+
+  /// No description provided for @groupStatusCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen'**
+  String get groupStatusCancelled;
+
+  /// No description provided for @groupBreakdownTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'So setzt sich das Ziel zusammen'**
+  String get groupBreakdownTitle;
+
+  /// No description provided for @groupBreakdownGift.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk'**
+  String get groupBreakdownGift;
+
+  /// No description provided for @groupBreakdownBuffer.
+  ///
+  /// In de, this message translates to:
+  /// **'Puffer'**
+  String get groupBreakdownBuffer;
+
+  /// No description provided for @groupBreakdownPayoutFee.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlungskosten (Stripe)'**
+  String get groupBreakdownPayoutFee;
+
+  /// No description provided for @groupBreakdownTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Zielbetrag'**
+  String get groupBreakdownTarget;
+
+  /// No description provided for @groupBreakdownHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Auszahlungskosten fallen an, wenn das Geld an den Organisator geht. Was übrig bleibt, wird anteilig erstattet.'**
+  String get groupBreakdownHint;
+
+  /// No description provided for @groupMyShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Anteil'**
+  String get groupMyShare;
+
+  /// No description provided for @groupMyShareOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Anteil steht noch nicht fest.'**
+  String get groupMyShareOpen;
+
+  /// No description provided for @groupPay.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil bezahlen'**
+  String get groupPay;
+
+  /// No description provided for @groupPaid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezahlt'**
+  String get groupPaid;
+
+  /// No description provided for @groupProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Lastschrift läuft'**
+  String get groupProcessing;
+
+  /// No description provided for @groupRefundedMine.
+  ///
+  /// In de, this message translates to:
+  /// **'{amount} an dich erstattet'**
+  String groupRefundedMine(String amount);
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder'**
+  String get groupMembers;
+
+  /// No description provided for @groupMemberGuest.
+  ///
+  /// In de, this message translates to:
+  /// **'Gast'**
+  String get groupMemberGuest;
+
+  /// No description provided for @groupMemberOrganizer.
+  ///
+  /// In de, this message translates to:
+  /// **'Organisator'**
+  String get groupMemberOrganizer;
+
+  /// No description provided for @groupMemberMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Du'**
+  String get groupMemberMe;
+
+  /// No description provided for @groupInvite.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladen'**
+  String get groupInvite;
+
+  /// No description provided for @groupInviteLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link teilen'**
+  String get groupInviteLink;
+
+  /// No description provided for @groupInviteFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde hinzufügen'**
+  String get groupInviteFriends;
+
+  /// No description provided for @groupInviteText.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir legen zusammen für ein Geschenk für {name}. Mach mit: {link}'**
+  String groupInviteText(String name, String link);
+
+  /// No description provided for @groupInviteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schick den Link nicht an {name} – es soll eine Überraschung bleiben.'**
+  String groupInviteHint(String name);
+
+  /// No description provided for @groupFriendsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde hinzufügen'**
+  String get groupFriendsTitle;
+
+  /// No description provided for @groupFriendsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle deine Freunde sind schon dabei.'**
+  String get groupFriendsEmpty;
+
+  /// No description provided for @groupFriendsAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person hinzufügen} other{{count} Personen hinzufügen}}'**
+  String groupFriendsAdd(int count);
+
+  /// No description provided for @groupFriendsAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Niemand neu hinzugefügt.} =1{1 Person hinzugefügt.} other{{count} Personen hinzugefügt.}}'**
+  String groupFriendsAdded(int count);
+
+  /// No description provided for @groupOrganizerTools.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dich als Organisator'**
+  String get groupOrganizerTools;
+
+  /// No description provided for @groupEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel und Frist ändern'**
+  String get groupEdit;
+
+  /// No description provided for @groupEditHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Du kannst das Ziel senken und mit dem gesammelten Geld kaufen. Bereits gezahlte Anteile bleiben, wie sie sind.'**
+  String get groupEditHint;
+
+  /// No description provided for @groupSplit.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufteilung'**
+  String get groupSplit;
+
+  /// No description provided for @groupSplitEqual.
+  ///
+  /// In de, this message translates to:
+  /// **'Gleichmäßig'**
+  String get groupSplitEqual;
+
+  /// No description provided for @groupSplitCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Frei festlegen'**
+  String get groupSplitCustom;
+
+  /// No description provided for @groupSplitSum.
+  ///
+  /// In de, this message translates to:
+  /// **'Summe {sum} · Ziel {target}'**
+  String groupSplitSum(String sum, String target);
+
+  /// No description provided for @groupSplitMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Anteile müssen zusammen genau das Ziel ergeben.'**
+  String get groupSplitMismatch;
+
+  /// No description provided for @groupNudge.
+  ///
+  /// In de, this message translates to:
+  /// **'Erinnern'**
+  String get groupNudge;
+
+  /// No description provided for @groupNudged.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Gerade erst erinnert – versuch es später nochmal.} =1{1 Person erinnert.} other{{count} Personen erinnert.}}'**
+  String groupNudged(int count);
+
+  /// No description provided for @groupTransfer.
+  ///
+  /// In de, this message translates to:
+  /// **'Organisator übergeben'**
+  String get groupTransfer;
+
+  /// No description provided for @groupTransferConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wird Organisator und bekommt die Auszahlung. Fortfahren?'**
+  String groupTransferConfirm(String name);
+
+  /// No description provided for @groupTransferDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist jetzt Organisator.'**
+  String groupTransferDone(String name);
+
+  /// No description provided for @groupCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe abbrechen'**
+  String get groupCancel;
+
+  /// No description provided for @groupCancelConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Gruppe wird beendet und alle bekommen ihr Geld zurück. Wirklich abbrechen?'**
+  String get groupCancelConfirm;
+
+  /// No description provided for @groupCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe abgebrochen. Das Geld wird erstattet.'**
+  String get groupCancelled;
+
+  /// No description provided for @groupLeave.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe verlassen'**
+  String get groupLeave;
+
+  /// No description provided for @groupLeaveConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Du verlässt die Gruppe. Die anderen Anteile werden neu verteilt.'**
+  String get groupLeaveConfirm;
+
+  /// No description provided for @groupLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast die Gruppe verlassen.'**
+  String get groupLeft;
+
+  /// No description provided for @groupPayoutTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlung'**
+  String get groupPayoutTitle;
+
+  /// No description provided for @groupPayoutAccountNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Für die Auszahlung brauchst du ein Auszahlungskonto. Stripe prüft dafür einmal deine Identität.'**
+  String get groupPayoutAccountNone;
+
+  /// No description provided for @groupPayoutAccountPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Stripe prüft gerade deine Angaben.'**
+  String get groupPayoutAccountPending;
+
+  /// No description provided for @groupPayoutAccountRestricted.
+  ///
+  /// In de, this message translates to:
+  /// **'Stripe braucht noch Angaben von dir.'**
+  String get groupPayoutAccountRestricted;
+
+  /// No description provided for @groupPayoutAccountVerified.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlungskonto geprüft.'**
+  String get groupPayoutAccountVerified;
+
+  /// No description provided for @groupConnect.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlungskonto einrichten'**
+  String get groupConnect;
+
+  /// No description provided for @groupConnectContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben vervollständigen'**
+  String get groupConnectContinue;
+
+  /// No description provided for @groupPayout.
+  ///
+  /// In de, this message translates to:
+  /// **'Geld auszahlen'**
+  String get groupPayout;
+
+  /// No description provided for @groupPayoutWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgezahlt wird, sobald das Ziel erreicht ist oder du es auf den gesammelten Betrag senkst.'**
+  String get groupPayoutWaiting;
+
+  /// No description provided for @groupPayoutKeepTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was passiert mit dem Puffer?'**
+  String get groupPayoutKeepTitle;
+
+  /// No description provided for @groupPayoutKeepBuffer.
+  ///
+  /// In de, this message translates to:
+  /// **'Puffer mit auszahlen'**
+  String get groupPayoutKeepBuffer;
+
+  /// No description provided for @groupPayoutRefundBuffer.
+  ///
+  /// In de, this message translates to:
+  /// **'Puffer erstatten'**
+  String get groupPayoutRefundBuffer;
+
+  /// No description provided for @groupPayoutKeepHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstattet wird anteilig an alle, die gezahlt haben.'**
+  String get groupPayoutKeepHint;
+
+  /// No description provided for @groupPayoutDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlung angestoßen. Das Geld ist in 1–3 Werktagen auf deinem Konto.'**
+  String get groupPayoutDone;
+
+  /// No description provided for @groupPayoutPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlung läuft.'**
+  String get groupPayoutPending;
+
+  /// No description provided for @groupReceipt.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleg hochladen'**
+  String get groupReceipt;
+
+  /// No description provided for @groupReceiptHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Lade den Kaufbeleg hoch, damit alle sehen, dass das Geschenk gekauft ist.'**
+  String get groupReceiptHint;
+
+  /// No description provided for @groupReceiptCamera.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto machen'**
+  String get groupReceiptCamera;
+
+  /// No description provided for @groupReceiptGallery.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Galerie'**
+  String get groupReceiptGallery;
+
+  /// No description provided for @groupReceiptDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleg gespeichert. Danke!'**
+  String get groupReceiptDone;
+
+  /// No description provided for @groupReceiptShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleg ansehen'**
+  String get groupReceiptShow;
+
+  /// No description provided for @groupClosedRefunded.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Ziel wurde bis zur Frist nicht erreicht. Alle bekommen ihr Geld zurück.'**
+  String get groupClosedRefunded;
+
+  /// No description provided for @groupClosedCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Gruppe wurde abgebrochen. Alle bekommen ihr Geld zurück.'**
+  String get groupClosedCancelled;
+
+  /// No description provided for @groupClosedCompleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Geschenk ist gekauft.'**
+  String get groupClosedCompleted;
+
+  /// No description provided for @groupClosedPaidOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Geld ist an {name} ausgezahlt. Jetzt fehlt nur noch der Beleg.'**
+  String groupClosedPaidOut(String name);
+
+  /// No description provided for @groupFundedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel erreicht! {name} kann jetzt auszahlen und kaufen.'**
+  String groupFundedHint(String name);
+
+  /// No description provided for @startGroupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkgruppe starten'**
+  String get startGroupTitle;
+
+  /// No description provided for @startGroupIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr legt zusammen für „{title}“. Du bist Organisator: Das Geld geht am Ende an dich, du kaufst das Geschenk.'**
+  String startGroupIntro(String title);
+
+  /// No description provided for @startGroupGiftLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis des Geschenks'**
+  String get startGroupGiftLabel;
+
+  /// No description provided for @startGroupBufferLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Puffer (optional)'**
+  String get startGroupBufferLabel;
+
+  /// No description provided for @startGroupBufferHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Versand oder Preisschwankungen. Was übrig bleibt, wird erstattet.'**
+  String get startGroupBufferHint;
+
+  /// No description provided for @startGroupDeadline.
+  ///
+  /// In de, this message translates to:
+  /// **'Frist'**
+  String get startGroupDeadline;
+
+  /// No description provided for @startGroupAmountInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib einen Betrag ein, z. B. 49,99.'**
+  String get startGroupAmountInvalid;
+
+  /// No description provided for @startGroupPerPerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel {target} · allein {per}, wird mit jedem Mitglied weniger'**
+  String startGroupPerPerson(String target, String per);
+
+  /// No description provided for @startGroupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe starten'**
+  String get startGroupCreate;
+
+  /// No description provided for @startGroupCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe gestartet. Lade jetzt andere ein.'**
+  String get startGroupCreated;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil bezahlen'**
+  String get payTitle;
+
+  /// No description provided for @payShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil'**
+  String get payShare;
+
+  /// No description provided for @payFee.
+  ///
+  /// In de, this message translates to:
+  /// **'Servicegebühr'**
+  String get payFee;
+
+  /// No description provided for @payTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesamt'**
+  String get payTotal;
+
+  /// No description provided for @payFeeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Servicegebühr ist genau das, was Stripe für die Zahlungsart berechnet. Wishlo verdient daran nichts.'**
+  String get payFeeHint;
+
+  /// No description provided for @payMethodCard.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte, Apple Pay, Google Pay'**
+  String get payMethodCard;
+
+  /// No description provided for @payMethodSepa.
+  ///
+  /// In de, this message translates to:
+  /// **'SEPA-Lastschrift'**
+  String get payMethodSepa;
+
+  /// No description provided for @payMethodSepaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dauert ein paar Tage, bis das Geld da ist.'**
+  String get payMethodSepaHint;
+
+  /// No description provided for @payContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter zu Stripe'**
+  String get payContinue;
+
+  /// No description provided for @payOpened.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlung geöffnet. Der Fortschritt aktualisiert sich von selbst.'**
+  String get payOpened;
+
+  /// No description provided for @joinGroupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladung'**
+  String get joinGroupTitle;
+
+  /// No description provided for @joinGroupIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'{organizer} sammelt für ein Geschenk für {name}.'**
+  String joinGroupIntro(String organizer, String name);
+
+  /// No description provided for @joinGroupMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person ist dabei} other{{count} Personen sind dabei}}'**
+  String joinGroupMembers(int count);
+
+  /// No description provided for @joinGroupJoin.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitmachen'**
+  String get joinGroupJoin;
+
+  /// No description provided for @joinGroupOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Gruppe'**
+  String get joinGroupOpen;
+
+  /// No description provided for @joinGroupGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Einladung gilt nicht mehr.'**
+  String get joinGroupGone;
+
+  /// No description provided for @joinGroupClosed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Gruppe sammelt nicht mehr.'**
+  String get joinGroupClosed;
+
+  /// No description provided for @joinGroupFull.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Gruppe ist voll.'**
+  String get joinGroupFull;
+
+  /// No description provided for @loginForGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Du wurdest zu einer Geschenkgruppe eingeladen. Melde dich kurz an, dann kannst du mitmachen.'**
+  String get loginForGroup;
+
+  /// No description provided for @wishStatusGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe sammelt'**
+  String get wishStatusGroup;
+
+  /// No description provided for @wishGroupJoin.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei der Gruppe mitmachen'**
+  String get wishGroupJoin;
+
+  /// No description provided for @wishGroupOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Gruppe'**
+  String get wishGroupOpen;
+
+  /// No description provided for @noticeInvite.
+  ///
+  /// In de, this message translates to:
+  /// **'{by} hat dich zu „{title}“ eingeladen.'**
+  String noticeInvite(String by, String title);
+
+  /// No description provided for @noticeReminder.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Anteil für „{title}“ ist noch offen.'**
+  String noticeReminder(String title);
+
+  /// No description provided for @noticeNudge.
+  ///
+  /// In de, this message translates to:
+  /// **'{by} erinnert dich an deinen Anteil für „{title}“.'**
+  String noticeNudge(String by, String title);
+
+  /// No description provided for @noticeDeadline.
+  ///
+  /// In de, this message translates to:
+  /// **'Morgen endet die Frist für „{title}“.'**
+  String noticeDeadline(String title);
+
+  /// No description provided for @noticeFunded.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ hat das Ziel erreicht.'**
+  String noticeFunded(String title);
+
+  /// No description provided for @noticeOrganizer.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist jetzt Organisator von „{title}“.'**
+  String noticeOrganizer(String title);
+
+  /// No description provided for @noticePaidOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Geld für „{title}“ ist ausgezahlt.'**
+  String noticePaidOut(String title);
+
+  /// No description provided for @noticeCompleted.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ ist gekauft.'**
+  String noticeCompleted(String title);
+
+  /// No description provided for @noticeClosed.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ ist beendet, dein Geld wird erstattet.'**
+  String noticeClosed(String title);
+
+  /// No description provided for @noticeGeneric.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues zu „{title}“'**
+  String noticeGeneric(String title);
+
+  /// No description provided for @noticeUntitled.
+  ///
+  /// In de, this message translates to:
+  /// **'eure Gruppe'**
+  String get noticeUntitled;
 }
 
 class _AppLocalizationsDelegate

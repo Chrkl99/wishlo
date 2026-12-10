@@ -7,6 +7,9 @@ import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/verify_code_screen.dart';
 import '../../features/feed/presentation/feed_screen.dart';
+import '../../features/gift_group/presentation/group_screen.dart';
+import '../../features/gift_group/presentation/groups_screen.dart';
+import '../../features/gift_group/presentation/join_group_screen.dart';
 import '../../features/kids/presentation/create_child_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
@@ -25,12 +28,12 @@ import 'pending_link.dart';
 part 'app_router.g.dart';
 
 /// Ziel für einen Pfad abhängig vom App-Status; null = bleiben.
-/// Geteilte Links (`/l/<token>`) werden vor Anmeldung/Onboarding gemerkt
-/// und danach geöffnet.
+/// Geteilte Links (`/l/<token>`, `/g/<token>`) werden vor Anmeldung/Onboarding
+/// gemerkt und danach geöffnet.
 @visibleForTesting
 String? redirectFor(AppGate gate, String location, [PendingLink? pending]) {
   final inLogin = location.startsWith(AppRoutes.login);
-  if (gate != AppGate.ready && AppRoutes.isSharedList(location)) {
+  if (gate != AppGate.ready && AppRoutes.isPendingLink(location)) {
     pending?.remember(location);
   }
   switch (gate) {
@@ -88,6 +91,16 @@ GoRouter appRouter(Ref ref) {
             SharedListScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
+        path: '/g/:token',
+        builder: (_, state) =>
+            JoinGroupScreen(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
+        path: '/groups/:id',
+        builder: (_, state) =>
+            GroupScreen(groupId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/u/:id',
         builder: (_, state) =>
             PersonProfileScreen(profileId: state.pathParameters['id']!),
@@ -108,6 +121,14 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.upload,
                 builder: (_, _) => const UploadScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.groups,
+                builder: (_, _) => const GroupsScreen(),
               ),
             ],
           ),

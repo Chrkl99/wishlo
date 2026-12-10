@@ -1086,9 +1086,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get wishStartGroup => 'Gruppe starten';
 
   @override
-  String get wishStartGroupSoon => 'Geschenkgruppen kommen bald.';
-
-  @override
   String get wishReservedDone =>
       'Reserviert. Andere Schenkende sehen, dass du es kaufst.';
 
@@ -1394,4 +1391,514 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get loginForSharedList =>
       'Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.';
+
+  @override
+  String get navGroups => 'Gruppen';
+
+  @override
+  String get groupsTitle => 'Geschenkgruppen';
+
+  @override
+  String get groupsEmpty =>
+      'Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.';
+
+  @override
+  String get groupsActive => 'Laufend';
+
+  @override
+  String get groupsDone => 'Abgeschlossen';
+
+  @override
+  String get groupsNotices => 'Neuigkeiten';
+
+  @override
+  String get groupsNoticesRead => 'Alle gelesen';
+
+  @override
+  String groupFor(String name) {
+    return 'Für $name';
+  }
+
+  @override
+  String groupGiftFor(String name) {
+    return 'Geschenk für $name';
+  }
+
+  @override
+  String groupProgress(String collected, String target) {
+    return '$collected von $target';
+  }
+
+  @override
+  String groupPaidCount(int paid, int total) {
+    return '$paid von $total haben bezahlt';
+  }
+
+  @override
+  String groupDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Noch $days Tage',
+      one: 'Noch 1 Tag',
+      zero: 'Frist endet heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupDeadlineOn(String date) {
+    return 'Frist: $date';
+  }
+
+  @override
+  String get groupStatusOpen => 'Sammelt';
+
+  @override
+  String get groupStatusFunded => 'Ziel erreicht';
+
+  @override
+  String get groupStatusPaidOut => 'Ausgezahlt';
+
+  @override
+  String get groupStatusCompleted => 'Gekauft';
+
+  @override
+  String get groupStatusRefunded => 'Erstattet';
+
+  @override
+  String get groupStatusCancelled => 'Abgebrochen';
+
+  @override
+  String get groupBreakdownTitle => 'So setzt sich das Ziel zusammen';
+
+  @override
+  String get groupBreakdownGift => 'Geschenk';
+
+  @override
+  String get groupBreakdownBuffer => 'Puffer';
+
+  @override
+  String get groupBreakdownPayoutFee => 'Auszahlungskosten (Stripe)';
+
+  @override
+  String get groupBreakdownTarget => 'Zielbetrag';
+
+  @override
+  String get groupBreakdownHint =>
+      'Die Auszahlungskosten fallen an, wenn das Geld an den Organisator geht. Was übrig bleibt, wird anteilig erstattet.';
+
+  @override
+  String get groupMyShare => 'Dein Anteil';
+
+  @override
+  String get groupMyShareOpen => 'Dein Anteil steht noch nicht fest.';
+
+  @override
+  String get groupPay => 'Anteil bezahlen';
+
+  @override
+  String get groupPaid => 'Bezahlt';
+
+  @override
+  String get groupProcessing => 'Lastschrift läuft';
+
+  @override
+  String groupRefundedMine(String amount) {
+    return '$amount an dich erstattet';
+  }
+
+  @override
+  String get groupMembers => 'Mitglieder';
+
+  @override
+  String get groupMemberGuest => 'Gast';
+
+  @override
+  String get groupMemberOrganizer => 'Organisator';
+
+  @override
+  String get groupMemberMe => 'Du';
+
+  @override
+  String get groupInvite => 'Einladen';
+
+  @override
+  String get groupInviteLink => 'Link teilen';
+
+  @override
+  String get groupInviteFriends => 'Freunde hinzufügen';
+
+  @override
+  String groupInviteText(String name, String link) {
+    return 'Wir legen zusammen für ein Geschenk für $name. Mach mit: $link';
+  }
+
+  @override
+  String groupInviteHint(String name) {
+    return 'Schick den Link nicht an $name – es soll eine Überraschung bleiben.';
+  }
+
+  @override
+  String get groupFriendsTitle => 'Freunde hinzufügen';
+
+  @override
+  String get groupFriendsEmpty => 'Alle deine Freunde sind schon dabei.';
+
+  @override
+  String groupFriendsAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen hinzufügen',
+      one: '1 Person hinzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String groupFriendsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen hinzugefügt.',
+      one: '1 Person hinzugefügt.',
+      zero: 'Niemand neu hinzugefügt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupOrganizerTools => 'Für dich als Organisator';
+
+  @override
+  String get groupEdit => 'Ziel und Frist ändern';
+
+  @override
+  String get groupEditHint =>
+      'Du kannst das Ziel senken und mit dem gesammelten Geld kaufen. Bereits gezahlte Anteile bleiben, wie sie sind.';
+
+  @override
+  String get groupSplit => 'Aufteilung';
+
+  @override
+  String get groupSplitEqual => 'Gleichmäßig';
+
+  @override
+  String get groupSplitCustom => 'Frei festlegen';
+
+  @override
+  String groupSplitSum(String sum, String target) {
+    return 'Summe $sum · Ziel $target';
+  }
+
+  @override
+  String get groupSplitMismatch =>
+      'Die Anteile müssen zusammen genau das Ziel ergeben.';
+
+  @override
+  String get groupNudge => 'Erinnern';
+
+  @override
+  String groupNudged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen erinnert.',
+      one: '1 Person erinnert.',
+      zero: 'Gerade erst erinnert – versuch es später nochmal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupTransfer => 'Organisator übergeben';
+
+  @override
+  String groupTransferConfirm(String name) {
+    return '$name wird Organisator und bekommt die Auszahlung. Fortfahren?';
+  }
+
+  @override
+  String groupTransferDone(String name) {
+    return '$name ist jetzt Organisator.';
+  }
+
+  @override
+  String get groupCancel => 'Gruppe abbrechen';
+
+  @override
+  String get groupCancelConfirm =>
+      'Die Gruppe wird beendet und alle bekommen ihr Geld zurück. Wirklich abbrechen?';
+
+  @override
+  String get groupCancelled => 'Gruppe abgebrochen. Das Geld wird erstattet.';
+
+  @override
+  String get groupLeave => 'Gruppe verlassen';
+
+  @override
+  String get groupLeaveConfirm =>
+      'Du verlässt die Gruppe. Die anderen Anteile werden neu verteilt.';
+
+  @override
+  String get groupLeft => 'Du hast die Gruppe verlassen.';
+
+  @override
+  String get groupPayoutTitle => 'Auszahlung';
+
+  @override
+  String get groupPayoutAccountNone =>
+      'Für die Auszahlung brauchst du ein Auszahlungskonto. Stripe prüft dafür einmal deine Identität.';
+
+  @override
+  String get groupPayoutAccountPending => 'Stripe prüft gerade deine Angaben.';
+
+  @override
+  String get groupPayoutAccountRestricted =>
+      'Stripe braucht noch Angaben von dir.';
+
+  @override
+  String get groupPayoutAccountVerified => 'Auszahlungskonto geprüft.';
+
+  @override
+  String get groupConnect => 'Auszahlungskonto einrichten';
+
+  @override
+  String get groupConnectContinue => 'Angaben vervollständigen';
+
+  @override
+  String get groupPayout => 'Geld auszahlen';
+
+  @override
+  String get groupPayoutWaiting =>
+      'Ausgezahlt wird, sobald das Ziel erreicht ist oder du es auf den gesammelten Betrag senkst.';
+
+  @override
+  String get groupPayoutKeepTitle => 'Was passiert mit dem Puffer?';
+
+  @override
+  String get groupPayoutKeepBuffer => 'Puffer mit auszahlen';
+
+  @override
+  String get groupPayoutRefundBuffer => 'Puffer erstatten';
+
+  @override
+  String get groupPayoutKeepHint =>
+      'Erstattet wird anteilig an alle, die gezahlt haben.';
+
+  @override
+  String get groupPayoutDone =>
+      'Auszahlung angestoßen. Das Geld ist in 1–3 Werktagen auf deinem Konto.';
+
+  @override
+  String get groupPayoutPending => 'Auszahlung läuft.';
+
+  @override
+  String get groupReceipt => 'Beleg hochladen';
+
+  @override
+  String get groupReceiptHint =>
+      'Lade den Kaufbeleg hoch, damit alle sehen, dass das Geschenk gekauft ist.';
+
+  @override
+  String get groupReceiptCamera => 'Foto machen';
+
+  @override
+  String get groupReceiptGallery => 'Aus der Galerie';
+
+  @override
+  String get groupReceiptDone => 'Beleg gespeichert. Danke!';
+
+  @override
+  String get groupReceiptShow => 'Beleg ansehen';
+
+  @override
+  String get groupClosedRefunded =>
+      'Das Ziel wurde bis zur Frist nicht erreicht. Alle bekommen ihr Geld zurück.';
+
+  @override
+  String get groupClosedCancelled =>
+      'Die Gruppe wurde abgebrochen. Alle bekommen ihr Geld zurück.';
+
+  @override
+  String get groupClosedCompleted => 'Das Geschenk ist gekauft.';
+
+  @override
+  String groupClosedPaidOut(String name) {
+    return 'Das Geld ist an $name ausgezahlt. Jetzt fehlt nur noch der Beleg.';
+  }
+
+  @override
+  String groupFundedHint(String name) {
+    return 'Ziel erreicht! $name kann jetzt auszahlen und kaufen.';
+  }
+
+  @override
+  String get startGroupTitle => 'Geschenkgruppe starten';
+
+  @override
+  String startGroupIntro(String title) {
+    return 'Ihr legt zusammen für „$title“. Du bist Organisator: Das Geld geht am Ende an dich, du kaufst das Geschenk.';
+  }
+
+  @override
+  String get startGroupGiftLabel => 'Preis des Geschenks';
+
+  @override
+  String get startGroupBufferLabel => 'Puffer (optional)';
+
+  @override
+  String get startGroupBufferHint =>
+      'Für Versand oder Preisschwankungen. Was übrig bleibt, wird erstattet.';
+
+  @override
+  String get startGroupDeadline => 'Frist';
+
+  @override
+  String get startGroupAmountInvalid =>
+      'Bitte gib einen Betrag ein, z. B. 49,99.';
+
+  @override
+  String startGroupPerPerson(String target, String per) {
+    return 'Ziel $target · allein $per, wird mit jedem Mitglied weniger';
+  }
+
+  @override
+  String get startGroupCreate => 'Gruppe starten';
+
+  @override
+  String get startGroupCreated => 'Gruppe gestartet. Lade jetzt andere ein.';
+
+  @override
+  String get payTitle => 'Anteil bezahlen';
+
+  @override
+  String get payShare => 'Anteil';
+
+  @override
+  String get payFee => 'Servicegebühr';
+
+  @override
+  String get payTotal => 'Gesamt';
+
+  @override
+  String get payFeeHint =>
+      'Die Servicegebühr ist genau das, was Stripe für die Zahlungsart berechnet. Wishlo verdient daran nichts.';
+
+  @override
+  String get payMethodCard => 'Karte, Apple Pay, Google Pay';
+
+  @override
+  String get payMethodSepa => 'SEPA-Lastschrift';
+
+  @override
+  String get payMethodSepaHint => 'Dauert ein paar Tage, bis das Geld da ist.';
+
+  @override
+  String get payContinue => 'Weiter zu Stripe';
+
+  @override
+  String get payOpened =>
+      'Zahlung geöffnet. Der Fortschritt aktualisiert sich von selbst.';
+
+  @override
+  String get joinGroupTitle => 'Einladung';
+
+  @override
+  String joinGroupIntro(String organizer, String name) {
+    return '$organizer sammelt für ein Geschenk für $name.';
+  }
+
+  @override
+  String joinGroupMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen sind dabei',
+      one: '1 Person ist dabei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinGroupJoin => 'Mitmachen';
+
+  @override
+  String get joinGroupOpen => 'Zur Gruppe';
+
+  @override
+  String get joinGroupGone => 'Diese Einladung gilt nicht mehr.';
+
+  @override
+  String get joinGroupClosed => 'Die Gruppe sammelt nicht mehr.';
+
+  @override
+  String get joinGroupFull => 'Die Gruppe ist voll.';
+
+  @override
+  String get loginForGroup =>
+      'Du wurdest zu einer Geschenkgruppe eingeladen. Melde dich kurz an, dann kannst du mitmachen.';
+
+  @override
+  String get wishStatusGroup => 'Gruppe sammelt';
+
+  @override
+  String get wishGroupJoin => 'Bei der Gruppe mitmachen';
+
+  @override
+  String get wishGroupOpen => 'Zur Gruppe';
+
+  @override
+  String noticeInvite(String by, String title) {
+    return '$by hat dich zu „$title“ eingeladen.';
+  }
+
+  @override
+  String noticeReminder(String title) {
+    return 'Dein Anteil für „$title“ ist noch offen.';
+  }
+
+  @override
+  String noticeNudge(String by, String title) {
+    return '$by erinnert dich an deinen Anteil für „$title“.';
+  }
+
+  @override
+  String noticeDeadline(String title) {
+    return 'Morgen endet die Frist für „$title“.';
+  }
+
+  @override
+  String noticeFunded(String title) {
+    return '„$title“ hat das Ziel erreicht.';
+  }
+
+  @override
+  String noticeOrganizer(String title) {
+    return 'Du bist jetzt Organisator von „$title“.';
+  }
+
+  @override
+  String noticePaidOut(String title) {
+    return 'Das Geld für „$title“ ist ausgezahlt.';
+  }
+
+  @override
+  String noticeCompleted(String title) {
+    return '„$title“ ist gekauft.';
+  }
+
+  @override
+  String noticeClosed(String title) {
+    return '„$title“ ist beendet, dein Geld wird erstattet.';
+  }
+
+  @override
+  String noticeGeneric(String title) {
+    return 'Neues zu „$title“';
+  }
+
+  @override
+  String get noticeUntitled => 'eure Gruppe';
 }

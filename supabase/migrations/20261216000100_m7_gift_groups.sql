@@ -700,6 +700,7 @@ begin
     'members', (
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', gm.id,
+               'profile_id', gm.profile_id,
                'name', coalesce(p.name, gm.guest_name),
                'avatar_url', p.avatar_url,
                'avatar_preset', p.avatar_preset,
