@@ -282,3 +282,50 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Mock ohne Stripe-Schlüssel:** `MockStripe` erzeugt eine Test-Checkout-Seite in der Web-Ansicht
   (`/pay/mock/…`, nur mit `NEXT_PUBLIC_ENABLE_MOCK_PAY=1`), Konten sind sofort geprüft, Transfers und
   Erstattungen gelingen sofort. Die Weiterleitung danach geht nur auf `/g/…` derselben Domain.
+
+## Meilenstein 8: Chat
+
+- **Drei Chat-Arten:** Einzelchat (genau ein Chat je Paar, `direct_key`), Gruppenchat mit Freunden
+  (bis 50, Wert in `app_settings`) und Geschenkgruppen-Chat. Kinderprofile sind nie Mitglied
+  (Trigger `require_main_profile`); im Kindermodus zeigt die App statt Chats einen Hinweis.
+- **Geschenkgruppen-Chat folgt der Gruppe:** Er entsteht mit der Gruppe, Mitglieder kommen und gehen mit
+  den Gruppenmitgliedern (Trigger). Der Beschenkte ist nie Mitglied, bekommt keine Pushes und findet den
+  Chat auch nicht über `get_gift_group_chat`. Gäste ohne Konto sind nicht im Chat.
+- **Nachrichtenanfragen:** Freunde schreiben sich sofort. Wer nicht befreundet ist, aber das Profil sehen
+  darf (öffentlich), stellt eine Anfrage: höchstens 3 Nachrichten bis zur Antwort, 20 Anfragen pro Tag.
+  Antworten oder Annehmen nimmt an, Ablehnen löscht den Chat. Bis dahin sieht der Anfragende keine
+  Lesebestätigung.
+- **Alles über Datenbank-Funktionen** (`send_message`, `delete_message`, …); Schreibrechte auf die
+  Tabellen sind entzogen. Doppelt gesendete Nachrichten (Netz weg) erkennt das Backend an der `client_id`.
+  30 Nachrichten pro Minute.
+- **Nachrichtenarten:** Text (max. 4000 Zeichen), Foto, Video (max. 2 Minuten und 100 MB, Foto 20 MB),
+  geteiltes Feed-Video und Produkt als Karte mit „Wo am günstigsten?“. Fotos werden auf dem Gerät
+  verkleinert; Videos werden nicht serverseitig umgerechnet (Länge und Größe prüft das Backend anhand
+  der Upload-Metadaten). Medien liegen im privaten Bucket `chat-media/<chat>/…`, lesbar nur für
+  Mitglieder, ausgeliefert über signierte Links (1 h). **Umfragen** (SPEC: „später“) lehnt das Backend
+  vorerst ab.
+- **Löschen** nur eigene Nachrichten und nur in der ersten Stunde, immer „für alle“: Inhalt und Reaktionen
+  werden entfernt, ein Platzhalter bleibt. Bearbeiten gibt es nicht.
+- **Reaktionen:** feste Auswahl (❤️ 😂 😮 😢 👍 🎁), eine pro Person und Nachricht.
+- **Lesebestätigung** über `last_read_at` je Mitglied; im Einzelchat „Gelesen“, in Gruppen „Gelesen von n“
+  an der neuesten gelesenen eigenen Nachricht.
+- **Realtime:** `messages`, `message_reactions` und `conversation_members` sind in der Publikation (RLS
+  gilt). Tipp-Anzeige über einen **privaten** Broadcast-Kanal `chat:<id>` mit RLS auf
+  `realtime.messages` – nur Mitglieder können senden und empfangen (lokal mit zwei Konten geprüft).
+- **Blockieren** beendet die Freundschaft und offene Anfragen. Ein bestehender Einzelchat bleibt lesbar,
+  aber keiner kann mehr schreiben; neue Chats sind nicht möglich. In Gruppen werden Nachrichten von
+  Blockierten ausgeblendet und lösen keinen Push aus. Liste unter Einstellungen → Blockierte Personen.
+- **Melden:** Nachrichten und Personen landen in `reports` (Warteschlange kommt in M9).
+- **Push:** Neue Nachrichten und alle Gruppen-Hinweise kommen in die Warteschlange `push_outbox` (nur für
+  Hauptprofile mit Gerät, nicht bei Stummschaltung, je Ereignis einmal). Die Edge Function
+  `push-dispatch` holt Aufträge, übersetzt sie (Deutsch/Englisch nach `accounts.locale`), sendet über
+  FCM HTTP v1 und entfernt abgemeldete Geräte; Fehlschläge werden bis zu 5-mal wiederholt. Antippen
+  öffnet den Chat bzw. die Gruppe. Ohne `FCM_SERVICE_ACCOUNT_JSON` protokolliert ein Mock nur; ohne
+  Firebase-Werte in `app/.env` registriert die App kein Gerät. Beim Abmelden wird das Gerät abgemeldet.
+- **Navigation:** Neuer Tab „Chats“ mit Badge (ungelesene, nicht stummgeschaltete Chats). Damit es bei
+  fünf Tabs bleibt, sind die **Einstellungen hinter das Zahnrad im Profil** gewandert. Chats starten über
+  „Neuer Chat“ (Freunde), „Nachricht“ im Profil einer Person und den Chat-Knopf einer Geschenkgruppe;
+  Feed-Videos und Wünsche lassen sich „In einen Chat senden“.
+- **Kleinkram:** Beitrittszeit in Gruppen ist jetzt `clock_timestamp()`, damit die Verteilung der
+  Rest-Cents auch bei Beitritten in derselben Transaktion eindeutig ist. `group-jobs` und `push-dispatch`
+  laufen ohne JWT-Prüfung (Zeitplaner nutzen `CRON_SECRET`).

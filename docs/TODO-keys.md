@@ -11,7 +11,7 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 | Mux | Video-Upload, HLS, Thumbnails | 3 | Konto (Region EU), Access Token (ID + Secret), Webhook auf `…/functions/v1/mux-webhook` mit Secret `MUX_WEBHOOK_SECRET`. Dazu `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` in die Function-Secrets. Bis dahin läuft `create-upload` im Mock-Modus (keine Datei, Video wird sofort geprüft) und Seed-Videos spielen ein Testvideo (`MOCK_VIDEO_URL`) | offen (Upload, Schnitt per Clip und Webhook fertig; mit echtem Konto testen) |
 | idealo | Preisvergleich | 6 | `IDEALO_API_KEY`, `IDEALO_API_URL`, `IDEALO_PARTNER_ID` als Function-Secrets; bis dahin Mock-Angebote | offen |
 | Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto (EU), Connect **Express** aktivieren (Land DE, Auszahlungsplan täglich), `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` als Function-Secrets. Webhook-Endpunkt `…/functions/v1/stripe-webhook` mit den Ereignissen `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `account.updated` (inkl. Connect-Konten). Functions mit `--no-verify-jwt` deployen (`stripe-webhook`, `payments`). Apple Pay: Domain der Web-Ansicht in Stripe verifizieren. **PayPal früh beantragen** | offen (Mock: Test-Checkout-Seite, Konten sofort geprüft) |
-| Firebase (FCM) | Push | 8 | Firebase-Projekt, APNs-Key hochladen, Service-Account-JSON | offen |
+| Firebase (FCM) | Push | 8 | Firebase-Projekt anlegen, Android-App (`app.wishlo`) und iOS-App registrieren, **APNs-Auth-Key** (.p8) in Firebase hochladen. Service-Account (Rolle „Firebase Cloud Messaging API Admin“) als JSON in das Function-Secret `FCM_SERVICE_ACCOUNT_JSON`. In `app/.env`: `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID`. iOS: Capability „Push Notifications“ und Background Mode „Remote notifications“ in Xcode | offen (Mock: Pushes werden nur protokolliert, die App registriert kein Gerät) |
 | Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key (`MODERATION_API_KEY`); neue Klasse hinter `ModerationProvider` in `_shared/moderation.ts` | offen (Stub: Wortliste + Format-Regeln) |
 | PostHog | Analytics | 9 | Projekt (EU-Cloud), Projekt-Key | offen |
 | Sentry | Absturzberichte | 9 | Projekt (EU-Region), DSN | offen |
@@ -51,11 +51,22 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 - In der Web-Ansicht in Produktion `NEXT_PUBLIC_ENABLE_MOCK_PAY` **leer lassen**.
 - **E-Mails an Gäste** (Zahlungsbestätigung kommt von Stripe; Erinnerungen und „Ziel verfehlt –
   Geld kommt zurück“ brauchen SMTP, siehe oben). Bis dahin gibt es Erinnerungen nur in der App.
-- **Push** für Erinnerungen und „Ziel erreicht“ kommt mit FCM (M8); die Hinweise liegen schon in
-  `notifications`.
+- **Push** für Erinnerungen und „Ziel erreicht“ läuft seit M8 über `push-dispatch` (siehe unten).
 - Rechtlich prüfen lassen: Rolle als Plattform bei „Separate Charges and Transfers“, Hinweise im
   Checkout, Widerruf/Erstattung, Aufbewahrung der Belege (Bucket `receipts`).
 - App/Universal Links auch für `/g/<token>` (Android-Intent-Filter ist schon da).
+
+## Chat und Push (M8)
+
+- **Zeitplaner für `push-dispatch`:** jede Minute `POST …/functions/v1/push-dispatch` mit
+  `Authorization: Bearer <CRON_SECRET>` (z. B. `pg_cron` + `pg_net`). Für sofortige Pushes später
+  zusätzlich einen Database-Webhook auf `push_outbox` (Insert) auf dieselbe Funktion legen.
+- Deploy: `supabase functions deploy push-dispatch --no-verify-jwt` (ebenso `group-jobs`).
+- Den Firebase-Service-Account nur als Function-Secret ablegen, nie in die App.
+- Android 13+: die App fragt beim ersten Start nach der Push-Erlaubnis; auf einem echten Gerät mit
+  Firebase-Werten testen (im Emulator nur mit Google-Play-Image).
+- Chat-Medien (`chat-media`) sind privat; Aufbewahrung/Löschung mit dem Datenschutzkonzept klären
+  (Konto löschen kommt in M9).
 
 ## Teilen-Links → App
 
