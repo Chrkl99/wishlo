@@ -471,6 +471,13 @@
     },
     "payments": {
       "verify_jwt": false
+    },
+    // Zeitplaner rufen mit CRON_SECRET auf, nicht mit einem Nutzer-JWT
+    "group-jobs": {
+      "verify_jwt": false
+    },
+    "push-dispatch": {
+      "verify_jwt": false
     }
   },
 
