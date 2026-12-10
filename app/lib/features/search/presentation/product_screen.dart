@@ -144,7 +144,7 @@ class _ProductBody extends ConsumerWidget {
             TextButton.icon(
               key: const Key('product-compare'),
               icon: const Icon(Icons.storefront_outlined),
-              onPressed: () => OffersSheet.show(
+              onPressed: () => OffersSheet.openCheapest(
                 context,
                 productId: page.id,
                 productTitle: page.title,

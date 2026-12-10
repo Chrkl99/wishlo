@@ -2703,30 +2703,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishTabEarmarks => 'Earmarks';
 
   @override
-  String get wishTabSurprise => 'Surprise';
-
-  @override
-  String surpriseIntro(String name) {
-    return 'What $name might enjoy – without it being on the wish list. Tap a topic for matching videos.';
-  }
-
-  @override
-  String get surpriseEmpty => 'Not enough likes and wishes for surprises yet.';
-
-  @override
-  String surpriseTopicTitle(String category, String name) {
-    return '$category for $name';
-  }
-
-  @override
-  String surpriseVideosIntro(String name) {
-    return 'Videos $name might like. None of it is on the wish list or already owned.';
-  }
-
-  @override
-  String get surpriseNoVideos => 'No matching videos right now.';
-
-  @override
   String feedFriendMaySuit(String name) {
     return '$name might like this';
   }
@@ -2873,4 +2849,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get childrenTooltip => 'Child profiles';
+
+  @override
+  String feedModeWishes(String name) {
+    return '$name wishes for this';
+  }
+
+  @override
+  String feedModeMightLike(String name) {
+    return '$name might like this';
+  }
+
+  @override
+  String feedToProfile(String name) {
+    return 'Go to $name\'s profile';
+  }
+
+  @override
+  String feedFriendMightEmpty(String name) {
+    return 'No ideas for $name right now. Check back later.';
+  }
+
+  @override
+  String offersRedirect(String shop, String price) {
+    return 'Going to $shop · $price';
+  }
+
+  @override
+  String get offersOtherShops => 'Other shops';
 }

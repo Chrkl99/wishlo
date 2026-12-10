@@ -16,6 +16,7 @@ abstract interface class FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    FriendFeedMode? friendMode,
   });
 
   Future<void> setReaction({
@@ -83,6 +84,7 @@ class SupabaseFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    FriendFeedMode? friendMode,
   }) => guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'get_feed',
@@ -94,9 +96,13 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_friend_id': ?friendId,
       },
     );
+    // Modus filtert vorerst in der App; das Backend folgt nach Freigabe.
     return rows
         .cast<Map<String, dynamic>>()
         .map(FeedItem.fromJson)
+        .where(
+          (i) => friendMode == null || friendMode.matches(i.friendActivity),
+        )
         .toList(growable: false);
   });
 

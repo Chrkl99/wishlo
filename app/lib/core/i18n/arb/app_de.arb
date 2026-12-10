@@ -1608,36 +1608,6 @@
   },
   "earmarkStartGroupTooltip": "Geschenkgruppe starten",
   "wishTabEarmarks": "Vormerkungen",
-  "wishTabSurprise": "Überraschung",
-  "surpriseIntro": "Worüber sich {name} freuen könnte – ohne dass es auf der Wunschliste steht. Tipp auf ein Thema für passende Videos.",
-  "@surpriseIntro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "surpriseEmpty": "Noch zu wenig Likes und Wünsche für Überraschungen.",
-  "surpriseTopicTitle": "{category} für {name}",
-  "@surpriseTopicTitle": {
-    "placeholders": {
-      "category": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "surpriseVideosIntro": "Videos, die {name} gefallen könnten. Nichts davon steht auf der Wunschliste oder ist schon da.",
-  "@surpriseVideosIntro": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "surpriseNoVideos": "Gerade keine passenden Videos.",
   "feedFriendMaySuit": "Könnte {name} gefallen",
   "@feedFriendMaySuit": {
     "placeholders": {
@@ -1705,5 +1675,52 @@
   "occasionDelete": "Entfernen",
   "occasionAdded": "Anlass gespeichert.",
   "settingsProfileSection": "Profil",
-  "childrenTooltip": "Kinderprofile"
+  "childrenTooltip": "Kinderprofile",
+  "feedModeWishes": "Das wünscht sich {name}",
+  "@feedModeWishes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedModeMightLike": "Das könnte {name} gefallen",
+  "@feedModeMightLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedToProfile": "Zum Profil von {name}",
+  "@feedToProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedFriendMightEmpty": "Gerade keine Ideen für {name}. Schau später wieder vorbei.",
+  "@feedFriendMightEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offersRedirect": "Weiter zu {shop} · {price}",
+  "@offersRedirect": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "offersOtherShops": "Andere Shops",
+  "@offersOtherShops": {
+    "placeholders": {}
+  }
 }

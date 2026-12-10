@@ -372,26 +372,3 @@ class GiftSuggestion {
   final FitVerdict verdict;
   final List<FitReason> reasons;
 }
-
-/// Thema, über das sich jemand freuen könnte (Tab "Überraschung"): nur die
-/// Kategorie und warum – keine konkreten Produkte.
-class SurpriseTopic {
-  const SurpriseTopic({
-    required this.category,
-    this.reasons = const [],
-    this.videoCount = 0,
-  });
-
-  factory SurpriseTopic.fromJson(Map<String, dynamic> j) => SurpriseTopic(
-    category: j['category'] as String,
-    videoCount: j['video_count'] as int? ?? 0,
-    reasons: [
-      for (final r in (j['reasons'] as List<dynamic>? ?? const []))
-        FitReason.fromJson(r as Map<String, dynamic>),
-    ],
-  );
-
-  final String category;
-  final List<FitReason> reasons;
-  final int videoCount;
-}

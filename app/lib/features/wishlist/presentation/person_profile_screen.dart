@@ -11,7 +11,6 @@ import '../../chat/presentation/chat_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../search/presentation/earmarks_screen.dart';
-import '../../search/presentation/widgets/surprise_view.dart';
 import '../data/wishlist_repository.dart';
 import '../domain/wish.dart';
 import 'widgets/profile_tabs.dart';
@@ -19,7 +18,7 @@ import 'widgets/wishlist_pane.dart';
 import 'wishlist_controller.dart';
 
 /// Wunschprofil einer anderen Person: Wünsche mit Filtern und Schenken,
-/// "Hab ich schon", ihre Videos und Überraschungs-Themen. Was reserviert ist
+/// "Hab ich schon" und ihre Videos. Was reserviert ist
 /// und was für sie geplant wird, sieht der Inhaber nie.
 class PersonProfileScreen extends ConsumerWidget {
   const PersonProfileScreen({required this.profileId, super.key});
@@ -48,10 +47,8 @@ class PersonProfileScreen extends ConsumerWidget {
 
   Widget _build(BuildContext context, WidgetRef ref, ProfileOverview p) {
     final l10n = AppLocalizations.of(context);
-    // Überraschungen nur für Menschen, die man beschenkt (Freunde, eigene Kinder).
-    final surprise = !p.isMe && (p.isFriend || p.isChild);
     return DefaultTabController(
-      length: surprise ? 4 : 3,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(p.handle != null ? '@${p.handle}' : p.name),
@@ -110,17 +107,10 @@ class PersonProfileScreen extends ConsumerWidget {
               pinned: true,
               delegate: TabBarHeader(
                 TabBar(
-                  isScrollable: surprise,
-                  tabAlignment: surprise ? TabAlignment.start : null,
                   tabs: [
                     Tab(text: l10n.wishTabWishes),
                     Tab(text: l10n.wishTabOwned),
                     Tab(text: l10n.wishTabVideos),
-                    if (surprise)
-                      Tab(
-                        key: const Key('tab-surprise'),
-                        text: l10n.wishTabSurprise,
-                      ),
                   ],
                 ),
                 color: Theme.of(context).colorScheme.surface,
@@ -138,7 +128,6 @@ class PersonProfileScreen extends ConsumerWidget {
               ),
               OwnedView(profileId: p.id, isOwn: p.isMe),
               CreatorVideosView(profileId: p.id),
-              if (surprise) SurpriseView(profileId: p.id, name: p.name),
             ],
           ),
         ),

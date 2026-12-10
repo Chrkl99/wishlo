@@ -27,8 +27,6 @@ class FakeSearchRepository implements SearchRepository {
 
   /// Schlüssel: Profil-ID der Person.
   final suggestionsByProfile = <String, List<GiftSuggestion>>{};
-  final surpriseTopicsByProfile = <String, List<SurpriseTopic>>{};
-  final surpriseVideosByTopic = <String, List<VideoHit>>{};
   final queries = <String>[];
   final reactions = <(String productId, Reaction reaction, bool on)>[];
   final ratings = <(String profileId, String productId, Satisfaction?)>[];
@@ -112,14 +110,4 @@ class FakeSearchRepository implements SearchRepository {
   @override
   Future<List<GiftSuggestion>> suggestions(String profileId) async =>
       suggestionsByProfile[profileId] ?? const [];
-
-  @override
-  Future<List<SurpriseTopic>> surpriseTopics(String profileId) async =>
-      surpriseTopicsByProfile[profileId] ?? const [];
-
-  @override
-  Future<List<VideoHit>> surpriseVideos(
-    String profileId,
-    String category,
-  ) async => surpriseVideosByTopic['$profileId:$category'] ?? const [];
 }

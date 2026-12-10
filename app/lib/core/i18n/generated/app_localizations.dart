@@ -4679,42 +4679,6 @@ abstract class AppLocalizations {
   /// **'Vormerkungen'**
   String get wishTabEarmarks;
 
-  /// No description provided for @wishTabSurprise.
-  ///
-  /// In de, this message translates to:
-  /// **'Überraschung'**
-  String get wishTabSurprise;
-
-  /// No description provided for @surpriseIntro.
-  ///
-  /// In de, this message translates to:
-  /// **'Worüber sich {name} freuen könnte – ohne dass es auf der Wunschliste steht. Tipp auf ein Thema für passende Videos.'**
-  String surpriseIntro(String name);
-
-  /// No description provided for @surpriseEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch zu wenig Likes und Wünsche für Überraschungen.'**
-  String get surpriseEmpty;
-
-  /// No description provided for @surpriseTopicTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'{category} für {name}'**
-  String surpriseTopicTitle(String category, String name);
-
-  /// No description provided for @surpriseVideosIntro.
-  ///
-  /// In de, this message translates to:
-  /// **'Videos, die {name} gefallen könnten. Nichts davon steht auf der Wunschliste oder ist schon da.'**
-  String surpriseVideosIntro(String name);
-
-  /// No description provided for @surpriseNoVideos.
-  ///
-  /// In de, this message translates to:
-  /// **'Gerade keine passenden Videos.'**
-  String get surpriseNoVideos;
-
   /// No description provided for @feedFriendMaySuit.
   ///
   /// In de, this message translates to:
@@ -4978,6 +4942,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kinderprofile'**
   String get childrenTooltip;
+
+  /// No description provided for @feedModeWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'Das wünscht sich {name}'**
+  String feedModeWishes(String name);
+
+  /// No description provided for @feedModeMightLike.
+  ///
+  /// In de, this message translates to:
+  /// **'Das könnte {name} gefallen'**
+  String feedModeMightLike(String name);
+
+  /// No description provided for @feedToProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Profil von {name}'**
+  String feedToProfile(String name);
+
+  /// No description provided for @feedFriendMightEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade keine Ideen für {name}. Schau später wieder vorbei.'**
+  String feedFriendMightEmpty(String name);
+
+  /// No description provided for @offersRedirect.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter zu {shop} · {price}'**
+  String offersRedirect(String shop, String price);
+
+  /// No description provided for @offersOtherShops.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Shops'**
+  String get offersOtherShops;
 }
 
 class _AppLocalizationsDelegate

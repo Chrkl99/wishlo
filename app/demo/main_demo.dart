@@ -1,7 +1,7 @@
 // Demo-Version der App ohne Backend: alle Daten liegen im Speicher.
 // Bauen: flutter build web -t demo/main_demo.dart
 // ignore_for_file: invalid_use_of_visible_for_testing_member
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wishlo/app.dart';
@@ -83,7 +83,7 @@ Future<void> main() async {
         mediaPickerProvider.overrideWithValue(FakeMediaPicker()),
         wishlistRepositoryProvider.overrideWithValue(world.wishes),
         pricesRepositoryProvider.overrideWithValue(_prices()),
-        linkOpenerProvider.overrideWithValue(FakeLinkOpener().call),
+        linkOpenerProvider.overrideWithValue(_openDemoShop),
         giftGroupRepositoryProvider.overrideWithValue(_groups()),
         paymentsRepositoryProvider.overrideWithValue(FakePaymentsRepository()),
         receiptPickerProvider.overrideWithValue(FakeReceiptPicker()),
@@ -96,9 +96,105 @@ Future<void> main() async {
           DemoSearchRepository(world, feed),
         ),
       ],
-      child: const WishloApp(locale: Locale('de')),
+      child: Stack(
+        textDirection: TextDirection.ltr,
+        children: [
+          const WishloApp(locale: Locale('de')),
+          ValueListenableBuilder(
+            valueListenable: _demoShop,
+            builder: (_, uri, _) => uri == null
+                ? const SizedBox.shrink()
+                : Positioned.fill(child: _DemoShop(uri: uri)),
+          ),
+        ],
+      ),
     ),
   );
+}
+
+/// Shop-Link der Demo: statt eines echten Shops eine Beispielseite über der
+/// App (in der echten App öffnet sich der Shop im In-App-Browser).
+final _demoShop = ValueNotifier<Uri?>(null);
+
+Future<bool> _openDemoShop(Uri uri) async {
+  _demoShop.value = uri;
+  return true;
+}
+
+class _DemoShop extends StatelessWidget {
+  const _DemoShop({required this.uri});
+
+  final Uri uri;
+
+  @override
+  Widget build(BuildContext context) {
+    // Link: https://shop.example/<shop>/<produkt>?cents=<preis>
+    final parts = uri.pathSegments;
+    final shop = Uri.decodeComponent(parts.isNotEmpty ? parts[0] : 'Shop');
+    final p = catalog.where((c) => c.id == (parts.length > 1 ? parts[1] : ''));
+    final cents = int.tryParse(uri.queryParameters['cents'] ?? '') ?? 0;
+    final price = '${(cents / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.blueGrey),
+      home: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Zurück zu Wishlo',
+            icon: const Icon(Icons.close),
+            onPressed: () => _demoShop.value = null,
+          ),
+          title: Text(shop),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(20),
+            child: Text(
+              'Demo – hier öffnet sich der echte Shop in der App',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            AspectRatio(
+              aspectRatio: 1.4,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.blueGrey.shade50,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.shopping_bag_outlined, size: 72),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              p.isEmpty ? 'Produkt' : p.first.title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            if (p.isNotEmpty) Text(p.first.brand),
+            const SizedBox(height: 8),
+            Text(
+              price,
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: null,
+              icon: const Icon(Icons.add_shopping_cart),
+              label: const Text('In den Warenkorb'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              key: const Key('demo-shop-close'),
+              onPressed: () => _demoShop.value = null,
+              child: const Text('Zurück zu Wishlo'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 List<Comment> _comments() {
@@ -153,7 +249,8 @@ FakePricesRepository _prices() {
     ];
     byProduct[p.id] = OfferList(status: OffersStatus.fresh, offers: offers);
     for (final o in offers) {
-      links[o.id] = 'https://example.com/${o.id}';
+      links[o.id] =
+          'https://shop.example/${Uri.encodeComponent(o.merchant)}/${p.id}?cents=${o.totalCents}';
     }
   }
   return FakePricesRepository(byProduct: byProduct, links: links);

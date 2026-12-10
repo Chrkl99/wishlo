@@ -34,6 +34,57 @@ class OffersSheet extends ConsumerWidget {
         OffersSheet(productId: productId, productTitle: productTitle),
   );
 
+  /// "Wo am günstigsten?" → direkt zum günstigsten Shop (In-App-Browser).
+  /// Danach kurz der Shop mit Preis und "Andere Shops" für die ganze Liste.
+  /// Ohne Angebote oder bei Fehlern: die Liste.
+  static Future<void> openCheapest(
+    BuildContext context, {
+    required String productId,
+    required String productTitle,
+  }) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    Future<void> list() =>
+        show(context, productId: productId, productTitle: productTitle);
+    try {
+      final offers = await container.read(
+        productOffersProvider(productId).future,
+      );
+      if (!context.mounted) return;
+      if (offers.offers.isEmpty) return await list();
+      final best = offers.offers.first;
+      final price = formatCentsIn(
+        context,
+        best.totalCents,
+        currency: best.currency,
+      );
+      final url = await container
+          .read(pricesRepositoryProvider)
+          .openLink(best.id);
+      final ok = await container.read(linkOpenerProvider)(Uri.parse(url));
+      if (!context.mounted) return;
+      if (!ok) {
+        showSnack(context, l10n.offersOpenFailed);
+        return await list();
+      }
+      messenger.showSnackBar(
+        SnackBar(
+          key: const Key('offers-redirect'),
+          content: Text(l10n.offersRedirect(best.merchant, price)),
+          action: SnackBarAction(
+            label: l10n.offersOtherShops,
+            onPressed: () {
+              if (context.mounted) list();
+            },
+          ),
+        ),
+      );
+    } catch (_) {
+      if (context.mounted) await list();
+    }
+  }
+
   Future<void> _open(BuildContext context, WidgetRef ref, Offer offer) async {
     final l10n = AppLocalizations.of(context);
     try {

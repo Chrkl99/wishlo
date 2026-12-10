@@ -29,6 +29,7 @@ class FeedActions {
     required this.profile,
     required this.tab,
     this.friendId,
+    this.friendMode,
   });
 
   final BuildContext context;
@@ -36,9 +37,15 @@ class FeedActions {
   final Profile profile;
   final FeedTab tab;
   final String? friendId;
+  final FriendFeedMode? friendMode;
 
   FeedController get _controller => ref.read(
-    feedControllerProvider(profile.id, tab, friendId: friendId).notifier,
+    feedControllerProvider(
+      profile.id,
+      tab,
+      friendId: friendId,
+      friendMode: friendMode,
+    ).notifier,
   );
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
@@ -165,7 +172,7 @@ class FeedActions {
     onCountChanged: (n) => _controller.setCommentCount(item.videoId, n),
   );
 
-  Future<void> compare(FeedItem item) => OffersSheet.show(
+  Future<void> compare(FeedItem item) => OffersSheet.openCheapest(
     context,
     productId: item.productId,
     productTitle: item.productTitle,

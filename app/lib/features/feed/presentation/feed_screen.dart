@@ -33,6 +33,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   /// Im Tab "Freunde": nur dieser Freund (null = alle).
   String? _friendId;
 
+  /// Mit gewähltem Freund: seine Wünsche oder was ihm gefallen könnte.
+  var _friendMode = FriendFeedMode.wishes;
+
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(activeProfileProvider);
@@ -56,11 +59,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                       _FeedTabBody(
                         key: ValueKey(
                           '${profile.id}-${tab.name}-'
-                          '${tab == FeedTab.friends ? _friendId : ''}',
+                          '${tab == FeedTab.friends ? '$_friendId-${_friendMode.name}' : ''}',
                         ),
                         profile: profile,
                         tab: tab,
                         friendId: tab == FeedTab.friends ? _friendId : null,
+                        friendMode: tab == FeedTab.friends && _friendId != null
+                            ? _friendMode
+                            : null,
                         active: visible && tab == _tab,
                       ),
                   ],
@@ -103,7 +109,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                         !profile.isChild)
                       _FriendStrip(
                         selected: _friendId,
-                        onSelected: (id) => setState(() => _friendId = id),
+                        mode: _friendMode,
+                        onSelected: (id) => setState(() {
+                          _friendId = id;
+                          _friendMode = FriendFeedMode.wishes;
+                        }),
+                        onMode: (m) => setState(() => _friendMode = m),
                       ),
                   ],
                 ),
@@ -122,12 +133,14 @@ class _FeedTabBody extends ConsumerWidget {
     required this.tab,
     required this.active,
     this.friendId,
+    this.friendMode,
     super.key,
   });
 
   final Profile profile;
   final FeedTab tab;
   final String? friendId;
+  final FriendFeedMode? friendMode;
   final bool active;
 
   @override
@@ -137,6 +150,7 @@ class _FeedTabBody extends ConsumerWidget {
       profile.id,
       tab,
       friendId: friendId,
+      friendMode: friendMode,
     );
     final feed = ref.watch(provider);
     final friendName = friendId == null
@@ -154,14 +168,16 @@ class _FeedTabBody extends ConsumerWidget {
             ? Icons.people_outline
             : Icons.auto_awesome,
         message: friendName != null
-            ? l10n.feedFriendEmpty(friendName)
+            ? (friendMode == FriendFeedMode.mightLike
+                  ? l10n.feedFriendMightEmpty(friendName)
+                  : l10n.feedFriendEmpty(friendName))
             : tab == FeedTab.friends
             ? l10n.feedEmptyFriends
             : l10n.feedEmptyForYou,
         action: friendId != null
             ? FilledButton.tonal(
                 onPressed: () => context.push(AppRoutes.person(friendId!)),
-                child: Text(l10n.feedFriendProfile(friendName ?? '')),
+                child: Text(l10n.feedToProfile(friendName ?? '')),
               )
             : tab == FeedTab.friends && !profile.isChild
             ? FilledButton.tonal(
@@ -174,6 +190,7 @@ class _FeedTabBody extends ConsumerWidget {
         profile: profile,
         tab: tab,
         friendId: friendId,
+        friendMode: friendMode,
         state: value,
         active: active,
       ),
@@ -192,13 +209,20 @@ class _FeedTabBody extends ConsumerWidget {
 }
 
 /// Ein Knopf "Alle ▾": öffnet die Freundesliste (mit Suche, passt auch bei
-/// vielen Freunden). Gewählt: nur was dieser Freund mag oder sich wünscht,
-/// plus Sprung zu seinem Wunschprofil.
+/// vielen Freunden). Gewählt: "Das wünscht sich X" oder "Das könnte X
+/// gefallen", plus Sprung zu seinem Profil.
 class _FriendStrip extends ConsumerWidget {
-  const _FriendStrip({required this.selected, required this.onSelected});
+  const _FriendStrip({
+    required this.selected,
+    required this.mode,
+    required this.onSelected,
+    required this.onMode,
+  });
 
   final String? selected;
+  final FriendFeedMode mode;
   final ValueChanged<String?> onSelected;
+  final ValueChanged<FriendFeedMode> onMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -248,13 +272,46 @@ class _FriendStrip extends ConsumerWidget {
                 size: 18,
                 color: Colors.white,
               ),
-              label: Text(l10n.feedFriendProfile(current.name)),
+              label: Text(l10n.feedToProfile(current.name)),
               backgroundColor: Colors.black54,
               labelStyle: const TextStyle(color: Colors.white),
               side: side,
               onPressed: () =>
                   context.push(AppRoutes.person(current.profileId)),
             ),
+            for (final (m, key, text, icon) in [
+              (
+                FriendFeedMode.wishes,
+                'friend-mode-wishes',
+                l10n.feedModeWishes(current.name),
+                Icons.redeem,
+              ),
+              (
+                FriendFeedMode.mightLike,
+                'friend-mode-might',
+                l10n.feedModeMightLike(current.name),
+                Icons.auto_awesome,
+              ),
+            ])
+              ChoiceChip(
+                key: Key(key),
+                avatar: Icon(
+                  icon,
+                  size: 16,
+                  color: mode == m ? Colors.black : Colors.white,
+                ),
+                showCheckmark: false,
+                label: Text(text),
+                selected: mode == m,
+                selectedColor: Colors.white,
+                backgroundColor: Colors.black54,
+                labelStyle: TextStyle(
+                  color: mode == m ? Colors.black : Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+                side: side,
+                onSelected: (_) => onMode(m),
+              ),
           ],
         ],
       ),

@@ -47,12 +47,14 @@ class FeedController extends _$FeedController {
     String profileId,
     FeedTab tab, {
     String? friendId,
+    FriendFeedMode? friendMode,
   }) async {
     final items = await _repo.fetch(
       profileId: profileId,
       tab: tab,
       limit: pageSize,
       friendId: friendId,
+      friendMode: friendMode,
     );
     return FeedState(items: items, hasMore: items.length == pageSize);
   }
@@ -76,6 +78,7 @@ class FeedController extends _$FeedController {
         limit: pageSize,
         exclude: [for (final i in current.items) i.videoId],
         friendId: friendId,
+        friendMode: friendMode,
       );
       final latest = state.value ?? current;
       final known = {for (final i in latest.items) i.videoId};

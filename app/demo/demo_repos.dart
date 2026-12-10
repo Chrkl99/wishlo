@@ -403,6 +403,7 @@ class DemoFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    FriendFeedMode? friendMode,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     final source = profileId != meId
@@ -413,7 +414,8 @@ class DemoFeedRepository implements FeedRepository {
     return [
       for (final i in source)
         if (!exclude.contains(i.videoId) &&
-            (friendId == null || i.friendProfileId == friendId))
+            (friendId == null || i.friendProfileId == friendId) &&
+            (friendMode == null || friendMode.matches(i.friendActivity)))
           _current(i, profileId),
     ].take(limit).toList();
   }
@@ -778,24 +780,6 @@ class DemoSearchRepository extends FakeSearchRepository {
         verdict: f.verdict,
         reasons: f.reasons,
       ),
-  ];
-
-  @override
-  Future<List<SurpriseTopic>> surpriseTopics(String profileId) async =>
-      surpriseTopicsFor(world, profileId);
-
-  @override
-  Future<List<VideoHit>> surpriseVideos(
-    String profileId,
-    String category,
-  ) async => [
-    for (final i in feed.allItems)
-      if (i.friendProfileId == null &&
-          i.categorySlug == category &&
-          !world.wants(profileId, i.productId) &&
-          !world.owns(profileId, i.productId) &&
-          !world.likesIt(profileId, i.productId))
-        _hit(i),
   ];
 
   @override

@@ -41,6 +41,21 @@ enum FriendActivity {
   };
 }
 
+/// Im Tab "Freunde" mit gewähltem Freund: seine Wünsche oder was ihm
+/// gefallen könnte (Likes und Vorschläge).
+enum FriendFeedMode {
+  wishes('wishes'),
+  mightLike('might_like');
+
+  const FriendFeedMode(this.dbValue);
+  final String dbValue;
+
+  bool matches(FriendActivity? a) => switch (this) {
+    wishes => a == FriendActivity.wished,
+    mightLike => a == FriendActivity.liked || a == FriendActivity.suggested,
+  };
+}
+
 class FeedCreator {
   const FeedCreator({
     required this.profileId,

@@ -25,7 +25,8 @@ final class FeedControllerProvider
   /// einem Fehler zurückgenommen.
   FeedControllerProvider._({
     required FeedControllerFamily super.from,
-    required (String, FeedTab, {String? friendId}) super.argument,
+    required (String, FeedTab, {String? friendId, FriendFeedMode? friendMode})
+    super.argument,
   }) : super(
          retry: null,
          name: r'feedControllerProvider',
@@ -59,7 +60,7 @@ final class FeedControllerProvider
   }
 }
 
-String _$feedControllerHash() => r'5bdbc1a420d061a964defca5677b3b17b64ed096';
+String _$feedControllerHash() => r'447fe3a94c2470f1a4eb8d7835e8bdf8a5f011e3';
 
 /// Feed eines Profils in einem Tab. Lädt seitenweise nach und schließt
 /// bereits gezeigte Videos aus. Reaktionen werden sofort angezeigt und bei
@@ -72,7 +73,7 @@ final class FeedControllerFamily extends $Family
           AsyncValue<FeedState>,
           FeedState,
           FutureOr<FeedState>,
-          (String, FeedTab, {String? friendId})
+          (String, FeedTab, {String? friendId, FriendFeedMode? friendMode})
         > {
   FeedControllerFamily._()
     : super(
@@ -91,8 +92,9 @@ final class FeedControllerFamily extends $Family
     String profileId,
     FeedTab tab, {
     String? friendId,
+    FriendFeedMode? friendMode,
   }) => FeedControllerProvider._(
-    argument: (profileId, tab, friendId: friendId),
+    argument: (profileId, tab, friendId: friendId, friendMode: friendMode),
     from: this,
   );
 
@@ -105,12 +107,20 @@ final class FeedControllerFamily extends $Family
 /// einem Fehler zurückgenommen.
 
 abstract class _$FeedController extends $AsyncNotifier<FeedState> {
-  late final _$args = ref.$arg as (String, FeedTab, {String? friendId});
+  late final _$args =
+      ref.$arg
+          as (String, FeedTab, {String? friendId, FriendFeedMode? friendMode});
   String get profileId => _$args.$1;
   FeedTab get tab => _$args.$2;
   String? get friendId => _$args.friendId;
+  FriendFeedMode? get friendMode => _$args.friendMode;
 
-  FutureOr<FeedState> build(String profileId, FeedTab tab, {String? friendId});
+  FutureOr<FeedState> build(
+    String profileId,
+    FeedTab tab, {
+    String? friendId,
+    FriendFeedMode? friendMode,
+  });
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -125,7 +135,12 @@ abstract class _$FeedController extends $AsyncNotifier<FeedState> {
             >;
     return element.handleCreate(
       ref,
-      () => build(_$args.$1, _$args.$2, friendId: _$args.friendId),
+      () => build(
+        _$args.$1,
+        _$args.$2,
+        friendId: _$args.friendId,
+        friendMode: _$args.friendMode,
+      ),
     );
   }
 }

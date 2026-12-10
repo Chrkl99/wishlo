@@ -764,12 +764,6 @@
   "earmarkStartGroup": "Start a group for {name}",
   "earmarkStartGroupTooltip": "Start a gift group",
   "wishTabEarmarks": "Earmarks",
-  "wishTabSurprise": "Surprise",
-  "surpriseIntro": "What {name} might enjoy – without it being on the wish list. Tap a topic for matching videos.",
-  "surpriseEmpty": "Not enough likes and wishes for surprises yet.",
-  "surpriseTopicTitle": "{category} for {name}",
-  "surpriseVideosIntro": "Videos {name} might like. None of it is on the wish list or already owned.",
-  "surpriseNoVideos": "No matching videos right now.",
   "feedFriendMaySuit": "{name} might like this",
   "followFollow": "Follow",
   "followFollowing": "Following",
@@ -813,5 +807,11 @@
   "occasionDelete": "Remove",
   "occasionAdded": "Occasion saved.",
   "settingsProfileSection": "Profile",
-  "childrenTooltip": "Child profiles"
+  "childrenTooltip": "Child profiles",
+  "feedModeWishes": "{name} wishes for this",
+  "feedModeMightLike": "{name} might like this",
+  "feedToProfile": "Go to {name}'s profile",
+  "feedFriendMightEmpty": "No ideas for {name} right now. Check back later.",
+  "offersRedirect": "Going to {shop} · {price}",
+  "offersOtherShops": "Other shops"
 }

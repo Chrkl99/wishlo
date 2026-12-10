@@ -183,7 +183,7 @@ class _OffersButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton.icon(
     key: const Key('wish-offers'),
-    onPressed: () => OffersSheet.show(
+    onPressed: () => OffersSheet.openCheapest(
       context,
       productId: wish.productId,
       productTitle: wish.title,

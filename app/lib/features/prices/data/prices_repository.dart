@@ -59,12 +59,13 @@ class SupabasePricesRepository implements PricesRepository {
 PricesRepository pricesRepository(Ref ref) =>
     SupabasePricesRepository(ref.watch(supabaseClientProvider));
 
-/// Öffnet Links außerhalb der App (austauschbar in Tests).
+/// Öffnet Shop-Links im In-App-Browser: man bleibt in Wishlo und kommt mit
+/// "Fertig" zurück (austauschbar in Tests).
 typedef LinkOpener = Future<bool> Function(Uri uri);
 
 @riverpod
 LinkOpener linkOpener(Ref ref) =>
     (uri) => launchUrl(
       uri,
-      mode: LaunchMode.externalApplication,
+      mode: LaunchMode.inAppBrowserView,
     ).catchError((_) => false);

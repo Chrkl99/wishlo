@@ -81,6 +81,7 @@ class FakeFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    FriendFeedMode? friendMode,
   }) async {
     fetchCalls.add((
       profileId: profileId,
@@ -93,6 +94,9 @@ class FakeFeedRepository implements FeedRepository {
     return source
         .where((i) => !exclude.contains(i.videoId))
         .where((i) => friendId == null || i.friendProfileId == friendId)
+        .where(
+          (i) => friendMode == null || friendMode.matches(i.friendActivity),
+        )
         .take(limit)
         .toList();
   }
