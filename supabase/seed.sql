@@ -272,19 +272,31 @@ where group_id = '90000000-0000-4000-8000-000000000002' and role = 'organizer';
 -- ---------------------------------------------------------------------------
 -- Chat
 -- ---------------------------------------------------------------------------
-insert into public.conversations (id, type, gift_group_id, title)
-values ('80000000-0000-4000-8000-000000000001', 'gift_group', '90000000-0000-4000-8000-000000000001', null),
-       ('80000000-0000-4000-8000-000000000002', 'direct', null, null);
+-- Der Chat der Geschenkgruppe entsteht automatisch mit der Gruppe (Mitglieder
+-- folgen der Gruppe); hier nur ein Einzelchat Carla–Anna und Gruppenchat.
+insert into public.conversations (id, type, direct_key, created_by)
+select '80000000-0000-4000-8000-000000000002', 'direct',
+       least(a.id, c.id)::text || '|' || greatest(a.id, c.id)::text, c.id
+from public.profiles a, public.profiles c where a.handle = 'anna' and c.handle = 'carla';
+insert into public.conversations (id, type, title, created_by)
+select '80000000-0000-4000-8000-000000000003', 'group', 'Weihnachtswichteln', id
+from public.profiles where handle = 'david';
 
 insert into public.conversation_members (conversation_id, profile_id)
-select '80000000-0000-4000-8000-000000000001'::uuid, id from public.profiles where handle in ('carla', 'david')
+select '80000000-0000-4000-8000-000000000002'::uuid, id from public.profiles where handle in ('carla', 'anna')
 union all
-select '80000000-0000-4000-8000-000000000002'::uuid, id from public.profiles where handle in ('carla', 'anna');
+select '80000000-0000-4000-8000-000000000003'::uuid, id from public.profiles where handle in ('carla', 'david', 'anna');
 
-insert into public.messages (conversation_id, sender_profile_id, type, body)
-select '80000000-0000-4000-8000-000000000001'::uuid, id, 'text'::public.message_type, 'Ich hab schon eingezahlt!' from public.profiles where handle = 'david'
+insert into public.messages (conversation_id, sender_profile_id, type, body, created_at)
+select c.id, p.id, 'text'::public.message_type, 'Ich hab schon eingezahlt!', now() - interval '2 hours'
+from public.conversations c, public.profiles p
+where c.gift_group_id = '90000000-0000-4000-8000-000000000001' and p.handle = 'david'
 union all
-select '80000000-0000-4000-8000-000000000002'::uuid, id, 'text'::public.message_type, 'Hast du am Samstag Zeit?' from public.profiles where handle = 'carla';
+select '80000000-0000-4000-8000-000000000002'::uuid, id, 'text'::public.message_type, 'Hast du am Samstag Zeit?', now() - interval '20 minutes'
+from public.profiles where handle = 'carla'
+union all
+select '80000000-0000-4000-8000-000000000003'::uuid, id, 'text'::public.message_type, 'Wer zieht wen? 🎁', now() - interval '10 minutes'
+from public.profiles where handle = 'david';
 
 -- ---------------------------------------------------------------------------
 -- Kommentare und Meldung

@@ -17,7 +17,9 @@ import '../../../../core/widgets/snack.dart';
 import '../../../gift_group/presentation/gift_group_controller.dart';
 import '../../../gift_group/presentation/start_group_sheet.dart';
 import '../../../gift_group/presentation/widgets/group_widgets.dart';
+import '../../../chat/presentation/share_to_chat_sheet.dart';
 import '../../../prices/presentation/offers_sheet.dart';
+import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../../profile/domain/birthday.dart';
 import '../../../profile/presentation/categories_provider.dart';
 import '../../../profile/presentation/widgets/labels.dart';
@@ -368,6 +370,14 @@ class WishDetailSheet extends ConsumerWidget {
           ],
           const SizedBox(height: 8),
           _OffersButton(wish: wish),
+          if (!(ref.watch(activeProfileProvider)?.isChild ?? false))
+            TextButton.icon(
+              key: const Key('wish-share-chat'),
+              onPressed: () =>
+                  ShareToChatSheet.show(context, productId: wish.productId),
+              icon: const Icon(Icons.forum_outlined),
+              label: Text(l10n.shareToChat),
+            ),
         ],
       ),
     );

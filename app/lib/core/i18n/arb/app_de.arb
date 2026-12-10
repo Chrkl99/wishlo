@@ -1063,5 +1063,198 @@
       }
     }
   },
-  "noticeUntitled": "eure Gruppe"
+  "noticeUntitled": "eure Gruppe",
+  "navChats": "Chats",
+  "chatsTitle": "Chats",
+  "chatsEmpty": "Noch keine Chats. Schreib einer Freundin oder einem Freund – oder plant zusammen ein Geschenk.",
+  "chatsRequests": "Nachrichtenanfragen",
+  "chatsNew": "Neuer Chat",
+  "chatKidsNoChat": "Kinderprofile haben keinen Chat. Wechsle oben zu deinem Profil, um zu schreiben.",
+  "chatGroupFallback": "Gruppenchat",
+  "chatGiftFor": "Geschenk für {name}",
+  "@chatGiftFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMembers": "{count, plural, =1{1 Person} other{{count} Personen}}",
+  "@chatMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatTyping": "{name} schreibt …",
+  "@chatTyping": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingMany": "Mehrere schreiben …",
+  "chatYou": "Du",
+  "chatPreviewImage": "📷 Foto",
+  "chatPreviewVideo": "🎬 Video",
+  "chatPreviewSharedVideo": "🎞️ Video aus dem Feed",
+  "chatPreviewSharedProduct": "🎁 Produkt",
+  "chatPreviewDeleted": "Nachricht gelöscht",
+  "chatPreviewSender": "{name}: {text}",
+  "@chatPreviewSender": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatNoMessages": "Noch keine Nachrichten. Sag hallo!",
+  "chatInputHint": "Nachricht",
+  "chatSend": "Senden",
+  "chatAttach": "Anhängen",
+  "chatAttachPhoto": "Foto aus der Galerie",
+  "chatAttachVideo": "Video aus der Galerie (max. 2 Min.)",
+  "chatAttachCamera": "Foto aufnehmen",
+  "chatVideoTooLong": "Das Video ist länger als 2 Minuten. Kürze es bitte vorher.",
+  "chatFileTooLarge": "Die Datei ist zu groß.",
+  "chatRead": "Gelesen",
+  "chatReadBy": "Gelesen von {count}",
+  "@chatReadBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSending": "Wird gesendet …",
+  "chatFailed": "Nicht gesendet – tippen zum Wiederholen",
+  "chatRetry": "Erneut senden",
+  "chatDiscard": "Verwerfen",
+  "chatDeleted": "Diese Nachricht wurde gelöscht.",
+  "chatCopy": "Kopieren",
+  "chatCopied": "Kopiert",
+  "chatDelete": "Für alle löschen",
+  "chatDeleteConfirm": "Die Nachricht wird für alle gelöscht.",
+  "chatDeleteTooLate": "Nachrichten lassen sich nur in der ersten Stunde löschen.",
+  "chatReportMessage": "Nachricht melden",
+  "chatReportProfile": "Person melden",
+  "chatReportThanks": "Danke! Wir sehen uns das an.",
+  "chatMute": "Stummschalten",
+  "chatUnmute": "Stummschaltung aufheben",
+  "chatMuted": "Stummgeschaltet",
+  "chatBlock": "Blockieren",
+  "chatBlockConfirm": "{name} blockieren? Ihr seid dann keine Freunde mehr und könnt euch nicht mehr schreiben.",
+  "@chatBlockConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockedDone": "{name} ist blockiert.",
+  "@chatBlockedDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblock": "Blockierung aufheben",
+  "chatBlockedByMe": "Du hast {name} blockiert.",
+  "@chatBlockedByMe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockedOther": "Du kannst in diesem Chat nicht mehr schreiben.",
+  "chatRename": "Umbenennen",
+  "chatRenameTitle": "Name des Chats",
+  "chatAddMembers": "Leute hinzufügen",
+  "chatMembersAdded": "{count, plural, =0{Niemand hinzugefügt} =1{1 Person hinzugefügt} other{{count} Personen hinzugefügt}}",
+  "@chatMembersAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatShowMembers": "Mitglieder",
+  "chatLeave": "Chat verlassen",
+  "chatLeaveDirect": "Chat ausblenden",
+  "chatLeaveConfirm": "Du siehst diesen Chat danach nicht mehr.",
+  "chatOpenGroup": "Zur Gruppe",
+  "chatGiftSecret": "Geheim: {name} sieht diesen Chat nicht.",
+  "@chatGiftSecret": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRequestIncoming": "{name} möchte dir schreiben. {name} sieht erst, ob du gelesen hast, wenn du annimmst.",
+  "@chatRequestIncoming": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRequestAccept": "Annehmen",
+  "chatRequestDecline": "Ablehnen",
+  "chatRequestOutgoing": "Anfrage gesendet. Bis {name} antwortet, kannst du {count, plural, =0{keine Nachricht} =1{noch 1 Nachricht} other{noch {count} Nachrichten}} schicken.",
+  "@chatRequestOutgoing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatRequestBadge": "Anfrage",
+  "chatGone": "Diesen Chat gibt es nicht mehr.",
+  "chatNewTitle": "Neuer Chat",
+  "chatNewHint": "Wähle eine Person für einen Einzelchat oder mehrere für eine Gruppe.",
+  "chatNewNoFriends": "Du hast noch keine Freunde in Wishlo. Füge zuerst Freunde hinzu.",
+  "chatNewGroupName": "Name der Gruppe",
+  "chatNewStart": "Chat starten",
+  "chatNewStartGroup": "Gruppe erstellen",
+  "chatMessageButton": "Nachricht",
+  "chatShareTitle": "In einen Chat senden",
+  "chatShareSent": "An {name} gesendet",
+  "@chatShareSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatShareNone": "Noch keine Chats zum Senden.",
+  "shareChooseTitle": "Teilen",
+  "shareToChat": "In einen Chat senden",
+  "shareElsewhere": "Woanders teilen",
+  "chatProductPriceFrom": "ab {price}",
+  "@chatProductPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCompare": "Wo am günstigsten?",
+  "chatWatchVideo": "Ansehen",
+  "chatVideoUnavailable": "Dieses Video ist nicht mehr verfügbar.",
+  "chatMediaError": "Konnte nicht geladen werden",
+  "groupChat": "Chat",
+  "settingsTitle": "Einstellungen",
+  "settingsBlocked": "Blockierte Personen",
+  "settingsBlockedEmpty": "Du hast niemanden blockiert."
 }

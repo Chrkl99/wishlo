@@ -6,6 +6,8 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/verify_code_screen.dart';
+import '../../features/chat/presentation/chat_screen.dart';
+import '../../features/chat/presentation/chats_screen.dart';
 import '../../features/feed/presentation/feed_screen.dart';
 import '../../features/gift_group/presentation/group_screen.dart';
 import '../../features/gift_group/presentation/groups_screen.dart';
@@ -14,6 +16,7 @@ import '../../features/kids/presentation/create_child_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/settings/presentation/blocked_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/upload/presentation/my_videos_screen.dart';
 import '../../features/wishlist/presentation/child_wishes_screen.dart';
@@ -101,6 +104,18 @@ GoRouter appRouter(Ref ref) {
             GroupScreen(groupId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/chats/:id',
+        builder: (_, state) =>
+            ChatScreen(conversationId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (_, _) => const SettingsScreen(),
+        routes: [
+          GoRoute(path: 'blocked', builder: (_, _) => const BlockedScreen()),
+        ],
+      ),
+      GoRoute(
         path: '/u/:id',
         builder: (_, state) =>
             PersonProfileScreen(profileId: state.pathParameters['id']!),
@@ -121,6 +136,14 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.upload,
                 builder: (_, _) => const UploadScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.chats,
+                builder: (_, _) => const ChatsScreen(),
               ),
             ],
           ),
@@ -161,14 +184,6 @@ GoRouter appRouter(Ref ref) {
                     ),
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.settings,
-                builder: (_, _) => const SettingsScreen(),
               ),
             ],
           ),

@@ -2,7 +2,7 @@
 -- Adresse, Chat, Videos und vom Backend verwaltete Felder.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(31);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
 begin
@@ -34,7 +34,9 @@ select pg_temp.login('a0000000-0000-4000-8000-000000000001');  -- Anna
 select is((select count(*)::int from public.saves), 0, 'Anna sieht Carlas Gespeichertes nicht');
 select is((select count(*)::int from public.save_folders), 0, 'Anna sieht Carlas Ordner nicht');
 select is((select count(*)::int from public.earmarks), 0, 'Anna sieht nicht, dass Carla etwas für sie vorgemerkt hat');
-select is((select count(*)::int from public.messages), 1, 'Anna sieht nur ihren Einzelchat');
+select is((select count(*)::int from public.messages), 2, 'Anna sieht nur ihren Einzelchat und den Wichtel-Gruppenchat');
+select is((select count(*)::int from public.messages m join public.conversations c on c.id = m.conversation_id where c.type = 'gift_group'), 0,
+  'Anna sieht keine Geschenkgruppen-Nachrichten');
 
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');  -- David
 select is((select count(*)::int from public.reactions where type = 'not_interested'), 1,
@@ -105,7 +107,7 @@ select throws_ok(
   '42501', null,
   'Nachrichten können nicht bearbeitet werden');
 select lives_ok(
-  $$ update public.messages set deleted_at = now() where conversation_id = '80000000-0000-4000-8000-000000000002' $$,
+  $$ select public.delete_message(id) from public.messages where conversation_id = '80000000-0000-4000-8000-000000000002' $$,
   'Eigene Nachricht kann innerhalb einer Stunde für alle gelöscht werden');
 
 -- Kommentare: nur eine Ebene

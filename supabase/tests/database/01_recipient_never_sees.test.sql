@@ -18,6 +18,9 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '', true);
 end $$;
+create function pg_temp.gift_chat() returns table(id uuid) language sql security definer as $$
+  select c.id from public.conversations c where c.gift_group_id = '90000000-0000-4000-8000-000000000001'
+$$;
 create function pg_temp.pid(p_handle text) returns uuid language sql security definer as $$
   select id from public.profiles where handle = p_handle
 $$;
@@ -48,7 +51,7 @@ select is((select count(*)::int from public.reservations r
 select is((select count(*)::int from public.conversations where type = 'gift_group'), 0,
   'Anna sieht den Chat der Gruppe für sie nicht');
 select is((select count(*)::int from public.messages
-           where conversation_id = '80000000-0000-4000-8000-000000000001'), 0,
+           where conversation_id = (select app_gc.id from pg_temp.gift_chat() app_gc)), 0,
   'Anna sieht keine Nachrichten aus dem Chat der Gruppe für sie');
 select is((select count(*)::int from public.conversations where type = 'direct'), 1,
   'Anna sieht ihren normalen Einzelchat weiterhin');
@@ -102,7 +105,7 @@ select is((select count(*)::int from public.payments), 1,
 select is((select count(*)::int from public.reservations), 1,
   'Carla sieht ihre Reservierung auf Annas Liste (Bens Liste kennt sie nicht ohne Link)');
 select is((select count(*)::int from public.messages
-           where conversation_id = '80000000-0000-4000-8000-000000000001'), 1,
+           where conversation_id = (select app_gc.id from pg_temp.gift_chat() app_gc)), 1,
   'Carla liest den Geschenkgruppen-Chat');
 
 select lives_ok(

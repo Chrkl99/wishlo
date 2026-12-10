@@ -12,6 +12,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../../core/widgets/snack.dart';
+import '../../chat/presentation/chat_controller.dart';
 import '../../prices/data/prices_repository.dart';
 import '../../profile/presentation/friends_controller.dart';
 import '../data/gift_group_repository.dart';
@@ -40,7 +41,10 @@ class GroupScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(g == null ? l10n.groupsTitle : groupTitle(l10n, g)),
-        actions: [if (g != null) _GroupMenu(group: g)],
+        actions: [
+          if (g != null && g.isMember) _GroupChatButton(groupId: g.id),
+          if (g != null) _GroupMenu(group: g),
+        ],
       ),
       body: switch (group) {
         AsyncValue(value: final g?) => RefreshIndicator(
@@ -56,6 +60,35 @@ class GroupScreen extends ConsumerWidget {
           ),
         ),
         _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+  }
+}
+
+/// Öffnet den Chat der Gruppe (der Beschenkte ist dort nie Mitglied).
+class _GroupChatButton extends ConsumerWidget {
+  const _GroupChatButton({required this.groupId});
+
+  final String groupId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      key: const Key('group-chat'),
+      tooltip: l10n.groupChat,
+      icon: const Icon(Icons.forum_outlined),
+      onPressed: () async {
+        final router = GoRouter.of(context);
+        try {
+          final id = await ref
+              .read(chatActionsProvider.notifier)
+              .giftGroupChat(groupId);
+          if (id == null) throw const AppFailure.notFound();
+          await router.push(AppRoutes.chat(id));
+        } catch (e) {
+          if (context.mounted) showFailure(context, e);
+        }
       },
     );
   }

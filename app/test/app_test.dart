@@ -42,7 +42,9 @@ void main() {
   testWidgets('Abmelden führt zurück zum Login', (tester) async {
     await pumpWishlo(tester);
 
-    await tester.tap(find.text('Einstellungen'));
+    await tester.tap(find.byKey(const Key('nav-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-settings')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sign-out')));
     await tester.pumpAndSettle();

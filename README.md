@@ -65,7 +65,7 @@ dort „Zahlung erfolgreich“, „Lastschrift“ oder „Abbrechen“ wählen. 
 sofort als geprüft, Auszahlungen und Erstattungen gelingen sofort.
 
 ```bash
-supabase functions serve --env-file supabase/functions/.env   # payments, stripe-webhook, connect, payouts, group-jobs
+supabase functions serve --env-file supabase/functions/.env   # payments, stripe-webhook, connect, payouts, group-jobs, push-dispatch
 cd web && npm run build && npm start
 ```
 
@@ -77,6 +77,19 @@ sichtbar). Fristen, Erinnerungen und offene Erstattungen erledigt `group-jobs`; 
 ```bash
 curl -X POST http://127.0.0.1:54321/functions/v1/group-jobs -H "Authorization: Bearer <service_role key>"
 ```
+
+## Chat und Push (lokal, ohne Firebase)
+
+Seed-Chats: Carla ↔ Anna (Einzelchat), „Weihnachtswichteln“ (Carla, David, Anna) und die
+Geschenkgruppen-Chats (Anna sieht den Chat der Gruppe für sie nicht). Pushes landen in `push_outbox`;
+ohne `FCM_SERVICE_ACCOUNT_JSON` gibt `push-dispatch` sie nur im Log aus:
+
+```bash
+curl -X POST http://127.0.0.1:54321/functions/v1/push-dispatch -H "Authorization: Bearer <service_role key>"
+```
+
+Push in der App einschalten: Firebase-Werte in `app/.env` (siehe `app/.env.example` und
+`docs/TODO-keys.md`).
 
 ## Struktur
 
