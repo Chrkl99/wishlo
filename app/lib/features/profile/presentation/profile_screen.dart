@@ -14,18 +14,29 @@ import '../../wishlist/presentation/widgets/wish_sheets.dart';
 import '../../wishlist/presentation/widgets/wishlist_pane.dart';
 import '../../wishlist/presentation/wishlist_controller.dart';
 import '../domain/birthday.dart';
-import '../data/profile_repository.dart';
 import '../domain/profile.dart';
 import 'my_profiles_controller.dart';
 import 'widgets/labels.dart';
+import 'widgets/occasions_view.dart';
 
-/// Eigenes Profil: Kopf mit Zählern, Öffentlich-Schalter, Kinder und die Tabs
-/// Wünsche / Vormerkungen / Hab ich schon / Meine Videos / Gespeichert.
-class ProfileScreen extends ConsumerWidget {
+enum _Section { me, friends }
+
+/// Eigenes Profil, klar getrennt:
+/// - "Für mich": Wünsche / Hab ich schon / Meine Videos / Gespeichert
+/// - "Für Freunde": anstehende Anlässe (nächste oben) und Vormerkungen.
+/// Kinderprofile stecken oben rechts hinter einem kleinen Knopf.
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  var _section = _Section.me;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final profiles = ref.watch(myProfilesControllerProvider).value;
     if (profiles == null) {
@@ -34,13 +45,16 @@ class ProfileScreen extends ConsumerWidget {
     final me = profiles.main;
     final overview = ref.watch(profileOverviewProvider(me.id)).value;
     final views = overview?.views30d;
+    final forMe = _section == _Section.me;
 
     return DefaultTabController(
-      length: 5,
+      key: ValueKey(_section),
+      length: forMe ? 4 : 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
           actions: [
+            _ChildrenButton(children: profiles.children),
             IconButton(
               key: const Key('open-friends'),
               tooltip: l10n.profileFriends,
@@ -59,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
           headerSliverBuilder: (context, _) => [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.only(top: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -86,10 +100,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
                       child: Row(
                         children: [
                           Expanded(
@@ -117,10 +128,34 @@ class ProfileScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    _PublicSwitch(me: me),
-                    const Divider(height: 24),
-                    _ChildrenSection(children: profiles.children),
-                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                      child: SegmentedButton<_Section>(
+                        key: const Key('profile-section'),
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: _Section.me,
+                            icon: const Icon(Icons.person_outline),
+                            label: Text(
+                              l10n.profileSectionMe,
+                              key: const Key('section-me'),
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: _Section.friends,
+                            icon: const Icon(Icons.redeem_outlined),
+                            label: Text(
+                              l10n.profileSectionFriends,
+                              key: const Key('section-friends'),
+                            ),
+                          ),
+                        ],
+                        selected: {_section},
+                        onSelectionChanged: (s) =>
+                            setState(() => _section = s.first),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -129,38 +164,49 @@ class ProfileScreen extends ConsumerWidget {
               pinned: true,
               delegate: TabBarHeader(
                 TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    Tab(text: l10n.wishTabWishes),
-                    Tab(
-                      key: const Key('tab-earmarks'),
-                      text: l10n.wishTabEarmarks,
-                    ),
-                    Tab(text: l10n.wishTabOwned),
-                    Tab(
-                      key: const Key('tab-my-videos'),
-                      text: l10n.wishTabMyVideos,
-                    ),
-                    Tab(key: const Key('tab-saved'), text: l10n.wishTabSaved),
-                  ],
+                  isScrollable: forMe,
+                  tabAlignment: forMe ? TabAlignment.start : null,
+                  tabs: forMe
+                      ? [
+                          Tab(text: l10n.wishTabWishes),
+                          Tab(text: l10n.wishTabOwned),
+                          Tab(
+                            key: const Key('tab-my-videos'),
+                            text: l10n.wishTabMyVideos,
+                          ),
+                          Tab(
+                            key: const Key('tab-saved'),
+                            text: l10n.wishTabSaved,
+                          ),
+                        ]
+                      : [
+                          Tab(
+                            key: const Key('tab-occasions'),
+                            text: l10n.occasionsTab,
+                          ),
+                          Tab(
+                            key: const Key('tab-earmarks'),
+                            text: l10n.wishTabEarmarks,
+                          ),
+                        ],
                 ),
                 color: Theme.of(context).colorScheme.surface,
               ),
             ),
           ],
           body: TabBarView(
-            children: [
-              WishlistPane(
-                profileId: me.id,
-                ownerName: me.name,
-                isManager: true,
-              ),
-              const EarmarksView(),
-              OwnedView(profileId: me.id, isOwn: true),
-              const MyVideosView(),
-              SavedView(profileId: me.id),
-            ],
+            children: forMe
+                ? [
+                    WishlistPane(
+                      profileId: me.id,
+                      ownerName: me.name,
+                      isManager: true,
+                    ),
+                    OwnedView(profileId: me.id, isOwn: true),
+                    const MyVideosView(),
+                    SavedView(profileId: me.id),
+                  ]
+                : const [OccasionsView(), EarmarksView()],
           ),
         ),
       ),
@@ -237,55 +283,6 @@ String formatCount(BuildContext context, int n) {
     out.write(s[i]);
   }
   return out.toString();
-}
-
-/// Schalter "Öffentliches Profil" (nur Hauptprofil; Kinder nie öffentlich).
-class _PublicSwitch extends ConsumerStatefulWidget {
-  const _PublicSwitch({required this.me});
-
-  final Profile me;
-
-  @override
-  ConsumerState<_PublicSwitch> createState() => _PublicSwitchState();
-}
-
-class _PublicSwitchState extends ConsumerState<_PublicSwitch> {
-  bool? _pending;
-
-  Future<void> _set(bool on) async {
-    setState(() => _pending = on);
-    try {
-      await ref
-          .read(profileRepositoryProvider)
-          .updateProfile(
-            widget.me.copyWith(
-              visibility: on
-                  ? ProfileVisibility.public
-                  : ProfileVisibility.friends,
-            ),
-          );
-      await ref.read(myProfilesControllerProvider.notifier).reload();
-      ref.invalidate(profileOverviewProvider(widget.me.id));
-    } finally {
-      if (mounted) setState(() => _pending = null);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.me.isChild) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final on = _pending ?? widget.me.visibility == ProfileVisibility.public;
-    return SwitchListTile(
-      key: const Key('profile-public'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      secondary: Icon(on ? Icons.public : Icons.lock_outline),
-      title: Text(l10n.profilePublicTitle),
-      subtitle: Text(on ? l10n.profilePublicOn : l10n.profilePublicOff),
-      value: on,
-      onChanged: _pending == null ? _set : null,
-    );
-  }
 }
 
 /// Angeheftete Tab-Leiste unter einem scrollenden Kopf.
@@ -367,61 +364,115 @@ class ProfileHeader extends StatelessWidget {
   }
 }
 
-class _ChildrenSection extends StatelessWidget {
-  const _ChildrenSection({required this.children});
+/// Kleiner Knopf oben rechts: Kinderprofile öffnen oder anlegen.
+class _ChildrenButton extends StatelessWidget {
+  const _ChildrenButton({required this.children});
 
   final List<Profile> children;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.profileChildren,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              TextButton.icon(
-                key: const Key('add-child'),
-                onPressed: () => context.push(AppRoutes.addChild),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.profileAddChild),
-              ),
-            ],
+    final ring = WishloTheme.of(context).kidModeFrame;
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: InkWell(
+        key: const Key('open-children'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _ChildrenSheet.show(context, children),
+        child: Tooltip(
+          message: l10n.childrenTooltip,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: children.isEmpty
+                ? const Icon(Icons.child_care)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final c in children.take(3))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 2),
+                          child: ProfileAvatar(
+                            name: c.name,
+                            avatarPreset: c.avatarPreset,
+                            radius: 13,
+                            ringColor: ring,
+                          ),
+                        ),
+                    ],
+                  ),
           ),
         ),
-        if (children.isEmpty)
+      ),
+    );
+  }
+}
+
+class _ChildrenSheet extends StatelessWidget {
+  const _ChildrenSheet({required this.children});
+
+  final List<Profile> children;
+
+  static Future<void> show(BuildContext context, List<Profile> children) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => _ChildrenSheet(children: children),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    void go(String route) {
+      final router = GoRouter.of(context);
+      Navigator.of(context).pop();
+      router.push(route);
+    }
+
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(
-              l10n.profileNoChildren,
-              style: theme.textTheme.bodyMedium,
+              l10n.profileChildren,
+              style: theme.textTheme.titleLarge,
             ),
           ),
-        for (final child in children)
+          if (children.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              child: Text(l10n.profileNoChildren),
+            ),
+          for (final child in children)
+            ListTile(
+              key: Key('child-${child.id}'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              leading: ProfileAvatar(
+                name: child.name,
+                avatarPreset: child.avatarPreset,
+                ringColor: WishloTheme.of(context).kidModeFrame,
+              ),
+              title: Text(child.name),
+              subtitle: child.ageGroup == null
+                  ? null
+                  : Text(ageGroupLabel(l10n, child.ageGroup!)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => go(AppRoutes.child(child.id)),
+            ),
           ListTile(
+            key: const Key('add-child'),
             contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-            leading: ProfileAvatar(
-              name: child.name,
-              avatarPreset: child.avatarPreset,
-              ringColor: WishloTheme.of(context).kidModeFrame,
-            ),
-            title: Text(child.name),
-            subtitle: child.ageGroup == null
-                ? null
-                : Text(ageGroupLabel(l10n, child.ageGroup!)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.child(child.id)),
+            leading: const Icon(Icons.add),
+            title: Text(l10n.profileAddChild),
+            onTap: () => go(AppRoutes.addChild),
           ),
-      ],
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 }

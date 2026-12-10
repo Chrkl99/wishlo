@@ -10,6 +10,7 @@ import '../../../../core/widgets/snack.dart';
 import '../../../profile/domain/birthday.dart';
 import '../../domain/wish.dart';
 import '../wishlist_controller.dart';
+import 'custom_wish_sheet.dart';
 import 'wish_card.dart';
 import 'wish_sheets.dart';
 
@@ -59,6 +60,23 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
         budgetCents: values.budgetCents,
       );
       if (mounted) setState(() => _listId = id);
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    }
+  }
+
+  Future<void> _customWish(Wishlist list) async {
+    final l10n = AppLocalizations.of(context);
+    final v = await CustomWishSheet.show(context);
+    if (v == null || !mounted) return;
+    try {
+      await _actions.addCustom(
+        list.id,
+        title: v.title,
+        note: v.note,
+        priceCents: v.priceCents,
+      );
+      if (mounted) showSnack(context, l10n.wishCustomAdded);
     } catch (e) {
       if (mounted) showFailure(context, e);
     }
@@ -140,6 +158,7 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
             _sorting = false;
           }),
           onNewList: _newList,
+          onCustomWish: () => _customWish(list),
           onFilter: () async {
             final f = await WishFilterSheet.show(context, _filter);
             if (f != null && mounted) setState(() => _filter = f);
@@ -171,6 +190,7 @@ class _ListView extends ConsumerWidget {
     required this.titleOf,
     required this.onSelect,
     required this.onNewList,
+    required this.onCustomWish,
     required this.onFilter,
     required this.onSort,
     required this.onShare,
@@ -187,6 +207,7 @@ class _ListView extends ConsumerWidget {
   final String Function(Wishlist) titleOf;
   final ValueChanged<String> onSelect;
   final VoidCallback onNewList;
+  final VoidCallback onCustomWish;
   final VoidCallback onFilter;
   final VoidCallback onSort;
   final VoidCallback onShare;
@@ -220,6 +241,16 @@ class _ListView extends ConsumerWidget {
                       label: Text('${titleOf(l)} · ${l.itemCount}'),
                       selected: l.id == list.id,
                       onSelected: (_) => onSelect(l.id),
+                    ),
+                  ),
+                if (manager)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      key: const Key('wish-add-custom'),
+                      avatar: const Icon(Icons.edit_note, size: 18),
+                      label: Text(l10n.wishAddCustom),
+                      onPressed: onCustomWish,
                     ),
                   ),
                 if (manager)

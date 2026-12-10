@@ -67,11 +67,31 @@ class WishCard extends StatelessWidget {
                 children: [
                   Opacity(
                     opacity: wish.hidden ? 0.4 : 1,
-                    child: ProductImage(
-                      url: wish.imageUrl,
-                      categorySlug: wish.categorySlug,
-                    ),
+                    child: wish.isCustom
+                        ? ColoredBox(
+                            color: scheme.secondaryContainer,
+                            child: Icon(
+                              Icons.edit_note,
+                              size: 48,
+                              color: scheme.onSecondaryContainer,
+                            ),
+                          )
+                        : ProductImage(
+                            url: wish.imageUrl,
+                            categorySlug: wish.categorySlug,
+                          ),
                   ),
+                  if (wish.isCustom && !wish.hidden)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: _Badge(
+                        icon: Icons.edit_outlined,
+                        text: l10n.wishCustomBadge,
+                        background: scheme.surface,
+                        foreground: scheme.onSurface,
+                      ),
+                    ),
                   if (wish.isTopWish)
                     Positioned(
                       top: 6,
@@ -134,7 +154,9 @@ class WishCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     wish.priceFromCents == null
-                        ? (wish.brand ?? '')
+                        ? (wish.isCustom
+                              ? (wish.note ?? '')
+                              : (wish.brand ?? ''))
                         : l10n.feedPriceFrom(
                             formatCentsIn(
                               context,

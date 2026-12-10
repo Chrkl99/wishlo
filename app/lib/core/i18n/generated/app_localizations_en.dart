@@ -2763,4 +2763,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followListEmpty => 'Nobody yet.';
+
+  @override
+  String get wishAddCustom => 'Own wish';
+
+  @override
+  String get wishCustomTitle => 'Add your own wish';
+
+  @override
+  String get wishCustomHint =>
+      'Not everything exists here as a product. Just write down what you wish for.';
+
+  @override
+  String get wishCustomName => 'What do you wish for?';
+
+  @override
+  String get wishCustomNameHint =>
+      'e.g. cooking class, concert tickets, red wool hat';
+
+  @override
+  String get wishCustomNote => 'Details: size, colour, shop or link (optional)';
+
+  @override
+  String get wishCustomPrice => 'Approximate price in € (optional)';
+
+  @override
+  String get wishCustomSave => 'Add to list';
+
+  @override
+  String get wishCustomAdded => 'Added to the list.';
+
+  @override
+  String get wishCustomBadge => 'Own wish';
+
+  @override
+  String get profileSectionMe => 'For me';
+
+  @override
+  String get profileSectionFriends => 'For friends';
+
+  @override
+  String get occasionsTab => 'Occasions';
+
+  @override
+  String get occasionsIntro =>
+      'Whoever is next comes first. Your friends\' birthdays are added automatically.';
+
+  @override
+  String get occasionsEmpty => 'No occasions yet.';
+
+  @override
+  String get occasionAdd => 'Add occasion';
+
+  @override
+  String occasionInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occasionLine(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String get occasionForLabel => 'For whom?';
+
+  @override
+  String get occasionForHint => 'Name, e.g. Mum';
+
+  @override
+  String get occasionTitleLabel => 'Occasion';
+
+  @override
+  String get occasionTitleHint => 'e.g. wedding anniversary';
+
+  @override
+  String get occasionPresetWeddingDay => 'Wedding anniversary';
+
+  @override
+  String get occasionPresetAnniversary => 'Anniversary';
+
+  @override
+  String get occasionPresetNameDay => 'Name day';
+
+  @override
+  String get occasionPickDate => 'Pick date';
+
+  @override
+  String get occasionYearly => 'Repeats every year.';
+
+  @override
+  String get occasionSave => 'Save';
+
+  @override
+  String get occasionDelete => 'Remove';
+
+  @override
+  String get occasionAdded => 'Occasion saved.';
+
+  @override
+  String get settingsProfileSection => 'Profile';
+
+  @override
+  String get childrenTooltip => 'Child profiles';
 }

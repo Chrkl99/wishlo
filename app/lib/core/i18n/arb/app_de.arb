@@ -1656,5 +1656,54 @@
   "profilePublicOff": "Nur Freunde sehen dein Profil.",
   "profilePublicBadge": "Öffentlich",
   "profilePrivateBadge": "Privat",
-  "followListEmpty": "Noch niemand."
+  "followListEmpty": "Noch niemand.",
+  "wishAddCustom": "Eigener Wunsch",
+  "wishCustomTitle": "Eigenen Wunsch eintragen",
+  "wishCustomHint": "Nicht alles gibt es hier als Produkt. Schreib einfach auf, was du dir wünschst.",
+  "wishCustomName": "Was wünschst du dir?",
+  "wishCustomNameHint": "z. B. Kochkurs, Konzertkarten, rote Wollmütze",
+  "wishCustomNote": "Details: Größe, Farbe, Laden oder Link (optional)",
+  "wishCustomPrice": "Ungefährer Preis in € (optional)",
+  "wishCustomSave": "Auf die Liste",
+  "wishCustomAdded": "Steht jetzt auf der Liste.",
+  "wishCustomBadge": "Eigener Wunsch",
+  "profileSectionMe": "Für mich",
+  "profileSectionFriends": "Für Freunde",
+  "occasionsTab": "Anlässe",
+  "occasionsIntro": "Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.",
+  "occasionsEmpty": "Noch keine Anlässe.",
+  "occasionAdd": "Anlass hinzufügen",
+  "occasionInDays": "{days, plural, =0{Heute} =1{Morgen} other{in {days} Tagen}}",
+  "@occasionInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionLine": "{title} · {date}",
+  "@occasionLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionForLabel": "Für wen?",
+  "occasionForHint": "Name, z. B. Mama",
+  "occasionTitleLabel": "Anlass",
+  "occasionTitleHint": "z. B. Hochzeitstag",
+  "occasionPresetWeddingDay": "Hochzeitstag",
+  "occasionPresetAnniversary": "Jahrestag",
+  "occasionPresetNameDay": "Namenstag",
+  "occasionPickDate": "Datum wählen",
+  "occasionYearly": "Kommt jedes Jahr wieder.",
+  "occasionSave": "Speichern",
+  "occasionDelete": "Entfernen",
+  "occasionAdded": "Anlass gespeichert.",
+  "settingsProfileSection": "Profil",
+  "childrenTooltip": "Kinderprofile"
 }

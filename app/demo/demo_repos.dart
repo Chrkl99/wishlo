@@ -13,6 +13,7 @@ import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
 import 'package:wishlo/features/profile/domain/birthday.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
+import 'package:wishlo/features/profile/domain/person_occasion.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/search/domain/search_models.dart';
 import 'package:wishlo/features/upload/domain/my_video.dart';
@@ -194,6 +195,73 @@ class DemoFriendsRepository implements FriendsRepository {
   @override
   Future<void> remove(String profileId) async =>
       _set(profileId, FriendRelation.none);
+
+  /// Geburtstage der Freunde (automatisch) plus eigene Anlässe.
+  final occasionList = <PersonOccasion>[
+    const PersonOccasion(
+      id: 'b-david',
+      name: 'David',
+      profileId: 'p-david',
+      date: Birthday(day: 28, month: 12),
+      isBirthday: true,
+    ),
+    const PersonOccasion(
+      id: 'b-carla',
+      name: 'Carla',
+      profileId: 'p-carla',
+      avatarPreset: 'bunny',
+      date: Birthday(day: 3, month: 6),
+      isBirthday: true,
+    ),
+    const PersonOccasion(
+      id: 'b-ben',
+      name: 'Ben',
+      profileId: benId,
+      avatarPreset: 'rocket',
+      date: Birthday(day: 5, month: 3),
+      isBirthday: true,
+    ),
+    const PersonOccasion(
+      id: 'o-mama',
+      name: 'Mama',
+      title: 'Geburtstag',
+      date: Birthday(day: 2, month: 1),
+      isCustom: true,
+    ),
+    const PersonOccasion(
+      id: 'o-oma',
+      name: 'Oma & Opa',
+      title: 'Hochzeitstag',
+      date: Birthday(day: 19, month: 12),
+      isCustom: true,
+    ),
+  ];
+  var _occasionCounter = 0;
+
+  @override
+  Future<List<PersonOccasion>> occasions(String myProfileId) async =>
+      List.of(occasionList);
+
+  @override
+  Future<void> addOccasion({
+    required String name,
+    required String title,
+    required Birthday date,
+    String? profileId,
+  }) async => occasionList.add(
+    PersonOccasion(
+      id: 'o-${++_occasionCounter}',
+      name: name,
+      title: title,
+      date: date,
+      profileId: profileId,
+      isCustom: true,
+    ),
+  );
+
+  @override
+  Future<void> removeOccasion(String id) async =>
+      occasionList.removeWhere((o) => o.id == id);
 }
 
 FeedItem _item(

@@ -24,6 +24,7 @@ import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
 import 'package:wishlo/features/profile/domain/birthday.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
+import 'package:wishlo/features/profile/domain/person_occasion.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/settings/data/account_repository.dart';
 import 'package:wishlo/features/settings/data/export_sharer.dart';
@@ -250,6 +251,34 @@ class FakeFriendsRepository implements FriendsRepository {
   @override
   Future<void> remove(String profileId) async =>
       _set(profileId, FriendRelation.none);
+
+  final occasionList = <PersonOccasion>[];
+  var _occasionCounter = 0;
+
+  @override
+  Future<List<PersonOccasion>> occasions(String myProfileId) async =>
+      List.of(occasionList);
+
+  @override
+  Future<void> addOccasion({
+    required String name,
+    required String title,
+    required Birthday date,
+    String? profileId,
+  }) async => occasionList.add(
+    PersonOccasion(
+      id: 'o-${++_occasionCounter}',
+      name: name,
+      title: title,
+      date: date,
+      profileId: profileId,
+      isCustom: true,
+    ),
+  );
+
+  @override
+  Future<void> removeOccasion(String id) async =>
+      occasionList.removeWhere((o) => o.id == id);
 }
 
 /// Startet die komplette App mit Fakes statt Supabase.

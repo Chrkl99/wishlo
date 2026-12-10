@@ -2781,4 +2781,115 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get followListEmpty => 'Noch niemand.';
+
+  @override
+  String get wishAddCustom => 'Eigener Wunsch';
+
+  @override
+  String get wishCustomTitle => 'Eigenen Wunsch eintragen';
+
+  @override
+  String get wishCustomHint =>
+      'Nicht alles gibt es hier als Produkt. Schreib einfach auf, was du dir wünschst.';
+
+  @override
+  String get wishCustomName => 'Was wünschst du dir?';
+
+  @override
+  String get wishCustomNameHint =>
+      'z. B. Kochkurs, Konzertkarten, rote Wollmütze';
+
+  @override
+  String get wishCustomNote =>
+      'Details: Größe, Farbe, Laden oder Link (optional)';
+
+  @override
+  String get wishCustomPrice => 'Ungefährer Preis in € (optional)';
+
+  @override
+  String get wishCustomSave => 'Auf die Liste';
+
+  @override
+  String get wishCustomAdded => 'Steht jetzt auf der Liste.';
+
+  @override
+  String get wishCustomBadge => 'Eigener Wunsch';
+
+  @override
+  String get profileSectionMe => 'Für mich';
+
+  @override
+  String get profileSectionFriends => 'Für Freunde';
+
+  @override
+  String get occasionsTab => 'Anlässe';
+
+  @override
+  String get occasionsIntro =>
+      'Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.';
+
+  @override
+  String get occasionsEmpty => 'Noch keine Anlässe.';
+
+  @override
+  String get occasionAdd => 'Anlass hinzufügen';
+
+  @override
+  String occasionInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days Tagen',
+      one: 'Morgen',
+      zero: 'Heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occasionLine(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String get occasionForLabel => 'Für wen?';
+
+  @override
+  String get occasionForHint => 'Name, z. B. Mama';
+
+  @override
+  String get occasionTitleLabel => 'Anlass';
+
+  @override
+  String get occasionTitleHint => 'z. B. Hochzeitstag';
+
+  @override
+  String get occasionPresetWeddingDay => 'Hochzeitstag';
+
+  @override
+  String get occasionPresetAnniversary => 'Jahrestag';
+
+  @override
+  String get occasionPresetNameDay => 'Namenstag';
+
+  @override
+  String get occasionPickDate => 'Datum wählen';
+
+  @override
+  String get occasionYearly => 'Kommt jedes Jahr wieder.';
+
+  @override
+  String get occasionSave => 'Speichern';
+
+  @override
+  String get occasionDelete => 'Entfernen';
+
+  @override
+  String get occasionAdded => 'Anlass gespeichert.';
+
+  @override
+  String get settingsProfileSection => 'Profil';
+
+  @override
+  String get childrenTooltip => 'Kinderprofile';
 }

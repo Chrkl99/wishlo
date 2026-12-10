@@ -4786,6 +4786,198 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch niemand.'**
   String get followListEmpty;
+
+  /// No description provided for @wishAddCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Wunsch'**
+  String get wishAddCustom;
+
+  /// No description provided for @wishCustomTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenen Wunsch eintragen'**
+  String get wishCustomTitle;
+
+  /// No description provided for @wishCustomHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht alles gibt es hier als Produkt. Schreib einfach auf, was du dir wünschst.'**
+  String get wishCustomHint;
+
+  /// No description provided for @wishCustomName.
+  ///
+  /// In de, this message translates to:
+  /// **'Was wünschst du dir?'**
+  String get wishCustomName;
+
+  /// No description provided for @wishCustomNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Kochkurs, Konzertkarten, rote Wollmütze'**
+  String get wishCustomNameHint;
+
+  /// No description provided for @wishCustomNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Details: Größe, Farbe, Laden oder Link (optional)'**
+  String get wishCustomNote;
+
+  /// No description provided for @wishCustomPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Ungefährer Preis in € (optional)'**
+  String get wishCustomPrice;
+
+  /// No description provided for @wishCustomSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf die Liste'**
+  String get wishCustomSave;
+
+  /// No description provided for @wishCustomAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht jetzt auf der Liste.'**
+  String get wishCustomAdded;
+
+  /// No description provided for @wishCustomBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Wunsch'**
+  String get wishCustomBadge;
+
+  /// No description provided for @profileSectionMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Für mich'**
+  String get profileSectionMe;
+
+  /// No description provided for @profileSectionFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Freunde'**
+  String get profileSectionFriends;
+
+  /// No description provided for @occasionsTab.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlässe'**
+  String get occasionsTab;
+
+  /// No description provided for @occasionsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.'**
+  String get occasionsIntro;
+
+  /// No description provided for @occasionsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Anlässe.'**
+  String get occasionsEmpty;
+
+  /// No description provided for @occasionAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass hinzufügen'**
+  String get occasionAdd;
+
+  /// No description provided for @occasionInDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =0{Heute} =1{Morgen} other{in {days} Tagen}}'**
+  String occasionInDays(int days);
+
+  /// No description provided for @occasionLine.
+  ///
+  /// In de, this message translates to:
+  /// **'{title} · {date}'**
+  String occasionLine(String title, String date);
+
+  /// No description provided for @occasionForLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Für wen?'**
+  String get occasionForLabel;
+
+  /// No description provided for @occasionForHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, z. B. Mama'**
+  String get occasionForHint;
+
+  /// No description provided for @occasionTitleLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass'**
+  String get occasionTitleLabel;
+
+  /// No description provided for @occasionTitleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Hochzeitstag'**
+  String get occasionTitleHint;
+
+  /// No description provided for @occasionPresetWeddingDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochzeitstag'**
+  String get occasionPresetWeddingDay;
+
+  /// No description provided for @occasionPresetAnniversary.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahrestag'**
+  String get occasionPresetAnniversary;
+
+  /// No description provided for @occasionPresetNameDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Namenstag'**
+  String get occasionPresetNameDay;
+
+  /// No description provided for @occasionPickDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum wählen'**
+  String get occasionPickDate;
+
+  /// No description provided for @occasionYearly.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommt jedes Jahr wieder.'**
+  String get occasionYearly;
+
+  /// No description provided for @occasionSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get occasionSave;
+
+  /// No description provided for @occasionDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get occasionDelete;
+
+  /// No description provided for @occasionAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass gespeichert.'**
+  String get occasionAdded;
+
+  /// No description provided for @settingsProfileSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get settingsProfileSection;
+
+  /// No description provided for @childrenTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Kinderprofile'**
+  String get childrenTooltip;
 }
 
 class _AppLocalizationsDelegate

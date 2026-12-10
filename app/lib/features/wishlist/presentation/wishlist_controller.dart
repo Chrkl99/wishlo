@@ -174,6 +174,22 @@ class WishlistActions extends _$WishlistActions {
     return n;
   }
 
+  Future<void> addCustom(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  }) async {
+    await _repo.addCustomWish(
+      listId,
+      title: title,
+      note: note,
+      priceCents: priceCents,
+    );
+    _refresh();
+    ref.invalidate(wishItemsProvider);
+  }
+
   Future<String> share(String listId, {DateTime? expiresAt}) async {
     final token = await _repo.share(listId, expiresAt: expiresAt);
     _refresh();

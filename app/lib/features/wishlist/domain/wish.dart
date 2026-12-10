@@ -55,9 +55,13 @@ class Wish {
     this.status,
     this.reservedByName,
     this.group,
+    this.isCustom = false,
   });
 
   final String itemId;
+
+  /// Frei eingetragener Wunsch ohne Katalog-Produkt.
+  final bool isCustom;
   final String productId;
   final String title;
   final String? brand;
@@ -108,6 +112,7 @@ class Wish {
             targetCents: json['group_target_cents'] as int?,
             isMember: json['group_is_member'] as bool? ?? false,
           ),
+    isCustom: json['is_custom'] as bool? ?? false,
   );
 
   static const _keep = Object();
@@ -142,6 +147,7 @@ class Wish {
         ? this.reservedByName
         : reservedByName as String?,
     group: group,
+    isCustom: isCustom,
   );
 }
 

@@ -50,6 +50,14 @@ abstract interface class WishlistRepository {
   Future<void> deleteList(String listId);
   Future<int> addToList(String listId, List<String> productIds);
 
+  /// Freier Wunsch ohne Produkt aus dem Katalog (nur Text).
+  Future<void> addCustomWish(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  });
+
   /// Liste per Teilen-Link; null bei ungültigem/abgelaufenem Link.
   Future<SharedWishlist?> sharedList(String token);
 
@@ -86,6 +94,14 @@ class SupabaseWishlistRepository implements WishlistRepository {
   });
 
   // Backend folgt nach Freigabe der Demo.
+  @override
+  Future<void> addCustomWish(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  }) async {}
+
   @override
   Future<void> setFollow(String profileId, {required bool on}) async {}
 

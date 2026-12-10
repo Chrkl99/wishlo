@@ -247,6 +247,30 @@ class FakeWishlistRepository implements WishlistRepository {
     itemsByList.remove(listId);
   }
 
+  var _customCounter = 0;
+
+  @override
+  Future<void> addCustomWish(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  }) async {
+    final n = ++_customCounter;
+    (itemsByList[listId] ??= []).insert(
+      0,
+      Wish(
+        itemId: 'i-custom-$n',
+        productId: 'custom-$n',
+        title: title,
+        note: note,
+        priceFromCents: priceCents,
+        createdAt: DateTime.now(),
+        isCustom: true,
+      ),
+    );
+  }
+
   @override
   Future<int> addToList(String listId, List<String> productIds) async {
     final target = itemsByList[listId]!;
