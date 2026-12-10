@@ -43,6 +43,12 @@ class ProfileScreen extends ConsumerWidget {
               icon: const Icon(Icons.people_outline),
               onPressed: () => context.push(AppRoutes.friends),
             ),
+            IconButton(
+              key: const Key('open-settings'),
+              tooltip: l10n.settingsTitle,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.push(AppRoutes.settings),
+            ),
           ],
         ),
         body: NestedScrollView(

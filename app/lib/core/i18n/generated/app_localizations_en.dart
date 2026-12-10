@@ -1889,4 +1889,326 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeUntitled => 'your group';
+
+  @override
+  String get navChats => 'Chats';
+
+  @override
+  String get chatsTitle => 'Chats';
+
+  @override
+  String get chatsEmpty =>
+      'No chats yet. Message a friend – or plan a gift together.';
+
+  @override
+  String get chatsRequests => 'Message requests';
+
+  @override
+  String get chatsNew => 'New chat';
+
+  @override
+  String get chatKidsNoChat =>
+      'Kids’ profiles don’t have chat. Switch to your own profile at the top to send messages.';
+
+  @override
+  String get chatGroupFallback => 'Group chat';
+
+  @override
+  String chatGiftFor(String name) {
+    return 'Gift for $name';
+  }
+
+  @override
+  String chatMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatTyping(String name) {
+    return '$name is typing …';
+  }
+
+  @override
+  String get chatTypingMany => 'Several people are typing …';
+
+  @override
+  String get chatYou => 'You';
+
+  @override
+  String get chatPreviewImage => '📷 Photo';
+
+  @override
+  String get chatPreviewVideo => '🎬 Video';
+
+  @override
+  String get chatPreviewSharedVideo => '🎞️ Video from the feed';
+
+  @override
+  String get chatPreviewSharedProduct => '🎁 Product';
+
+  @override
+  String get chatPreviewDeleted => 'Message deleted';
+
+  @override
+  String chatPreviewSender(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String get chatNoMessages => 'No messages yet. Say hello!';
+
+  @override
+  String get chatInputHint => 'Message';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatAttach => 'Attach';
+
+  @override
+  String get chatAttachPhoto => 'Photo from gallery';
+
+  @override
+  String get chatAttachVideo => 'Video from gallery (max. 2 min)';
+
+  @override
+  String get chatAttachCamera => 'Take a photo';
+
+  @override
+  String get chatVideoTooLong =>
+      'The video is longer than 2 minutes. Please trim it first.';
+
+  @override
+  String get chatFileTooLarge => 'The file is too large.';
+
+  @override
+  String get chatRead => 'Read';
+
+  @override
+  String chatReadBy(int count) {
+    return 'Read by $count';
+  }
+
+  @override
+  String get chatSending => 'Sending …';
+
+  @override
+  String get chatFailed => 'Not sent – tap to retry';
+
+  @override
+  String get chatRetry => 'Send again';
+
+  @override
+  String get chatDiscard => 'Discard';
+
+  @override
+  String get chatDeleted => 'This message was deleted.';
+
+  @override
+  String get chatCopy => 'Copy';
+
+  @override
+  String get chatCopied => 'Copied';
+
+  @override
+  String get chatDelete => 'Delete for everyone';
+
+  @override
+  String get chatDeleteConfirm => 'The message will be deleted for everyone.';
+
+  @override
+  String get chatDeleteTooLate =>
+      'Messages can only be deleted within the first hour.';
+
+  @override
+  String get chatReportMessage => 'Report message';
+
+  @override
+  String get chatReportProfile => 'Report person';
+
+  @override
+  String get chatReportThanks => 'Thanks! We’ll take a look.';
+
+  @override
+  String get chatMute => 'Mute';
+
+  @override
+  String get chatUnmute => 'Unmute';
+
+  @override
+  String get chatMuted => 'Muted';
+
+  @override
+  String get chatBlock => 'Block';
+
+  @override
+  String chatBlockConfirm(String name) {
+    return 'Block $name? You will no longer be friends and can’t message each other.';
+  }
+
+  @override
+  String chatBlockedDone(String name) {
+    return '$name is blocked.';
+  }
+
+  @override
+  String get chatUnblock => 'Unblock';
+
+  @override
+  String chatBlockedByMe(String name) {
+    return 'You blocked $name.';
+  }
+
+  @override
+  String get chatBlockedOther =>
+      'You can’t send messages in this chat anymore.';
+
+  @override
+  String get chatRename => 'Rename';
+
+  @override
+  String get chatRenameTitle => 'Chat name';
+
+  @override
+  String get chatAddMembers => 'Add people';
+
+  @override
+  String chatMembersAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people added',
+      one: '1 person added',
+      zero: 'Nobody added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatShowMembers => 'Members';
+
+  @override
+  String get chatLeave => 'Leave chat';
+
+  @override
+  String get chatLeaveDirect => 'Hide chat';
+
+  @override
+  String get chatLeaveConfirm => 'You won’t see this chat afterwards.';
+
+  @override
+  String get chatOpenGroup => 'Open group';
+
+  @override
+  String chatGiftSecret(String name) {
+    return 'Secret: $name can’t see this chat.';
+  }
+
+  @override
+  String chatRequestIncoming(String name) {
+    return '$name wants to message you. $name won’t see whether you read it until you accept.';
+  }
+
+  @override
+  String get chatRequestAccept => 'Accept';
+
+  @override
+  String get chatRequestDecline => 'Decline';
+
+  @override
+  String chatRequestOutgoing(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more messages',
+      one: '1 more message',
+      zero: 'no more messages',
+    );
+    return 'Request sent. Until $name replies you can send $_temp0.';
+  }
+
+  @override
+  String get chatRequestBadge => 'Request';
+
+  @override
+  String get chatGone => 'This chat no longer exists.';
+
+  @override
+  String get chatNewTitle => 'New chat';
+
+  @override
+  String get chatNewHint =>
+      'Pick one person for a direct chat or several for a group.';
+
+  @override
+  String get chatNewNoFriends =>
+      'You don’t have friends on Wishlo yet. Add friends first.';
+
+  @override
+  String get chatNewGroupName => 'Group name';
+
+  @override
+  String get chatNewStart => 'Start chat';
+
+  @override
+  String get chatNewStartGroup => 'Create group';
+
+  @override
+  String get chatMessageButton => 'Message';
+
+  @override
+  String get chatShareTitle => 'Send to a chat';
+
+  @override
+  String chatShareSent(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String get chatShareNone => 'No chats to send to yet.';
+
+  @override
+  String get shareChooseTitle => 'Share';
+
+  @override
+  String get shareToChat => 'Send to a chat';
+
+  @override
+  String get shareElsewhere => 'Share elsewhere';
+
+  @override
+  String chatProductPriceFrom(String price) {
+    return 'from $price';
+  }
+
+  @override
+  String get chatCompare => 'Where’s it cheapest?';
+
+  @override
+  String get chatWatchVideo => 'Watch';
+
+  @override
+  String get chatVideoUnavailable => 'This video is no longer available.';
+
+  @override
+  String get chatMediaError => 'Couldn’t be loaded';
+
+  @override
+  String get groupChat => 'Chat';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsBlocked => 'Blocked people';
+
+  @override
+  String get settingsBlockedEmpty => 'You haven’t blocked anyone.';
 }

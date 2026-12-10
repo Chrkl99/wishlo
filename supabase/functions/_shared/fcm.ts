@@ -92,7 +92,7 @@ export function fcmPayload(token: string, m: PushMessage) {
     data: m.data,
     android: {
       priority: "high",
-      notification: { channel_id: "wishlo_default", ...(m.thread ? { tag: m.thread } : {}) },
+      notification: { ...(m.thread ? { tag: m.thread } : {}) },
     },
     apns: {
       payload: { aps: { sound: "default", ...(m.thread ? { "thread-id": m.thread } : {}) } },

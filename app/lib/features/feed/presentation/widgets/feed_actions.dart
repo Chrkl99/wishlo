@@ -6,6 +6,7 @@ import '../../../../core/config/env.dart';
 import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../chat/presentation/share_to_chat_sheet.dart';
 import '../../../prices/presentation/offers_sheet.dart';
 import '../../../profile/domain/profile.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
@@ -125,7 +126,22 @@ class FeedActions {
     productTitle: item.productTitle,
   );
 
+  /// In einen Chat senden (als Karte) oder über das System teilen.
+  /// Kinderprofile haben keinen Chat: dort direkt das System-Teilen.
   Future<void> share(FeedItem item) async {
+    final kid = ref.read(activeProfileProvider)?.isChild ?? false;
+    if (!kid) {
+      final target = await askShareTarget(context);
+      if (target == null || !context.mounted) return;
+      if (target == ShareTarget.chat) {
+        final sent = await ShareToChatSheet.show(
+          context,
+          videoId: item.videoId,
+        );
+        if (sent) _controller.recordShare(item.videoId);
+        return;
+      }
+    }
     final url = '${MediaEnv.shareBaseUrl}/v/${item.videoId}';
     try {
       await SharePlus.instance.share(

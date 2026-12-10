@@ -16,7 +16,7 @@ sealed class AppFailure implements Exception {
   const factory AppFailure.rateLimited() = RateLimitedFailure;
   const factory AppFailure.notFound() = NotFoundFailure;
   const factory AppFailure.invalidInput([String? hint]) = InvalidInputFailure;
-  const factory AppFailure.conflict() = ConflictFailure;
+  const factory AppFailure.conflict([String? hint]) = ConflictFailure;
   const factory AppFailure.cancelled() = CancelledFailure;
   const factory AppFailure.unexpected([Object? cause]) = UnexpectedFailure;
 
@@ -38,8 +38,8 @@ sealed class AppFailure implements Exception {
       PostgrestException(code: 'WL429') => const AppFailure.rateLimited(),
       PostgrestException(code: '22023' || '23514', :final hint) =>
         AppFailure.invalidInput(hint),
-      PostgrestException(code: '23505' || 'WL409') =>
-        const AppFailure.conflict(),
+      PostgrestException(code: '23505' || 'WL409', :final hint) =>
+        AppFailure.conflict(hint),
       FunctionException(:final status, :final details) => _fromFunction(
         status,
         details,
@@ -100,7 +100,10 @@ final class InvalidInputFailure extends AppFailure {
 }
 
 final class ConflictFailure extends AppFailure {
-  const ConflictFailure();
+  const ConflictFailure([this.hint]);
+
+  /// Hinweis aus der Datenbank, z. B. `too_late`, `blocked`, `request`.
+  final String? hint;
 }
 
 /// Nutzer hat einen Dialog (z. B. Apple/Google) abgebrochen – keine Meldung.

@@ -5,7 +5,7 @@
 -- Tipp-Kanal, Medien-Speicher und die Push-Warteschlange.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(116);
+select plan(121);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
 begin
@@ -261,8 +261,20 @@ select pg_temp.logout();
 select is(pg_temp.outbox('a0000000-0000-4000-8000-000000000004', 'chat_request'), 3, 'Eva bekommt Anfrage-Pushes');
 select pg_temp.login('a0000000-0000-4000-8000-000000000004');
 select is(public.get_conversation(pg_temp.gid('ce')) ->> 'request', 'incoming', 'Eva sieht die Anfrage');
+select public.mark_conversation_read(pg_temp.gid('ce'));
+select pg_temp.login('a0000000-0000-4000-8000-000000000002');
+select is(public.get_conversation(pg_temp.gid('ce')) -> 'partner' ->> 'last_read_at', null,
+  'Vor dem Annehmen sieht Carla nicht, ob Eva gelesen hat');
+select ok(not exists (select 1 from jsonb_array_elements(public.get_conversation(pg_temp.gid('ce')) -> 'members') m
+                      where m ->> 'is_me' = 'false' and m ->> 'last_read_at' is not null),
+  'Auch nicht in der Mitgliederliste');
+select pg_temp.login('a0000000-0000-4000-8000-000000000004');
 select lives_ok($$ select public.send_message(pg_temp.gid('ce'), 'text', 'Klar!') $$, 'Eva antwortet');
 select is(public.get_conversation(pg_temp.gid('ce')) ->> 'request', null, 'Antworten nimmt die Anfrage an');
+select pg_temp.login('a0000000-0000-4000-8000-000000000002');
+select ok(public.get_conversation(pg_temp.gid('ce')) -> 'partner' ->> 'last_read_at' is not null,
+  'Danach gibt es Lesebestätigungen');
+select pg_temp.login('a0000000-0000-4000-8000-000000000004');
 
 -- David fragt Eva an, Eva lehnt ab
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');
@@ -354,6 +366,8 @@ select ok(pg_temp.is_member(pg_temp.gid('gift'), pg_temp.pid('carla'))
   'Organisatorin und Mitglied sind im Chat');
 select ok(not pg_temp.is_member(pg_temp.gid('gift'), pg_temp.pid('anna')), 'Anna (Beschenkte) ist nicht im Chat');
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');
+select is(public.get_gift_group_chat('90000000-0000-4000-8000-000000000001'), pg_temp.gid('gift'),
+  'David findet den Chat seiner Gruppe');
 select lives_ok($$ select public.send_message(pg_temp.gid('gift'), 'text', 'Ich besorge die Karte') $$,
   'David schreibt in den Geschenkgruppen-Chat');
 select throws_ok($$ select public.leave_conversation(pg_temp.gid('gift')) $$, '22023', null,
@@ -361,6 +375,8 @@ select throws_ok($$ select public.leave_conversation(pg_temp.gid('gift')) $$, '2
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');
 select throws_ok($$ select public.get_messages(pg_temp.gid('gift')) $$, 'WL404', null,
   'Anna kann den Chat nicht lesen');
+select is(public.get_gift_group_chat('90000000-0000-4000-8000-000000000001'), null,
+  'Anna findet den Chat nicht');
 select ok(not exists (select 1 from jsonb_array_elements(public.get_conversations()) c
                       where c ->> 'type' = 'gift_group' and c -> 'gift_group' ->> 'id' = '90000000-0000-4000-8000-000000000001'),
   'Anna sieht den Chat nicht in ihrer Liste');

@@ -1,18 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/chat/presentation/chat_controller.dart';
+import '../../features/profile/presentation/my_profiles_controller.dart';
 import '../../features/profile/presentation/widgets/kid_mode_frame.dart';
 import '../i18n/generated/app_localizations.dart';
+import '../push/push_service.dart';
 
-/// Grundgerüst mit unterer Navigation (Entdecken, Teilen, Gruppen, Profil, Einstellungen).
-class AppShell extends StatelessWidget {
+/// Grundgerüst mit unterer Navigation (Entdecken, Teilen, Chats, Gruppen,
+/// Profil). Einstellungen liegen hinter dem Zahnrad im Profil.
+class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Push-Gerät anmelden, sobald jemand eingeloggt ist
+    ref.watch(pushRegistrationProvider);
+    final kid = ref.watch(activeProfileProvider)?.isChild ?? false;
+    final unread = kid ? 0 : ref.watch(unreadChatsProvider);
     return Scaffold(
       body: KidModeFrame(child: shell),
       bottomNavigationBar: NavigationBar(
@@ -31,20 +40,30 @@ class AppShell extends StatelessWidget {
             label: l10n.navUpload,
           ),
           NavigationDestination(
+            key: const Key('nav-chats'),
+            icon: Badge(
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.forum_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: unread > 0,
+              label: Text('$unread'),
+              child: const Icon(Icons.forum),
+            ),
+            label: l10n.navChats,
+          ),
+          NavigationDestination(
             key: const Key('nav-groups'),
             icon: const Icon(Icons.groups_outlined),
             selectedIcon: const Icon(Icons.groups),
             label: l10n.navGroups,
           ),
           NavigationDestination(
+            key: const Key('nav-profile'),
             icon: const Icon(Icons.card_giftcard_outlined),
             selectedIcon: const Icon(Icons.card_giftcard),
             label: l10n.navProfile,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune),
-            label: l10n.navSettings,
           ),
         ],
       ),

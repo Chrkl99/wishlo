@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/app_failure_message.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../chat/presentation/chat_controller.dart';
+import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
 import 'widgets/profile_tabs.dart';
 import 'widgets/wishlist_pane.dart';
@@ -38,6 +42,28 @@ class PersonProfileScreen extends ConsumerWidget {
         child: Scaffold(
           appBar: AppBar(
             title: Text(p.handle != null ? '@${p.handle}' : p.name),
+            actions: [
+              // Kinder chatten nicht (weder als Empfänger noch im Kindermodus)
+              if (!p.isMe &&
+                  !p.isChild &&
+                  !(ref.watch(activeProfileProvider)?.isChild ?? false))
+                IconButton(
+                  key: const Key('person-message'),
+                  tooltip: l10n.chatMessageButton,
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  onPressed: () async {
+                    final router = GoRouter.of(context);
+                    try {
+                      final id = await ref
+                          .read(chatActionsProvider.notifier)
+                          .startDirect(p.id);
+                      await router.push(AppRoutes.chat(id));
+                    } catch (e) {
+                      if (context.mounted) showFailure(context, e);
+                    }
+                  },
+                ),
+            ],
           ),
           body: NestedScrollView(
             headerSliverBuilder: (context, _) => [

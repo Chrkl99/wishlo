@@ -9,6 +9,8 @@ import 'package:wishlo/app.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/core/storage/preferences.dart';
 import 'package:wishlo/features/auth/data/auth_repository.dart';
+import 'package:wishlo/features/chat/data/chat_media_picker.dart';
+import 'package:wishlo/features/chat/data/chat_repository.dart';
 import 'package:wishlo/features/feed/data/comments_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
@@ -25,6 +27,7 @@ import 'package:wishlo/features/upload/data/media_picker.dart';
 import 'package:wishlo/features/upload/data/upload_repository.dart';
 import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
+import 'chat_fakes.dart';
 import 'feed_fakes.dart';
 import 'group_fakes.dart';
 import 'prices_fakes.dart';
@@ -260,6 +263,8 @@ Future<void> pumpWishlo(
   FakeGiftGroupRepository? groups,
   FakePaymentsRepository? payments,
   FakeReceiptPicker? receipts,
+  FakeChatRepository? chats,
+  FakeChatMediaPicker? chatMedia,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 }) async {
@@ -312,6 +317,10 @@ Future<void> pumpWishlo(
         ),
         receiptPickerProvider.overrideWithValue(
           receipts ?? FakeReceiptPicker(),
+        ),
+        chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
+        chatMediaPickerProvider.overrideWithValue(
+          chatMedia ?? FakeChatMediaPicker(),
         ),
       ],
       child: const WishloApp(),

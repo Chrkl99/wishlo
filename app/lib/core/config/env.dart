@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:firebase_core/firebase_core.dart';
+
 /// Konfiguration aus `--dart-define` bzw. `--dart-define-from-file=.env`.
 /// Secrets gehören nie ins Repo (siehe `.env.example`).
 abstract final class Env {
@@ -41,5 +45,32 @@ abstract final class MediaEnv {
   static const shareBaseUrl = String.fromEnvironment(
     'SHARE_BASE_URL',
     defaultValue: 'https://wishlo.app',
+  );
+}
+
+/// Firebase Cloud Messaging (Push). Ohne Werte: Mock, keine Pushes.
+/// Werte aus der Firebase-Konsole (Projekteinstellungen → Apps).
+abstract final class PushEnv {
+  static const apiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  static const senderId = String.fromEnvironment(
+    'FIREBASE_MESSAGING_SENDER_ID',
+  );
+  static const androidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
+  static const iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
+  static const iosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
+
+  static bool get enabled =>
+      apiKey.isNotEmpty &&
+      projectId.isNotEmpty &&
+      senderId.isNotEmpty &&
+      (Platform.isIOS ? iosAppId.isNotEmpty : androidAppId.isNotEmpty);
+
+  static FirebaseOptions get options => FirebaseOptions(
+    apiKey: apiKey,
+    appId: Platform.isIOS ? iosAppId : androidAppId,
+    messagingSenderId: senderId,
+    projectId: projectId,
+    iosBundleId: iosBundleId.isEmpty ? null : iosBundleId,
   );
 }

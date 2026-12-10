@@ -3334,6 +3334,540 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'eure Gruppe'**
   String get noticeUntitled;
+
+  /// No description provided for @navChats.
+  ///
+  /// In de, this message translates to:
+  /// **'Chats'**
+  String get navChats;
+
+  /// No description provided for @chatsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Chats'**
+  String get chatsTitle;
+
+  /// No description provided for @chatsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Chats. Schreib einer Freundin oder einem Freund – oder plant zusammen ein Geschenk.'**
+  String get chatsEmpty;
+
+  /// No description provided for @chatsRequests.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachrichtenanfragen'**
+  String get chatsRequests;
+
+  /// No description provided for @chatsNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Chat'**
+  String get chatsNew;
+
+  /// No description provided for @chatKidsNoChat.
+  ///
+  /// In de, this message translates to:
+  /// **'Kinderprofile haben keinen Chat. Wechsle oben zu deinem Profil, um zu schreiben.'**
+  String get chatKidsNoChat;
+
+  /// No description provided for @chatGroupFallback.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppenchat'**
+  String get chatGroupFallback;
+
+  /// No description provided for @chatGiftFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk für {name}'**
+  String chatGiftFor(String name);
+
+  /// No description provided for @chatMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person} other{{count} Personen}}'**
+  String chatMembers(int count);
+
+  /// No description provided for @chatTyping.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} schreibt …'**
+  String chatTyping(String name);
+
+  /// No description provided for @chatTypingMany.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrere schreiben …'**
+  String get chatTypingMany;
+
+  /// No description provided for @chatYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Du'**
+  String get chatYou;
+
+  /// No description provided for @chatPreviewImage.
+  ///
+  /// In de, this message translates to:
+  /// **'📷 Foto'**
+  String get chatPreviewImage;
+
+  /// No description provided for @chatPreviewVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'🎬 Video'**
+  String get chatPreviewVideo;
+
+  /// No description provided for @chatPreviewSharedVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'🎞️ Video aus dem Feed'**
+  String get chatPreviewSharedVideo;
+
+  /// No description provided for @chatPreviewSharedProduct.
+  ///
+  /// In de, this message translates to:
+  /// **'🎁 Produkt'**
+  String get chatPreviewSharedProduct;
+
+  /// No description provided for @chatPreviewDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht gelöscht'**
+  String get chatPreviewDeleted;
+
+  /// No description provided for @chatPreviewSender.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: {text}'**
+  String chatPreviewSender(String name, String text);
+
+  /// No description provided for @chatNoMessages.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Nachrichten. Sag hallo!'**
+  String get chatNoMessages;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden'**
+  String get chatSend;
+
+  /// No description provided for @chatAttach.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhängen'**
+  String get chatAttach;
+
+  /// No description provided for @chatAttachPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aus der Galerie'**
+  String get chatAttachPhoto;
+
+  /// No description provided for @chatAttachVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video aus der Galerie (max. 2 Min.)'**
+  String get chatAttachVideo;
+
+  /// No description provided for @chatAttachCamera.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aufnehmen'**
+  String get chatAttachCamera;
+
+  /// No description provided for @chatVideoTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video ist länger als 2 Minuten. Kürze es bitte vorher.'**
+  String get chatVideoTooLong;
+
+  /// No description provided for @chatFileTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß.'**
+  String get chatFileTooLarge;
+
+  /// No description provided for @chatRead.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelesen'**
+  String get chatRead;
+
+  /// No description provided for @chatReadBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelesen von {count}'**
+  String chatReadBy(int count);
+
+  /// No description provided for @chatSending.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gesendet …'**
+  String get chatSending;
+
+  /// No description provided for @chatFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesendet – tippen zum Wiederholen'**
+  String get chatFailed;
+
+  /// No description provided for @chatRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut senden'**
+  String get chatRetry;
+
+  /// No description provided for @chatDiscard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get chatDiscard;
+
+  /// No description provided for @chatDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Nachricht wurde gelöscht.'**
+  String get chatDeleted;
+
+  /// No description provided for @chatCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get chatCopy;
+
+  /// No description provided for @chatCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopiert'**
+  String get chatCopied;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Für alle löschen'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Nachricht wird für alle gelöscht.'**
+  String get chatDeleteConfirm;
+
+  /// No description provided for @chatDeleteTooLate.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachrichten lassen sich nur in der ersten Stunde löschen.'**
+  String get chatDeleteTooLate;
+
+  /// No description provided for @chatReportMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht melden'**
+  String get chatReportMessage;
+
+  /// No description provided for @chatReportProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Person melden'**
+  String get chatReportProfile;
+
+  /// No description provided for @chatReportThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Wir sehen uns das an.'**
+  String get chatReportThanks;
+
+  /// No description provided for @chatMute.
+  ///
+  /// In de, this message translates to:
+  /// **'Stummschalten'**
+  String get chatMute;
+
+  /// No description provided for @chatUnmute.
+  ///
+  /// In de, this message translates to:
+  /// **'Stummschaltung aufheben'**
+  String get chatUnmute;
+
+  /// No description provided for @chatMuted.
+  ///
+  /// In de, this message translates to:
+  /// **'Stummgeschaltet'**
+  String get chatMuted;
+
+  /// No description provided for @chatBlock.
+  ///
+  /// In de, this message translates to:
+  /// **'Blockieren'**
+  String get chatBlock;
+
+  /// No description provided for @chatBlockConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} blockieren? Ihr seid dann keine Freunde mehr und könnt euch nicht mehr schreiben.'**
+  String chatBlockConfirm(String name);
+
+  /// No description provided for @chatBlockedDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist blockiert.'**
+  String chatBlockedDone(String name);
+
+  /// No description provided for @chatUnblock.
+  ///
+  /// In de, this message translates to:
+  /// **'Blockierung aufheben'**
+  String get chatUnblock;
+
+  /// No description provided for @chatBlockedByMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast {name} blockiert.'**
+  String chatBlockedByMe(String name);
+
+  /// No description provided for @chatBlockedOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Du kannst in diesem Chat nicht mehr schreiben.'**
+  String get chatBlockedOther;
+
+  /// No description provided for @chatRename.
+  ///
+  /// In de, this message translates to:
+  /// **'Umbenennen'**
+  String get chatRename;
+
+  /// No description provided for @chatRenameTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Name des Chats'**
+  String get chatRenameTitle;
+
+  /// No description provided for @chatAddMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'Leute hinzufügen'**
+  String get chatAddMembers;
+
+  /// No description provided for @chatMembersAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Niemand hinzugefügt} =1{1 Person hinzugefügt} other{{count} Personen hinzugefügt}}'**
+  String chatMembersAdded(int count);
+
+  /// No description provided for @chatShowMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder'**
+  String get chatShowMembers;
+
+  /// No description provided for @chatLeave.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat verlassen'**
+  String get chatLeave;
+
+  /// No description provided for @chatLeaveDirect.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat ausblenden'**
+  String get chatLeaveDirect;
+
+  /// No description provided for @chatLeaveConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Du siehst diesen Chat danach nicht mehr.'**
+  String get chatLeaveConfirm;
+
+  /// No description provided for @chatOpenGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Gruppe'**
+  String get chatOpenGroup;
+
+  /// No description provided for @chatGiftSecret.
+  ///
+  /// In de, this message translates to:
+  /// **'Geheim: {name} sieht diesen Chat nicht.'**
+  String chatGiftSecret(String name);
+
+  /// No description provided for @chatRequestIncoming.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} möchte dir schreiben. {name} sieht erst, ob du gelesen hast, wenn du annimmst.'**
+  String chatRequestIncoming(String name);
+
+  /// No description provided for @chatRequestAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Annehmen'**
+  String get chatRequestAccept;
+
+  /// No description provided for @chatRequestDecline.
+  ///
+  /// In de, this message translates to:
+  /// **'Ablehnen'**
+  String get chatRequestDecline;
+
+  /// No description provided for @chatRequestOutgoing.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage gesendet. Bis {name} antwortet, kannst du {count, plural, =0{keine Nachricht} =1{noch 1 Nachricht} other{noch {count} Nachrichten}} schicken.'**
+  String chatRequestOutgoing(String name, int count);
+
+  /// No description provided for @chatRequestBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage'**
+  String get chatRequestBadge;
+
+  /// No description provided for @chatGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Chat gibt es nicht mehr.'**
+  String get chatGone;
+
+  /// No description provided for @chatNewTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Chat'**
+  String get chatNewTitle;
+
+  /// No description provided for @chatNewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle eine Person für einen Einzelchat oder mehrere für eine Gruppe.'**
+  String get chatNewHint;
+
+  /// No description provided for @chatNewNoFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast noch keine Freunde in Wishlo. Füge zuerst Freunde hinzu.'**
+  String get chatNewNoFriends;
+
+  /// No description provided for @chatNewGroupName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Gruppe'**
+  String get chatNewGroupName;
+
+  /// No description provided for @chatNewStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat starten'**
+  String get chatNewStart;
+
+  /// No description provided for @chatNewStartGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe erstellen'**
+  String get chatNewStartGroup;
+
+  /// No description provided for @chatMessageButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht'**
+  String get chatMessageButton;
+
+  /// No description provided for @chatShareTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'In einen Chat senden'**
+  String get chatShareTitle;
+
+  /// No description provided for @chatShareSent.
+  ///
+  /// In de, this message translates to:
+  /// **'An {name} gesendet'**
+  String chatShareSent(String name);
+
+  /// No description provided for @chatShareNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Chats zum Senden.'**
+  String get chatShareNone;
+
+  /// No description provided for @shareChooseTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get shareChooseTitle;
+
+  /// No description provided for @shareToChat.
+  ///
+  /// In de, this message translates to:
+  /// **'In einen Chat senden'**
+  String get shareToChat;
+
+  /// No description provided for @shareElsewhere.
+  ///
+  /// In de, this message translates to:
+  /// **'Woanders teilen'**
+  String get shareElsewhere;
+
+  /// No description provided for @chatProductPriceFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'ab {price}'**
+  String chatProductPriceFrom(String price);
+
+  /// No description provided for @chatCompare.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo am günstigsten?'**
+  String get chatCompare;
+
+  /// No description provided for @chatWatchVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansehen'**
+  String get chatWatchVideo;
+
+  /// No description provided for @chatVideoUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Video ist nicht mehr verfügbar.'**
+  String get chatVideoUnavailable;
+
+  /// No description provided for @chatMediaError.
+  ///
+  /// In de, this message translates to:
+  /// **'Konnte nicht geladen werden'**
+  String get chatMediaError;
+
+  /// No description provided for @groupChat.
+  ///
+  /// In de, this message translates to:
+  /// **'Chat'**
+  String get groupChat;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Blockierte Personen'**
+  String get settingsBlocked;
+
+  /// No description provided for @settingsBlockedEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast niemanden blockiert.'**
+  String get settingsBlockedEmpty;
 }
 
 class _AppLocalizationsDelegate

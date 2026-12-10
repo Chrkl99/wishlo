@@ -560,7 +560,7 @@ as $$
       select jsonb_build_object('id', v.id, 'playback_id', v.playback_id, 'thumbnail_url', v.thumbnail_url,
                                 'caption', v.caption, 'duration_ms', v.duration_ms,
                                 'available', v.status = 'live' and app.can_view_video(v.id),
-                                'product_title', pr.title)
+                                'product_id', v.product_id, 'product_title', pr.title)
       from public.videos v left join public.products pr on pr.id = v.product_id
       where v.id = p_message.shared_video_id) end,
     'shared_product', case when p_message.deleted_at is null and p_message.shared_product_id is not null then (
@@ -881,8 +881,10 @@ as $$
                                           'blocked_by_me', exists (select 1 from public.blocks b
                                                                    where b.blocker_id = p_me and b.blocked_id = partner.id),
                                           'is_friend', app.are_friends(p_me, id),
-                                          'last_read_at', (select last_read_at from public.conversation_members
-                                                           where conversation_id = p_conv.id and profile_id = partner.id))
+                                          -- Lesestand erst nach angenommener Anfrage
+                                          'last_read_at', case when p_conv.requested_by is null then
+                                                            (select last_read_at from public.conversation_members
+                                                             where conversation_id = p_conv.id and profile_id = partner.id) end)
                 from partner),
     'gift_group', case when p_conv.gift_group_id is null then null else (
       select jsonb_build_object('id', g.id, 'title', coalesce(g.title, pr.title), 'status', g.status,
@@ -946,7 +948,8 @@ begin
     'members', (
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', p.id, 'name', p.name, 'avatar_url', p.avatar_url, 'avatar_preset', p.avatar_preset,
-               'is_me', p.id = v_me, 'last_read_at', cm.last_read_at,
+               'is_me', p.id = v_me,
+               'last_read_at', case when p.id = v_me or v_conv.requested_by is null then cm.last_read_at end,
                'blocked_by_me', exists (select 1 from public.blocks b where b.blocker_id = v_me and b.blocked_id = p.id))
              order by p.id = v_me desc, p.name), '[]'::jsonb)
       from public.conversation_members cm join public.profiles p on p.id = cm.profile_id
@@ -1215,3 +1218,17 @@ $$;
 -- Beitrittszeit eindeutig ordnen (Aufteilung der Restcents hängt daran),
 -- auch wenn mehrere Beitritte in derselben Transaktion passieren.
 alter table public.group_members alter column joined_at set default clock_timestamp();
+
+-- Chat einer Geschenkgruppe (für den Chat-Knopf); null, wenn ich nicht dabei bin
+create or replace function public.get_gift_group_chat(p_group_id uuid)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.id from public.conversations c
+  where c.gift_group_id = p_group_id and app.is_conversation_member(c.id);
+$$;
+revoke all on function public.get_gift_group_chat(uuid) from public, anon;
+grant execute on function public.get_gift_group_chat(uuid) to authenticated;
