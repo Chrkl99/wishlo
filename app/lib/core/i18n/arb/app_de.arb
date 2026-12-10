@@ -206,7 +206,7 @@
       }
     }
   },
-  "feedFriendLiked": "{name} wünscht sich das",
+  "feedFriendLiked": "{name} gefällt das",
   "@feedFriendLiked": {
     "placeholders": {
       "name": {
@@ -1563,5 +1563,39 @@
         "type": "String"
       }
     }
-  }
+  },
+  "actionWish": "Wünsch ich mir",
+  "actionOwnedLong": "Hab ich schon",
+  "actionMore": "Mehr",
+  "feedFriendWished": "{name} wünscht sich das",
+  "@feedFriendWished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPickFriend": "Freund auswählen",
+  "feedPickFriendHint": "Freund suchen",
+  "feedFriendAllHint": "Alles von deinen Freunden",
+  "feedFriendNone": "Kein Freund gefunden.",
+  "feedWishedSnack": "Auf deiner Wunschliste",
+  "feedWishedFor": "Auf der Wunschliste von {name}",
+  "@feedWishedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishTabSuggestions": "Vorschläge",
+  "suggestionsIntro": "Passt vielleicht zu {name} – steht aber nicht auf der Wunschliste. Grundlage: Likes, Wünsche und was {name} schon hat und mag.",
+  "@suggestionsIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionsEmpty": "Noch zu wenig Likes und Wünsche für Vorschläge."
 }

@@ -342,31 +342,61 @@ class DemoWorld {
       );
 
   /// Reaktion wie im Backend: Like und "Hab ich" schließen sich aus.
+  /// Likes ("Gefällt mir") – getrennt vom Wunschprofil.
+  final likes = <String, Set<String>>{
+    meId: {'prod-1', 'prod-6'},
+    benId: {'prod-12'},
+    'p-carla': {'prod-1', 'prod-5', 'prod-9', 'prod-4'},
+    'p-david': {'prod-4', 'prod-11', 'prod-5'},
+    'p-eva': {'prod-5'},
+    'p-jonas': {'prod-2'},
+  };
+
+  bool likesIt(String profileId, String productId) =>
+      likes[profileId]?.contains(productId) ?? false;
+
+  /// Reaktion: Like steht für sich; Wunsch und "Hab ich" schließen sich aus;
+  /// "Nicht mein Ding" nimmt Like und Wunsch zurück.
   void react(String profileId, String productId, Reaction r, bool on) {
     final list = listOf(profileId);
-    if (r == Reaction.like || (on && r != Reaction.like)) {
-      wishes.itemsByList[list]?.removeWhere((w) => w.productId == productId);
-    }
-    if (r == Reaction.owned || (on && r != Reaction.owned)) {
-      wishes.ownedByProfile[profileId] = [
-        ...?wishes.ownedByProfile[profileId]?.where(
-          (o) => o.productId != productId,
-        ),
-      ];
-    }
-    if (!on) return;
-    if (r == Reaction.like) _add(list, productId);
-    if (r == Reaction.owned) {
-      final p = product(productId);
-      wishes.ownedByProfile[profileId] = [
-        OwnedProduct(
-          productId: productId,
-          title: p.title,
-          brand: p.brand,
-          categorySlug: p.category,
-        ),
-        ...?wishes.ownedByProfile[profileId],
-      ];
+    void unwish() =>
+        wishes.itemsByList[list]?.removeWhere((w) => w.productId == productId);
+    void unown() => wishes.ownedByProfile[profileId] = [
+      ...?wishes.ownedByProfile[profileId]?.where(
+        (o) => o.productId != productId,
+      ),
+    ];
+    switch (r) {
+      case Reaction.like:
+        on
+            ? (likes[profileId] ??= {}).add(productId)
+            : likes[profileId]?.remove(productId);
+      case Reaction.notInterested:
+        if (on) {
+          likes[profileId]?.remove(productId);
+          unwish();
+        }
+      case Reaction.wish:
+        unwish();
+        if (on) {
+          unown();
+          _add(list, productId);
+        }
+      case Reaction.owned:
+        unown();
+        if (on) {
+          unwish();
+          final p = product(productId);
+          wishes.ownedByProfile[profileId] = [
+            OwnedProduct(
+              productId: productId,
+              title: p.title,
+              brand: p.brand,
+              categorySlug: p.category,
+            ),
+            ...?wishes.ownedByProfile[profileId],
+          ];
+        }
     }
   }
 
@@ -403,6 +433,7 @@ class DemoWorld {
       reasons.add(FitReason(code: 'interest', category: p.category));
     }
     final liked = [
+      ...?likes[forId]?.map(product),
       ...?wishes.itemsByList[listOf(forId)]?.map((w) => product(w.productId)),
       ...?wishes.ownedByProfile[forId]
           ?.where((o) => o.satisfaction != Satisfaction.unhappy.dbValue)
@@ -448,3 +479,20 @@ List<FriendSummary> friendSummaries() => [
       relation: p.relation,
     ),
 ];
+
+/// Ideen für jemanden: nicht gewünscht, nicht vorhanden, aber passend zu
+/// Likes, Wünschen und zufriedenen "Hab ich schon". Beste zuerst.
+List<(DemoProduct, GiftFit)> suggestionsFor(DemoWorld w, String forId) {
+  const rank = {FitVerdict.good: 0, FitVerdict.maybe: 1};
+  final out = <(DemoProduct, GiftFit)>[
+    for (final p in catalog)
+      if (!w.wants(forId, p.id) && !w.owns(forId, p.id))
+        if (w.fit(p.id, forId) case final f when rank.containsKey(f.verdict))
+          (p, f),
+  ];
+  out.sort((a, b) {
+    final r = rank[a.$2.verdict]!.compareTo(rank[b.$2.verdict]!);
+    return r != 0 ? r : b.$2.reasons.length.compareTo(a.$2.reasons.length);
+  });
+  return out.take(8).toList();
+}

@@ -162,6 +162,13 @@ class FeedController extends _$FeedController {
     return setReaction(videoId, Reaction.like, !current.liked);
   }
 
+  /// "Wünsch ich mir": kommt ins Wunschprofil (unabhängig vom Like).
+  Future<void> toggleWish(String videoId) {
+    final current = item(videoId);
+    if (current == null) return Future.value();
+    return setReaction(videoId, Reaction.wish, !current.wished);
+  }
+
   /// "Nicht mein Ding": Video verschwindet sofort aus dem Feed.
   Future<void> notInterested(String videoId) async {
     final before = item(videoId);

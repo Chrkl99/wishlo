@@ -10,6 +10,9 @@ enum FeedTab {
 /// Reaktionen auf ein Produkt (schließen sich im Backend gegenseitig aus).
 enum Reaction {
   like('like'),
+
+  /// "Wünsch ich mir": landet im Wunschprofil (getrennt vom Like).
+  wish('wish'),
   owned('owned'),
   notInterested('not_interested');
 
@@ -20,11 +23,13 @@ enum Reaction {
 /// Warum ein Video im Tab "Freunde" auftaucht.
 enum FriendActivity {
   created,
-  liked;
+  liked,
+  wished;
 
   static FriendActivity? fromDb(String? v) => switch (v) {
     'created' => created,
     'liked' => liked,
+    'wished' => wished,
     _ => null,
   };
 }
@@ -66,6 +71,7 @@ class FeedItem {
     this.likeCount = 0,
     this.commentCount = 0,
     this.liked = false,
+    this.wished = false,
     this.owned = false,
     this.saved = false,
     this.earmarked = false,
@@ -94,6 +100,7 @@ class FeedItem {
   final int likeCount;
   final int commentCount;
   final bool liked;
+  final bool wished;
   final bool owned;
   final bool saved;
   final bool earmarked;
@@ -128,6 +135,7 @@ class FeedItem {
       likeCount: json['like_count'] as int? ?? 0,
       commentCount: json['comment_count'] as int? ?? 0,
       liked: json['liked'] as bool? ?? false,
+      wished: json['wished'] as bool? ?? false,
       owned: json['owned'] as bool? ?? false,
       saved: json['saved'] as bool? ?? false,
       earmarked: json['earmarked'] as bool? ?? false,
@@ -139,6 +147,7 @@ class FeedItem {
 
   FeedItem copyWith({
     bool? liked,
+    bool? wished,
     bool? owned,
     bool? saved,
     bool? earmarked,
@@ -163,6 +172,7 @@ class FeedItem {
     likeCount: likeCount ?? this.likeCount,
     commentCount: commentCount ?? this.commentCount,
     liked: liked ?? this.liked,
+    wished: wished ?? this.wished,
     owned: owned ?? this.owned,
     saved: saved ?? this.saved,
     earmarked: earmarked ?? this.earmarked,
@@ -171,14 +181,30 @@ class FeedItem {
     friendActivity: friendActivity,
   );
 
-  /// Zustand nach dem Setzen einer Reaktion (wie im Backend: exklusiv).
+  /// Zustand nach dem Setzen einer Reaktion. Like steht für sich;
+  /// "Wünsch ich mir" und "Hab ich schon" schließen sich aus;
+  /// "Nicht mein Ding" nimmt Like und Wunsch zurück.
   FeedItem withReaction(Reaction reaction, {required bool on}) {
     final wasLiked = liked;
-    final nowLiked = reaction == Reaction.like ? on : (on ? false : liked);
-    final nowOwned = reaction == Reaction.owned ? on : (on ? false : owned);
+    final nowLiked = switch (reaction) {
+      Reaction.like => on,
+      Reaction.notInterested => on ? false : liked,
+      _ => liked,
+    };
+    final nowWished = switch (reaction) {
+      Reaction.wish => on,
+      Reaction.owned || Reaction.notInterested => on ? false : wished,
+      _ => wished,
+    };
+    final nowOwned = switch (reaction) {
+      Reaction.owned => on,
+      Reaction.wish => on ? false : owned,
+      _ => owned,
+    };
     final delta = (nowLiked ? 1 : 0) - (wasLiked ? 1 : 0);
     return copyWith(
       liked: nowLiked,
+      wished: nowWished,
       owned: nowOwned,
       likeCount: (likeCount + delta).clamp(0, 1 << 31),
     );

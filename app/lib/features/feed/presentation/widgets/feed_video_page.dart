@@ -13,9 +13,9 @@ import 'feed_actions.dart';
 import 'product_card.dart';
 import 'video_text_overlay.dart';
 
-/// Eine Seite im Feed: Video im Vollbild, darunter Creator, Text,
-/// Produktkarte und Aktionsleiste.
-/// Tippen = Pause/Weiter, Doppeltipp = Wunsch, lange drücken = Menü.
+/// Eine Seite im Feed: Video im Vollbild, rechts die Leiste fürs Video,
+/// unten Creator, Text, Produktkarte und die Geschenk-Knöpfe.
+/// Tippen = Pause/Weiter, Doppeltipp = Gefällt mir, lange drücken = Menü.
 class FeedVideoPage extends StatefulWidget {
   const FeedVideoPage({
     required this.item,
@@ -126,87 +126,111 @@ class _FeedVideoPageState extends State<FeedVideoPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (item.friendName != null && item.friendActivity != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Chip(
-                    key: Key('friend-activity-${item.videoId}'),
-                    visualDensity: VisualDensity.compact,
-                    avatar: Icon(
-                      item.friendActivity == FriendActivity.liked
-                          ? Icons.favorite
-                          : Icons.videocam,
-                      size: 16,
-                    ),
-                    label: Text(
-                      item.friendActivity == FriendActivity.liked
-                          ? l10n.feedFriendLiked(item.friendName!)
-                          : l10n.feedFriendCreated(item.friendName!),
-                    ),
-                  ),
-                ),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Flexible(
-                    child: InkWell(
-                      key: Key('creator-${item.videoId}'),
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => context.push(
-                        AppRoutes.person(item.creator.profileId),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ProfileAvatar(
-                            name: item.creator.name,
-                            avatarUrl: item.creator.avatarUrl,
-                            avatarPreset: item.creator.avatarPreset,
-                            radius: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              item.creator.handle != null
-                                  ? '${item.creator.name} · @${item.creator.handle}'
-                                  : item.creator.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: onVideo.labelLarge,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (item.friendName != null &&
+                            item.friendActivity != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Chip(
+                              key: Key('friend-activity-${item.videoId}'),
+                              visualDensity: VisualDensity.compact,
+                              avatar: Icon(switch (item.friendActivity!) {
+                                FriendActivity.liked => Icons.favorite,
+                                FriendActivity.wished => Icons.redeem,
+                                FriendActivity.created => Icons.videocam,
+                              }, size: 16),
+                              label: Text(switch (item.friendActivity!) {
+                                FriendActivity.liked => l10n.feedFriendLiked(
+                                  item.friendName!,
+                                ),
+                                FriendActivity.wished => l10n.feedFriendWished(
+                                  item.friendName!,
+                                ),
+                                FriendActivity.created =>
+                                  l10n.feedFriendCreated(item.friendName!),
+                              }),
                             ),
                           ),
-                        ],
-                      ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: InkWell(
+                                key: Key('creator-${item.videoId}'),
+                                borderRadius: BorderRadius.circular(20),
+                                onTap: () => context.push(
+                                  AppRoutes.person(item.creator.profileId),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ProfileAvatar(
+                                      name: item.creator.name,
+                                      avatarUrl: item.creator.avatarUrl,
+                                      avatarPreset: item.creator.avatarPreset,
+                                      radius: 16,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        item.creator.handle != null
+                                            ? '${item.creator.name} · @${item.creator.handle}'
+                                            : item.creator.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: onVideo.labelLarge,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            if (item.isAd) ...[
+                              const SizedBox(width: 8),
+                              _AdLabel(text: l10n.feedAdLabel),
+                            ],
+                          ],
+                        ),
+                        if (item.caption != null && item.caption!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              item.caption!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: onVideo.bodyMedium,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  if (item.isAd) ...[
-                    const SizedBox(width: 8),
-                    _AdLabel(text: l10n.feedAdLabel),
-                  ],
+                  FeedSideRail(
+                    item: item,
+                    kidMode: widget.kidMode,
+                    onLike: () => actions.toggleLike(item),
+                    onComments: () => actions.comments(item),
+                    onSave: () => actions.toggleSave(item),
+                    onSaveLongPress: () => actions.saveToFolder(item),
+                    onShare: () => actions.share(item),
+                    onMore: () => actions.menu(item),
+                  ),
                 ],
               ),
-              if (item.caption != null && item.caption!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    item.caption!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: onVideo.bodyMedium,
-                  ),
-                ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               ProductCard(item: item, onCompare: () => actions.compare(item)),
               const SizedBox(height: 8),
-              FeedActionBar(
+              FeedGiftBar(
                 item: item,
                 kidMode: widget.kidMode,
-                onLike: () => actions.toggleLike(item),
-                onOwned: () => actions.toggleOwned(item),
-                onSave: () => actions.toggleSave(item),
-                onSaveLongPress: () => actions.saveToFolder(item),
+                onWish: () => actions.toggleWish(item),
                 onEarmark: () => actions.earmark(item),
-                onComments: () => actions.comments(item),
-                onShare: () => actions.share(item),
+                onOwned: () => actions.toggleOwned(item),
               ),
             ],
           ),

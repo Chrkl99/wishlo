@@ -11,12 +11,13 @@ import '../../chat/presentation/chat_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../search/presentation/earmarks_screen.dart';
+import '../../search/presentation/widgets/suggestions_view.dart';
 import 'widgets/profile_tabs.dart';
 import 'widgets/wishlist_pane.dart';
 import 'wishlist_controller.dart';
 
 /// Wunschprofil einer anderen Person: Wünsche mit Filtern und Schenken,
-/// "Hab ich schon" und ihre Videos. Was reserviert ist, sieht der Inhaber nie.
+/// "Hab ich schon", ihre Videos und weitere Vorschläge. Was reserviert ist, sieht der Inhaber nie.
 class PersonProfileScreen extends ConsumerWidget {
   const PersonProfileScreen({required this.profileId, super.key});
 
@@ -39,7 +40,7 @@ class PersonProfileScreen extends ConsumerWidget {
         ),
       ),
       data: (p) => DefaultTabController(
-        length: 3,
+        length: p.isMe ? 3 : 4,
         child: Scaffold(
           appBar: AppBar(
             title: Text(p.handle != null ? '@${p.handle}' : p.name),
@@ -88,10 +89,17 @@ class PersonProfileScreen extends ConsumerWidget {
                 pinned: true,
                 delegate: TabBarHeader(
                   TabBar(
+                    isScrollable: !p.isMe,
+                    tabAlignment: p.isMe ? null : TabAlignment.start,
                     tabs: [
                       Tab(text: l10n.wishTabWishes),
                       Tab(text: l10n.wishTabOwned),
                       Tab(text: l10n.wishTabVideos),
+                      if (!p.isMe)
+                        Tab(
+                          key: const Key('tab-suggestions'),
+                          text: l10n.wishTabSuggestions,
+                        ),
                     ],
                   ),
                   color: Theme.of(context).colorScheme.surface,
@@ -109,6 +117,7 @@ class PersonProfileScreen extends ConsumerWidget {
                 ),
                 OwnedView(profileId: p.id, isOwn: p.isMe),
                 CreatorVideosView(profileId: p.id),
+                if (!p.isMe) SuggestionsView(profileId: p.id, name: p.name),
               ],
             ),
           ),

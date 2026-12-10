@@ -143,7 +143,7 @@
   "feedLoadError": "The feed couldn't be loaded.",
   "feedAdLabel": "Ad",
   "feedFriendCreated": "{name} posted this",
-  "feedFriendLiked": "{name} wants this",
+  "feedFriendLiked": "{name} likes this",
   "feedPriceFrom": "from {price}",
   "feedPriceUnknown": "Compare prices",
   "feedWhereCheapest": "Where is it cheapest?",
@@ -747,5 +747,18 @@
   "earmarksTooltip": "Earmarks",
   "feedFriendsAll": "All",
   "feedFriendProfile": "{name}’s wish profile",
-  "feedFriendEmpty": "{name} hasn’t liked anything yet."
+  "feedFriendEmpty": "{name} hasn’t liked anything yet.",
+  "actionWish": "I want this",
+  "actionOwnedLong": "Got it already",
+  "actionMore": "More",
+  "feedFriendWished": "{name} wants this",
+  "feedPickFriend": "Choose a friend",
+  "feedPickFriendHint": "Search friends",
+  "feedFriendAllHint": "Everything from your friends",
+  "feedFriendNone": "No friend found.",
+  "feedWishedSnack": "On your wish list",
+  "feedWishedFor": "On {name}'s wish list",
+  "wishTabSuggestions": "Ideas",
+  "suggestionsIntro": "Might suit {name} – not on the wish list. Based on likes, wishes and what {name} already owns and enjoys.",
+  "suggestionsEmpty": "Not enough likes and wishes for ideas yet."
 }

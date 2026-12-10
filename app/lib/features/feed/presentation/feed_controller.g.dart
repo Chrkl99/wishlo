@@ -59,7 +59,7 @@ final class FeedControllerProvider
   }
 }
 
-String _$feedControllerHash() => r'cb718a33d496addf877bec0588c1931b6246ac8e';
+String _$feedControllerHash() => r'5bdbc1a420d061a964defca5677b3b17b64ed096';
 
 /// Feed eines Profils in einem Tab. Lädt seitenweise nach und schließt
 /// bereits gezeigte Videos aus. Reaktionen werden sofort angezeigt und bei

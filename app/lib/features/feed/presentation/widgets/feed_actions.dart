@@ -51,12 +51,18 @@ class FeedActions {
     }
   }
 
-  String get _likedMessage =>
-      profile.isChild ? _l10n.feedLikedFor(profile.name) : _l10n.feedLikedForMe;
+  String get _wishedMessage => profile.isChild
+      ? _l10n.feedWishedFor(profile.name)
+      : _l10n.feedWishedSnack;
 
-  Future<void> toggleLike(FeedItem item) => _run(
-    () => _controller.toggleLike(item.videoId),
-    success: item.liked ? null : _likedMessage,
+  /// Herz: nur "gefällt mir", kommt nicht ins Wunschprofil.
+  Future<void> toggleLike(FeedItem item) =>
+      _run(() => _controller.toggleLike(item.videoId));
+
+  /// "Wünsch ich mir": ins Wunschprofil.
+  Future<void> toggleWish(FeedItem item) => _run(
+    () => _controller.toggleWish(item.videoId),
+    success: item.wished ? null : _wishedMessage,
   );
 
   /// Doppeltipp: nur hinzufügen, nie entfernen.
@@ -217,8 +223,6 @@ class FeedActions {
     switch (choice) {
       case VideoMenuChoice.notInterested:
         await notInterested(item);
-      case VideoMenuChoice.toggleOwned:
-        await toggleOwned(item);
       case VideoMenuChoice.report:
         await report(item);
       case null:

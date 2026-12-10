@@ -956,7 +956,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedFriendLiked.
   ///
   /// In de, this message translates to:
-  /// **'{name} wünscht sich das'**
+  /// **'{name} gefällt das'**
   String feedFriendLiked(String name);
 
   /// No description provided for @feedPriceFrom.
@@ -4582,6 +4582,84 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{name} hat noch nichts gelikt.'**
   String feedFriendEmpty(String name);
+
+  /// No description provided for @actionWish.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsch ich mir'**
+  String get actionWish;
+
+  /// No description provided for @actionOwnedLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich schon'**
+  String get actionOwnedLong;
+
+  /// No description provided for @actionMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr'**
+  String get actionMore;
+
+  /// No description provided for @feedFriendWished.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wünscht sich das'**
+  String feedFriendWished(String name);
+
+  /// No description provided for @feedPickFriend.
+  ///
+  /// In de, this message translates to:
+  /// **'Freund auswählen'**
+  String get feedPickFriend;
+
+  /// No description provided for @feedPickFriendHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freund suchen'**
+  String get feedPickFriendHint;
+
+  /// No description provided for @feedFriendAllHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles von deinen Freunden'**
+  String get feedFriendAllHint;
+
+  /// No description provided for @feedFriendNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Freund gefunden.'**
+  String get feedFriendNone;
+
+  /// No description provided for @feedWishedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf deiner Wunschliste'**
+  String get feedWishedSnack;
+
+  /// No description provided for @feedWishedFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Wunschliste von {name}'**
+  String feedWishedFor(String name);
+
+  /// No description provided for @wishTabSuggestions.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschläge'**
+  String get wishTabSuggestions;
+
+  /// No description provided for @suggestionsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Passt vielleicht zu {name} – steht aber nicht auf der Wunschliste. Grundlage: Likes, Wünsche und was {name} schon hat und mag.'**
+  String suggestionsIntro(String name);
+
+  /// No description provided for @suggestionsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch zu wenig Likes und Wünsche für Vorschläge.'**
+  String get suggestionsEmpty;
 }
 
 class _AppLocalizationsDelegate

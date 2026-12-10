@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../profile/domain/profile.dart';
 import '../../../core/widgets/profile_avatar.dart';
+import '../../profile/domain/friend.dart';
 import '../../profile/presentation/friends_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/widgets/profile_switcher.dart';
@@ -190,8 +191,9 @@ class _FeedTabBody extends ConsumerWidget {
   }
 }
 
-/// Freunde zum Antippen: zeigt nur, was dieser Freund mag.
-/// Bei Auswahl führt ein Knopf zu seinem Wunschprofil.
+/// Ein Knopf "Alle ▾": öffnet die Freundesliste (mit Suche, passt auch bei
+/// vielen Freunden). Gewählt: nur was dieser Freund mag oder sich wünscht,
+/// plus Sprung zu seinem Wunschprofil.
 class _FriendStrip extends ConsumerWidget {
   const _FriendStrip({required this.selected, required this.onSelected});
 
@@ -204,74 +206,166 @@ class _FriendStrip extends ConsumerWidget {
     final friends = ref.watch(friendsControllerProvider).value?.friends ?? [];
     if (friends.isEmpty) return const SizedBox.shrink();
     final current = friends.where((f) => f.profileId == selected).firstOrNull;
-    Widget chip({
-      required Key key,
-      required Widget label,
-      Widget? avatar,
-      required bool on,
-      required VoidCallback onTap,
-    }) => Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        key: key,
-        avatar: avatar,
-        label: label,
-        selected: on,
-        showCheckmark: false,
-        backgroundColor: Colors.black45,
-        selectedColor: Colors.white,
-        labelStyle: TextStyle(color: on ? Colors.black : Colors.white),
-        side: const BorderSide(color: Colors.white24),
-        onSelected: (_) => onTap(),
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 48,
-          child: ListView(
-            key: const Key('friend-strip'),
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: [
-              chip(
-                key: const Key('friend-all'),
-                label: Text(l10n.feedFriendsAll),
-                on: selected == null,
-                onTap: () => onSelected(null),
-              ),
-              for (final f in friends)
-                chip(
-                  key: Key('friend-${f.profileId}'),
-                  avatar: ProfileAvatar(
-                    name: f.name,
-                    avatarUrl: f.avatarUrl,
-                    avatarPreset: f.avatarPreset,
+    const side = BorderSide(color: Colors.white24);
+    return Padding(
+      key: const Key('friend-strip'),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ActionChip(
+            key: const Key('friend-pick'),
+            avatar: current == null
+                ? const Icon(Icons.group, size: 18, color: Colors.white)
+                : ProfileAvatar(
+                    name: current.name,
+                    avatarUrl: current.avatarUrl,
+                    avatarPreset: current.avatarPreset,
                     radius: 12,
                   ),
-                  label: Text(f.name),
-                  on: f.profileId == selected,
-                  onTap: () => onSelected(f.profileId),
-                ),
-            ],
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(current?.name ?? l10n.feedFriendsAll),
+                const Icon(Icons.arrow_drop_down, color: Colors.white),
+              ],
+            ),
+            backgroundColor: Colors.black54,
+            labelStyle: const TextStyle(color: Colors.white),
+            side: side,
+            onPressed: () async {
+              final picked = await _pickFriend(context, friends, selected);
+              if (picked != null) onSelected(picked.isEmpty ? null : picked);
+            },
           ),
-        ),
-        if (current != null)
-          Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: ActionChip(
+          if (current != null) ...[
+            ActionChip(
               key: const Key('friend-open-profile'),
-              avatar: const Icon(Icons.card_giftcard, size: 18),
+              avatar: const Icon(
+                Icons.card_giftcard,
+                size: 18,
+                color: Colors.white,
+              ),
               label: Text(l10n.feedFriendProfile(current.name)),
               backgroundColor: Colors.black54,
               labelStyle: const TextStyle(color: Colors.white),
-              side: const BorderSide(color: Colors.white24),
+              side: side,
               onPressed: () =>
                   context.push(AppRoutes.person(current.profileId)),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Freundesliste mit Suche. Ergebnis: Profil-ID, '' für "Alle", null = abgebrochen.
+Future<String?> _pickFriend(
+  BuildContext context,
+  List<FriendSummary> friends,
+  String? selected,
+) => showModalBottomSheet<String>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (context) => _FriendPicker(friends: friends, selected: selected),
+);
+
+class _FriendPicker extends StatefulWidget {
+  const _FriendPicker({required this.friends, required this.selected});
+
+  final List<FriendSummary> friends;
+  final String? selected;
+
+  @override
+  State<_FriendPicker> createState() => _FriendPickerState();
+}
+
+class _FriendPickerState extends State<_FriendPicker> {
+  var _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final q = _query.trim().toLowerCase().replaceFirst('@', '');
+    final shown = [
+      for (final f in widget.friends)
+        if (q.isEmpty ||
+            f.name.toLowerCase().contains(q) ||
+            (f.handle ?? '').toLowerCase().contains(q))
+          f,
+    ];
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                l10n.feedPickFriend,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                key: const Key('friend-pick-search'),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: l10n.feedPickFriendHint,
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  if (q.isEmpty)
+                    ListTile(
+                      key: const Key('friend-all'),
+                      leading: const CircleAvatar(child: Icon(Icons.group)),
+                      title: Text(l10n.feedFriendsAll),
+                      subtitle: Text(l10n.feedFriendAllHint),
+                      trailing: widget.selected == null
+                          ? const Icon(Icons.check)
+                          : null,
+                      onTap: () => Navigator.of(context).pop(''),
+                    ),
+                  for (final f in shown)
+                    ListTile(
+                      key: Key('friend-${f.profileId}'),
+                      leading: ProfileAvatar(
+                        name: f.name,
+                        avatarUrl: f.avatarUrl,
+                        avatarPreset: f.avatarPreset,
+                      ),
+                      title: Text(f.name),
+                      subtitle: f.handle == null ? null : Text('@${f.handle}'),
+                      trailing: f.profileId == widget.selected
+                          ? const Icon(Icons.check)
+                          : null,
+                      onTap: () => Navigator.of(context).pop(f.profileId),
+                    ),
+                  if (shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(l10n.feedFriendNone),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

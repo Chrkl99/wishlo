@@ -98,18 +98,20 @@ class ProductPageController extends _$ProductPageController {
     }
   }
 
+  /// "Wünsch ich mir" (`liked` = steht auf der Wunschliste).
   Future<void> setLiked(bool on) => _optimistic(
-    (p) => p.copyWith(liked: on),
+    (p) => p.copyWith(liked: on, owned: on ? false : null),
     () => _repo.setProductReaction(
       profileId: profileId,
       productId: productId,
-      reaction: Reaction.like,
+      reaction: Reaction.wish,
       on: on,
     ),
   );
 
   Future<void> setOwned(bool on) => _optimistic(
-    (p) => p.copyWith(owned: on, clearSatisfaction: !on),
+    (p) =>
+        p.copyWith(owned: on, liked: on ? false : null, clearSatisfaction: !on),
     () => _repo.setProductReaction(
       profileId: profileId,
       productId: productId,
@@ -143,3 +145,8 @@ Future<GiftFit> giftFit(Ref ref, String productId, String forProfileId) => ref
 @riverpod
 Future<List<MyEarmark>> myEarmarks(Ref ref) =>
     ref.watch(searchRepositoryProvider).myEarmarks();
+
+/// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+@riverpod
+Future<List<GiftSuggestion>> giftSuggestions(Ref ref, String profileId) =>
+    ref.watch(searchRepositoryProvider).suggestions(profileId);

@@ -358,3 +358,17 @@ class MyEarmark {
   /// Gruppierung: Profil oder Name.
   String get groupKey => forProfileId ?? 'label:${forName ?? ''}';
 }
+
+/// Geschenkidee für jemanden, die nicht auf seiner Wunschliste steht.
+/// Grundlage: seine Likes, Wünsche und was er hat und mag.
+class GiftSuggestion {
+  const GiftSuggestion({
+    required this.gift,
+    required this.verdict,
+    this.reasons = const [],
+  });
+
+  final GiftHit gift;
+  final FitVerdict verdict;
+  final List<FitReason> reasons;
+}

@@ -471,7 +471,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String feedFriendLiked(String name) {
-    return '$name wünscht sich das';
+    return '$name gefällt das';
   }
 
   @override
@@ -2661,4 +2661,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String feedFriendEmpty(String name) {
     return '$name hat noch nichts gelikt.';
   }
+
+  @override
+  String get actionWish => 'Wünsch ich mir';
+
+  @override
+  String get actionOwnedLong => 'Hab ich schon';
+
+  @override
+  String get actionMore => 'Mehr';
+
+  @override
+  String feedFriendWished(String name) {
+    return '$name wünscht sich das';
+  }
+
+  @override
+  String get feedPickFriend => 'Freund auswählen';
+
+  @override
+  String get feedPickFriendHint => 'Freund suchen';
+
+  @override
+  String get feedFriendAllHint => 'Alles von deinen Freunden';
+
+  @override
+  String get feedFriendNone => 'Kein Freund gefunden.';
+
+  @override
+  String get feedWishedSnack => 'Auf deiner Wunschliste';
+
+  @override
+  String feedWishedFor(String name) {
+    return 'Auf der Wunschliste von $name';
+  }
+
+  @override
+  String get wishTabSuggestions => 'Vorschläge';
+
+  @override
+  String suggestionsIntro(String name) {
+    return 'Passt vielleicht zu $name – steht aber nicht auf der Wunschliste. Grundlage: Likes, Wünsche und was $name schon hat und mag.';
+  }
+
+  @override
+  String get suggestionsEmpty =>
+      'Noch zu wenig Likes und Wünsche für Vorschläge.';
 }

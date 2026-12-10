@@ -41,6 +41,9 @@ abstract interface class SearchRepository {
   });
 
   Future<List<MyEarmark>> myEarmarks();
+
+  /// Weitere Geschenkideen für eine Person (nicht auf ihrer Wunschliste).
+  Future<List<GiftSuggestion>> suggestions(String profileId);
   Future<void> linkEarmark({
     required String earmarkId,
     required String profileId,
@@ -141,6 +144,10 @@ class SupabaseSearchRepository implements SearchRepository {
       },
     ),
   );
+
+  // Backend folgt, sobald das Konzept steht (zuerst nur in der Demo).
+  @override
+  Future<List<GiftSuggestion>> suggestions(String profileId) async => const [];
 
   @override
   Future<List<MyEarmark>> myEarmarks() => guard(() async {

@@ -238,7 +238,7 @@ FeedItem _item(
 /// Feed im Speicher, verknüpft mit [DemoWorld].
 class DemoFeedRepository implements FeedRepository {
   DemoFeedRepository(this.world) {
-    for (final i in [..._forYou, ..._friends, ..._kids]) {
+    for (final i in [..._forYou, ..._kids]) {
       _state[i.videoId] = i;
     }
   }
@@ -282,54 +282,6 @@ class DemoFeedRepository implements FeedRepository {
     _item('v-10', 'prod-8', 'Carla', 'Pasta in 15 Minuten', likes: 7),
   ];
 
-  static final _friends = [
-    _item(
-      'v-11',
-      'prod-11',
-      'Eva',
-      'Warmer Klang, schönes Holz',
-      likes: 30,
-      friendId: 'p-carla',
-      activity: FriendActivity.liked,
-    ),
-    _item(
-      'v-12',
-      'prod-3',
-      'David',
-      'Mein Begleiter für Mehrtagestouren',
-      likes: 25,
-      friendId: 'p-david',
-      activity: FriendActivity.created,
-    ),
-    _item(
-      'v-13',
-      'prod-1',
-      'Eva',
-      'Perfekter Espresso zu Hause',
-      likes: 41,
-      friendId: 'p-david',
-      activity: FriendActivity.liked,
-    ),
-    _item(
-      'v-14',
-      'prod-6',
-      'Carla',
-      'Ein Winter, 1000 Teile',
-      likes: 12,
-      friendId: 'p-carla',
-      activity: FriendActivity.created,
-    ),
-    _item(
-      'v-15',
-      'prod-2',
-      'Jonas',
-      'Ruhe im Zug',
-      likes: 21,
-      friendId: 'p-david',
-      activity: FriendActivity.liked,
-    ),
-  ];
-
   static final _kids = [
     _item('v-20', 'prod-7', 'Eva', 'Countdown im Kinderzimmer', likes: 14),
     _item('v-21', 'prod-12', 'Jonas', 'Erste Strecke aufgebaut', likes: 11),
@@ -349,7 +301,7 @@ class DemoFeedRepository implements FeedRepository {
     final source = profileId != meId
         ? _kids
         : tab == FeedTab.friends
-        ? _friends
+        ? _friendItems()
         : _forYou;
     return [
       for (final i in source)
@@ -359,9 +311,68 @@ class DemoFeedRepository implements FeedRepository {
     ].take(limit).toList();
   }
 
+  /// Tab "Freunde": was jeder Freund sich wünscht, was ihm gefällt und
+  /// welche Videos er selbst gedreht hat – abwechselnd gemischt.
+  List<FeedItem> _friendItems() {
+    final perFriend = <List<FeedItem>>[];
+    for (final f in people.where((p) => p.relation == FriendRelation.friend)) {
+      final wished = [
+        for (final w in world.wishes.itemsByList[world.listOf(f.id)] ?? [])
+          w.productId,
+      ];
+      final liked = [
+        for (final id in world.likes[f.id] ?? <String>{})
+          if (!wished.contains(id)) id,
+      ];
+      perFriend.add([
+        for (final id in wished) ?_friendItem(f, id, FriendActivity.wished),
+        for (final id in liked) ?_friendItem(f, id, FriendActivity.liked),
+        for (final v in _forYou)
+          if (v.creator.profileId == f.id)
+            ?_friendItem(f, v.productId, FriendActivity.created),
+      ]);
+    }
+    final out = <FeedItem>[];
+    for (var i = 0; perFriend.any((l) => i < l.length); i++) {
+      for (final l in perFriend) {
+        if (i < l.length) out.add(l[i]);
+      }
+    }
+    return out;
+  }
+
+  FeedItem? _friendItem(DemoPerson f, String productId, FriendActivity a) {
+    final base =
+        _forYou.where((v) => v.productId == productId).firstOrNull ??
+        _kids.where((v) => v.productId == productId).firstOrNull;
+    if (base == null) return null;
+    final id = 'f-${f.id}-$productId-${a.name}';
+    return _state.putIfAbsent(
+      id,
+      () => FeedItem(
+        videoId: id,
+        playbackId: base.playbackId,
+        caption: base.caption,
+        categorySlug: base.categorySlug,
+        duration: base.duration,
+        creator: base.creator,
+        productId: productId,
+        productTitle: base.productTitle,
+        productBrand: base.productBrand,
+        priceFromCents: base.priceFromCents,
+        likeCount: base.likeCount,
+        commentCount: base.commentCount,
+        friendProfileId: f.id,
+        friendName: f.name,
+        friendActivity: a,
+      ),
+    );
+  }
+
   FeedItem _current(FeedItem i, String profileId) =>
       _state[i.videoId]!.copyWith(
-        liked: world.wants(profileId, i.productId),
+        liked: world.likesIt(profileId, i.productId),
+        wished: world.wants(profileId, i.productId),
         owned: world.owns(profileId, i.productId),
         earmarked: world.earmarks.any((e) => e.productId == i.productId),
       );
@@ -619,6 +630,22 @@ class DemoSearchRepository extends FakeSearchRepository {
     required String productId,
     Satisfaction? rating,
   }) async => world.rate(profileId, productId, rating);
+
+  @override
+  Future<List<GiftSuggestion>> suggestions(String profileId) async => [
+    for (final (p, f) in suggestionsFor(world, profileId))
+      GiftSuggestion(
+        gift: GiftHit(
+          productId: p.id,
+          title: p.title,
+          brand: p.brand,
+          categorySlug: p.category,
+          priceFromCents: p.price,
+        ),
+        verdict: f.verdict,
+        reasons: f.reasons,
+      ),
+  ];
 
   @override
   Future<List<MyEarmark>> myEarmarks() async => List.of(world.earmarks);

@@ -3,117 +3,90 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 
-/// Aktionen als waagerechte Leiste unter der Produktkarte (eigenes Muster,
-/// keine Seitenleiste). Kinderprofil: ohne Kommentare und Vormerken.
-class FeedActionBar extends StatelessWidget {
-  const FeedActionBar({
+/// Rechte Leiste: Reaktionen auf das Video selbst (Gefällt mir, Kommentare,
+/// Merken, Teilen) und ganz unten unauffällig "⋯" für Melden.
+/// Kinderprofil: ohne Kommentare.
+class FeedSideRail extends StatelessWidget {
+  const FeedSideRail({
     required this.item,
     required this.kidMode,
     required this.onLike,
-    required this.onOwned,
+    required this.onComments,
     required this.onSave,
     required this.onSaveLongPress,
-    required this.onEarmark,
-    required this.onComments,
     required this.onShare,
+    required this.onMore,
     super.key,
   });
 
   final FeedItem item;
   final bool kidMode;
   final VoidCallback onLike;
-  final VoidCallback onOwned;
+  final VoidCallback onComments;
   final VoidCallback onSave;
   final VoidCallback onSaveLongPress;
-  final VoidCallback onEarmark;
-  final VoidCallback onComments;
   final VoidCallback onShare;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.secondary;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Row(
-          children: [
-            _ActionButton(
-              key: const Key('action-like'),
-              icon: item.liked ? Icons.favorite : Icons.favorite_border,
-              label: item.likeCount > 0 ? '${item.likeCount}' : l10n.actionLike,
-              tooltip: l10n.actionLike,
-              active: item.liked,
-              activeColor: accent,
-              onTap: onLike,
-            ),
-            _ActionButton(
-              key: const Key('action-owned'),
-              icon: item.owned ? Icons.inventory_2 : Icons.inventory_2_outlined,
-              label: l10n.actionOwned,
-              tooltip: l10n.feedMenuOwned,
-              active: item.owned,
-              activeColor: accent,
-              onTap: onOwned,
-            ),
-            _ActionButton(
-              key: const Key('action-save'),
-              icon: item.saved ? Icons.bookmark : Icons.bookmark_border,
-              label: l10n.actionSaveVideo,
-              tooltip: l10n.actionSaveVideo,
-              active: item.saved,
-              activeColor: accent,
-              onTap: onSave,
-              onLongPress: onSaveLongPress,
-            ),
-            if (!kidMode)
-              _ActionButton(
-                key: const Key('action-earmark'),
-                icon: item.earmarked
-                    ? Icons.card_giftcard
-                    : Icons.card_giftcard_outlined,
-                label: l10n.actionEarmarkShort,
-                tooltip: l10n.earmarkTitle,
-                active: item.earmarked,
-                activeColor: accent,
-                onTap: onEarmark,
-              ),
-            if (!kidMode)
-              _ActionButton(
-                key: const Key('action-comments'),
-                icon: Icons.chat_bubble_outline,
-                // Zahl statt Wort: passt auch auf schmale Geräte
-                label: '${item.commentCount}',
-                tooltip: l10n.actionComments,
-                onTap: onComments,
-              ),
-            _ActionButton(
-              key: const Key('action-share'),
-              icon: Icons.ios_share,
-              label: l10n.actionShare,
-              tooltip: l10n.actionShare,
-              onTap: onShare,
-            ),
-          ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _RailButton(
+          key: const Key('action-like'),
+          icon: item.liked ? Icons.favorite : Icons.favorite_border,
+          label: '${item.likeCount}',
+          tooltip: l10n.actionLike,
+          color: item.liked ? accent : Colors.white,
+          onTap: onLike,
         ),
-      ),
+        if (!kidMode)
+          _RailButton(
+            key: const Key('action-comments'),
+            icon: Icons.chat_bubble_outline,
+            label: '${item.commentCount}',
+            tooltip: l10n.actionComments,
+            onTap: onComments,
+          ),
+        _RailButton(
+          key: const Key('action-save'),
+          icon: item.saved ? Icons.bookmark : Icons.bookmark_border,
+          label: l10n.actionSaveVideo,
+          tooltip: l10n.actionSaveVideo,
+          color: item.saved ? accent : Colors.white,
+          onTap: onSave,
+          onLongPress: onSaveLongPress,
+        ),
+        _RailButton(
+          key: const Key('action-share'),
+          icon: Icons.ios_share,
+          label: l10n.actionShare,
+          tooltip: l10n.actionShare,
+          onTap: onShare,
+        ),
+        IconButton(
+          key: const Key('action-more'),
+          tooltip: l10n.actionMore,
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.more_horiz, color: Colors.white70),
+          onPressed: onMore,
+        ),
+      ],
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
+class _RailButton extends StatelessWidget {
+  const _RailButton({
     required this.icon,
     required this.label,
     required this.tooltip,
     required this.onTap,
     this.onLongPress,
-    this.active = false,
-    this.activeColor,
+    this.color = Colors.white,
     super.key,
   });
 
@@ -122,34 +95,149 @@ class _ActionButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
-  final bool active;
-  final Color? activeColor;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: SizedBox(
+        width: 60,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: Colors.black38,
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(9),
+                  child: Icon(icon, color: color, size: 26),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Colors.white,
+                  shadows: const [Shadow(blurRadius: 4)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Untere Leiste: was das Geschenk für mich bzw. andere bedeutet.
+/// Kinderprofil: ohne "Für wen?".
+class FeedGiftBar extends StatelessWidget {
+  const FeedGiftBar({
+    required this.item,
+    required this.kidMode,
+    required this.onWish,
+    required this.onEarmark,
+    required this.onOwned,
+    super.key,
+  });
+
+  final FeedItem item;
+  final bool kidMode;
+  final VoidCallback onWish;
+  final VoidCallback onEarmark;
+  final VoidCallback onOwned;
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? activeColor : Colors.white;
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        _GiftButton(
+          key: const Key('action-wish'),
+          icon: item.wished ? Icons.redeem : Icons.redeem_outlined,
+          label: l10n.actionWish,
+          active: item.wished,
+          onTap: onWish,
+        ),
+        if (!kidMode) ...[
+          const SizedBox(width: 6),
+          _GiftButton(
+            key: const Key('action-earmark'),
+            icon: item.earmarked
+                ? Icons.card_giftcard
+                : Icons.card_giftcard_outlined,
+            label: l10n.actionEarmarkShort,
+            active: item.earmarked,
+            onTap: onEarmark,
+          ),
+        ],
+        const SizedBox(width: 6),
+        _GiftButton(
+          key: const Key('action-owned'),
+          icon: item.owned ? Icons.inventory_2 : Icons.inventory_2_outlined,
+          label: l10n.actionOwnedLong,
+          active: item.owned,
+          onTap: onOwned,
+        ),
+      ],
+    );
+  }
+}
+
+class _GiftButton extends StatelessWidget {
+  const _GiftButton({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = active ? scheme.onSecondary : Colors.white;
     return Expanded(
-      child: Tooltip(
-        message: tooltip,
+      child: Material(
+        color: active ? scheme.secondary : Colors.black54,
+        shape: StadiumBorder(
+          side: BorderSide(color: active ? scheme.secondary : Colors.white24),
+        ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
-          onLongPress: onLongPress,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: color, size: 24),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: color),
+                  Icon(icon, color: fg, size: 18),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
