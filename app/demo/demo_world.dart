@@ -190,6 +190,34 @@ const people = [
 
 DemoPerson? person(String id) => people.where((p) => p.id == id).firstOrNull;
 
+/// Profile ohne App, die Anna pflegt (Mama zusammen mit ihrer Schwester).
+final mama = Profile(
+  id: 'c-mama',
+  accountId: 'acc-anna',
+  type: ProfileType.contact,
+  name: 'Mama',
+  visibility: ProfileVisibility.link,
+  avatarPreset: 'leaf',
+  birthday: const Birthday(day: 2, month: 1),
+);
+
+final omaOpa = Profile(
+  id: 'c-oma',
+  accountId: 'acc-anna',
+  type: ProfileType.contact,
+  name: 'Oma & Opa',
+  visibility: ProfileVisibility.link,
+  avatarPreset: 'bunny',
+);
+
+/// Name für die Einschätzung "Könnte das passen?".
+String nameOf(String id) => switch (id) {
+  benId => 'Ben',
+  'c-mama' => 'Mama',
+  'c-oma' => 'Oma & Opa',
+  _ => person(id)?.name ?? 'Anna',
+};
+
 final anna = Profile(
   id: meId,
   accountId: 'acc-anna',
@@ -225,6 +253,8 @@ class DemoWorld {
   final interests = <String, Set<String>>{
     meId: {'kitchen', 'outdoor', 'tech'},
     benId: {'toys', 'books'},
+    'c-mama': {'home', 'kitchen', 'books'},
+    'c-oma': {'home', 'outdoor'},
     for (final p in people) p.id: {...p.interests},
   };
 
@@ -254,6 +284,25 @@ class DemoWorld {
         ageGroup: AgeGroup.age6to9,
         birthday: Birthday(day: 5, month: 3, year: 2019),
         views30d: 7,
+      ),
+      'c-mama': const ProfileOverview(
+        id: 'c-mama',
+        name: 'Mama',
+        avatarPreset: 'leaf',
+        isChild: false,
+        isContact: true,
+        isManager: true,
+        birthday: Birthday(day: 2, month: 1),
+        managerNames: ['Anna', 'Julia'],
+      ),
+      'c-oma': const ProfileOverview(
+        id: 'c-oma',
+        name: 'Oma & Opa',
+        avatarPreset: 'bunny',
+        isChild: false,
+        isContact: true,
+        isManager: true,
+        managerNames: ['Anna'],
       ),
       for (final p in people)
         p.id: ProfileOverview(
@@ -298,6 +347,10 @@ class DemoWorld {
         Wishlist(id: 'list-jonas', kind: WishlistKind.standard),
       ],
       'p-lena': const [Wishlist(id: 'list-lena', kind: WishlistKind.standard)],
+      'c-mama': const [
+        Wishlist(id: 'list-c-mama', kind: WishlistKind.standard),
+      ],
+      'c-oma': const [Wishlist(id: 'list-c-oma', kind: WishlistKind.standard)],
     },
     owned: {
       meId: [_owned('prod-3', Satisfaction.happy)],
@@ -306,6 +359,10 @@ class DemoWorld {
         _owned('prod-2', Satisfaction.okay),
       ],
       'p-david': [_owned('prod-9', Satisfaction.unhappy)],
+      'c-mama': [
+        _owned('prod-5', Satisfaction.happy),
+        const OwnedProduct(productId: 'custom-m1', title: 'Kaffeevollautomat'),
+      ],
     },
     saved: {
       meId: const [
@@ -318,7 +375,30 @@ class DemoWorld {
     },
   );
 
-  final earmarks = <MyEarmark>[];
+  /// Ideen ("Für wen?"), nur für Anna sichtbar.
+  final earmarks = <MyEarmark>[
+    const MyEarmark(
+      id: 'e-1',
+      productId: 'prod-14',
+      productTitle: 'E-Reader mit Leselicht',
+      productBrand: 'Seitenweise',
+      priceFromCents: 11900,
+      videoId: 'v-14',
+      forProfileId: 'c-mama',
+      forName: 'Mama',
+      forAvatarPreset: 'leaf',
+    ),
+    const MyEarmark(
+      id: 'e-2',
+      productId: 'prod-18',
+      productTitle: 'Stirnlampe',
+      productBrand: 'Gipfelgut',
+      priceFromCents: 3490,
+      videoId: 'v-16',
+      forProfileId: 'p-david',
+      forName: 'David',
+    ),
+  ];
   final ratings = <String, Map<String, Satisfaction>>{};
 
   void _seedWishes() {
@@ -342,7 +422,11 @@ class DemoWorld {
     _add('list-eva', 'prod-9');
     _add('list-eva', 'prod-10');
     _add('list-jonas', 'prod-4');
+    _add('list-c-mama', 'prod-10', note: 'Hat sie im Laden bewundert');
+    _add('list-c-mama', 'prod-8');
   }
+
+  bool isKid(String profileId) => profileId == benId;
 
   static OwnedProduct _owned(String id, Satisfaction s) {
     final p = product(id);
@@ -411,6 +495,7 @@ class DemoWorld {
     'p-david': {'prod-4', 'prod-11', 'prod-5'},
     'p-eva': {'prod-5'},
     'p-jonas': {'prod-2'},
+    'c-mama': {'prod-16'},
   };
 
   bool likesIt(String profileId, String productId) =>
@@ -480,7 +565,7 @@ class DemoWorld {
   /// Vereinfachte Fassung von `get_gift_fit` aus dem Backend.
   GiftFit fit(String productId, String forId) {
     final p = product(productId);
-    final name = forId == benId ? 'Ben' : (person(forId)?.name ?? 'Anna');
+    final name = nameOf(forId);
     if (owns(forId, productId)) {
       return GiftFit(verdict: FitVerdict.owned, name: name);
     }

@@ -190,6 +190,12 @@ class WishlistActions extends _$WishlistActions {
     ref.invalidate(wishItemsProvider);
   }
 
+  /// "Hat schon" als Text (Profile ohne App).
+  Future<void> addOwned(String title) async {
+    await _repo.addCustomOwned(profileId, title: title);
+    ref.invalidate(ownedProductsProvider(profileId));
+  }
+
   Future<String> share(String listId, {DateTime? expiresAt}) async {
     final token = await _repo.share(listId, expiresAt: expiresAt);
     _refresh();

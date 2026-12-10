@@ -58,7 +58,7 @@ class FeedActions {
     }
   }
 
-  String get _wishedMessage => profile.isChild
+  String get _wishedMessage => profile.isChild || profile.isContact
       ? _l10n.feedWishedFor(profile.name)
       : _l10n.feedWishedSnack;
 

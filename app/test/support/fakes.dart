@@ -199,9 +199,31 @@ class FakeProfileRepository implements ProfileRepository {
     profiles = MyProfiles(
       main: profiles.main,
       children: [...profiles.children, child],
+      contacts: profiles.contacts,
     );
     return child;
   }
+
+  @override
+  Future<Profile> createContact({required String name}) async {
+    final c = Profile(
+      id: 'c-${name.toLowerCase()}',
+      accountId: profiles.main.accountId,
+      type: ProfileType.contact,
+      name: name,
+      visibility: ProfileVisibility.link,
+    );
+    profiles = MyProfiles(
+      main: profiles.main,
+      children: profiles.children,
+      contacts: [...profiles.contacts, c],
+    );
+    return c;
+  }
+
+  @override
+  Future<String> contactInviteLink(String profileId) async =>
+      'https://wishlo.test/i/$profileId';
 }
 
 class FakeFriendsRepository implements FriendsRepository {

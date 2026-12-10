@@ -28,7 +28,11 @@ class ProfileSwitcherButton extends ConsumerWidget {
         avatarUrl: active.avatarUrl,
         avatarPreset: active.avatarPreset,
         radius: 16,
-        ringColor: active.isChild ? WishloTheme.of(context).kidModeFrame : null,
+        ringColor: active.isChild
+            ? WishloTheme.of(context).kidModeFrame
+            : active.isContact
+            ? Theme.of(context).colorScheme.tertiary
+            : null,
       ),
     );
   }
@@ -65,15 +69,22 @@ class _SwitcherSheet extends ConsumerWidget {
                 avatarPreset: p.avatarPreset,
                 ringColor: p.isChild
                     ? WishloTheme.of(context).kidModeFrame
+                    : p.isContact
+                    ? Theme.of(context).colorScheme.tertiary
                     : null,
               ),
               title: Text(
-                p.isChild ? p.name : '${p.name} (${l10n.switcherMe})',
+                p.isContact
+                    ? l10n.switcherFor(p.name)
+                    : p.isChild
+                    ? p.name
+                    : '${p.name} (${l10n.switcherMe})',
               ),
+              subtitle: p.isContact ? Text(l10n.switcherForHint(p.name)) : null,
               trailing: p.id == active?.id ? const Icon(Icons.check) : null,
               onTap: () async {
                 final notifier = ref.read(activeProfileIdProvider.notifier);
-                if (p.isChild) {
+                if (p.isChild || p.isContact) {
                   await notifier.select(p.id);
                 } else {
                   await notifier.reset();

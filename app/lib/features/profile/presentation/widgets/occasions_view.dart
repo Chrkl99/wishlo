@@ -13,6 +13,7 @@ import '../../domain/birthday.dart';
 import '../../domain/friend.dart';
 import '../../domain/person_occasion.dart';
 import '../friends_controller.dart';
+import '../my_profiles_controller.dart';
 import '../occasions_controller.dart';
 
 /// "Für Freunde" → Anlässe: wer als Nächstes Geburtstag oder einen anderen
@@ -160,7 +161,7 @@ class AddOccasionSheet extends ConsumerStatefulWidget {
 class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
   final _name = TextEditingController();
   final _title = TextEditingController();
-  FriendSummary? _friend;
+  _Person? _friend;
   DateTime? _date;
   var _saving = false;
 
@@ -216,7 +217,15 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final friends = ref.watch(friendsControllerProvider).value?.friends ?? [];
+    final mine = ref.watch(myProfilesControllerProvider).value;
+    final friends = <_Person>[
+      for (final f
+          in ref.watch(friendsControllerProvider).value?.friends ??
+              const <FriendSummary>[])
+        (profileId: f.profileId, name: f.name, avatarPreset: f.avatarPreset),
+      for (final p in [...?mine?.contacts, ...?mine?.children])
+        (profileId: p.id, name: p.name, avatarPreset: p.avatarPreset),
+    ];
     final presets = [
       l10n.occasionBirthday,
       l10n.occasionPresetWeddingDay,
@@ -241,6 +250,7 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
             if (friends.isNotEmpty)
               Wrap(
                 spacing: 8,
+                runSpacing: 4,
                 children: [
                   for (final f in friends)
                     ChoiceChip(
@@ -270,6 +280,7 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
             Text(l10n.occasionTitleLabel, style: theme.textTheme.titleSmall),
             Wrap(
               spacing: 8,
+              runSpacing: 4,
               children: [
                 for (final p in presets)
                   ChoiceChip(
@@ -316,3 +327,5 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
     );
   }
 }
+
+typedef _Person = ({String profileId, String name, String? avatarPreset});

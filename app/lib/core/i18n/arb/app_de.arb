@@ -230,7 +230,7 @@
   "actionLike": "Wunsch",
   "actionOwned": "Hab ich",
   "actionSaveVideo": "Merken",
-  "actionEarmark": "Vormerken",
+  "actionEarmark": "Idee merken",
   "actionComments": "Kommentare",
   "actionShare": "Teilen",
   "feedLikedForMe": "Auf deiner Wunschliste",
@@ -288,11 +288,11 @@
       }
     }
   },
-  "earmarkTitle": "Für jemanden vormerken",
-  "earmarkPrivateHint": "Nur du siehst deine Vormerkungen.",
+  "earmarkTitle": "Als Idee merken",
+  "earmarkPrivateHint": "Nur du siehst deine Ideen.",
   "earmarkForLabel": "Für wen? (z. B. Mama)",
-  "earmarkExisting": "Schon vorgemerkt für",
-  "earmarkDone": "Für {name} vorgemerkt",
+  "earmarkExisting": "Schon als Idee gemerkt für",
+  "earmarkDone": "Als Idee für {name} gemerkt",
   "@earmarkDone": {
     "placeholders": {
       "name": {
@@ -300,7 +300,7 @@
       }
     }
   },
-  "earmarkRemove": "Vormerkung entfernen",
+  "earmarkRemove": "Idee entfernen",
   "commentsTitle": "Kommentare",
   "commentsEmpty": "Noch keine Kommentare. Schreib den ersten!",
   "commentsHint": "Kommentar schreiben …",
@@ -1507,7 +1507,7 @@
       }
     }
   },
-  "earmarkFor": "Für {name} vormerken",
+  "earmarkFor": "Als Idee für {name} merken",
   "@earmarkFor": {
     "placeholders": {
       "name": {
@@ -1518,8 +1518,8 @@
   "earmarkOtherPerson": "Andere Person",
   "earmarkSearchHint": "Person suchen (Name oder @handle)",
   "earmarkOrName": "Nicht in der App? Einfach einen Namen eingeben:",
-  "earmarksTitle": "Meine Vormerkungen",
-  "earmarksEmpty": "Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.",
+  "earmarksTitle": "Meine Ideen",
+  "earmarksEmpty": "Noch keine Ideen. Tipp im Feed auf „Für wen?“.",
   "earmarksLink": "Mit Profil verknüpfen",
   "earmarksLinked": "Mit {name} verknüpft",
   "@earmarksLinked": {
@@ -1537,7 +1537,7 @@
       }
     }
   },
-  "earmarksForPerson": "Deine Vormerkungen für {name}",
+  "earmarksForPerson": "Deine Ideen für {name}",
   "@earmarksForPerson": {
     "placeholders": {
       "name": {
@@ -1546,7 +1546,7 @@
     }
   },
   "earmarksOnlyYou": "Nur du siehst das.",
-  "earmarksTooltip": "Vormerkungen",
+  "earmarksTooltip": "Ideen",
   "feedFriendsAll": "Alle",
   "feedFriendProfile": "Wunschprofil von {name}",
   "@feedFriendProfile": {
@@ -1607,7 +1607,7 @@
     }
   },
   "earmarkStartGroupTooltip": "Geschenkgruppe starten",
-  "wishTabEarmarks": "Vormerkungen",
+  "wishTabEarmarks": "Ideen",
   "feedFriendMaySuit": "Könnte {name} gefallen",
   "@feedFriendMaySuit": {
     "placeholders": {
@@ -1638,7 +1638,7 @@
   "wishCustomAdded": "Steht jetzt auf der Liste.",
   "wishCustomBadge": "Eigener Wunsch",
   "profileSectionMe": "Für mich",
-  "profileSectionFriends": "Für Freunde",
+  "profileSectionFriends": "Family & Friends",
   "occasionsTab": "Anlässe",
   "occasionsIntro": "Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.",
   "occasionsEmpty": "Noch keine Anlässe.",
@@ -1722,5 +1722,116 @@
   "offersOtherShops": "Andere Shops",
   "@offersOtherShops": {
     "placeholders": {}
+  },
+  "ideasCount": "{count, plural, =0{Noch keine Ideen} =1{1 Idee} other{{count} Ideen}}",
+  "@ideasCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ideasEmptyFor": "Noch keine Ideen für {name}. Tipp im Feed auf „Für wen?“ oder entdecke für {name}.",
+  "@ideasEmptyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactBadge": "Profil ohne App",
+  "contactManagedBy": "Gepflegt von {names}",
+  "@contactManagedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDiscover": "Für {name} entdecken",
+  "@contactDiscover": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactInvite": "Mitpflegen einladen",
+  "contactInviteTitle": "{name} gemeinsam pflegen",
+  "@contactInviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactInviteBody": "Schick den Link z. B. an deine Schwester. Wer ihn öffnet, kann eintragen, was {name} gefällt und was {name} schon hat.",
+  "@contactInviteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactInviteCopy": "Link kopieren",
+  "contactInviteCopied": "Link kopiert – jetzt z. B. per WhatsApp schicken.",
+  "contactTabLikes": "Gefällt {name}",
+  "@contactTabLikes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactTabOwned": "Hat {name} schon",
+  "@contactTabOwned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactLikesEmpty": "Noch nichts eingetragen. Trag selbst etwas ein oder entdecke für {name} im Feed.",
+  "@contactLikesEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactAddOwned": "Eintragen",
+  "contactOwnedTitle": "Was {name} schon hat",
+  "@contactOwnedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactOwnedName": "Was ist es?",
+  "contactOwnedHint": "z. B. Kaffeevollautomat, Gartenschere",
+  "switcherFor": "Für {name}",
+  "@switcherFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switcherForHint": "Was du likst, landet in {name}s Profil.",
+  "@switcherForHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedForContact": "Likes landen bei {name}",
+  "@feedForContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

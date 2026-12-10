@@ -1,7 +1,9 @@
 import 'age_group.dart';
 import 'birthday.dart';
 
-enum ProfileType { main, child }
+/// main: eigenes Konto; child: Kind ohne Login; contact: Mensch ohne App
+/// (z. B. Mama), gepflegt von mir und von Leuten, die ich einlade.
+enum ProfileType { main, child, contact }
 
 enum ProfileVisibility {
   public('public'),
@@ -46,6 +48,7 @@ class Profile {
   final DateTime? onboardedAt;
 
   bool get isChild => type == ProfileType.child;
+  bool get isContact => type == ProfileType.contact;
   bool get isOnboarded => onboardedAt != null;
 
   static const columns =
@@ -58,7 +61,11 @@ class Profile {
     return Profile(
       id: json['id'] as String,
       accountId: json['account_id'] as String,
-      type: json['type'] == 'child' ? ProfileType.child : ProfileType.main,
+      type: switch (json['type']) {
+        'child' => ProfileType.child,
+        'contact' => ProfileType.contact,
+        _ => ProfileType.main,
+      },
       name: json['name'] as String,
       handle: json['handle'] as String?,
       avatarUrl: json['avatar_url'] as String?,
@@ -104,12 +111,19 @@ class Profile {
 
 /// Alle Profile, die das angemeldete Konto bedient.
 class MyProfiles {
-  const MyProfiles({required this.main, this.children = const []});
+  const MyProfiles({
+    required this.main,
+    this.children = const [],
+    this.contacts = const [],
+  });
 
   final Profile main;
   final List<Profile> children;
 
-  List<Profile> get all => [main, ...children];
+  /// Profile ohne App, die ich (mit anderen) pflege.
+  final List<Profile> contacts;
+
+  List<Profile> get all => [main, ...children, ...contacts];
 
   Profile? byId(String? id) {
     for (final p in all) {

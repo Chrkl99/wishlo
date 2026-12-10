@@ -283,6 +283,8 @@ class ProfileOverview {
     this.followingCount = 0,
     this.isFollowing = false,
     this.isPublic = false,
+    this.isContact = false,
+    this.managerNames = const [],
   });
 
   final String id;
@@ -312,6 +314,10 @@ class ProfileOverview {
   /// Öffentliche Profile kann jeder sehen und ihnen folgen (nie Kinder).
   final bool isPublic;
 
+  /// Profil ohne App (z. B. Mama), gepflegt von [managerNames].
+  final bool isContact;
+  final List<String> managerNames;
+
   ProfileOverview copyWith({
     int? followerCount,
     int? followingCount,
@@ -337,6 +343,8 @@ class ProfileOverview {
     followingCount: followingCount ?? this.followingCount,
     isFollowing: isFollowing ?? this.isFollowing,
     isPublic: !isChild && (isPublic ?? this.isPublic),
+    isContact: isContact,
+    managerNames: managerNames,
   );
 
   factory ProfileOverview.fromJson(Map<String, dynamic> json) {
@@ -363,7 +371,12 @@ class ProfileOverview {
       followerCount: json['follower_count'] as int? ?? 0,
       followingCount: json['following_count'] as int? ?? 0,
       isFollowing: json['is_following'] as bool? ?? false,
-      isPublic: json['visibility'] == 'public' && json['type'] != 'child',
+      isPublic: json['visibility'] == 'public' && json['type'] == 'main',
+      isContact: json['type'] == 'contact',
+      managerNames: [
+        for (final n in json['manager_names'] as List<dynamic>? ?? const [])
+          n as String,
+      ],
     );
   }
 }

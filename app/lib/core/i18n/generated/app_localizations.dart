@@ -1016,7 +1016,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionEarmark.
   ///
   /// In de, this message translates to:
-  /// **'Vormerken'**
+  /// **'Idee merken'**
   String get actionEarmark;
 
   /// No description provided for @actionComments.
@@ -1178,13 +1178,13 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkTitle.
   ///
   /// In de, this message translates to:
-  /// **'Für jemanden vormerken'**
+  /// **'Als Idee merken'**
   String get earmarkTitle;
 
   /// No description provided for @earmarkPrivateHint.
   ///
   /// In de, this message translates to:
-  /// **'Nur du siehst deine Vormerkungen.'**
+  /// **'Nur du siehst deine Ideen.'**
   String get earmarkPrivateHint;
 
   /// No description provided for @earmarkForLabel.
@@ -1196,19 +1196,19 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkExisting.
   ///
   /// In de, this message translates to:
-  /// **'Schon vorgemerkt für'**
+  /// **'Schon als Idee gemerkt für'**
   String get earmarkExisting;
 
   /// No description provided for @earmarkDone.
   ///
   /// In de, this message translates to:
-  /// **'Für {name} vorgemerkt'**
+  /// **'Als Idee für {name} gemerkt'**
   String earmarkDone(String name);
 
   /// No description provided for @earmarkRemove.
   ///
   /// In de, this message translates to:
-  /// **'Vormerkung entfernen'**
+  /// **'Idee entfernen'**
   String get earmarkRemove;
 
   /// No description provided for @commentsTitle.
@@ -4496,7 +4496,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkFor.
   ///
   /// In de, this message translates to:
-  /// **'Für {name} vormerken'**
+  /// **'Als Idee für {name} merken'**
   String earmarkFor(String name);
 
   /// No description provided for @earmarkOtherPerson.
@@ -4520,13 +4520,13 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksTitle.
   ///
   /// In de, this message translates to:
-  /// **'Meine Vormerkungen'**
+  /// **'Meine Ideen'**
   String get earmarksTitle;
 
   /// No description provided for @earmarksEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.'**
+  /// **'Noch keine Ideen. Tipp im Feed auf „Für wen?“.'**
   String get earmarksEmpty;
 
   /// No description provided for @earmarksLink.
@@ -4550,7 +4550,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksForPerson.
   ///
   /// In de, this message translates to:
-  /// **'Deine Vormerkungen für {name}'**
+  /// **'Deine Ideen für {name}'**
   String earmarksForPerson(String name);
 
   /// No description provided for @earmarksOnlyYou.
@@ -4562,7 +4562,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksTooltip.
   ///
   /// In de, this message translates to:
-  /// **'Vormerkungen'**
+  /// **'Ideen'**
   String get earmarksTooltip;
 
   /// No description provided for @feedFriendsAll.
@@ -4676,7 +4676,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishTabEarmarks.
   ///
   /// In de, this message translates to:
-  /// **'Vormerkungen'**
+  /// **'Ideen'**
   String get wishTabEarmarks;
 
   /// No description provided for @feedFriendMaySuit.
@@ -4820,7 +4820,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSectionFriends.
   ///
   /// In de, this message translates to:
-  /// **'Für Freunde'**
+  /// **'Family & Friends'**
   String get profileSectionFriends;
 
   /// No description provided for @occasionsTab.
@@ -4978,6 +4978,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Andere Shops'**
   String get offersOtherShops;
+
+  /// No description provided for @ideasCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Noch keine Ideen} =1{1 Idee} other{{count} Ideen}}'**
+  String ideasCount(int count);
+
+  /// No description provided for @ideasEmptyFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ideen für {name}. Tipp im Feed auf „Für wen?“ oder entdecke für {name}.'**
+  String ideasEmptyFor(String name);
+
+  /// No description provided for @contactBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil ohne App'**
+  String get contactBadge;
+
+  /// No description provided for @contactManagedBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Gepflegt von {names}'**
+  String contactManagedBy(String names);
+
+  /// No description provided for @contactDiscover.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} entdecken'**
+  String contactDiscover(String name);
+
+  /// No description provided for @contactInvite.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitpflegen einladen'**
+  String get contactInvite;
+
+  /// No description provided for @contactInviteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} gemeinsam pflegen'**
+  String contactInviteTitle(String name);
+
+  /// No description provided for @contactInviteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Schick den Link z. B. an deine Schwester. Wer ihn öffnet, kann eintragen, was {name} gefällt und was {name} schon hat.'**
+  String contactInviteBody(String name);
+
+  /// No description provided for @contactInviteCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopieren'**
+  String get contactInviteCopy;
+
+  /// No description provided for @contactInviteCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopiert – jetzt z. B. per WhatsApp schicken.'**
+  String get contactInviteCopied;
+
+  /// No description provided for @contactTabLikes.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefällt {name}'**
+  String contactTabLikes(String name);
+
+  /// No description provided for @contactTabOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Hat {name} schon'**
+  String contactTabOwned(String name);
+
+  /// No description provided for @contactLikesEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts eingetragen. Trag selbst etwas ein oder entdecke für {name} im Feed.'**
+  String contactLikesEmpty(String name);
+
+  /// No description provided for @contactAddOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintragen'**
+  String get contactAddOwned;
+
+  /// No description provided for @contactOwnedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was {name} schon hat'**
+  String contactOwnedTitle(String name);
+
+  /// No description provided for @contactOwnedName.
+  ///
+  /// In de, this message translates to:
+  /// **'Was ist es?'**
+  String get contactOwnedName;
+
+  /// No description provided for @contactOwnedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Kaffeevollautomat, Gartenschere'**
+  String get contactOwnedHint;
+
+  /// No description provided for @switcherFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name}'**
+  String switcherFor(String name);
+
+  /// No description provided for @switcherForHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Was du likst, landet in {name}s Profil.'**
+  String switcherForHint(String name);
+
+  /// No description provided for @feedForContact.
+  ///
+  /// In de, this message translates to:
+  /// **'Likes landen bei {name}'**
+  String feedForContact(String name);
 }
 
 class _AppLocalizationsDelegate

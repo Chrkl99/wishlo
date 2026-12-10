@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import '../../chat/presentation/chat_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../search/presentation/earmarks_screen.dart';
+import '../../profile/data/profile_repository.dart';
 import '../data/wishlist_repository.dart';
 import '../domain/wish.dart';
 import 'widgets/profile_tabs.dart';
@@ -47,8 +49,9 @@ class PersonProfileScreen extends ConsumerWidget {
 
   Widget _build(BuildContext context, WidgetRef ref, ProfileOverview p) {
     final l10n = AppLocalizations.of(context);
+    final contact = p.isContact;
     return DefaultTabController(
-      length: 3,
+      length: contact ? 2 : 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(p.handle != null ? '@${p.handle}' : p.name),
@@ -56,6 +59,7 @@ class PersonProfileScreen extends ConsumerWidget {
             // Kinder chatten nicht (weder als Empfänger noch im Kindermodus)
             if (!p.isMe &&
                 !p.isChild &&
+                !contact &&
                 !(ref.watch(activeProfileProvider)?.isChild ?? false))
               IconButton(
                 key: const Key('person-message'),
@@ -89,7 +93,10 @@ class PersonProfileScreen extends ConsumerWidget {
                       bio: p.bio,
                       birthday: p.birthday,
                     ),
-                    if (!p.isChild) ProfileCounts(overview: p),
+                    if (contact)
+                      _ContactInfo(overview: p)
+                    else if (!p.isChild)
+                      ProfileCounts(overview: p),
                     if (!p.isMe && !p.isChild && p.isPublic)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
@@ -101,17 +108,28 @@ class PersonProfileScreen extends ConsumerWidget {
             ),
             if (!p.isMe)
               SliverToBoxAdapter(
-                child: EarmarksForPerson(profileId: p.id, name: p.name),
+                child: IdeasForPerson(profileId: p.id, name: p.name),
               ),
             SliverPersistentHeader(
               pinned: true,
               delegate: TabBarHeader(
                 TabBar(
-                  tabs: [
-                    Tab(text: l10n.wishTabWishes),
-                    Tab(text: l10n.wishTabOwned),
-                    Tab(text: l10n.wishTabVideos),
-                  ],
+                  tabs: contact
+                      ? [
+                          Tab(
+                            key: const Key('tab-contact-likes'),
+                            text: l10n.contactTabLikes(p.name),
+                          ),
+                          Tab(
+                            key: const Key('tab-contact-owned'),
+                            text: l10n.contactTabOwned(p.name),
+                          ),
+                        ]
+                      : [
+                          Tab(text: l10n.wishTabWishes),
+                          Tab(text: l10n.wishTabOwned),
+                          Tab(text: l10n.wishTabVideos),
+                        ],
                 ),
                 color: Theme.of(context).colorScheme.surface,
               ),
@@ -124,10 +142,16 @@ class PersonProfileScreen extends ConsumerWidget {
                 ownerName: p.name,
                 isManager: p.isManager,
                 isChild: p.isChild,
+                isContact: contact,
                 birthday: p.birthday,
               ),
-              OwnedView(profileId: p.id, isOwn: p.isMe),
-              CreatorVideosView(profileId: p.id),
+              OwnedView(
+                profileId: p.id,
+                isOwn: p.isMe,
+                canAdd: contact,
+                ownerName: p.name,
+              ),
+              if (!contact) CreatorVideosView(profileId: p.id),
             ],
           ),
         ),
@@ -182,6 +206,122 @@ class _FollowButtonState extends ConsumerState<_FollowButton> {
               icon: const Icon(Icons.add),
               label: Text(l10n.followFollow),
             ),
+    );
+  }
+}
+
+/// Profil ohne App: wer es pflegt, "Für X entdecken" und "Mitpflegen einladen".
+class _ContactInfo extends ConsumerWidget {
+  const _ContactInfo({required this.overview});
+
+  final ProfileOverview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = overview;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+      child: Column(
+        children: [
+          Chip(
+            avatar: const Icon(Icons.person_outline, size: 18),
+            label: Text(l10n.contactBadge),
+          ),
+          if (p.managerNames.isNotEmpty)
+            Text(
+              l10n.contactManagedBy(p.managerNames.join(', ')),
+              key: const Key('contact-managers'),
+              style: theme.textTheme.bodySmall,
+            ),
+          const SizedBox(height: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                child: FilledButton.icon(
+                  key: const Key('contact-discover'),
+                  onPressed: () async {
+                    final router = GoRouter.of(context);
+                    await ref
+                        .read(activeProfileIdProvider.notifier)
+                        .select(p.id);
+                    router.go(AppRoutes.feed);
+                  },
+                  icon: const Icon(Icons.swipe_vertical_outlined),
+                  label: Text(l10n.contactDiscover(p.name)),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                child: OutlinedButton.icon(
+                  key: const Key('contact-invite'),
+                  onPressed: () => _invite(context, ref),
+                  icon: const Icon(Icons.person_add_alt),
+                  label: Text(l10n.contactInvite),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _invite(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final String link;
+    try {
+      link = await ref
+          .read(profileRepositoryProvider)
+          .contactInviteLink(overview.id);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+      return;
+    }
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.contactInviteTitle(overview.name),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(l10n.contactInviteBody(overview.name)),
+              const SizedBox(height: 16),
+              SelectableText(
+                link,
+                key: const Key('contact-invite-link'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                key: const Key('contact-invite-copy'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final nav = Navigator.of(context);
+                  await Clipboard.setData(ClipboardData(text: link));
+                  nav.pop();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(l10n.contactInviteCopied)),
+                  );
+                },
+                icon: const Icon(Icons.copy),
+                label: Text(l10n.contactInviteCopy),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

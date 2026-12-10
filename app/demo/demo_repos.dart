@@ -65,7 +65,11 @@ class DemoProfileRepository implements ProfileRepository {
   DemoProfileRepository(this.world);
 
   final DemoWorld world;
-  MyProfiles profiles = MyProfiles(main: anna, children: [ben]);
+  MyProfiles profiles = MyProfiles(
+    main: anna,
+    children: [ben],
+    contacts: [mama, omaOpa],
+  );
 
   @override
   Future<MyProfiles> fetchMyProfiles() async => profiles;
@@ -99,15 +103,15 @@ class DemoProfileRepository implements ProfileRepository {
 
   @override
   Future<void> updateProfile(Profile profile) async {
-    profiles = profile.type == ProfileType.main
-        ? MyProfiles(main: profile, children: profiles.children)
-        : MyProfiles(
-            main: profiles.main,
-            children: [
-              for (final c in profiles.children)
-                c.id == profile.id ? profile : c,
-            ],
-          );
+    profiles = MyProfiles(
+      main: profile.type == ProfileType.main ? profile : profiles.main,
+      children: [
+        for (final c in profiles.children) c.id == profile.id ? profile : c,
+      ],
+      contacts: [
+        for (final c in profiles.contacts) c.id == profile.id ? profile : c,
+      ],
+    );
   }
 
   @override
@@ -151,9 +155,46 @@ class DemoProfileRepository implements ProfileRepository {
     profiles = MyProfiles(
       main: profiles.main,
       children: [...profiles.children, child],
+      contacts: profiles.contacts,
     );
     return child;
   }
+
+  var _contacts = 0;
+
+  @override
+  Future<Profile> createContact({required String name}) async {
+    final id = 'c-new-${++_contacts}';
+    final c = Profile(
+      id: id,
+      accountId: 'acc-anna',
+      type: ProfileType.contact,
+      name: name,
+      visibility: ProfileVisibility.link,
+    );
+    profiles = MyProfiles(
+      main: profiles.main,
+      children: profiles.children,
+      contacts: [...profiles.contacts, c],
+    );
+    world.wishes.overviews[id] = ProfileOverview(
+      id: id,
+      name: name,
+      isChild: false,
+      isContact: true,
+      isManager: true,
+      managerNames: const ['Anna'],
+    );
+    world.wishes.listsByProfile[id] = [
+      Wishlist(id: 'list-$id', kind: WishlistKind.standard),
+    ];
+    world.wishes.itemsByList['list-$id'] = [];
+    return c;
+  }
+
+  @override
+  Future<String> contactInviteLink(String profileId) async =>
+      'https://wishlo.app/mitpflegen/$profileId';
 }
 
 class DemoFriendsRepository implements FriendsRepository {
@@ -224,6 +265,8 @@ class DemoFriendsRepository implements FriendsRepository {
     const PersonOccasion(
       id: 'o-mama',
       name: 'Mama',
+      profileId: 'c-mama',
+      avatarPreset: 'leaf',
       title: 'Geburtstag',
       date: Birthday(day: 2, month: 1),
       isCustom: true,
@@ -231,6 +274,8 @@ class DemoFriendsRepository implements FriendsRepository {
     const PersonOccasion(
       id: 'o-oma',
       name: 'Oma & Opa',
+      profileId: 'c-oma',
+      avatarPreset: 'bunny',
       title: 'Hochzeitstag',
       date: Birthday(day: 19, month: 12),
       isCustom: true,
@@ -406,7 +451,7 @@ class DemoFeedRepository implements FeedRepository {
     FriendFeedMode? friendMode,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
-    final source = profileId != meId
+    final source = world.isKid(profileId)
         ? _kids
         : tab == FeedTab.friends
         ? _friendItems()

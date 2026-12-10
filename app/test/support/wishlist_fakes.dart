@@ -250,6 +250,15 @@ class FakeWishlistRepository implements WishlistRepository {
   var _customCounter = 0;
 
   @override
+  Future<void> addCustomOwned(String profileId, {required String title}) async {
+    final n = ++_customCounter;
+    ownedByProfile[profileId] = [
+      OwnedProduct(productId: 'custom-$n', title: title),
+      ...?ownedByProfile[profileId],
+    ];
+  }
+
+  @override
   Future<void> addCustomWish(
     String listId, {
     required String title,

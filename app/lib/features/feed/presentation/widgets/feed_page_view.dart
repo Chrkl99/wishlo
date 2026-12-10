@@ -220,7 +220,9 @@ class _FeedPageViewState extends ConsumerState<FeedPageView> {
           item: item,
           handle: _handles[item.videoId],
           actions: actions,
-          kidMode: widget.profile.isChild,
+          // Kinder und Profile ohne App: keine Kommentare, kein "Für wen?"
+          kidMode: widget.profile.isChild || widget.profile.isContact,
+          forName: widget.profile.isContact ? widget.profile.name : null,
         );
       },
     );

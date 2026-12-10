@@ -23,6 +23,7 @@ class WishlistPane extends ConsumerStatefulWidget {
     required this.ownerName,
     required this.isManager,
     this.isChild = false,
+    this.isContact = false,
     this.birthday,
     super.key,
   });
@@ -33,6 +34,9 @@ class WishlistPane extends ConsumerStatefulWidget {
   /// Für den Fristvorschlag beim Starten einer Geschenkgruppe.
   final Birthday? birthday;
   final bool isManager;
+
+  /// Profil ohne App (z. B. Mama): von mir gepflegt.
+  final bool isContact;
   final bool isChild;
 
   @override
@@ -398,6 +402,8 @@ class _ListView extends ConsumerWidget {
                   icon: Icons.favorite_border,
                   message: !filter.isEmpty
                       ? l10n.wishEmptyFiltered
+                      : pane.isContact
+                      ? l10n.contactLikesEmpty(pane.ownerName)
                       : (manager && !pane.isChild
                             ? l10n.wishEmptyOwn
                             : l10n.wishEmptyOther(pane.ownerName)),

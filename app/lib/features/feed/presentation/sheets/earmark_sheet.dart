@@ -231,7 +231,7 @@ class _EarmarkSheetState extends ConsumerState<_EarmarkSheet> {
     final me = ref.watch(myProfilesControllerProvider).value;
     final friends = ref.watch(friendsControllerProvider).value?.friends ?? [];
     final people = <_Person>[
-      for (final c in me?.children ?? const [])
+      for (final c in [...?me?.contacts, ...?me?.children])
         (id: c.id, name: c.name, url: c.avatarUrl, preset: c.avatarPreset),
       for (final f in friends)
         (

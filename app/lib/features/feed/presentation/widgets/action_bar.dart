@@ -148,11 +148,15 @@ class FeedGiftBar extends StatelessWidget {
     required this.onWish,
     required this.onEarmark,
     required this.onOwned,
+    this.forName,
     super.key,
   });
 
   final FeedItem item;
   final bool kidMode;
+
+  /// Gesetzt, wenn ich für jemanden ohne App entdecke (z. B. Mama).
+  final String? forName;
   final VoidCallback onWish;
   final VoidCallback onEarmark;
   final VoidCallback onOwned;
@@ -165,7 +169,9 @@ class FeedGiftBar extends StatelessWidget {
         _GiftButton(
           key: const Key('action-wish'),
           icon: item.wished ? Icons.redeem : Icons.redeem_outlined,
-          label: l10n.actionWish,
+          label: forName != null
+              ? l10n.contactTabLikes(forName!)
+              : l10n.actionWish,
           active: item.wished,
           onTap: onWish,
         ),
@@ -185,7 +191,9 @@ class FeedGiftBar extends StatelessWidget {
         _GiftButton(
           key: const Key('action-owned'),
           icon: item.owned ? Icons.inventory_2 : Icons.inventory_2_outlined,
-          label: l10n.actionOwnedLong,
+          label: forName != null
+              ? l10n.contactTabOwned(forName!)
+              : l10n.actionOwnedLong,
           active: item.owned,
           onTap: onOwned,
         ),

@@ -92,52 +92,177 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// "Hab ich schon" – damit Schenkende Doppelte vermeiden.
+/// "Hab ich schon" – damit Schenkende Doppelte vermeiden. Bei Profilen ohne
+/// App ([canAdd]) trägt man selbst ein, was die Person schon hat.
 class OwnedView extends ConsumerWidget {
-  const OwnedView({required this.profileId, required this.isOwn, super.key});
+  const OwnedView({
+    required this.profileId,
+    required this.isOwn,
+    this.canAdd = false,
+    this.ownerName,
+    super.key,
+  });
 
   final String profileId;
   final bool isOwn;
+  final bool canAdd;
+  final String? ownerName;
+
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final title = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _OwnedEntrySheet(name: ownerName ?? ''),
+    );
+    if (title == null || !context.mounted) return;
+    try {
+      await ref
+          .read(wishlistActionsProvider(profileId).notifier)
+          .addOwned(title);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.wishCustomAdded)));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final addButton = canAdd
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                key: const Key('owned-add'),
+                avatar: const Icon(Icons.add, size: 18),
+                label: Text(l10n.contactAddOwned),
+                onPressed: () => _add(context, ref),
+              ),
+            ),
+          )
+        : null;
     return ref
         .watch(ownedProductsProvider(profileId))
         .when(
           loading: () => _loading,
           error: (e, _) => _error(l10n, e),
-          data: (items) => items.isEmpty
-              ? EmptyState(
-                  icon: Icons.inventory_2_outlined,
-                  message: isOwn ? l10n.ownedEmptyOwn : l10n.ownedEmptyOther,
+          data: (items) => CustomScrollView(
+            key: const PageStorageKey('owned'),
+            slivers: [
+              if (addButton != null) SliverToBoxAdapter(child: addButton),
+              if (items.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EmptyState(
+                    icon: Icons.inventory_2_outlined,
+                    message: isOwn || canAdd
+                        ? l10n.ownedEmptyOwn
+                        : l10n.ownedEmptyOther,
+                  ),
                 )
-              : GridView.builder(
-                  key: const PageStorageKey('owned'),
+              else
+                SliverPadding(
                   padding: const EdgeInsets.all(16),
-                  gridDelegate: _grid,
-                  itemCount: items.length,
-                  itemBuilder: (_, i) {
-                    final rating = Satisfaction.fromDb(items[i].satisfaction);
-                    return _Tile(
-                      key: Key('owned-${items[i].productId}'),
-                      title: items[i].title,
-                      subtitle: [
-                        if (rating != null)
-                          '${satisfactionEmoji(rating)} '
-                              '${satisfactionLabel(l10n, rating)}',
-                        ?items[i].brand,
-                      ].join(' · '),
-                      image: ProductImage(
-                        url: items[i].imageUrl,
-                        categorySlug: items[i].categorySlug,
-                      ),
-                      onTap: () =>
-                          context.push(AppRoutes.product(items[i].productId)),
-                    );
-                  },
+                  sliver: SliverGrid.builder(
+                    gridDelegate: _grid,
+                    itemCount: items.length,
+                    itemBuilder: (_, i) {
+                      final o = items[i];
+                      final rating = Satisfaction.fromDb(o.satisfaction);
+                      final custom = o.productId.startsWith('custom-');
+                      return _Tile(
+                        key: Key('owned-${o.productId}'),
+                        title: o.title,
+                        subtitle: [
+                          if (rating != null)
+                            '${satisfactionEmoji(rating)} '
+                                '${satisfactionLabel(l10n, rating)}',
+                          ?o.brand,
+                        ].join(' · '),
+                        image: ProductImage(
+                          url: o.imageUrl,
+                          categorySlug: o.categorySlug,
+                        ),
+                        onTap: custom
+                            ? () {}
+                            : () =>
+                                  context.push(AppRoutes.product(o.productId)),
+                      );
+                    },
+                  ),
                 ),
+            ],
+          ),
         );
+  }
+}
+
+class _OwnedEntrySheet extends StatefulWidget {
+  const _OwnedEntrySheet({required this.name});
+
+  final String name;
+
+  @override
+  State<_OwnedEntrySheet> createState() => _OwnedEntrySheetState();
+}
+
+class _OwnedEntrySheetState extends State<_OwnedEntrySheet> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = _c.text.trim();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        0,
+        24,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.contactOwnedTitle(widget.name),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('owned-entry'),
+            controller: _c,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.contactOwnedName,
+              hintText: l10n.contactOwnedHint,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            key: const Key('owned-entry-save'),
+            onPressed: text.isEmpty
+                ? null
+                : () => Navigator.of(context).pop(text),
+            child: Text(l10n.contactAddOwned),
+          ),
+        ],
+      ),
+    );
   }
 }
 

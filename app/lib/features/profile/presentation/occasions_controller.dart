@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/friends_repository.dart';
+import '../data/profile_repository.dart';
 import '../domain/birthday.dart';
 import '../domain/person_occasion.dart';
 import 'my_profiles_controller.dart';
@@ -27,6 +28,14 @@ class OccasionsController extends _$OccasionsController {
     required Birthday date,
     String? profileId,
   }) async {
+    // Jemand ohne App bekommt gleich ein eigenes Profil (z. B. Mama).
+    if (profileId == null) {
+      final c = await ref
+          .read(profileRepositoryProvider)
+          .createContact(name: name);
+      profileId = c.id;
+      await ref.read(myProfilesControllerProvider.notifier).reload();
+    }
     await _repo.addOccasion(
       name: name,
       title: title,

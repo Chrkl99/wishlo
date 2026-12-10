@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSaveVideo => 'Save';
 
   @override
-  String get actionEarmark => 'Earmark';
+  String get actionEarmark => 'Save idea';
 
   @override
   String get actionComments => 'Comments';
@@ -589,24 +589,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get earmarkTitle => 'Earmark for someone';
+  String get earmarkTitle => 'Save as idea';
 
   @override
-  String get earmarkPrivateHint => 'Only you can see your earmarks.';
+  String get earmarkPrivateHint => 'Only you see your ideas.';
 
   @override
   String get earmarkForLabel => 'For whom? (e.g. Mom)';
 
   @override
-  String get earmarkExisting => 'Already earmarked for';
+  String get earmarkExisting => 'Already saved as idea for';
 
   @override
   String earmarkDone(String name) {
-    return 'Earmarked for $name';
+    return 'Saved as idea for $name';
   }
 
   @override
-  String get earmarkRemove => 'Remove earmark';
+  String get earmarkRemove => 'Remove idea';
 
   @override
   String get commentsTitle => 'Comments';
@@ -2590,7 +2590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String earmarkFor(String name) {
-    return 'Earmark for $name';
+    return 'Save as idea for $name';
   }
 
   @override
@@ -2603,11 +2603,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earmarkOrName => 'Not on the app? Just type a name:';
 
   @override
-  String get earmarksTitle => 'My earmarks';
+  String get earmarksTitle => 'My ideas';
 
   @override
-  String get earmarksEmpty =>
-      'Nothing earmarked yet. Tap “For whom?” in the feed.';
+  String get earmarksEmpty => 'No ideas yet. Tap “For whom?” in the feed.';
 
   @override
   String get earmarksLink => 'Link to profile';
@@ -2624,14 +2623,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String earmarksForPerson(String name) {
-    return 'Your earmarks for $name';
+    return 'Your ideas for $name';
   }
 
   @override
   String get earmarksOnlyYou => 'Only you can see this.';
 
   @override
-  String get earmarksTooltip => 'Earmarks';
+  String get earmarksTooltip => 'Ideas';
 
   @override
   String get feedFriendsAll => 'All';
@@ -2700,7 +2699,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earmarkStartGroupTooltip => 'Start a gift group';
 
   @override
-  String get wishTabEarmarks => 'Earmarks';
+  String get wishTabEarmarks => 'Ideas';
 
   @override
   String feedFriendMaySuit(String name) {
@@ -2776,7 +2775,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSectionMe => 'For me';
 
   @override
-  String get profileSectionFriends => 'For friends';
+  String get profileSectionFriends => 'Family & Friends';
 
   @override
   String get occasionsTab => 'Occasions';
@@ -2877,4 +2876,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offersOtherShops => 'Other shops';
+
+  @override
+  String ideasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ideas',
+      one: '1 idea',
+      zero: 'No ideas yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasEmptyFor(String name) {
+    return 'No ideas for $name yet. Tap “For whom?” in the feed or discover for $name.';
+  }
+
+  @override
+  String get contactBadge => 'Profile without app';
+
+  @override
+  String contactManagedBy(String names) {
+    return 'Maintained by $names';
+  }
+
+  @override
+  String contactDiscover(String name) {
+    return 'Discover for $name';
+  }
+
+  @override
+  String get contactInvite => 'Invite to help';
+
+  @override
+  String contactInviteTitle(String name) {
+    return 'Maintain $name together';
+  }
+
+  @override
+  String contactInviteBody(String name) {
+    return 'Send the link e.g. to your sister. Anyone who opens it can add what $name likes and already has.';
+  }
+
+  @override
+  String get contactInviteCopy => 'Copy link';
+
+  @override
+  String get contactInviteCopied =>
+      'Link copied – now send it e.g. via WhatsApp.';
+
+  @override
+  String contactTabLikes(String name) {
+    return '$name likes';
+  }
+
+  @override
+  String contactTabOwned(String name) {
+    return '$name already has';
+  }
+
+  @override
+  String contactLikesEmpty(String name) {
+    return 'Nothing yet. Add something or discover for $name in the feed.';
+  }
+
+  @override
+  String get contactAddOwned => 'Add';
+
+  @override
+  String contactOwnedTitle(String name) {
+    return 'What $name already has';
+  }
+
+  @override
+  String get contactOwnedName => 'What is it?';
+
+  @override
+  String get contactOwnedHint => 'e.g. coffee machine, garden shears';
+
+  @override
+  String switcherFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String switcherForHint(String name) {
+    return 'What you like goes to $name\'s profile.';
+  }
+
+  @override
+  String feedForContact(String name) {
+    return 'Likes go to $name';
+  }
 }

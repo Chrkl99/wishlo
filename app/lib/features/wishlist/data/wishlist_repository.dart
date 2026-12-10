@@ -50,6 +50,9 @@ abstract interface class WishlistRepository {
   Future<void> deleteList(String listId);
   Future<int> addToList(String listId, List<String> productIds);
 
+  /// "Hat schon" als freier Text (Profile ohne App).
+  Future<void> addCustomOwned(String profileId, {required String title});
+
   /// Freier Wunsch ohne Produkt aus dem Katalog (nur Text).
   Future<void> addCustomWish(
     String listId, {
@@ -94,6 +97,12 @@ class SupabaseWishlistRepository implements WishlistRepository {
   });
 
   // Backend folgt nach Freigabe der Demo.
+  @override
+  Future<void> addCustomOwned(
+    String profileId, {
+    required String title,
+  }) async {}
+
   @override
   Future<void> addCustomWish(
     String listId, {

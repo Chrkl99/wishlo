@@ -6,7 +6,6 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/wishlo_theme.dart';
 import '../../../core/widgets/profile_avatar.dart';
-import '../../search/presentation/earmarks_screen.dart';
 import '../../upload/presentation/my_videos_screen.dart';
 import '../../wishlist/domain/wish.dart';
 import '../../wishlist/presentation/widgets/profile_tabs.dart';
@@ -23,7 +22,8 @@ enum _Section { me, friends }
 
 /// Eigenes Profil, klar getrennt:
 /// - "Für mich": Wünsche / Hab ich schon / Meine Videos / Gespeichert
-/// - "Für Freunde": anstehende Anlässe (nächste oben) und Vormerkungen.
+/// - "Family & Friends": anstehende Anlässe, nächste oben. Ideen stehen im
+///   Profil der jeweiligen Person.
 /// Kinderprofile stecken oben rechts hinter einem kleinen Knopf.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -49,7 +49,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return DefaultTabController(
       key: ValueKey(_section),
-      length: forMe ? 4 : 2,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
@@ -160,43 +160,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
             ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: TabBarHeader(
-                TabBar(
-                  isScrollable: forMe,
-                  tabAlignment: forMe ? TabAlignment.start : null,
-                  tabs: forMe
-                      ? [
-                          Tab(text: l10n.wishTabWishes),
-                          Tab(text: l10n.wishTabOwned),
-                          Tab(
-                            key: const Key('tab-my-videos'),
-                            text: l10n.wishTabMyVideos,
-                          ),
-                          Tab(
-                            key: const Key('tab-saved'),
-                            text: l10n.wishTabSaved,
-                          ),
-                        ]
-                      : [
-                          Tab(
-                            key: const Key('tab-occasions'),
-                            text: l10n.occasionsTab,
-                          ),
-                          Tab(
-                            key: const Key('tab-earmarks'),
-                            text: l10n.wishTabEarmarks,
-                          ),
-                        ],
+            if (forMe)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: TabBarHeader(
+                  TabBar(
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: [
+                      Tab(text: l10n.wishTabWishes),
+                      Tab(text: l10n.wishTabOwned),
+                      Tab(
+                        key: const Key('tab-my-videos'),
+                        text: l10n.wishTabMyVideos,
+                      ),
+                      Tab(key: const Key('tab-saved'), text: l10n.wishTabSaved),
+                    ],
+                  ),
+                  color: Theme.of(context).colorScheme.surface,
                 ),
-                color: Theme.of(context).colorScheme.surface,
               ),
-            ),
           ],
-          body: TabBarView(
-            children: forMe
-                ? [
+          body: forMe
+              ? TabBarView(
+                  children: [
                     WishlistPane(
                       profileId: me.id,
                       ownerName: me.name,
@@ -205,9 +192,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     OwnedView(profileId: me.id, isOwn: true),
                     const MyVideosView(),
                     SavedView(profileId: me.id),
-                  ]
-                : const [OccasionsView(), EarmarksView()],
-          ),
+                  ],
+                )
+              : const OccasionsView(),
         ),
       ),
     );

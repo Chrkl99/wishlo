@@ -104,9 +104,35 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                         ],
                       ),
                     ),
+                    if (profile != null && profile.isContact)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Chip(
+                            key: const Key('feed-for-contact'),
+                            avatar: const Icon(
+                              Icons.redeem,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            label: Text(
+                              AppLocalizations.of(context)
+                                  .feedForContact(profile.name),
+                            ),
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .tertiary
+                                .withValues(alpha: 0.85),
+                            labelStyle: const TextStyle(color: Colors.white),
+                            side: BorderSide.none,
+                          ),
+                        ),
+                      ),
                     if (_tab == FeedTab.friends &&
                         profile != null &&
-                        !profile.isChild)
+                        !profile.isChild &&
+                        !profile.isContact)
                       _FriendStrip(
                         selected: _friendId,
                         mode: _friendMode,

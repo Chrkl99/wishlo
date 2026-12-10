@@ -37,7 +37,7 @@ final class OccasionsControllerProvider
 }
 
 String _$occasionsControllerHash() =>
-    r'da60cb2d0794d5d6f360234ed61824845cd1140c';
+    r'90612cb22fd72b3005ba3a2cccd9a8b16305aa77';
 
 /// Anstehende Anlässe (Geburtstage der Freunde + eigene), nächste zuerst.
 

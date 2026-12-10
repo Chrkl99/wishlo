@@ -23,6 +23,7 @@ class FeedVideoPage extends StatefulWidget {
     required this.handle,
     required this.actions,
     required this.kidMode,
+    this.forName,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class FeedVideoPage extends StatefulWidget {
   final FeedVideoHandle? handle;
   final FeedActions actions;
   final bool kidMode;
+  final String? forName;
 
   @override
   State<FeedVideoPage> createState() => _FeedVideoPageState();
@@ -252,6 +254,7 @@ class _FeedVideoPageState extends State<FeedVideoPage>
               FeedGiftBar(
                 item: item,
                 kidMode: widget.kidMode,
+                forName: widget.forName,
                 onWish: () => actions.toggleWish(item),
                 onEarmark: () => actions.earmark(item),
                 onOwned: () => actions.toggleOwned(item),

@@ -184,8 +184,9 @@ class EarmarkTile extends StatelessWidget {
 }
 
 /// Vormerkungen für eine bestimmte Person (in ihrem Profil, nur für mich).
-class EarmarksForPerson extends ConsumerWidget {
-  const EarmarksForPerson({
+/// Ideen für eine Person, gut sichtbar oben in ihrem Profil. Nur ich sehe sie.
+class IdeasForPerson extends ConsumerWidget {
+  const IdeasForPerson({
     required this.profileId,
     required this.name,
     super.key,
@@ -198,18 +199,51 @@ class EarmarksForPerson extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final mine = (ref.watch(myEarmarksProvider).value ?? const <MyEarmark>[])
         .where((e) => e.forProfileId == profileId)
         .toList();
-    if (mine.isEmpty) return const SizedBox.shrink();
     return Card(
-      key: const Key('earmarks-for-person'),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: ExpansionTile(
-        leading: const Icon(Icons.card_giftcard),
-        title: Text(l10n.earmarksForPerson(name)),
-        subtitle: Text(l10n.earmarksOnlyYou, style: theme.textTheme.bodySmall),
-        children: [for (final e in mine) EarmarkTile(earmark: e)],
+      key: const Key('ideas-for-person'),
+      color: scheme.primaryContainer,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              leading: CircleAvatar(
+                backgroundColor: scheme.primary,
+                child: Icon(Icons.lightbulb_outline, color: scheme.onPrimary),
+              ),
+              title: Text(
+                l10n.earmarksForPerson(name),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                mine.isEmpty
+                    ? l10n.earmarksOnlyYou
+                    : '${l10n.ideasCount(mine.length)} · ${l10n.earmarksOnlyYou}',
+                style: TextStyle(color: scheme.onPrimaryContainer),
+              ),
+            ),
+            if (mine.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  l10n.ideasEmptyFor(name),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+            for (final e in mine) EarmarkTile(earmark: e),
+          ],
+        ),
       ),
     );
   }
