@@ -5,6 +5,7 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/wishlo_theme.dart';
 import '../../../../core/widgets/profile_avatar.dart';
+import '../../../search/presentation/widgets/search_widgets.dart';
 import '../../domain/feed_item.dart';
 import '../video/feed_video.dart';
 import 'action_bar.dart';
@@ -145,6 +146,7 @@ class _FeedVideoPageState extends State<FeedVideoPage>
                                 FriendActivity.liked => Icons.favorite,
                                 FriendActivity.wished => Icons.redeem,
                                 FriendActivity.created => Icons.videocam,
+                                FriendActivity.suggested => Icons.auto_awesome,
                               }, size: 16),
                               label: Text(switch (item.friendActivity!) {
                                 FriendActivity.liked => l10n.feedFriendLiked(
@@ -155,9 +157,31 @@ class _FeedVideoPageState extends State<FeedVideoPage>
                                 ),
                                 FriendActivity.created =>
                                   l10n.feedFriendCreated(item.friendName!),
+                                FriendActivity.suggested =>
+                                  l10n.feedFriendMaySuit(item.friendName!),
                               }),
                             ),
                           ),
+                        if (item.friendActivity == FriendActivity.suggested &&
+                            item.friendReason != null)
+                          if (fitReasonText(l10n, item.friendReason!)
+                              case final why?)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 4,
+                                bottom: 8,
+                              ),
+                              child: Text(
+                                why,
+                                key: Key('friend-reason-${item.videoId}'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontStyle: FontStyle.italic,
+                                  shadows: [Shadow(blurRadius: 4)],
+                                ),
+                              ),
+                            ),
                         Row(
                           children: [
                             Flexible(

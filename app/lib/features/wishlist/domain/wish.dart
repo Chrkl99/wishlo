@@ -272,6 +272,11 @@ class ProfileOverview {
     this.isFriend = false,
     this.wishCount = 0,
     this.views30d,
+    this.friendCount = 0,
+    this.followerCount = 0,
+    this.followingCount = 0,
+    this.isFollowing = false,
+    this.isPublic = false,
   });
 
   final String id;
@@ -290,6 +295,43 @@ class ProfileOverview {
 
   /// Nur für Inhaber/Eltern: Aufrufe der letzten 30 Tage.
   final int? views30d;
+
+  final int friendCount;
+  final int followerCount;
+  final int followingCount;
+
+  /// Ich folge diesem Profil.
+  final bool isFollowing;
+
+  /// Öffentliche Profile kann jeder sehen und ihnen folgen (nie Kinder).
+  final bool isPublic;
+
+  ProfileOverview copyWith({
+    int? followerCount,
+    int? followingCount,
+    bool? isFollowing,
+    bool? isPublic,
+  }) => ProfileOverview(
+    id: id,
+    name: name,
+    isChild: isChild,
+    handle: handle,
+    bio: bio,
+    avatarUrl: avatarUrl,
+    avatarPreset: avatarPreset,
+    birthday: birthday,
+    ageGroup: ageGroup,
+    isManager: isManager,
+    isMe: isMe,
+    isFriend: isFriend,
+    wishCount: wishCount,
+    views30d: views30d,
+    friendCount: friendCount,
+    followerCount: followerCount ?? this.followerCount,
+    followingCount: followingCount ?? this.followingCount,
+    isFollowing: isFollowing ?? this.isFollowing,
+    isPublic: !isChild && (isPublic ?? this.isPublic),
+  );
 
   factory ProfileOverview.fromJson(Map<String, dynamic> json) {
     final day = json['birth_day'] as int?;
@@ -311,6 +353,11 @@ class ProfileOverview {
       isFriend: json['is_friend'] as bool? ?? false,
       wishCount: json['wish_count'] as int? ?? 0,
       views30d: json['views_30d'] as int?,
+      friendCount: json['friend_count'] as int? ?? 0,
+      followerCount: json['follower_count'] as int? ?? 0,
+      followingCount: json['following_count'] as int? ?? 0,
+      isFollowing: json['is_following'] as bool? ?? false,
+      isPublic: json['visibility'] == 'public' && json['type'] != 'child',
     );
   }
 }

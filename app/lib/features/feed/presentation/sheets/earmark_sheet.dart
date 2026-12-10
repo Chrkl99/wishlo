@@ -5,6 +5,7 @@ import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/profile_avatar.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../gift_group/presentation/start_group_sheet.dart';
 import '../../../profile/presentation/friends_controller.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../../search/presentation/search_controller.dart';
@@ -21,20 +22,34 @@ Future<bool?> showEarmarkSheet(
   BuildContext context, {
   required String productId,
   String? videoId,
+  String? productTitle,
+  int? priceCents,
 }) => showModalBottomSheet<bool>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
-  builder: (_) => _EarmarkSheet(productId: productId, videoId: videoId),
+  builder: (_) => _EarmarkSheet(
+    productId: productId,
+    videoId: videoId,
+    productTitle: productTitle,
+    priceCents: priceCents,
+  ),
 );
 
 typedef _Person = ({String id, String name, String? url, String? preset});
 
 class _EarmarkSheet extends ConsumerStatefulWidget {
-  const _EarmarkSheet({required this.productId, this.videoId});
+  const _EarmarkSheet({
+    required this.productId,
+    this.videoId,
+    this.productTitle,
+    this.priceCents,
+  });
 
   final String productId;
   final String? videoId;
+  final String? productTitle;
+  final int? priceCents;
 
   @override
   ConsumerState<_EarmarkSheet> createState() => _EarmarkSheetState();
@@ -58,6 +73,7 @@ class _EarmarkSheetState extends ConsumerState<_EarmarkSheet> {
     String? profileId,
     String? label,
     required String name,
+    bool startGroup = false,
   }) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -77,8 +93,21 @@ class _EarmarkSheetState extends ConsumerState<_EarmarkSheet> {
         ..invalidate(myEarmarksProvider);
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      Navigator.of(context).pop(true);
-      showSnack(context, l10n.earmarkDone(name));
+      final navigator = Navigator.of(context);
+      final parent = navigator.context;
+      navigator.pop(true);
+      if (startGroup && parent.mounted) {
+        // Vormerkung + Geschenkgruppe in einem Schritt.
+        await StartGroupSheet.show(
+          parent,
+          itemId: 'earmark:${widget.productId}:$profileId',
+          giftTitle: widget.productTitle ?? '',
+          recipientName: name,
+          priceCents: widget.priceCents,
+        );
+        return;
+      }
+      if (parent.mounted) showSnack(parent, l10n.earmarkDone(name));
     } catch (e) {
       if (mounted) showFailure(context, e);
     } finally {
@@ -181,6 +210,15 @@ class _EarmarkSheetState extends ConsumerState<_EarmarkSheet> {
       icon: const Icon(Icons.card_giftcard),
       onPressed: _busy ? null : () => _add(profileId: p.id, name: p.name),
       label: Text(l10n.earmarkFor(p.name)),
+    ),
+    const SizedBox(height: 8),
+    OutlinedButton.icon(
+      key: const Key('earmark-start-group'),
+      icon: const Icon(Icons.groups_outlined),
+      onPressed: _busy
+          ? null
+          : () => _add(profileId: p.id, name: p.name, startGroup: true),
+      label: Text(l10n.earmarkStartGroup(p.name)),
     ),
   ];
 

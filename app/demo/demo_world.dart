@@ -77,6 +77,24 @@ const catalog = [
     5990,
     kids: true,
   ),
+  DemoProduct('prod-13', 'Smartwatch Sport', 'Pulsar', 'tech', 19900),
+  DemoProduct(
+    'prod-14',
+    'E-Reader mit Leselicht',
+    'Seitenweise',
+    'tech',
+    11900,
+  ),
+  DemoProduct('prod-15', 'Bluetooth-Lautsprecher', 'Klangwerk', 'tech', 5900),
+  DemoProduct('prod-16', 'Gusseisen-Pfanne', 'Feuerküche', 'kitchen', 6490),
+  DemoProduct(
+    'prod-17',
+    'Damast-Küchenmesser',
+    'Schneidwerk',
+    'kitchen',
+    14900,
+  ),
+  DemoProduct('prod-18', 'Stirnlampe', 'Gipfelgut', 'outdoor', 3490),
 ];
 
 DemoProduct product(String id) => catalog.firstWhere((p) => p.id == id);
@@ -90,6 +108,10 @@ class DemoPerson {
     this.avatar,
     this.interests = const {},
     this.bio,
+    this.isPublic = false,
+    this.friends = 0,
+    this.followers = 0,
+    this.following = 0,
   });
 
   final String id;
@@ -99,6 +121,10 @@ class DemoPerson {
   final String? avatar;
   final Set<String> interests;
   final String? bio;
+  final bool isPublic;
+  final int friends;
+  final int followers;
+  final int following;
 }
 
 const people = [
@@ -110,6 +136,9 @@ const people = [
     avatar: 'bunny',
     interests: {'games', 'music', 'books'},
     bio: 'Puzzle, Platten und gute Bücher.',
+    friends: 4,
+    followers: 31,
+    following: 52,
   ),
   DemoPerson(
     'p-david',
@@ -118,6 +147,9 @@ const people = [
     FriendRelation.friend,
     interests: {'kitchen', 'outdoor', 'tech'},
     bio: 'Kaffee am Morgen, Berge am Wochenende.',
+    friends: 3,
+    followers: 27,
+    following: 40,
   ),
   DemoPerson(
     'p-eva',
@@ -126,6 +158,9 @@ const people = [
     FriendRelation.incoming,
     avatar: 'leaf',
     interests: {'home', 'sports'},
+    friends: 6,
+    followers: 64,
+    following: 81,
   ),
   DemoPerson(
     'p-jonas',
@@ -134,6 +169,22 @@ const people = [
     FriendRelation.none,
     avatar: 'ball',
     interests: {'sports', 'tech'},
+    isPublic: true,
+    friends: 9,
+    followers: 812,
+    following: 130,
+  ),
+  DemoPerson(
+    'p-lena',
+    'Lena kocht',
+    'lenakocht',
+    FriendRelation.none,
+    avatar: 'fox',
+    interests: {'kitchen', 'books'},
+    bio: 'Einfach kochen, jeden Tag. Neue Rezepte jeden Sonntag.',
+    isPublic: true,
+    followers: 48213,
+    following: 12,
   ),
 ];
 
@@ -190,6 +241,9 @@ class DemoWorld {
         isManager: true,
         birthday: Birthday(day: 14, month: 1),
         views30d: 23,
+        friendCount: 2,
+        followerCount: 18,
+        followingCount: 24,
       ),
       benId: const ProfileOverview(
         id: benId,
@@ -210,7 +264,13 @@ class DemoWorld {
           bio: p.bio,
           isChild: false,
           isFriend: p.relation == FriendRelation.friend,
-          birthday: p.id == 'p-david'
+          isPublic: p.isPublic,
+          friendCount: p.friends,
+          followerCount: p.followers,
+          followingCount: p.following,
+          birthday: p.relation != FriendRelation.friend
+              ? null
+              : p.id == 'p-david'
               ? const Birthday(day: 28, month: 12)
               : const Birthday(day: 3, month: 6),
         ),
@@ -237,6 +297,7 @@ class DemoWorld {
       'p-jonas': const [
         Wishlist(id: 'list-jonas', kind: WishlistKind.standard),
       ],
+      'p-lena': const [Wishlist(id: 'list-lena', kind: WishlistKind.standard)],
     },
     owned: {
       meId: [_owned('prod-3', Satisfaction.happy)],
@@ -486,7 +547,9 @@ List<(DemoProduct, GiftFit)> suggestionsFor(DemoWorld w, String forId) {
   const rank = {FitVerdict.good: 0, FitVerdict.maybe: 1};
   final out = <(DemoProduct, GiftFit)>[
     for (final p in catalog)
-      if (!w.wants(forId, p.id) && !w.owns(forId, p.id))
+      if (!w.wants(forId, p.id) &&
+          !w.owns(forId, p.id) &&
+          !w.likesIt(forId, p.id))
         if (w.fit(p.id, forId) case final f when rank.containsKey(f.verdict))
           (p, f),
   ];
@@ -495,4 +558,45 @@ List<(DemoProduct, GiftFit)> suggestionsFor(DemoWorld w, String forId) {
     return r != 0 ? r : b.$2.reasons.length.compareTo(a.$2.reasons.length);
   });
   return out.take(8).toList();
+}
+
+/// Überraschungs-Themen: Kategorien, die zu Likes, Wünschen und zufriedenen
+/// "Hab ich schon" passen – ohne konkrete Produkte. Stärkste zuerst.
+List<SurpriseTopic> surpriseTopicsFor(DemoWorld w, String forId) {
+  final signals = [
+    ...?w.likes[forId]?.map(product),
+    ...?w.wishes.itemsByList[w.listOf(forId)]?.map((x) => product(x.productId)),
+    ...?w.wishes.ownedByProfile[forId]
+        ?.where((o) => o.satisfaction != Satisfaction.unhappy.dbValue)
+        .map((o) => product(o.productId)),
+  ];
+  final interests = w.interests[forId] ?? const <String>{};
+  final cats = {...interests, ...signals.map((p) => p.category)};
+  final topics = <(int, SurpriseTopic)>[];
+  for (final c in cats) {
+    final n = signals.where((p) => p.category == c).length;
+    final open = catalog
+        .where(
+          (p) =>
+              p.category == c &&
+              !w.wants(forId, p.id) &&
+              !w.owns(forId, p.id) &&
+              !w.likesIt(forId, p.id),
+        )
+        .length;
+    if (open == 0) continue;
+    topics.add((
+      n * 2 + (interests.contains(c) ? 2 : 0),
+      SurpriseTopic(
+        category: c,
+        videoCount: open,
+        reasons: [
+          if (interests.contains(c)) FitReason(code: 'interest', category: c),
+          if (n > 0) FitReason(code: 'similar_likes', category: c, count: n),
+        ],
+      ),
+    ));
+  }
+  topics.sort((a, b) => b.$1.compareTo(a.$1));
+  return [for (final t in topics) t.$2];
 }

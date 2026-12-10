@@ -13,6 +13,9 @@ part 'wishlist_repository.g.dart';
 /// (Überraschung, Elternregel, ausgeblendete Wünsche) entscheidet das Backend.
 abstract interface class WishlistRepository {
   Future<ProfileOverview> overview(String profileId);
+
+  /// Einem (öffentlichen) Profil folgen oder entfolgen.
+  Future<void> setFollow(String profileId, {required bool on});
   Future<List<Wishlist>> lists(String profileId);
   Future<List<Wish>> items(String listId, {WishFilter filter});
   Future<List<OwnedProduct>> owned(String profileId);
@@ -81,6 +84,10 @@ class SupabaseWishlistRepository implements WishlistRepository {
     );
     return ProfileOverview.fromJson(data);
   });
+
+  // Backend folgt nach Freigabe der Demo.
+  @override
+  Future<void> setFollow(String profileId, {required bool on}) async {}
 
   @override
   Future<List<Wishlist>> lists(String profileId) => guard(() async {

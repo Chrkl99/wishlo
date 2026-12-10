@@ -2707,4 +2707,78 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get suggestionsEmpty =>
       'Noch zu wenig Likes und Wünsche für Vorschläge.';
+
+  @override
+  String earmarkStartGroup(String name) {
+    return 'Gruppe für $name starten';
+  }
+
+  @override
+  String get earmarkStartGroupTooltip => 'Geschenkgruppe starten';
+
+  @override
+  String get wishTabEarmarks => 'Vormerkungen';
+
+  @override
+  String get wishTabSurprise => 'Überraschung';
+
+  @override
+  String surpriseIntro(String name) {
+    return 'Worüber sich $name freuen könnte – ohne dass es auf der Wunschliste steht. Tipp auf ein Thema für passende Videos.';
+  }
+
+  @override
+  String get surpriseEmpty =>
+      'Noch zu wenig Likes und Wünsche für Überraschungen.';
+
+  @override
+  String surpriseTopicTitle(String category, String name) {
+    return '$category für $name';
+  }
+
+  @override
+  String surpriseVideosIntro(String name) {
+    return 'Videos, die $name gefallen könnten. Nichts davon steht auf der Wunschliste oder ist schon da.';
+  }
+
+  @override
+  String get surpriseNoVideos => 'Gerade keine passenden Videos.';
+
+  @override
+  String feedFriendMaySuit(String name) {
+    return 'Könnte $name gefallen';
+  }
+
+  @override
+  String get followFollow => 'Folgen';
+
+  @override
+  String get followFollowing => 'Gefolgt';
+
+  @override
+  String get profileCountFriends => 'Freunde';
+
+  @override
+  String get profileCountFollowers => 'Follower';
+
+  @override
+  String get profileCountFollowing => 'Folge ich';
+
+  @override
+  String get profilePublicTitle => 'Öffentliches Profil';
+
+  @override
+  String get profilePublicOn => 'Alle können dein Profil sehen und dir folgen.';
+
+  @override
+  String get profilePublicOff => 'Nur Freunde sehen dein Profil.';
+
+  @override
+  String get profilePublicBadge => 'Öffentlich';
+
+  @override
+  String get profilePrivateBadge => 'Privat';
+
+  @override
+  String get followListEmpty => 'Noch niemand.';
 }

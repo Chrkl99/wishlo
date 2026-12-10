@@ -15,6 +15,7 @@ import 'package:wishlo/features/profile/domain/birthday.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/search/domain/search_models.dart';
+import 'package:wishlo/features/upload/domain/my_video.dart';
 import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../test/support/search_fakes.dart';
@@ -208,7 +209,7 @@ FeedItem _item(
   bool isAd = false,
 }) {
   final p = product(productId);
-  final c = person('p-${creator.toLowerCase()}');
+  final c = people.where((p) => p.name == creator).firstOrNull;
   return FeedItem(
     videoId: id,
     playbackId: 'demo-${p.category}',
@@ -220,7 +221,7 @@ FeedItem _item(
     creator: FeedCreator(
       profileId: c?.id ?? 'p-${creator.toLowerCase()}',
       name: creator,
-      handle: creator.toLowerCase(),
+      handle: c?.handle ?? creator.toLowerCase(),
       avatarPreset: c?.avatar,
     ),
     productId: productId,
@@ -240,6 +241,15 @@ class DemoFeedRepository implements FeedRepository {
   DemoFeedRepository(this.world) {
     for (final i in [..._forYou, ..._kids]) {
       _state[i.videoId] = i;
+      (world.wishes.creatorVideosByProfile[i.creator.profileId] ??= []).add(
+        MyVideo(
+          id: i.videoId,
+          status: VideoStatus.live,
+          createdAt: DateTime(2026, 12),
+          productTitle: i.productTitle,
+          caption: i.caption,
+        ),
+      );
     }
   }
 
@@ -280,6 +290,35 @@ class DemoFeedRepository implements FeedRepository {
     _item('v-8', 'prod-11', 'Carla', 'Vinyl-Abend zu Hause', likes: 52),
     _item('v-9', 'prod-2', 'Jonas', 'Ruhe im Zug', likes: 21),
     _item('v-10', 'prod-8', 'Carla', 'Pasta in 15 Minuten', likes: 7),
+    _item(
+      'v-11',
+      'prod-16',
+      'Lena kocht',
+      'Das perfekte Steak aus der Gusspfanne',
+      overlay: 'Nur 3 Zutaten',
+      likes: 3120,
+      comments: 88,
+    ),
+    _item('v-12', 'prod-13', 'Jonas', 'Training immer im Blick', likes: 27),
+    _item(
+      'v-13',
+      'prod-17',
+      'Lena kocht',
+      'Ein Messer für alles',
+      likes: 2410,
+      comments: 41,
+    ),
+    _item('v-14', 'prod-14', 'Eva', 'Lesen ohne Blendung', likes: 19),
+    _item('v-15', 'prod-15', 'Carla', 'Musik für unterwegs', likes: 23),
+    _item('v-16', 'prod-18', 'David', 'Nachts auf dem Gipfel', likes: 16),
+    _item(
+      'v-17',
+      'prod-1',
+      'Lena kocht',
+      'Mein Espresso-Ritual am Morgen',
+      likes: 4105,
+      comments: 120,
+    ),
   ];
 
   static final _kids = [
@@ -324,24 +363,49 @@ class DemoFeedRepository implements FeedRepository {
         for (final id in world.likes[f.id] ?? <String>{})
           if (!wished.contains(id)) id,
       ];
-      perFriend.add([
-        for (final id in wished) ?_friendItem(f, id, FriendActivity.wished),
-        for (final id in liked) ?_friendItem(f, id, FriendActivity.liked),
-        for (final v in _forYou)
-          if (v.creator.profileId == f.id)
-            ?_friendItem(f, v.productId, FriendActivity.created),
-      ]);
+      perFriend.add(
+        _mix([
+          [for (final id in wished) ?_friendItem(f, id, FriendActivity.wished)],
+          [
+            for (final (p, fit) in suggestionsFor(world, f.id).take(4))
+              ?_friendItem(
+                f,
+                p.id,
+                FriendActivity.suggested,
+                reason: _bestReason(fit.reasons),
+              ),
+          ],
+          [for (final id in liked) ?_friendItem(f, id, FriendActivity.liked)],
+          [
+            for (final v in _forYou)
+              if (v.creator.profileId == f.id)
+                ?_friendItem(f, v.productId, FriendActivity.created),
+          ],
+        ]),
+      );
     }
-    final out = <FeedItem>[];
-    for (var i = 0; perFriend.any((l) => i < l.length); i++) {
-      for (final l in perFriend) {
-        if (i < l.length) out.add(l[i]);
-      }
-    }
-    return out;
+    return _mix(perFriend);
   }
 
-  FeedItem? _friendItem(DemoPerson f, String productId, FriendActivity a) {
+  /// Abwechselnd aus mehreren Listen.
+  static List<FeedItem> _mix(List<List<FeedItem>> lists) => [
+    for (var i = 0; lists.any((l) => i < l.length); i++)
+      for (final l in lists)
+        if (i < l.length) l[i],
+  ];
+
+  /// Kürzester sinnvoller Grund für die Leiste im Feed.
+  static FitReason? _bestReason(List<FitReason> r) =>
+      r.where((x) => x.code == 'similar_likes').firstOrNull ??
+      r.where((x) => x.code == 'interest').firstOrNull ??
+      r.firstOrNull;
+
+  FeedItem? _friendItem(
+    DemoPerson f,
+    String productId,
+    FriendActivity a, {
+    FitReason? reason,
+  }) {
     final base =
         _forYou.where((v) => v.productId == productId).firstOrNull ??
         _kids.where((v) => v.productId == productId).firstOrNull;
@@ -365,6 +429,7 @@ class DemoFeedRepository implements FeedRepository {
         friendProfileId: f.id,
         friendName: f.name,
         friendActivity: a,
+        friendReason: reason,
       ),
     );
   }
@@ -645,6 +710,24 @@ class DemoSearchRepository extends FakeSearchRepository {
         verdict: f.verdict,
         reasons: f.reasons,
       ),
+  ];
+
+  @override
+  Future<List<SurpriseTopic>> surpriseTopics(String profileId) async =>
+      surpriseTopicsFor(world, profileId);
+
+  @override
+  Future<List<VideoHit>> surpriseVideos(
+    String profileId,
+    String category,
+  ) async => [
+    for (final i in feed.allItems)
+      if (i.friendProfileId == null &&
+          i.categorySlug == category &&
+          !world.wants(profileId, i.productId) &&
+          !world.owns(profileId, i.productId) &&
+          !world.likesIt(profileId, i.productId))
+        _hit(i),
   ];
 
   @override

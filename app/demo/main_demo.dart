@@ -18,6 +18,7 @@ import 'package:wishlo/features/feed/domain/playback.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
 import 'package:wishlo/features/gift_group/data/gift_group_repository.dart';
 import 'package:wishlo/features/gift_group/data/receipt_picker.dart';
+import 'package:wishlo/features/gift_group/domain/gift_group.dart';
 import 'package:wishlo/features/payments/data/payments_repository.dart';
 import 'package:wishlo/features/prices/data/prices_repository.dart';
 import 'package:wishlo/features/prices/domain/offer.dart';
@@ -161,7 +162,7 @@ FakePricesRepository _prices() {
 FakeGiftGroupRepository _groups() {
   final t = targetFor(12994);
   final share = (t.target / 3).ceil();
-  return FakeGiftGroupRepository(
+  return _DemoGroupRepository(
     groups: [
       giftGroup(
         title: 'Espressomaschine für David',
@@ -225,4 +226,42 @@ FakeChatRepository _chats() {
     ],
     messages: {'c-carla': carlaMsgs, 'c-group': groupMsgs},
   );
+}
+
+/// Wie der Fake, aber neue Gruppen bekommen Empfänger und Geschenk aus der
+/// Vormerkung (`earmark:<produkt>:<person>`) und eine eigene Id.
+class _DemoGroupRepository extends FakeGiftGroupRepository {
+  _DemoGroupRepository({super.groups});
+
+  var _n = 0;
+
+  @override
+  Future<String> start(StartGroupInput input) async {
+    await super.start(input);
+    final parts = (input.itemId ?? '').split(':');
+    final productId = parts.length == 3 ? parts[1] : 'prod-1';
+    final recipientId =
+        input.recipientProfileId ?? (parts.length == 3 ? parts[2] : 'p-david');
+    final p = catalog.where((c) => c.id == productId).firstOrNull;
+    final title = input.title ?? p?.title ?? 'Geschenk';
+    final t = targetFor(input.giftCents + input.bufferCents);
+    final id = 'g-new-${++_n}';
+    byId
+      ..remove('g-new')
+      ..[id] = giftGroup(
+        id: id,
+        title: title,
+        giftCents: input.giftCents,
+        bufferCents: input.bufferCents,
+        deadline: input.deadline,
+        recipientId: recipientId,
+        recipientName: person(recipientId)?.name ?? 'David',
+        productId: productId,
+        productTitle: p?.title ?? title,
+        members: [
+          member('m-anna', 'Anna', share: t.target, me: true, organizer: true),
+        ],
+      );
+    return id;
+  }
 }

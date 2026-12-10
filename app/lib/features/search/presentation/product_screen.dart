@@ -207,6 +207,8 @@ class _ProductBody extends ConsumerWidget {
                   final result = await showEarmarkSheet(
                     context,
                     productId: page.id,
+                    productTitle: page.title,
+                    priceCents: page.priceFromCents,
                   );
                   if (result != null) controller.setEarmarked(result);
                 },

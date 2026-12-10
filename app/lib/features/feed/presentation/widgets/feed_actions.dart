@@ -153,6 +153,8 @@ class FeedActions {
       context,
       productId: item.productId,
       videoId: item.videoId,
+      productTitle: item.productTitle,
+      priceCents: item.priceFromCents,
     );
     if (result != null) _controller.setEarmarked(item.videoId, result);
   }

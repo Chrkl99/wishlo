@@ -150,3 +150,14 @@ Future<List<MyEarmark>> myEarmarks(Ref ref) =>
 @riverpod
 Future<List<GiftSuggestion>> giftSuggestions(Ref ref, String profileId) =>
     ref.watch(searchRepositoryProvider).suggestions(profileId);
+
+@riverpod
+Future<List<SurpriseTopic>> surpriseTopics(Ref ref, String profileId) =>
+    ref.watch(searchRepositoryProvider).surpriseTopics(profileId);
+
+@riverpod
+Future<List<VideoHit>> surpriseVideos(
+  Ref ref,
+  String profileId,
+  String category,
+) => ref.watch(searchRepositoryProvider).surpriseVideos(profileId, category);

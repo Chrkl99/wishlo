@@ -341,7 +341,7 @@ final class ProductPageControllerProvider
 }
 
 String _$productPageControllerHash() =>
-    r'1042a3b5f5576dc279adff35bc34d7ed79ea85eb';
+    r'140b88cd8187e933b75a5280a44d91ac5e4a226c';
 
 /// Produktseite für ein Profil (eigenes oder Kind). Reaktionen sofort
 /// anzeigen, bei Fehler zurücknehmen.
@@ -594,4 +594,156 @@ final class GiftSuggestionsFamily extends $Family
 
   @override
   String toString() => r'giftSuggestionsProvider';
+}
+
+@ProviderFor(surpriseTopics)
+final surpriseTopicsProvider = SurpriseTopicsFamily._();
+
+final class SurpriseTopicsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<SurpriseTopic>>,
+          List<SurpriseTopic>,
+          FutureOr<List<SurpriseTopic>>
+        >
+    with
+        $FutureModifier<List<SurpriseTopic>>,
+        $FutureProvider<List<SurpriseTopic>> {
+  SurpriseTopicsProvider._({
+    required SurpriseTopicsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'surpriseTopicsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$surpriseTopicsHash();
+
+  @override
+  String toString() {
+    return r'surpriseTopicsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<SurpriseTopic>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<SurpriseTopic>> create(Ref ref) {
+    final argument = this.argument as String;
+    return surpriseTopics(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SurpriseTopicsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$surpriseTopicsHash() => r'0313d4b9a5cb1a370c1f1e9999328f046ae067df';
+
+final class SurpriseTopicsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<SurpriseTopic>>, String> {
+  SurpriseTopicsFamily._()
+    : super(
+        retry: null,
+        name: r'surpriseTopicsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SurpriseTopicsProvider call(String profileId) =>
+      SurpriseTopicsProvider._(argument: profileId, from: this);
+
+  @override
+  String toString() => r'surpriseTopicsProvider';
+}
+
+@ProviderFor(surpriseVideos)
+final surpriseVideosProvider = SurpriseVideosFamily._();
+
+final class SurpriseVideosProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<VideoHit>>,
+          List<VideoHit>,
+          FutureOr<List<VideoHit>>
+        >
+    with $FutureModifier<List<VideoHit>>, $FutureProvider<List<VideoHit>> {
+  SurpriseVideosProvider._({
+    required SurpriseVideosFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'surpriseVideosProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$surpriseVideosHash();
+
+  @override
+  String toString() {
+    return r'surpriseVideosProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<VideoHit>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<VideoHit>> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return surpriseVideos(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SurpriseVideosProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$surpriseVideosHash() => r'8dbf5b8801702eaee571d5befac4b81630de2012';
+
+final class SurpriseVideosFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<VideoHit>>, (String, String)> {
+  SurpriseVideosFamily._()
+    : super(
+        retry: null,
+        name: r'surpriseVideosProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  SurpriseVideosProvider call(String profileId, String category) =>
+      SurpriseVideosProvider._(argument: (profileId, category), from: this);
+
+  @override
+  String toString() => r'surpriseVideosProvider';
 }

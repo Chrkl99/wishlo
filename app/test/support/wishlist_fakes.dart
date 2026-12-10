@@ -71,6 +71,27 @@ class FakeWishlistRepository implements WishlistRepository {
   Future<ProfileOverview> overview(String profileId) async =>
       overviews[profileId] ?? (throw const AppFailure.notFound());
 
+  final follows = <(String, bool)>[];
+
+  @override
+  Future<void> setFollow(String profileId, {required bool on}) async {
+    follows.add((profileId, on));
+    final o = overviews[profileId];
+    if (o == null || o.isFollowing == on) return;
+    final d = on ? 1 : -1;
+    overviews[profileId] = o.copyWith(
+      isFollowing: on,
+      followerCount: o.followerCount + d,
+    );
+    for (final e in overviews.entries.toList()) {
+      if (e.value.isMe) {
+        overviews[e.key] = e.value.copyWith(
+          followingCount: e.value.followingCount + d,
+        );
+      }
+    }
+  }
+
   @override
   Future<List<Wishlist>> lists(String profileId) async => [
     for (final l in listsByProfile[profileId] ?? <Wishlist>[])
@@ -116,8 +137,11 @@ class FakeWishlistRepository implements WishlistRepository {
   Future<void> unsave(String profileId, String videoId) async =>
       savedByProfile[profileId]?.removeWhere((v) => v.videoId == videoId);
 
+  final creatorVideosByProfile = <String, List<MyVideo>>{};
+
   @override
-  Future<List<MyVideo>> creatorVideos(String profileId) async => const [];
+  Future<List<MyVideo>> creatorVideos(String profileId) async =>
+      creatorVideosByProfile[profileId] ?? const [];
 
   void _replace(String itemId, Wish Function(Wish) f) {
     for (final list in itemsByList.values) {

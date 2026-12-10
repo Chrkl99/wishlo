@@ -1,3 +1,5 @@
+import '../../search/domain/search_models.dart';
+
 /// Tabs oben im Feed.
 enum FeedTab {
   forYou('for_you'),
@@ -24,12 +26,17 @@ enum Reaction {
 enum FriendActivity {
   created,
   liked,
-  wished;
+  wished,
+
+  /// Nicht von der Person, aber passend zu ihren Likes, Wünschen und
+  /// "Hab ich schon" – mit kurzem Grund ([FeedItem.friendReason]).
+  suggested;
 
   static FriendActivity? fromDb(String? v) => switch (v) {
     'created' => created,
     'liked' => liked,
     'wished' => wished,
+    'suggested' => suggested,
     _ => null,
   };
 }
@@ -78,6 +85,7 @@ class FeedItem {
     this.friendProfileId,
     this.friendName,
     this.friendActivity,
+    this.friendReason,
   });
 
   final String videoId;
@@ -107,6 +115,9 @@ class FeedItem {
   final String? friendProfileId;
   final String? friendName;
   final FriendActivity? friendActivity;
+
+  /// Warum ein Vorschlag zur Person passt (nur bei [FriendActivity.suggested]).
+  final FitReason? friendReason;
 
   factory FeedItem.fromJson(Map<String, dynamic> json) {
     final durationMs = json['duration_ms'] as int?;
@@ -142,6 +153,9 @@ class FeedItem {
       friendProfileId: json['friend_profile_id'] as String?,
       friendName: json['friend_name'] as String?,
       friendActivity: FriendActivity.fromDb(json['friend_activity'] as String?),
+      friendReason: json['friend_reason'] == null
+          ? null
+          : FitReason.fromJson(json['friend_reason'] as Map<String, dynamic>),
     );
   }
 
@@ -179,6 +193,7 @@ class FeedItem {
     friendProfileId: friendProfileId,
     friendName: friendName,
     friendActivity: friendActivity,
+    friendReason: friendReason,
   );
 
   /// Zustand nach dem Setzen einer Reaktion. Like steht für sich;

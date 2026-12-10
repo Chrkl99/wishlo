@@ -4660,6 +4660,132 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch zu wenig Likes und Wünsche für Vorschläge.'**
   String get suggestionsEmpty;
+
+  /// No description provided for @earmarkStartGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe für {name} starten'**
+  String earmarkStartGroup(String name);
+
+  /// No description provided for @earmarkStartGroupTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkgruppe starten'**
+  String get earmarkStartGroupTooltip;
+
+  /// No description provided for @wishTabEarmarks.
+  ///
+  /// In de, this message translates to:
+  /// **'Vormerkungen'**
+  String get wishTabEarmarks;
+
+  /// No description provided for @wishTabSurprise.
+  ///
+  /// In de, this message translates to:
+  /// **'Überraschung'**
+  String get wishTabSurprise;
+
+  /// No description provided for @surpriseIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Worüber sich {name} freuen könnte – ohne dass es auf der Wunschliste steht. Tipp auf ein Thema für passende Videos.'**
+  String surpriseIntro(String name);
+
+  /// No description provided for @surpriseEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch zu wenig Likes und Wünsche für Überraschungen.'**
+  String get surpriseEmpty;
+
+  /// No description provided for @surpriseTopicTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{category} für {name}'**
+  String surpriseTopicTitle(String category, String name);
+
+  /// No description provided for @surpriseVideosIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Videos, die {name} gefallen könnten. Nichts davon steht auf der Wunschliste oder ist schon da.'**
+  String surpriseVideosIntro(String name);
+
+  /// No description provided for @surpriseNoVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade keine passenden Videos.'**
+  String get surpriseNoVideos;
+
+  /// No description provided for @feedFriendMaySuit.
+  ///
+  /// In de, this message translates to:
+  /// **'Könnte {name} gefallen'**
+  String feedFriendMaySuit(String name);
+
+  /// No description provided for @followFollow.
+  ///
+  /// In de, this message translates to:
+  /// **'Folgen'**
+  String get followFollow;
+
+  /// No description provided for @followFollowing.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefolgt'**
+  String get followFollowing;
+
+  /// No description provided for @profileCountFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get profileCountFriends;
+
+  /// No description provided for @profileCountFollowers.
+  ///
+  /// In de, this message translates to:
+  /// **'Follower'**
+  String get profileCountFollowers;
+
+  /// No description provided for @profileCountFollowing.
+  ///
+  /// In de, this message translates to:
+  /// **'Folge ich'**
+  String get profileCountFollowing;
+
+  /// No description provided for @profilePublicTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffentliches Profil'**
+  String get profilePublicTitle;
+
+  /// No description provided for @profilePublicOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle können dein Profil sehen und dir folgen.'**
+  String get profilePublicOn;
+
+  /// No description provided for @profilePublicOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Freunde sehen dein Profil.'**
+  String get profilePublicOff;
+
+  /// No description provided for @profilePublicBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffentlich'**
+  String get profilePublicBadge;
+
+  /// No description provided for @profilePrivateBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Privat'**
+  String get profilePrivateBadge;
+
+  /// No description provided for @followListEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch niemand.'**
+  String get followListEmpty;
 }
 
 class _AppLocalizationsDelegate
