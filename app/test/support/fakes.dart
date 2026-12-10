@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wishlo/app.dart';
+import 'package:wishlo/core/analytics/analytics.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/core/storage/preferences.dart';
 import 'package:wishlo/features/auth/data/auth_repository.dart';
@@ -23,10 +24,13 @@ import 'package:wishlo/features/profile/data/profile_repository.dart';
 import 'package:wishlo/features/profile/domain/birthday.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/settings/data/account_repository.dart';
+import 'package:wishlo/features/settings/data/export_sharer.dart';
 import 'package:wishlo/features/upload/data/media_picker.dart';
 import 'package:wishlo/features/upload/data/upload_repository.dart';
 import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
+import 'account_fakes.dart';
 import 'chat_fakes.dart';
 import 'feed_fakes.dart';
 import 'group_fakes.dart';
@@ -265,8 +269,14 @@ Future<void> pumpWishlo(
   FakeReceiptPicker? receipts,
   FakeChatRepository? chats,
   FakeChatMediaPicker? chatMedia,
+  FakeAccountRepository? account,
+  FakeExportSharer? exporter,
+  MockAnalytics? analytics,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
+
+  /// false: Einwilligung zur Analyse gilt als schon beantwortet (Nein).
+  bool askConsent = false,
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -274,7 +284,10 @@ Future<void> pumpWishlo(
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues(prefs);
+  SharedPreferences.setMockInitialValues({
+    if (!askConsent) 'analytics_consent': false,
+    ...prefs,
+  });
   final sharedPrefs = await SharedPreferences.getInstance();
 
   await tester.pumpWidget(
@@ -322,6 +335,13 @@ Future<void> pumpWishlo(
         chatMediaPickerProvider.overrideWithValue(
           chatMedia ?? FakeChatMediaPicker(),
         ),
+        accountRepositoryProvider.overrideWithValue(
+          account ?? FakeAccountRepository(),
+        ),
+        exportSharerProvider.overrideWithValue(
+          (exporter ?? FakeExportSharer()).call,
+        ),
+        analyticsSinkProvider.overrideWithValue(analytics ?? MockAnalytics()),
       ],
       child: const WishloApp(),
     ),

@@ -3,6 +3,7 @@
 // aufrufbar (Deploy mit --no-verify-jwt), gesichert über die Stripe-Signatur.
 import { handleStripeWebhook } from "../_shared/gift_payments.ts";
 import { json, Rest } from "../_shared/rest.ts";
+import { captureException } from "../_shared/sentry.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
@@ -18,7 +19,7 @@ Deno.serve(async (req) => {
     );
     return json(result.status, result.body);
   } catch (e) {
-    console.error("stripe webhook", e);
+    void captureException(e, { function: "stripe-webhook" });
     return json(500, { error: "retry" });
   }
 });

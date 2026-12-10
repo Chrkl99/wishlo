@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { analyticsFromEnv, captureLinkView } from "@/lib/analytics";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SharedListView } from "@/components/SharedListView";
@@ -37,5 +38,6 @@ export default async function SharedListPage({ params }: Params) {
   const locale = pickLocale((await headers()).get("accept-language"));
   const list = await load(token);
   if (!list) notFound();
+  void captureLinkView(analyticsFromEnv(), "wishlist", token);
   return <SharedListView list={list} links={appLinks(token)} locale={locale} today={new Date().toISOString()} />;
 }

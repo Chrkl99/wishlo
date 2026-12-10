@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/chat/presentation/chat_controller.dart';
 import '../../features/profile/presentation/my_profiles_controller.dart';
 import '../../features/profile/presentation/widgets/kid_mode_frame.dart';
+import '../analytics/analytics_consent_gate.dart';
 import '../i18n/generated/app_localizations.dart';
 import '../push/push_service.dart';
 
@@ -23,7 +24,7 @@ class AppShell extends ConsumerWidget {
     final kid = ref.watch(activeProfileProvider)?.isChild ?? false;
     final unread = kid ? 0 : ref.watch(unreadChatsProvider);
     return Scaffold(
-      body: KidModeFrame(child: shell),
+      body: AnalyticsConsentGate(child: KidModeFrame(child: shell)),
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (index) =>

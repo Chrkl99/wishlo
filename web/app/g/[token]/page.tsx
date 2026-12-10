@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { analyticsFromEnv, captureLinkView } from "@/lib/analytics";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { GroupInviteClient } from "@/components/GroupInviteClient";
@@ -38,6 +39,7 @@ export default async function GroupInvitePage({ params, searchParams }: Props) {
   const locale = pickLocale((await headers()).get("accept-language"));
   const invite = await load(token);
   if (!invite) notFound();
+  void captureLinkView(analyticsFromEnv(), "gift_group", token);
   const config = configFromEnv();
   return (
     <GroupInviteClient

@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/errors/app_failure_message.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/router/pending_link.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../profile/domain/birthday.dart';
 import '../../profile/presentation/categories_provider.dart';
@@ -70,6 +73,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             birthday: _birthday!,
             interests: _interests,
           );
+      // Herkunft für die Kennzahl „geteilte Links -> Registrierung“
+      final link = ref.read(pendingLinkProvider).location ?? '';
+      ref.read(analyticsProvider).capture(AnalyticsEvent.signupCompleted, {
+        'via': AppRoutes.isSharedList(link)
+            ? 'shared_list'
+            : AppRoutes.isGroupInvite(link)
+            ? 'group_invite'
+            : 'none',
+      });
       // Router leitet nach dem Neuladen automatisch in den Feed
       await ref.read(myProfilesControllerProvider.notifier).reload();
     } catch (e) {

@@ -30,6 +30,10 @@ const texts = {
     group_completed: (t: string) => `„${t}“ ist gekauft – schau dir den Beleg an`,
     group_paid_out: (t: string) => `Für „${t}“ wurde ausgezahlt`,
     other: "Es gibt Neuigkeiten",
+    moderationTitle: "Hinweis zu deinem Inhalt",
+    moderation: (reason: string) => `Wir haben einen Inhalt von dir eingeschränkt: ${reason}`,
+    appeal: (reverted: boolean) =>
+      reverted ? "Dein Widerspruch war erfolgreich" : "Dein Widerspruch wurde geprüft und abgelehnt",
   },
   en: {
     newMessage: "New message",
@@ -49,6 +53,9 @@ const texts = {
     group_completed: (t: string) => `“${t}” has been bought – see the receipt`,
     group_paid_out: (t: string) => `“${t}” has been paid out`,
     other: "There is something new",
+    moderationTitle: "About your content",
+    moderation: (reason: string) => `We restricted some of your content: ${reason}`,
+    appeal: (reverted: boolean) => reverted ? "Your appeal was successful" : "Your appeal was reviewed and rejected",
   },
 };
 
@@ -81,6 +88,14 @@ export function renderPush(job: PushJob): PushMessage {
       body,
       thread: `chat:${conversationId}`,
       data: { kind: job.kind, conversation_id: conversationId, route: `/chats/${conversationId}` },
+    };
+  }
+
+  if (job.kind === "moderation" || job.kind === "appeal_decided") {
+    return {
+      title: t.moderationTitle,
+      body: job.kind === "moderation" ? t.moderation(str(d.reason)) : t.appeal(d.reverted === true),
+      data: { kind: job.kind, action_id: str(d.action_id), route: "/settings/moderation" },
     };
   }
 

@@ -157,3 +157,12 @@ Deno.test("Mock merkt sich gesendete Pushes", async () => {
   assertEquals(await mock.send("token-123456", { title: "T", body: "B", data: {} }), "ok");
   assertEquals(mock.sent.length, 1);
 });
+
+Deno.test("Moderation: Begründung im Text, Ziel ist der Verlauf in den Einstellungen", () => {
+  const m = renderPush(job("moderation", { action_id: "a1", reason: "Spam" }));
+  assertEquals(m.title, "Hinweis zu deinem Inhalt");
+  assertStringIncludes(m.body, "Spam");
+  assertEquals(m.data, { kind: "moderation", action_id: "a1", route: "/settings/moderation" });
+  const e = renderPush(job("appeal_decided", { action_id: "a1", reverted: true }, "en"));
+  assertEquals(e.body, "Your appeal was successful");
+});

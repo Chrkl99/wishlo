@@ -224,7 +224,7 @@ final class ChatControllerProvider
   }
 }
 
-String _$chatControllerHash() => r'b6eba2310ec7933d5773824d7f19a13b42407198';
+String _$chatControllerHash() => r'f367b11ac6723cbe149a66d915f788c8d33ea588';
 
 /// Ein offener Chat: lädt Nachrichten, hört auf Realtime, sendet mit
 /// sofortiger Anzeige (Platzhalter bis der Server bestätigt).

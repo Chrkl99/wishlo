@@ -4,6 +4,7 @@
 import { processRefunds, runPayout } from "../_shared/gift_payments.ts";
 import { corsHeaders, errorResponse, json, Rest } from "../_shared/rest.ts";
 import { StripeHttpError, stripeFromEnv } from "../_shared/stripe.ts";
+import { captureException } from "../_shared/sentry.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const stripe = stripeFromEnv();
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
     return json(200, result);
   } catch (e) {
     if (e instanceof StripeHttpError) {
-      console.error("payout", e);
+      void captureException(e, { function: "payouts" });
       return json(502, { code: "payout_failed", message: e.message });
     }
     return errorResponse(e);

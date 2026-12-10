@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wishlo/core/analytics/analytics.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
@@ -10,14 +11,19 @@ import '../../support/feed_fakes.dart';
 void main() {
   late FakeFeedRepository repo;
   late ProviderContainer container;
+  late MockAnalytics analytics;
   final provider = feedControllerProvider('p-anna', FeedTab.forYou);
 
   setUp(() {
+    analytics = MockAnalytics();
     repo = FakeFeedRepository(
       forYou: [for (var i = 0; i < 12; i++) feedItem('v$i', likes: 1)],
     );
     container = ProviderContainer(
-      overrides: [feedRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        feedRepositoryProvider.overrideWithValue(repo),
+        analyticsProvider.overrideWithValue(analytics),
+      ],
       retry: (_, _) => null,
     );
     addTearDown(container.dispose);
@@ -54,6 +60,7 @@ void main() {
     expect(item.liked, isTrue);
     expect(item.likeCount, 2);
     expect(repo.reactions.single, ('prod-v0', Reaction.like, true));
+    expect(analytics.events.single.$1, AnalyticsEvent.videoLiked);
   });
 
   test('bei Fehler wird das Like zurückgenommen', () async {

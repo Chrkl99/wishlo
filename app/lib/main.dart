@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/env.dart';
+import 'core/monitoring/error_reporting.dart';
 import 'core/storage/preferences.dart';
 
 Future<void> main() async {
@@ -22,10 +23,12 @@ Future<void> main() async {
   );
   final prefs = await SharedPreferences.getInstance();
 
-  runApp(
-    ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: const WishloApp(),
+  await runWithErrorReporting(
+    () => runApp(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: const WishloApp(),
+      ),
     ),
   );
 }

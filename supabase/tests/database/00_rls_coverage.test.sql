@@ -24,7 +24,7 @@ select is(
       and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = t.tablename)
       -- bewusst nur fürs Backend (Service-Rolle)
       and t.tablename not in ('moderation_events', 'product_link_requests', 'wishlist_views',
-                              'offer_fetches', 'offer_refresh_requests', 'offer_clicks', 'stripe_events', 'push_outbox')
+                              'offer_fetches', 'offer_refresh_requests', 'offer_clicks', 'stripe_events', 'push_outbox', 'media_cleanup')
     order by 1
   ),
   '{}'::text[],

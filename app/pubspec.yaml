@@ -22,6 +22,7 @@ dependencies:
   intl: ^0.20.3
   material_ui: ^1.1.0
   riverpod_annotation: ^4.0.8
+  sentry_flutter: ^10.7.0
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   sign_in_with_apple: ^8.2.0

@@ -13,8 +13,8 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 | Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto (EU), Connect **Express** aktivieren (Land DE, Auszahlungsplan täglich), `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` als Function-Secrets. Webhook-Endpunkt `…/functions/v1/stripe-webhook` mit den Ereignissen `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `account.updated` (inkl. Connect-Konten). Functions mit `--no-verify-jwt` deployen (`stripe-webhook`, `payments`). Apple Pay: Domain der Web-Ansicht in Stripe verifizieren. **PayPal früh beantragen** | offen (Mock: Test-Checkout-Seite, Konten sofort geprüft) |
 | Firebase (FCM) | Push | 8 | Firebase-Projekt anlegen, Android-App (`app.wishlo`) und iOS-App registrieren, **APNs-Auth-Key** (.p8) in Firebase hochladen. Service-Account (Rolle „Firebase Cloud Messaging API Admin“) als JSON in das Function-Secret `FCM_SERVICE_ACCOUNT_JSON`. In `app/.env`: `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID`. iOS: Capability „Push Notifications“ und Background Mode „Remote notifications“ in Xcode | offen (Mock: Pushes werden nur protokolliert, die App registriert kein Gerät) |
 | Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key (`MODERATION_API_KEY`); neue Klasse hinter `ModerationProvider` in `_shared/moderation.ts` | offen (Stub: Wortliste + Format-Regeln) |
-| PostHog | Analytics | 9 | Projekt (EU-Cloud), Projekt-Key | offen |
-| Sentry | Absturzberichte | 9 | Projekt (EU-Region), DSN | offen |
+| PostHog | Analytics | 9 | Projekt in der EU-Cloud anlegen. Projekt-Key in `app/.env` (`POSTHOG_KEY`, `POSTHOG_HOST=https://eu.i.posthog.com`) und in der Web-Ansicht (`POSTHOG_KEY`, `POSTHOG_HOST`, nur serverseitig). Dashboards für die MVP-Kennzahlen aus den Events in `docs/DECISIONS.md` (M9) anlegen | offen (Mock: Events nur im Debug-Log) |
+| Sentry | Absturzberichte | 9 | Organisation in der EU-Region (de.sentry.io), drei Projekte (Flutter, Deno, Next.js). DSNs: `SENTRY_DSN` in `app/.env`, `SENTRY_DSN` als Function-Secret, `NEXT_PUBLIC_SENTRY_DSN` im Web; jeweils `SENTRY_ENVIRONMENT` (staging/production) | offen (Mock: Fehler nur im Log) |
 
 ## Zu prüfen
 
@@ -79,3 +79,15 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
   Bis dahin funktioniert auf iOS nur `wishlo://app/l/<token>`.
 - Nach Store-Veröffentlichung in der Web-Ansicht setzen: `NEXT_PUBLIC_IOS_APP_URL`,
   `NEXT_PUBLIC_ANDROID_APP_URL`, `NEXT_PUBLIC_IOS_APP_ID` (Smart-App-Banner).
+
+## Feinschliff (M9)
+
+- **Admins festlegen:** In der Cloud-Datenbank `update public.accounts set is_admin = true where id = '<auth-user-id>';`
+  (nicht über die App möglich). Die Admin-Seite liegt unter `<web-domain>/admin`.
+- **`group-jobs`** räumt jetzt auch die Datei-Warteschlange `media_cleanup` auf; der stündliche Zeitplaner
+  (siehe M7) reicht. Für Mux-Assets braucht die Funktion `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET`.
+- **Rechtlich prüfen lassen:** Datenschutzerklärung (PostHog, Sentry, Einwilligungstext in der App),
+  Aufbewahrungsfristen für Zahlungsdaten trotz Kontolöschung (Platzhalter-Profile, Stripe-Belege),
+  Moderations- und Einspruchsverfahren nach DSA, Impressum/Kontakt für Meldungen.
+- Für Kontolöschung über Apple-Login: Apple verlangt das Widerrufen des Tokens (`/auth/revoke`), sobald
+  Apple Sign-In aktiv ist – dann in `delete-account` ergänzen.

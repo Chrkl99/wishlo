@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/app_failure_message.dart';
@@ -135,6 +136,14 @@ class _WishHeader extends StatelessWidget {
   }
 }
 
+/// Kennzahl „Anteil der Nutzer, die ihr Profil oder eine Kinderliste teilen“.
+void trackListShared(WidgetRef ref, String profileId) {
+  final main = ref.read(myProfilesControllerProvider).value?.main.id;
+  ref.read(analyticsProvider).capture(AnalyticsEvent.listShared, {
+    'owner': main == profileId ? 'main' : 'child',
+  });
+}
+
 /// Teilen mit einem Klick: Link für die Standardliste erzeugen (falls noch
 /// keiner gilt) und direkt das Teilen-Menü öffnen.
 Future<void> quickShareWishlist(
@@ -159,6 +168,7 @@ Future<void> quickShareWishlist(
         subject: l10n.listShareSubject(ownerName),
       ),
     );
+    trackListShared(ref, profileId);
   } catch (e) {
     if (context.mounted) showFailure(context, e);
   }
@@ -1058,6 +1068,7 @@ class _ShareListSheetState extends ConsumerState<ShareListSheet> {
         subject: l10n.listShareSubject(widget.ownerName),
       ),
     );
+    trackListShared(ref, widget.profileId);
   }
 
   @override

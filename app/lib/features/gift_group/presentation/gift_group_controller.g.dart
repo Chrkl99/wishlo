@@ -438,7 +438,7 @@ final class GiftGroupActionsProvider
   }
 }
 
-String _$giftGroupActionsHash() => r'099bbaeac137f80e3d00b7b389e5f21c9e13f1e0';
+String _$giftGroupActionsHash() => r'67c751bf26341b5f43404957c392b775217384fc';
 
 /// Alle Aktionen rund um Gruppen und Geld. keepAlive, damit ein Aufruf nicht
 /// abbricht, wenn der Bildschirm dabei geschlossen wird.

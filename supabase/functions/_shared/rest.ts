@@ -1,4 +1,5 @@
 // Schlanker Zugriff auf PostgREST ohne npm-Abhängigkeit.
+import { captureException } from "./sentry.ts";
 
 export class Rest {
   constructor(
@@ -107,6 +108,6 @@ export function errorResponse(e: unknown): Response {
     const status = e.code === "WL429" ? 429 : e.code === "WL404" ? 404 : e.code === "42501" ? 403 : 400;
     return json(status, { code: e.code, message: e.message, hint: e.hint });
   }
-  console.error(e);
+  void captureException(e);
   return json(500, { code: "unexpected", message: "unexpected error" });
 }

@@ -7,7 +7,6 @@
   "feedTabForYou": "Für dich",
   "feedTabFriends": "Freunde",
   "feedEmpty": "Hier erscheinen bald Geschenkideen.",
-  "settingsEmpty": "Weitere Einstellungen folgen.",
   "settingsSignOut": "Abmelden",
   "actionContinue": "Weiter",
   "actionBack": "Zurück",
@@ -1256,5 +1255,96 @@
   "groupChat": "Chat",
   "settingsTitle": "Einstellungen",
   "settingsBlocked": "Blockierte Personen",
-  "settingsBlockedEmpty": "Du hast niemanden blockiert."
+  "settingsBlockedEmpty": "Du hast niemanden blockiert.",
+  "settingsPrivacySection": "Daten und Privatsphäre",
+  "settingsAccountSection": "Konto",
+  "settingsAnalytics": "Nutzung anonym auswerten",
+  "settingsAnalyticsHint": "Hilft uns zu verstehen, was in Wishlo gut funktioniert. Ohne Namen oder Inhalte.",
+  "settingsExport": "Meine Daten exportieren",
+  "settingsExportHint": "Alles, was du angelegt hast, als Datei (JSON).",
+  "settingsExportSubject": "Meine Wishlo-Daten",
+  "settingsModeration": "Hinweise der Moderation",
+  "settingsDeleteAccount": "Konto löschen",
+  "analyticsConsentTitle": "Dürfen wir mitzählen?",
+  "analyticsConsentBody": "Wir möchten anonym zählen, welche Funktionen genutzt werden – zum Beispiel wie oft Videos geliked oder Listen geteilt werden. Keine Namen, keine Inhalte. Du kannst das jederzeit in den Einstellungen ändern.",
+  "analyticsConsentYes": "Ja, gern",
+  "analyticsConsentNo": "Nein, danke",
+  "deleteTitle": "Konto löschen",
+  "deleteIntro": "Das wird endgültig gelöscht:",
+  "deleteItemProfile": "Dein Profil, deine Freundschaften und Wunschlisten",
+  "deleteItemKids": "Kinderprofile – außer ein zweites Elternteil verwaltet sie mit, dann übernimmt es",
+  "deleteItemContent": "Deine Videos, Kommentare, Reaktionen und gespeicherten Videos",
+  "deleteItemChats": "Deine Chat-Nachrichten (für alle geleert) samt Fotos und Videos",
+  "deleteKept": "Zahlungen in Geschenkgruppen bleiben für die Abrechnung erhalten, ohne Bezug zu deinem Konto.",
+  "deleteExportFirst": "Tipp: Exportiere vorher deine Daten.",
+  "deleteConfirmWord": "LÖSCHEN",
+  "deleteConfirmLabel": "Zur Bestätigung {word} eingeben",
+  "@deleteConfirmLabel": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteButton": "Konto endgültig löschen",
+  "deleteBlockedTitle": "Erst diese Gruppen abschließen",
+  "deleteBlockedBody": "Du organisierst Geschenkgruppen, in denen schon Geld liegt. Übertrage die Organisation an jemand anderen oder brich die Gruppe ab – dann bekommen alle ihr Geld zurück. Danach kannst du dein Konto löschen.",
+  "deleteBlockerMoney": "{amount} gesammelt",
+  "@deleteBlockerMoney": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBlockerPayout": "Auszahlung läuft – bitte warten, bis sie abgeschlossen ist",
+  "deleteBlockerUntitled": "Geschenkgruppe",
+  "deleteReauthTitle": "Bitte bestätige, dass du es bist",
+  "deleteReauthBody": "Wir schicken dir einen Code an {email}.",
+  "@deleteReauthBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteReauthSend": "Code senden",
+  "deleteReauthCode": "Code aus der E-Mail",
+  "deleteReauthConfirm": "Bestätigen und löschen",
+  "deleteReauthApple": "Mit Apple bestätigen",
+  "deleteReauthGoogle": "Mit Google bestätigen",
+  "deleteDone": "Dein Konto wurde gelöscht.",
+  "moderationTitle": "Hinweise der Moderation",
+  "moderationEmpty": "Keine Hinweise – alles in Ordnung.",
+  "moderationActionHide": "Ausgeblendet",
+  "moderationActionDelete": "Gelöscht",
+  "moderationActionBan": "Konto gesperrt",
+  "moderationTargetVideo": "Video",
+  "moderationTargetComment": "Kommentar",
+  "moderationTargetMessage": "Nachricht",
+  "moderationTargetProfile": "Profil",
+  "moderationReason": "Begründung: {reason}",
+  "@moderationReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moderationAppeal": "Widerspruch einlegen",
+  "moderationAppealHint": "Warum war die Entscheidung falsch? Ein Mensch prüft sie erneut.",
+  "moderationAppealSend": "Widerspruch senden",
+  "moderationAppealSent": "Widerspruch eingegangen. Wir melden uns.",
+  "moderationAppealOpen": "Widerspruch wird geprüft",
+  "moderationAppealUpheld": "Widerspruch abgelehnt – die Entscheidung bleibt",
+  "moderationAppealReverted": "Widerspruch erfolgreich – rückgängig gemacht",
+  "moderationAppealExpired": "Die Frist für einen Widerspruch ist abgelaufen.",
+  "moderationAppealNote": "Antwort: {note}",
+  "@moderationAppealNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  }
 }

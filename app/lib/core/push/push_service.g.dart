@@ -134,7 +134,7 @@ final class PushRegistrationProvider
   }
 }
 
-String _$pushRegistrationHash() => r'0cb5248842c7502a3061bb28061a9270fe76f834';
+String _$pushRegistrationHash() => r'cbc6c8511ec733258c05f3da6482b960e75e0466';
 
 /// Meldet das Gerät nach dem Login an und öffnet angetippte Ziele.
 

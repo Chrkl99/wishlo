@@ -17,6 +17,8 @@ import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/blocked_screen.dart';
+import '../../features/settings/presentation/delete_account_screen.dart';
+import '../../features/settings/presentation/moderation_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/upload/presentation/my_videos_screen.dart';
 import '../../features/wishlist/presentation/child_wishes_screen.dart';
@@ -113,6 +115,14 @@ GoRouter appRouter(Ref ref) {
         builder: (_, _) => const SettingsScreen(),
         routes: [
           GoRoute(path: 'blocked', builder: (_, _) => const BlockedScreen()),
+          GoRoute(
+            path: 'moderation',
+            builder: (_, _) => const ModerationScreen(),
+          ),
+          GoRoute(
+            path: 'delete-account',
+            builder: (_, _) => const DeleteAccountScreen(),
+          ),
         ],
       ),
       GoRoute(
