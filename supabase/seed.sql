@@ -235,16 +235,17 @@ where wi.wishlist_id = 'e0000000-0000-4000-8000-000000000001'
 -- Geschenkgruppen
 -- ---------------------------------------------------------------------------
 -- Für Anna (Organisatorin Carla, Mitglied David)
--- Ziel: 12999 Geschenk + 200 + 32 (0,25 %) + 10 = 13241 Cent
+-- Ziel: 12999 Geschenk + Auszahlungskosten auf den Topf (200 + 0,25 % + 10) = 13243 Cent
 insert into public.gift_groups (id, recipient_profile_id, organizer_profile_id, product_id, title,
-                                gift_cents, payout_fee_cents, target_cents, deadline)
+                                gift_cents, payout_fee_cents, target_cents, deadline, invite_token, collected_cents)
 select '90000000-0000-4000-8000-000000000001', a.id, c.id, 'c0000000-0000-4000-8000-000000000001',
-       'Espressomaschine für Anna', 12999, 242, 13241, make_date(extract(year from now())::int + 1, 1, 9)
+       'Espressomaschine für Anna', 12999, 244, 13243, make_date(extract(year from now())::int + 1, 1, 9),
+       'seed-invite-anna-espresso-0123456789abcdef', 6621
 from public.profiles a, public.profiles c where a.handle = 'anna' and c.handle = 'carla';
 
 insert into public.group_members (group_id, profile_id, share_cents)
 select '90000000-0000-4000-8000-000000000001', id, 6621 from public.profiles where handle = 'david';
-update public.group_members set share_cents = 6620
+update public.group_members set share_cents = 6622
 where group_id = '90000000-0000-4000-8000-000000000001' and role = 'organizer';
 
 insert into public.payments (group_id, member_id, amount_cents, fee_cents, method, provider_ref, status)
@@ -257,13 +258,16 @@ from public.profiles p where p.id = gm.profile_id and p.handle = 'david'
 
 -- Für Ben (Organisator David, Mitglied Carla) – Anna als Mutter sieht sie (koordiniert)
 insert into public.gift_groups (id, recipient_profile_id, organizer_profile_id, product_id, title,
-                                gift_cents, payout_fee_cents, target_cents)
+                                gift_cents, payout_fee_cents, target_cents, deadline, invite_token)
 select '90000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-0000000000b1', d.id,
-       'c0000000-0000-4000-8000-000000000005', 'Fernglas für Ben', 2298, 216, 2514
+       'c0000000-0000-4000-8000-000000000005', 'Fernglas für Ben', 2298, 217, 2515,
+       make_date(extract(year from now())::int + 1, 1, 1), 'seed-invite-ben-fernglas-0123456789abcdef'
 from public.profiles d where d.handle = 'david';
 
-insert into public.group_members (group_id, profile_id)
-select '90000000-0000-4000-8000-000000000002', id from public.profiles where handle = 'carla';
+insert into public.group_members (group_id, profile_id, share_cents)
+select '90000000-0000-4000-8000-000000000002', id, 1257 from public.profiles where handle = 'carla';
+update public.group_members set share_cents = 1258
+where group_id = '90000000-0000-4000-8000-000000000002' and role = 'organizer';
 
 -- ---------------------------------------------------------------------------
 -- Chat

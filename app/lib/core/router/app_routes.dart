@@ -14,8 +14,18 @@ abstract final class AppRoutes {
   static String child(String id) => '/profile/children/$id';
   static String person(String id) => '/u/$id';
   static const settings = '/settings';
+  static const groups = '/groups';
+  static String group(String id) => '/groups/$id';
+
+  /// Einladung in eine Geschenkgruppe (gleicher Pfad wie im Web).
+  static String joinGroup(String token) => '/g/$token';
+  static bool isGroupInvite(String location) => location.startsWith('/g/');
 
   /// Geteilte Wunschliste (gleicher Pfad wie in der Web-Ansicht).
   static String sharedList(String token) => '/l/$token';
   static bool isSharedList(String location) => location.startsWith('/l/');
+
+  /// Links, die vor Anmeldung/Onboarding gemerkt und danach geöffnet werden.
+  static bool isPendingLink(String location) =>
+      isSharedList(location) || isGroupInvite(location);
 }

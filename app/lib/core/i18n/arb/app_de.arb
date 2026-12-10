@@ -526,7 +526,6 @@
   "wishGive": "Schenken",
   "wishCancelReservation": "Reservierung zurücknehmen",
   "wishStartGroup": "Gruppe starten",
-  "wishStartGroupSoon": "Geschenkgruppen kommen bald.",
   "wishReservedDone": "Reserviert. Andere Schenkende sehen, dass du es kaufst.",
   "wishReservationCancelled": "Reservierung zurückgenommen",
   "wishAlreadyReserved": "Das hat gerade jemand anderes reserviert.",
@@ -691,5 +690,378 @@
   "sharedListGone": "Diese Liste gibt es nicht mehr, oder der Link ist abgelaufen.",
   "sharedListToFeed": "Zum Feed",
   "sharedListOwnHint": "Das ist deine eigene Liste. Was reserviert ist, bleibt eine Überraschung.",
-  "loginForSharedList": "Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren."
+  "loginForSharedList": "Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.",
+  "navGroups": "Gruppen",
+  "groupsTitle": "Geschenkgruppen",
+  "groupsEmpty": "Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.",
+  "groupsActive": "Laufend",
+  "groupsDone": "Abgeschlossen",
+  "groupsNotices": "Neuigkeiten",
+  "groupsNoticesRead": "Alle gelesen",
+  "groupFor": "Für {name}",
+  "@groupFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupGiftFor": "Geschenk für {name}",
+  "@groupGiftFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupProgress": "{collected} von {target}",
+  "@groupProgress": {
+    "placeholders": {
+      "collected": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "groupPaidCount": "{paid} von {total} haben bezahlt",
+  "@groupPaidCount": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "groupDaysLeft": "{days, plural, =0{Frist endet heute} =1{Noch 1 Tag} other{Noch {days} Tage}}",
+  "@groupDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "groupDeadlineOn": "Frist: {date}",
+  "@groupDeadlineOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStatusOpen": "Sammelt",
+  "groupStatusFunded": "Ziel erreicht",
+  "groupStatusPaidOut": "Ausgezahlt",
+  "groupStatusCompleted": "Gekauft",
+  "groupStatusRefunded": "Erstattet",
+  "groupStatusCancelled": "Abgebrochen",
+  "groupBreakdownTitle": "So setzt sich das Ziel zusammen",
+  "groupBreakdownGift": "Geschenk",
+  "groupBreakdownBuffer": "Puffer",
+  "groupBreakdownPayoutFee": "Auszahlungskosten (Stripe)",
+  "groupBreakdownTarget": "Zielbetrag",
+  "groupBreakdownHint": "Die Auszahlungskosten fallen an, wenn das Geld an den Organisator geht. Was übrig bleibt, wird anteilig erstattet.",
+  "groupMyShare": "Dein Anteil",
+  "groupMyShareOpen": "Dein Anteil steht noch nicht fest.",
+  "groupPay": "Anteil bezahlen",
+  "groupPaid": "Bezahlt",
+  "groupProcessing": "Lastschrift läuft",
+  "groupRefundedMine": "{amount} an dich erstattet",
+  "@groupRefundedMine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupMembers": "Mitglieder",
+  "groupMemberGuest": "Gast",
+  "groupMemberOrganizer": "Organisator",
+  "groupMemberMe": "Du",
+  "groupInvite": "Einladen",
+  "groupInviteLink": "Link teilen",
+  "groupInviteFriends": "Freunde hinzufügen",
+  "groupInviteText": "Wir legen zusammen für ein Geschenk für {name}. Mach mit: {link}",
+  "@groupInviteText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInviteHint": "Schick den Link nicht an {name} – es soll eine Überraschung bleiben.",
+  "@groupInviteHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupFriendsTitle": "Freunde hinzufügen",
+  "groupFriendsEmpty": "Alle deine Freunde sind schon dabei.",
+  "groupFriendsAdd": "{count, plural, =1{1 Person hinzufügen} other{{count} Personen hinzufügen}}",
+  "@groupFriendsAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupFriendsAdded": "{count, plural, =0{Niemand neu hinzugefügt.} =1{1 Person hinzugefügt.} other{{count} Personen hinzugefügt.}}",
+  "@groupFriendsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupOrganizerTools": "Für dich als Organisator",
+  "groupEdit": "Ziel und Frist ändern",
+  "groupEditHint": "Du kannst das Ziel senken und mit dem gesammelten Geld kaufen. Bereits gezahlte Anteile bleiben, wie sie sind.",
+  "groupSplit": "Aufteilung",
+  "groupSplitEqual": "Gleichmäßig",
+  "groupSplitCustom": "Frei festlegen",
+  "groupSplitSum": "Summe {sum} · Ziel {target}",
+  "@groupSplitSum": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "groupSplitMismatch": "Die Anteile müssen zusammen genau das Ziel ergeben.",
+  "groupNudge": "Erinnern",
+  "groupNudged": "{count, plural, =0{Gerade erst erinnert – versuch es später nochmal.} =1{1 Person erinnert.} other{{count} Personen erinnert.}}",
+  "@groupNudged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupTransfer": "Organisator übergeben",
+  "groupTransferConfirm": "{name} wird Organisator und bekommt die Auszahlung. Fortfahren?",
+  "@groupTransferConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupTransferDone": "{name} ist jetzt Organisator.",
+  "@groupTransferDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupCancel": "Gruppe abbrechen",
+  "groupCancelConfirm": "Die Gruppe wird beendet und alle bekommen ihr Geld zurück. Wirklich abbrechen?",
+  "groupCancelled": "Gruppe abgebrochen. Das Geld wird erstattet.",
+  "groupLeave": "Gruppe verlassen",
+  "groupLeaveConfirm": "Du verlässt die Gruppe. Die anderen Anteile werden neu verteilt.",
+  "groupLeft": "Du hast die Gruppe verlassen.",
+  "groupPayoutTitle": "Auszahlung",
+  "groupPayoutAccountNone": "Für die Auszahlung brauchst du ein Auszahlungskonto. Stripe prüft dafür einmal deine Identität.",
+  "groupPayoutAccountPending": "Stripe prüft gerade deine Angaben.",
+  "groupPayoutAccountRestricted": "Stripe braucht noch Angaben von dir.",
+  "groupPayoutAccountVerified": "Auszahlungskonto geprüft.",
+  "groupConnect": "Auszahlungskonto einrichten",
+  "groupConnectContinue": "Angaben vervollständigen",
+  "groupPayout": "Geld auszahlen",
+  "groupPayoutWaiting": "Ausgezahlt wird, sobald das Ziel erreicht ist oder du es auf den gesammelten Betrag senkst.",
+  "groupPayoutKeepTitle": "Was passiert mit dem Puffer?",
+  "groupPayoutKeepBuffer": "Puffer mit auszahlen",
+  "groupPayoutRefundBuffer": "Puffer erstatten",
+  "groupPayoutKeepHint": "Erstattet wird anteilig an alle, die gezahlt haben.",
+  "groupPayoutDone": "Auszahlung angestoßen. Das Geld ist in 1–3 Werktagen auf deinem Konto.",
+  "groupPayoutPending": "Auszahlung läuft.",
+  "groupReceipt": "Beleg hochladen",
+  "groupReceiptHint": "Lade den Kaufbeleg hoch, damit alle sehen, dass das Geschenk gekauft ist.",
+  "groupReceiptCamera": "Foto machen",
+  "groupReceiptGallery": "Aus der Galerie",
+  "groupReceiptDone": "Beleg gespeichert. Danke!",
+  "groupReceiptShow": "Beleg ansehen",
+  "groupClosedRefunded": "Das Ziel wurde bis zur Frist nicht erreicht. Alle bekommen ihr Geld zurück.",
+  "groupClosedCancelled": "Die Gruppe wurde abgebrochen. Alle bekommen ihr Geld zurück.",
+  "groupClosedCompleted": "Das Geschenk ist gekauft.",
+  "groupClosedPaidOut": "Das Geld ist an {name} ausgezahlt. Jetzt fehlt nur noch der Beleg.",
+  "@groupClosedPaidOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupFundedHint": "Ziel erreicht! {name} kann jetzt auszahlen und kaufen.",
+  "@groupFundedHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startGroupTitle": "Geschenkgruppe starten",
+  "startGroupIntro": "Ihr legt zusammen für „{title}“. Du bist Organisator: Das Geld geht am Ende an dich, du kaufst das Geschenk.",
+  "@startGroupIntro": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "startGroupGiftLabel": "Preis des Geschenks",
+  "startGroupBufferLabel": "Puffer (optional)",
+  "startGroupBufferHint": "Für Versand oder Preisschwankungen. Was übrig bleibt, wird erstattet.",
+  "startGroupDeadline": "Frist",
+  "startGroupAmountInvalid": "Bitte gib einen Betrag ein, z. B. 49,99.",
+  "startGroupPerPerson": "Ziel {target} · allein {per}, wird mit jedem Mitglied weniger",
+  "@startGroupPerPerson": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "per": {
+        "type": "String"
+      }
+    }
+  },
+  "startGroupCreate": "Gruppe starten",
+  "startGroupCreated": "Gruppe gestartet. Lade jetzt andere ein.",
+  "payTitle": "Anteil bezahlen",
+  "payShare": "Anteil",
+  "payFee": "Servicegebühr",
+  "payTotal": "Gesamt",
+  "payFeeHint": "Die Servicegebühr ist genau das, was Stripe für die Zahlungsart berechnet. Wishlo verdient daran nichts.",
+  "payMethodCard": "Karte, Apple Pay, Google Pay",
+  "payMethodSepa": "SEPA-Lastschrift",
+  "payMethodSepaHint": "Dauert ein paar Tage, bis das Geld da ist.",
+  "payContinue": "Weiter zu Stripe",
+  "payOpened": "Zahlung geöffnet. Der Fortschritt aktualisiert sich von selbst.",
+  "joinGroupTitle": "Einladung",
+  "joinGroupIntro": "{organizer} sammelt für ein Geschenk für {name}.",
+  "@joinGroupIntro": {
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinGroupMembers": "{count, plural, =1{1 Person ist dabei} other{{count} Personen sind dabei}}",
+  "@joinGroupMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joinGroupJoin": "Mitmachen",
+  "joinGroupOpen": "Zur Gruppe",
+  "joinGroupGone": "Diese Einladung gilt nicht mehr.",
+  "joinGroupClosed": "Die Gruppe sammelt nicht mehr.",
+  "joinGroupFull": "Die Gruppe ist voll.",
+  "loginForGroup": "Du wurdest zu einer Geschenkgruppe eingeladen. Melde dich kurz an, dann kannst du mitmachen.",
+  "wishStatusGroup": "Gruppe sammelt",
+  "wishGroupJoin": "Bei der Gruppe mitmachen",
+  "wishGroupOpen": "Zur Gruppe",
+  "noticeInvite": "{by} hat dich zu „{title}“ eingeladen.",
+  "@noticeInvite": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeReminder": "Dein Anteil für „{title}“ ist noch offen.",
+  "@noticeReminder": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNudge": "{by} erinnert dich an deinen Anteil für „{title}“.",
+  "@noticeNudge": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDeadline": "Morgen endet die Frist für „{title}“.",
+  "@noticeDeadline": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeFunded": "„{title}“ hat das Ziel erreicht.",
+  "@noticeFunded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeOrganizer": "Du bist jetzt Organisator von „{title}“.",
+  "@noticeOrganizer": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticePaidOut": "Das Geld für „{title}“ ist ausgezahlt.",
+  "@noticePaidOut": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCompleted": "„{title}“ ist gekauft.",
+  "@noticeCompleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeClosed": "„{title}“ ist beendet, dein Geld wird erstattet.",
+  "@noticeClosed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeGeneric": "Neues zu „{title}“",
+  "@noticeGeneric": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeUntitled": "eure Gruppe"
 }

@@ -233,3 +233,52 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
   nicht mehr viel zu drucken ist.
 - **Geschenkgruppen (M7)** bleiben für Gäste per Link zahlbar ohne Konto (SPEC); die Registrierung wird
   dort nur angeboten.
+
+## Meilenstein 7: Geschenkgruppen und Zahlung
+
+- **Alles über Datenbank-Funktionen.** Gruppen und Mitglieder schreibt die App nie direkt (Schreibrechte
+  entzogen). Ziel, Anteile, Gebühren und Status rechnet nur das Backend; die App zeigt eine Vorschau
+  (`quote_gift_group`).
+- **Zielbetrag = Geschenk + Puffer + Auszahlungskosten.** Die Auszahlungskosten (2,00 € aktives Konto +
+  0,10 € + 0,25 % der Auszahlung) hängen vom Ziel selbst ab, daher als Fixpunkt gerechnet und aufgerundet
+  (297,15 € → 300,00 €). Werte in `payout_fee_config`. Die 2,00 € werden immer eingerechnet; fallen sie in
+  dem Monat schon an, bleibt Überschuss, der anteilig erstattet wird.
+- **Servicegebühr** = Stripe-Gebühr der gewählten Zahlungsart, ebenfalls als Fixpunkt aufgerundet, getrennt
+  vom Anteil angezeigt und separat im Checkout (eigene Position). Werte in `payment_fee_config`.
+- **Aufteilung:** gleichmäßig (Rest-Cent an die zuerst Beigetretenen) oder frei; Anteile, die bezahlt sind
+  oder per Lastschrift laufen, bleiben fest, der Rest wird neu verteilt. Freie Anteile müssen genau das
+  Ziel ergeben.
+- **Wer darf starten:** wer die Liste sehen darf, auch Eltern für ihr Kind und angemeldete Link-Inhaber
+  (der Link berechtigt). Niemand für sich selbst. Die Gruppe reserviert den Wunsch (`reservations.gift_group_id`),
+  sodass niemand ihn zusätzlich einzeln kauft; im Wunsch steht „Gruppe sammelt“ mit Fortschritt und
+  „mitmachen“.
+- **Empfänger sieht nichts:** Gruppen, Mitglieder, Zahlungen, Auszahlungen, Erstattungen und Hinweise
+  sind für die Empfängerseite per RLS unlesbar; `app.notify` schickt nie Hinweise an den Empfänger;
+  Beitreten antwortet ihm wie bei einem falschen Link. **Restrisiko:** Leitet jemand den Einladungslink an
+  den Beschenkten weiter, sieht der abgemeldet im Browser, dass es eine Gruppe gibt (Titel, Fortschritt).
+  Angemeldet sieht er nichts, und als Gast mit seiner eigenen E-Mail kann er nicht beitreten. App und Web
+  weisen beim Teilen darauf hin.
+- **Gäste zahlen ohne Konto** (SPEC): Name + E-Mail, dafür ein zufälliges Geheimnis, das nur der Browser
+  kennt (in der DB nur als SHA-256). Spalten mit E-Mail und Hash sind für Clients gesperrt (Spalten-Grants).
+- **Stripe-Modell:** Checkout (Karte inkl. Apple/Google Pay, SEPA-Lastschrift) auf Plattformkonto,
+  Auszahlung per Transfer an das Express-Konto des Organisators („Separate Charges and Transfers“), dann
+  Stripe-Payout. Die App hält nie Kundengeld. PayPal ist vorbereitet, aber abgeschaltet.
+- **Webhook idempotent:** jedes Ereignis einmal (`stripe_events`), alles in einer Transaktion
+  (`apply_stripe_event`); Betrag muss exakt passen, sonst `amount_mismatch` und keine Gutschrift.
+  Signatur wird geprüft (Toleranz 5 min).
+- **Ziel verfehlt:** zur Frist automatisch `refunded`, alle bekommen ihr Geld zurück. Vorher darf der
+  Organisator das Ziel senken und mit dem Gesammelten kaufen. Abbrechen geht bis zur Auszahlung.
+- **Überschuss** (z. B. ungenutzter Puffer) wird bei der Auszahlung entschieden: Puffer mitnehmen oder
+  anteilig erstatten (größter Rest, centgenau).
+- **Auszahlung** nur bei erreichtem Ziel und geprüftem Konto (KYC über Stripe-Onboarding); danach
+  Beleg-Upload (privater Bucket `receipts`, lesbar für Mitglieder und Eltern) → `completed`.
+- **Realtime:** `gift_groups` und `payments` sind in der Realtime-Publikation; RLS gilt. Die App lädt die
+  Gruppe bei jeder Änderung neu (Fortschrittsbalken live). Die Web-Seite fragt nach der Rückkehr von
+  Stripe 30 s lang alle 3 s nach, weil der Webhook etwas später kommen kann.
+- **Erinnerungen:** In-App-Hinweise (`notifications`) 2 Tage nach Beitritt ohne Zahlung und 1 Tag vor
+  Frist; „Erinnern“ durch den Organisator höchstens alle 12 h je Person. Push folgt in M8.
+- **Neuer Tab „Gruppen“** in der App (Hinweise + laufende/abgeschlossene Gruppen); Einladungslink
+  `/g/<token>` wird wie `/l/<token>` vor dem Login gemerkt.
+- **Mock ohne Stripe-Schlüssel:** `MockStripe` erzeugt eine Test-Checkout-Seite in der Web-Ansicht
+  (`/pay/mock/…`, nur mit `NEXT_PUBLIC_ENABLE_MOCK_PAY=1`), Konten sind sofort geprüft, Transfers und
+  Erstattungen gelingen sofort. Die Weiterleitung danach geht nur auf `/g/…` derselben Domain.

@@ -59,6 +59,7 @@ class ChildWishesScreen extends ConsumerWidget {
             ownerName: child.name,
             isManager: child.isManager,
             isChild: true,
+            birthday: child.birthday,
           ),
         ),
       ),

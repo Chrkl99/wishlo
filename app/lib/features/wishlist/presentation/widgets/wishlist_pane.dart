@@ -7,6 +7,7 @@ import '../../../../core/format/money.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../profile/domain/birthday.dart';
 import '../../domain/wish.dart';
 import '../wishlist_controller.dart';
 import 'wish_card.dart';
@@ -21,11 +22,15 @@ class WishlistPane extends ConsumerStatefulWidget {
     required this.ownerName,
     required this.isManager,
     this.isChild = false,
+    this.birthday,
     super.key,
   });
 
   final String profileId;
   final String ownerName;
+
+  /// Für den Fristvorschlag beim Starten einer Geschenkgruppe.
+  final Birthday? birthday;
   final bool isManager;
   final bool isChild;
 
@@ -315,12 +320,16 @@ class _ListView extends ConsumerWidget {
             wish: w,
             isDefaultList: list.isDefault,
             filter: activeFilter,
+            recipientName: pane.ownerName,
+            birthday: pane.birthday,
           )
         : WishDetailSheet.show(
             context,
             listId: list.id,
             filter: activeFilter,
             itemId: w.itemId,
+            recipientName: pane.ownerName,
+            birthday: pane.birthday,
           );
 
     return items.when(

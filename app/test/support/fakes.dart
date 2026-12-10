@@ -12,6 +12,9 @@ import 'package:wishlo/features/auth/data/auth_repository.dart';
 import 'package:wishlo/features/feed/data/comments_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
+import 'package:wishlo/features/gift_group/data/gift_group_repository.dart';
+import 'package:wishlo/features/gift_group/data/receipt_picker.dart';
+import 'package:wishlo/features/payments/data/payments_repository.dart';
 import 'package:wishlo/features/prices/data/prices_repository.dart';
 import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
@@ -23,6 +26,7 @@ import 'package:wishlo/features/upload/data/upload_repository.dart';
 import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
 import 'feed_fakes.dart';
+import 'group_fakes.dart';
 import 'prices_fakes.dart';
 import 'upload_fakes.dart';
 import 'wishlist_fakes.dart';
@@ -253,6 +257,9 @@ Future<void> pumpWishlo(
   FakeWishlistRepository? wishes,
   FakePricesRepository? prices,
   FakeLinkOpener? links,
+  FakeGiftGroupRepository? groups,
+  FakePaymentsRepository? payments,
+  FakeReceiptPicker? receipts,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 }) async {
@@ -297,6 +304,15 @@ Future<void> pumpWishlo(
           prices ?? FakePricesRepository(),
         ),
         linkOpenerProvider.overrideWithValue((links ?? FakeLinkOpener()).call),
+        giftGroupRepositoryProvider.overrideWithValue(
+          groups ?? FakeGiftGroupRepository(),
+        ),
+        paymentsRepositoryProvider.overrideWithValue(
+          payments ?? FakePaymentsRepository(),
+        ),
+        receiptPickerProvider.overrideWithValue(
+          receipts ?? FakeReceiptPicker(),
+        ),
       ],
       child: const WishloApp(),
     ),

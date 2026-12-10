@@ -74,6 +74,7 @@ class PersonProfileScreen extends ConsumerWidget {
                   ownerName: p.name,
                   isManager: p.isManager,
                   isChild: p.isChild,
+                  birthday: p.birthday,
                 ),
                 OwnedView(profileId: p.id, isOwn: p.isMe),
                 CreatorVideosView(profileId: p.id),

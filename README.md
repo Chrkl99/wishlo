@@ -57,6 +57,27 @@ Auf Android lässt sich das testen mit:
 adb shell am start -a android.intent.action.VIEW -d "wishlo://app/l/seed-share-token-ben-birthday-2027-0123456789abcdef"
 ```
 
+## Geschenkgruppen und Zahlung (lokal, ohne Stripe)
+
+Ohne `STRIPE_SECRET_KEY` läuft Stripe als Mock: Der Checkout öffnet die Test-Seite
+`http://localhost:3000/pay/mock/<session>` (dafür `NEXT_PUBLIC_ENABLE_MOCK_PAY=1` in `web/.env.local`),
+dort „Zahlung erfolgreich“, „Lastschrift“ oder „Abbrechen“ wählen. Auszahlungskonten gelten im Mock
+sofort als geprüft, Auszahlungen und Erstattungen gelingen sofort.
+
+```bash
+supabase functions serve --env-file supabase/functions/.env   # payments, stripe-webhook, connect, payouts, group-jobs
+cd web && npm run build && npm start
+```
+
+Seed-Einladungen (als Gast im Browser oder in der App unter `/g/<token>`):
+`http://localhost:3000/g/seed-invite-ben-fernglas-0123456789abcdef` (für Ben, Organisator David) und
+`http://localhost:3000/g/seed-invite-anna-espresso-0123456789abcdef` (für Anna – mit Annas Konto nicht
+sichtbar). Fristen, Erinnerungen und offene Erstattungen erledigt `group-jobs`; lokal per
+
+```bash
+curl -X POST http://127.0.0.1:54321/functions/v1/group-jobs -H "Authorization: Bearer <service_role key>"
+```
+
 ## Struktur
 
 ```

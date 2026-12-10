@@ -153,6 +153,8 @@ class SharedListScreen extends ConsumerWidget {
                             token: token,
                             itemId: w.itemId,
                             canReserve: shared.canReserve,
+                            recipientName: shared.ownerName,
+                            birthday: shared.birthday,
                           ),
                         );
                       },

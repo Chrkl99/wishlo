@@ -7,12 +7,16 @@ import '../../upload/domain/tagging.dart';
 enum WishStatus {
   free,
   reserved,
-  reservedByMe;
+  reservedByMe,
+
+  /// Eine Geschenkgruppe sammelt dafür.
+  group;
 
   static WishStatus? fromDb(String? v) => switch (v) {
     'free' => free,
     'reserved' => reserved,
     'reserved_by_me' => reservedByMe,
+    'group' => group,
     _ => null,
   };
 }
@@ -50,6 +54,7 @@ class Wish {
     this.sortOrder = 0,
     this.status,
     this.reservedByName,
+    this.group,
   });
 
   final String itemId;
@@ -73,6 +78,9 @@ class Wish {
   final WishStatus? status;
   final String? reservedByName;
 
+  /// Gruppe, die für diesen Wunsch sammelt (nur bei [WishStatus.group]).
+  final WishGroup? group;
+
   bool get isTopWish => priority >= 2;
 
   factory Wish.fromJson(Map<String, dynamic> json) => Wish(
@@ -92,6 +100,14 @@ class Wish {
     createdAt: DateTime.parse(json['created_at'] as String),
     status: WishStatus.fromDb(json['status'] as String?),
     reservedByName: json['reserved_by_name'] as String?,
+    group: json['group_id'] == null
+        ? null
+        : WishGroup(
+            id: json['group_id'] as String,
+            collectedCents: json['group_collected_cents'] as int? ?? 0,
+            targetCents: json['group_target_cents'] as int?,
+            isMember: json['group_is_member'] as bool? ?? false,
+          ),
   );
 
   static const _keep = Object();
@@ -125,7 +141,36 @@ class Wish {
     reservedByName: identical(reservedByName, _keep)
         ? this.reservedByName
         : reservedByName as String?,
+    group: group,
   );
+}
+
+/// Kurzinfo zur Geschenkgruppe an einem Wunsch.
+class WishGroup {
+  const WishGroup({
+    required this.id,
+    required this.collectedCents,
+    this.targetCents,
+    this.isMember = false,
+  });
+
+  final String id;
+  final int collectedCents;
+  final int? targetCents;
+  final bool isMember;
+
+  double get progress => targetCents == null || targetCents! <= 0
+      ? 0
+      : (collectedCents / targetCents!).clamp(0, 1).toDouble();
+
+  static WishGroup? fromJson(Object? j) => j is Map
+      ? WishGroup(
+          id: j['id'] as String,
+          collectedCents: j['collected_cents'] as int? ?? 0,
+          targetCents: j['target_cents'] as int?,
+          isMember: j['is_member'] as bool? ?? false,
+        )
+      : null;
 }
 
 /// Filter der Besucheransicht.
@@ -415,6 +460,7 @@ class SharedWishlist {
           : DateTime.parse(json['created_at'] as String),
       status: WishStatus.fromDb(json['status'] as String?),
       reservedByName: json['reserved_by_name'] as String?,
+      group: WishGroup.fromJson(json['group']),
     );
   }
 }
