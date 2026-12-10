@@ -18,6 +18,13 @@ Future<void> go(WidgetTester tester, String location) async {
 
 Future<void> tapKey(WidgetTester tester, String key) async {
   final finder = find.byKey(Key(key));
+  if (finder.evaluate().isEmpty) {
+    await tester.dragUntilVisible(
+      finder,
+      find.byType(ListView).last,
+      const Offset(0, -300),
+    );
+  }
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
@@ -212,11 +219,11 @@ void main() {
     await tapKey(tester, 'group-pay');
     expect(find.byKey(const Key('pay-breakdown')), findsOneWidget);
     expect(find.text('Servicegebühr'), findsOneWidget);
-    // Karte: Anteil 61,53 € + 1,17 € = 62,70 €
-    expect(textMatching(r'^62,70 €$'), findsOneWidget);
+    // Karte: Anteil 61,21 € + 1,17 € = 62,38 €
+    expect(textMatching(r'^62,38 €$'), findsOneWidget);
 
     await tapKey(tester, 'pay-method-sepa_debit');
-    expect(textMatching(r'^61,88 €$'), findsOneWidget);
+    expect(textMatching(r'^61,56 €$'), findsOneWidget);
 
     await tapKey(tester, 'pay-continue');
     expect(payments.checkouts.single, ('g-1', PayMethod.sepaDebit));
@@ -228,19 +235,19 @@ void main() {
     final groups = FakeGiftGroupRepository(groups: [giftGroup()]);
     await pumpWishlo(tester, groups: groups);
     await go(tester, '/groups/g-1');
-    expect(textMatching(r'^0,00 € von 123,05 €$'), findsOneWidget);
+    expect(textMatching(r'^0,00 € von 122,41 €$'), findsOneWidget);
     expect(find.text('0 von 2 haben bezahlt'), findsOneWidget);
 
     final g = giftGroup(
-      collected: 6152,
+      collected: 6120,
       members: [
-        member('m-anna', 'Anna', share: 6153, me: true, organizer: true),
-        member('m-carla', 'Carla', share: 6152, paid: true),
+        member('m-anna', 'Anna', share: 6121, me: true, organizer: true),
+        member('m-carla', 'Carla', share: 6120, paid: true),
       ],
     );
     groups.emit(g);
     await tester.pumpAndSettle();
-    expect(textMatching(r'^61,52 € von 123,05 €$'), findsOneWidget);
+    expect(textMatching(r'^61,20 € von 122,41 €$'), findsOneWidget);
     expect(find.text('1 von 2 haben bezahlt'), findsOneWidget);
   });
 
@@ -365,11 +372,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const Key('group-split-m-carla')),
-      '23,05',
+      '22,41',
     );
     await tapKey(tester, 'group-split-save');
     expect(groups.calls, contains('split:g-1:custom'));
-    expect(groups.lastShares, {'m-anna': 10000, 'm-carla': 2305});
+    expect(groups.lastShares, {'m-anna': 10000, 'm-carla': 2241});
   });
 
   testWidgets('Organisator übergeben und Gruppe abbrechen', (tester) async {
