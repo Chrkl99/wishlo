@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../profile/domain/age_group.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../data/media_picker.dart';
@@ -151,6 +152,7 @@ class UploadController extends _$UploadController {
         progress: 1,
         result: started.status ?? VideoStatus.processing,
       );
+      ref.read(analyticsProvider).capture(AnalyticsEvent.uploadPublished);
       ref.invalidate(myVideosProvider);
     } catch (e) {
       if (ref.mounted) {

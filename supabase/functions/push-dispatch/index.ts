@@ -3,6 +3,7 @@
 import { pushSenderFromEnv } from "../_shared/fcm.ts";
 import { dispatchPushes, type PushJob } from "../_shared/push.ts";
 import { json, Rest } from "../_shared/rest.ts";
+import { captureException } from "../_shared/sentry.ts";
 
 const sender = pushSenderFromEnv();
 
@@ -21,7 +22,7 @@ Deno.serve(async (req) => {
     }, sender);
     return json(200, { sender: sender.name, ...summary });
   } catch (e) {
-    console.error("push dispatch", e);
+    void captureException(e, { function: "push-dispatch" });
     return json(500, { error: "failed" });
   }
 });

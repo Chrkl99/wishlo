@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../data/chat_media_picker.dart';
@@ -340,6 +341,9 @@ class ChatController extends _$ChatController {
       }
       final sent = await _repo.send(conversationId, message);
       _pending.remove(out.clientId);
+      ref.read(analyticsProvider).capture(AnalyticsEvent.chatMessageSent, {
+        'type': message.type.name,
+      });
       final now = _current;
       if (now == null) return;
       _set(now.copyWith(messages: mergeMessages(now.messages, [sent])));

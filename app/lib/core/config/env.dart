@@ -7,8 +7,6 @@ import 'package:firebase_core/firebase_core.dart';
 abstract final class Env {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
-  static const posthogKey = String.fromEnvironment('POSTHOG_KEY');
 
   /// Apple-Login erst einschalten, wenn Service-ID und Key in Supabase stehen.
   static const appleSignInEnabled = bool.fromEnvironment(
@@ -72,5 +70,20 @@ abstract final class PushEnv {
     messagingSenderId: senderId,
     projectId: projectId,
     iosBundleId: iosBundleId.isEmpty ? null : iosBundleId,
+  );
+}
+
+/// PostHog (EU) und Sentry. Ohne Werte: Mock (nur Debug-Log), siehe
+/// docs/TODO-keys.md.
+abstract final class AnalyticsEnv {
+  static const posthogKey = String.fromEnvironment('POSTHOG_KEY');
+  static const posthogHost = String.fromEnvironment(
+    'POSTHOG_HOST',
+    defaultValue: 'https://eu.i.posthog.com',
+  );
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  static const sentryEnvironment = String.fromEnvironment(
+    'SENTRY_ENVIRONMENT',
+    defaultValue: 'development',
   );
 }

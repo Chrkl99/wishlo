@@ -1,3 +1,4 @@
+import 'package:wishlo/core/analytics/analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
@@ -21,6 +22,7 @@ void main() {
       overrides: [
         uploadRepositoryProvider.overrideWithValue(repo),
         mediaPickerProvider.overrideWithValue(picker),
+        analyticsProvider.overrideWithValue(MockAnalytics()),
       ],
       retry: (_, _) => null,
     );

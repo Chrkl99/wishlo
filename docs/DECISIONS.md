@@ -329,3 +329,49 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Kleinkram:** Beitrittszeit in Gruppen ist jetzt `clock_timestamp()`, damit die Verteilung der
   Rest-Cents auch bei Beitritten in derselben Transaktion eindeutig ist. `group-jobs` und `push-dispatch`
   laufen ohne JWT-Prüfung (Zeitplaner nutzen `CRON_SECRET`).
+
+## Meilenstein 9: Feinschliff
+
+- **Konto löschen** (Einstellungen → Konto löschen) läuft über die Edge Function `delete-account`, die
+  `delete_account()` in einer einzigen Transaktion aufruft. Verlangt wird eine frische Anmeldung (höchstens
+  10 Minuten alt, geprüft am `amr`-Zeitstempel des JWT); die App fordert dafür einen neuen Login-Code an
+  bzw. meldet neu mit Apple/Google an.
+- **Blockiert wird nur, wo fremdes Geld hängt:** Organisierst du eine offene oder volle Gruppe, in der schon
+  Geld liegt oder eine Zahlung läuft, oder steht eine Auszahlung aus, erklärt die App, welche Gruppe es ist,
+  und schlägt Abschließen bzw. Erstatten vor. Gruppen ohne Geld werden abgesagt; Mitgliedschaften ohne
+  Zahlung entfallen.
+- **Platzhalter statt Löschung, wo andere Daten daran hängen:** Profile, die in Gruppen (als Empfänger,
+  Organisator, Mitglied mit Zahlung) oder in Auszahlungen vorkommen, bleiben als anonymer Platzhalter
+  (`account_id` leer, `deleted_at` gesetzt, Name/Bild/Bio/Geburtstag gelöscht), damit Belege und
+  Geldflüsse für die anderen nachvollziehbar bleiben. Alles andere wird gelöscht. Eigene Chat-Nachrichten
+  werden geleert (Platzhalter bleibt im Verlauf). Vormerkungen anderer behalten den Namen als Text.
+- **Kinderprofile** gehen an einen zweiten Elternteil über, wenn es einen gibt; sonst werden sie gelöscht.
+- **Dateien:** Avatare, Videos, Chat-Medien und Mux-Assets kommen in die Warteschlange `media_cleanup`.
+  `delete-account` arbeitet sie sofort ab, Reste erledigt `group-jobs`.
+- **Datenexport** (`export_my_data()`): JSON mit Konto, Profilen, Wünschen, Likes, Videos, Kommentaren,
+  Freundschaften, Nachrichten, eigenen Gruppen und Zahlungen. **Nicht** enthalten: Gruppen, in denen man
+  Empfänger ist (Überraschung bleibt), und Tokens.
+- **Admin-Ansicht** unter `/admin` in `web/` (nur Konten mit `accounts.is_admin`; alle Abfragen laufen über
+  `admin_*`-Funktionen, die das prüfen). Die Warteschlange zeigt gemeldete Videos, Kommentare, Nachrichten
+  und Profile sowie Videos aus der automatischen Prüfung. Aktionen: Verwerfen, Ausblenden, Löschen,
+  Sperren. Ein Grund ist Pflicht (außer bei Verwerfen); Profile kennen nur Verwerfen/Sperren, Nachrichten
+  kein Löschen (Ausblenden reicht).
+- **Verwarnungen:** Jede Ausblenden/Löschen-Aktion zählt als Verwarnung; ab 3 in 365 Tagen schlägt die
+  Ansicht eine Sperre vor (Werte in `app_settings`). Gesperrt wird nicht automatisch.
+- **Sperre:** `auth.users.banned_until` (+100 Jahre; `infinity` mag GoTrue nicht), Profil wird verborgen.
+  Aufheben stellt die vorherige Sichtbarkeit wieder her.
+- **Einspruch:** Betroffene bekommen einen Push und sehen die Maßnahme unter Einstellungen → Moderation.
+  Einspruch ist 14 Tage möglich; der Admin entscheidet (Rücknahme stellt Inhalt bzw. Konto wieder her).
+- **PostHog:** Events für die MVP-Kennzahlen (`app_opened`, `signup_completed`, `video_liked`,
+  `list_shared`, `group_started`, `group_joined`, `payment_started`, `chat_message_sent`,
+  `upload_published`; Web: `shared_link_viewed`). Keine Inhalte, keine Namen, keine Beträge; die
+  Personen-ID ist die Hauptprofil-ID. **Nur mit Einwilligung:** Beim ersten Start fragt die App einmal;
+  bis dahin werden höchstens 20 Events gepuffert und bei Nein verworfen. Änderbar in den Einstellungen.
+  Ohne `POSTHOG_KEY` landen Events nur im Debug-Log. Das Web zählt Link-Aufrufe serverseitig mit
+  gehashter Link-ID, ohne Cookies.
+- **Sentry** in App, Edge Functions und Web; vor dem Senden werden E-Mail-Adressen, Tokens und
+  Authorization-Header entfernt, `sendDefaultPii` ist aus. Ohne DSN nur Log-Ausgabe. Die Edge Functions
+  senden über einen kleinen eigenen Client (kein SDK im Deno-Bundle).
+- **Admin-Kennzahlen:** Die Admin-Seite zeigt Zählerstände aus der Datenbank (Konten, Profile mit
+  geteilter Liste, geteilte Kinderlisten, Gruppen gesamt/voll, offene Meldungen, Videos in Prüfung, offene
+  Einsprüche); die eigentlichen Trichter laufen in PostHog.

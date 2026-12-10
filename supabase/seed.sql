@@ -6,6 +6,7 @@
 --   Carla (@carla)  – Freundin von Anna, Organisatorin der Gruppe für Anna
 --   David (@david)  – Freund von Anna und Carla, Mitglied der Gruppe
 --   Eva   (@eva)    – öffentliche Creatorin, mit niemandem befreundet
+--   Moderation (admin@example.com) – Admin für die Melde-Warteschlange (web/admin)
 --
 -- Die pgTAP-Tests in supabase/tests bauen auf diesen Daten auf.
 -- =============================================================================
@@ -28,7 +29,8 @@ from (values
   ('a0000000-0000-4000-8000-000000000001'::uuid, 'anna@example.com',  'Anna',  'anna'),
   ('a0000000-0000-4000-8000-000000000002'::uuid, 'carla@example.com', 'Carla', 'carla'),
   ('a0000000-0000-4000-8000-000000000003'::uuid, 'david@example.com', 'David', 'david'),
-  ('a0000000-0000-4000-8000-000000000004'::uuid, 'eva@example.com',   'Eva',   'eva')
+  ('a0000000-0000-4000-8000-000000000004'::uuid, 'eva@example.com',   'Eva',   'eva'),
+  ('a0000000-0000-4000-8000-0000000000ad'::uuid, 'admin@example.com', 'Moderation', 'wishlo_team')
 ) as u(id, email, name, handle);
 
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -317,3 +319,10 @@ insert into public.offer_fetches (product_id, country, status, started_at, finis
 select product_id, country, 'ok', max(fetched_at), max(fetched_at), max(fetched_at)
 from public.offers group by product_id, country
 on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Admin (Melde-Warteschlange unter web /admin)
+-- ---------------------------------------------------------------------------
+update public.accounts set is_admin = true where id = 'a0000000-0000-4000-8000-0000000000ad';
+update public.profiles set visibility = 'friends', onboarded_at = now()
+where account_id = 'a0000000-0000-4000-8000-0000000000ad';

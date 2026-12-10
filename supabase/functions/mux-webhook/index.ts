@@ -6,6 +6,7 @@ import { muxFromEnv } from "../_shared/mux_api.ts";
 import { json, Rest } from "../_shared/rest.ts";
 import { muxThumbnail, onAssetReady, VIDEO_COLUMNS, type VideoRow } from "../_shared/video_pipeline.ts";
 import { type MuxEvent, parseMuxEvent, verifyMuxSignature } from "./mux.ts";
+import { captureException } from "../_shared/sentry.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
@@ -59,7 +60,7 @@ Deno.serve(async (req) => {
     }, parsed);
     return json(200, { ok: true, outcome });
   } catch (e) {
-    console.error("mux-webhook failed", e);
+    void captureException(e, { function: "mux-webhook" });
     // 500 -> Mux versucht es erneut
     return json(500, { error: "update_failed" });
   }

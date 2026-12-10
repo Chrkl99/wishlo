@@ -31,9 +31,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get feedEmpty => 'Hier erscheinen bald Geschenkideen.';
 
   @override
-  String get settingsEmpty => 'Weitere Einstellungen folgen.';
-
-  @override
   String get settingsSignOut => 'Abmelden';
 
   @override
@@ -2223,4 +2220,196 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsBlockedEmpty => 'Du hast niemanden blockiert.';
+
+  @override
+  String get settingsPrivacySection => 'Daten und Privatsphäre';
+
+  @override
+  String get settingsAccountSection => 'Konto';
+
+  @override
+  String get settingsAnalytics => 'Nutzung anonym auswerten';
+
+  @override
+  String get settingsAnalyticsHint =>
+      'Hilft uns zu verstehen, was in Wishlo gut funktioniert. Ohne Namen oder Inhalte.';
+
+  @override
+  String get settingsExport => 'Meine Daten exportieren';
+
+  @override
+  String get settingsExportHint =>
+      'Alles, was du angelegt hast, als Datei (JSON).';
+
+  @override
+  String get settingsExportSubject => 'Meine Wishlo-Daten';
+
+  @override
+  String get settingsModeration => 'Hinweise der Moderation';
+
+  @override
+  String get settingsDeleteAccount => 'Konto löschen';
+
+  @override
+  String get analyticsConsentTitle => 'Dürfen wir mitzählen?';
+
+  @override
+  String get analyticsConsentBody =>
+      'Wir möchten anonym zählen, welche Funktionen genutzt werden – zum Beispiel wie oft Videos geliked oder Listen geteilt werden. Keine Namen, keine Inhalte. Du kannst das jederzeit in den Einstellungen ändern.';
+
+  @override
+  String get analyticsConsentYes => 'Ja, gern';
+
+  @override
+  String get analyticsConsentNo => 'Nein, danke';
+
+  @override
+  String get deleteTitle => 'Konto löschen';
+
+  @override
+  String get deleteIntro => 'Das wird endgültig gelöscht:';
+
+  @override
+  String get deleteItemProfile =>
+      'Dein Profil, deine Freundschaften und Wunschlisten';
+
+  @override
+  String get deleteItemKids =>
+      'Kinderprofile – außer ein zweites Elternteil verwaltet sie mit, dann übernimmt es';
+
+  @override
+  String get deleteItemContent =>
+      'Deine Videos, Kommentare, Reaktionen und gespeicherten Videos';
+
+  @override
+  String get deleteItemChats =>
+      'Deine Chat-Nachrichten (für alle geleert) samt Fotos und Videos';
+
+  @override
+  String get deleteKept =>
+      'Zahlungen in Geschenkgruppen bleiben für die Abrechnung erhalten, ohne Bezug zu deinem Konto.';
+
+  @override
+  String get deleteExportFirst => 'Tipp: Exportiere vorher deine Daten.';
+
+  @override
+  String get deleteConfirmWord => 'LÖSCHEN';
+
+  @override
+  String deleteConfirmLabel(String word) {
+    return 'Zur Bestätigung $word eingeben';
+  }
+
+  @override
+  String get deleteButton => 'Konto endgültig löschen';
+
+  @override
+  String get deleteBlockedTitle => 'Erst diese Gruppen abschließen';
+
+  @override
+  String get deleteBlockedBody =>
+      'Du organisierst Geschenkgruppen, in denen schon Geld liegt. Übertrage die Organisation an jemand anderen oder brich die Gruppe ab – dann bekommen alle ihr Geld zurück. Danach kannst du dein Konto löschen.';
+
+  @override
+  String deleteBlockerMoney(String amount) {
+    return '$amount gesammelt';
+  }
+
+  @override
+  String get deleteBlockerPayout =>
+      'Auszahlung läuft – bitte warten, bis sie abgeschlossen ist';
+
+  @override
+  String get deleteBlockerUntitled => 'Geschenkgruppe';
+
+  @override
+  String get deleteReauthTitle => 'Bitte bestätige, dass du es bist';
+
+  @override
+  String deleteReauthBody(String email) {
+    return 'Wir schicken dir einen Code an $email.';
+  }
+
+  @override
+  String get deleteReauthSend => 'Code senden';
+
+  @override
+  String get deleteReauthCode => 'Code aus der E-Mail';
+
+  @override
+  String get deleteReauthConfirm => 'Bestätigen und löschen';
+
+  @override
+  String get deleteReauthApple => 'Mit Apple bestätigen';
+
+  @override
+  String get deleteReauthGoogle => 'Mit Google bestätigen';
+
+  @override
+  String get deleteDone => 'Dein Konto wurde gelöscht.';
+
+  @override
+  String get moderationTitle => 'Hinweise der Moderation';
+
+  @override
+  String get moderationEmpty => 'Keine Hinweise – alles in Ordnung.';
+
+  @override
+  String get moderationActionHide => 'Ausgeblendet';
+
+  @override
+  String get moderationActionDelete => 'Gelöscht';
+
+  @override
+  String get moderationActionBan => 'Konto gesperrt';
+
+  @override
+  String get moderationTargetVideo => 'Video';
+
+  @override
+  String get moderationTargetComment => 'Kommentar';
+
+  @override
+  String get moderationTargetMessage => 'Nachricht';
+
+  @override
+  String get moderationTargetProfile => 'Profil';
+
+  @override
+  String moderationReason(String reason) {
+    return 'Begründung: $reason';
+  }
+
+  @override
+  String get moderationAppeal => 'Widerspruch einlegen';
+
+  @override
+  String get moderationAppealHint =>
+      'Warum war die Entscheidung falsch? Ein Mensch prüft sie erneut.';
+
+  @override
+  String get moderationAppealSend => 'Widerspruch senden';
+
+  @override
+  String get moderationAppealSent => 'Widerspruch eingegangen. Wir melden uns.';
+
+  @override
+  String get moderationAppealOpen => 'Widerspruch wird geprüft';
+
+  @override
+  String get moderationAppealUpheld =>
+      'Widerspruch abgelehnt – die Entscheidung bleibt';
+
+  @override
+  String get moderationAppealReverted =>
+      'Widerspruch erfolgreich – rückgängig gemacht';
+
+  @override
+  String get moderationAppealExpired =>
+      'Die Frist für einen Widerspruch ist abgelaufen.';
+
+  @override
+  String moderationAppealNote(String note) {
+    return 'Antwort: $note';
+  }
 }

@@ -5,6 +5,8 @@ export interface MuxApi {
   createDirectUpload(videoId: string): Promise<{ uploadId: string; url: string }>;
   /** Ausschnitt aus einem fertigen Asset als neues Asset (Kürzen beim Upload). */
   createClip(assetId: string, videoId: string, startMs: number, endMs: number): Promise<void>;
+  /** Asset endgültig löschen (Konto gelöscht, Video von der Moderation gelöscht). */
+  deleteAsset(assetId: string): Promise<void>;
 }
 
 export function muxFromEnv(): MuxApi | null {
@@ -31,6 +33,16 @@ class HttpMuxApi implements MuxApi {
     });
     if (!res.ok) throw new Error(`mux ${path} ${res.status}: ${await res.text()}`);
     return (await res.json()).data;
+  }
+
+  async deleteAsset(assetId: string) {
+    const res = await fetch(`https://api.mux.com/video/v1/assets/${encodeURIComponent(assetId)}`, {
+      method: "DELETE",
+      headers: { Authorization: this.auth },
+    });
+    await res.body?.cancel();
+    // 404: schon weg – gilt als erledigt
+    if (!res.ok && res.status !== 404) throw new Error(`mux delete ${res.status}`);
   }
 
   async createDirectUpload(videoId: string) {

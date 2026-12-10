@@ -227,3 +227,29 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 @media (max-width: 520px) {
   .group-hero { align-items: stretch; text-align: left; }
 }
+
+/* Admin (Moderation) */
+.admin { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.admin-head h1 { margin: 0; }
+.admin-signin { max-width: 420px; margin: 40px auto; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.kpi dt { color: var(--muted); font-size: 0.8rem; }
+.kpi dd { margin: 2px 0 0; font-size: 1.4rem; font-weight: 800; }
+.admin-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; padding: 10px 14px; font: inherit; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+.tab.active { color: var(--berry); font-weight: 700; border-bottom-color: var(--berry); }
+.admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.admin-item { display: flex; flex-direction: column; gap: 10px; }
+.admin-target { display: flex; gap: 12px; align-items: flex-start; }
+.admin-thumb { width: 72px; height: 128px; object-fit: cover; border-radius: 10px; flex: none; background: var(--berry-soft); }
+.admin-text { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.admin-reasons { margin: 0; padding-left: 18px; color: var(--muted); }
+.admin-decide { display: flex; flex-direction: column; gap: 8px; }
+.admin-appeal { margin: 0; padding: 10px 12px; border-left: 4px solid var(--apricot); background: var(--cream); border-radius: 8px; }
+.admin label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.admin input, .admin-signin input { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; }
+.pill.warn { background: #ffe6da; color: #8a3a12; }
+.btn-danger { background: #b3261e; }
+.admin-error { color: #b3261e; margin: 0; }

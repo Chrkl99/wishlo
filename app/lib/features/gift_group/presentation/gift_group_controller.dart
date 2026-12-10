@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../payments/data/payments_repository.dart';
 import '../../payments/domain/checkout.dart';
@@ -61,12 +62,16 @@ class GiftGroupActions extends _$GiftGroupActions {
 
   Future<String> start(StartGroupInput input) async {
     final id = await _repo.start(input);
+    ref.read(analyticsProvider).capture(AnalyticsEvent.groupStarted);
     _refresh();
     return id;
   }
 
   Future<String> join({String? groupId, String? inviteToken}) async {
     final id = await _repo.join(groupId: groupId, inviteToken: inviteToken);
+    ref.read(analyticsProvider).capture(AnalyticsEvent.groupJoined, {
+      'via': inviteToken != null ? 'link' : 'app',
+    });
     _refresh(id);
     return id;
   }
@@ -123,6 +128,9 @@ class GiftGroupActions extends _$GiftGroupActions {
   /// Startet den Checkout und öffnet die Zahlungsseite (Stripe) außerhalb der App.
   Future<CheckoutSession> pay(String groupId, PayMethod method) async {
     final session = await _payments.checkout(groupId, method);
+    ref.read(analyticsProvider).capture(AnalyticsEvent.paymentStarted, {
+      'method': method.name,
+    });
     final opened = await ref.read(linkOpenerProvider)(session.url);
     if (!opened) throw const AppFailure.unexpected('checkout not opened');
     return session;

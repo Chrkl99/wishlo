@@ -15,6 +15,8 @@ abstract final class AppRoutes {
   static String person(String id) => '/u/$id';
   static const settings = '/settings';
   static const blocked = '/settings/blocked';
+  static const moderation = '/settings/moderation';
+  static const deleteAccount = '/settings/delete-account';
   static const chats = '/chats';
   static String chat(String id) => '/chats/$id';
   static const groups = '/groups';

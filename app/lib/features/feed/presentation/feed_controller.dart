@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../data/feed_repository.dart';
 import '../domain/feed_item.dart';
@@ -148,6 +149,9 @@ class FeedController extends _$FeedController {
   Future<void> toggleLike(String videoId) {
     final current = item(videoId);
     if (current == null) return Future.value();
+    if (!current.liked) {
+      ref.read(analyticsProvider).capture(AnalyticsEvent.videoLiked);
+    }
     return setReaction(videoId, Reaction.like, !current.liked);
   }
 

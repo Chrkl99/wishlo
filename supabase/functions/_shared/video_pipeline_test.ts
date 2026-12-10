@@ -26,6 +26,7 @@ function setup(video: Partial<VideoRow> | null, withMux = true) {
   const verdicts: string[] = [];
   const mux: MuxApi = {
     createDirectUpload: () => Promise.reject(new Error("unused")),
+    deleteAsset: () => Promise.resolve(),
     createClip: (...args) => {
       clips.push(args);
       return Promise.resolve();

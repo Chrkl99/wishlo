@@ -137,12 +137,6 @@ abstract class AppLocalizations {
   /// **'Hier erscheinen bald Geschenkideen.'**
   String get feedEmpty;
 
-  /// No description provided for @settingsEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Weitere Einstellungen folgen.'**
-  String get settingsEmpty;
-
   /// No description provided for @settingsSignOut.
   ///
   /// In de, this message translates to:
@@ -3868,6 +3862,342 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Du hast niemanden blockiert.'**
   String get settingsBlockedEmpty;
+
+  /// No description provided for @settingsPrivacySection.
+  ///
+  /// In de, this message translates to:
+  /// **'Daten und Privatsphäre'**
+  String get settingsPrivacySection;
+
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsAnalytics.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzung anonym auswerten'**
+  String get settingsAnalytics;
+
+  /// No description provided for @settingsAnalyticsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hilft uns zu verstehen, was in Wishlo gut funktioniert. Ohne Namen oder Inhalte.'**
+  String get settingsAnalyticsHint;
+
+  /// No description provided for @settingsExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Daten exportieren'**
+  String get settingsExport;
+
+  /// No description provided for @settingsExportHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles, was du angelegt hast, als Datei (JSON).'**
+  String get settingsExportHint;
+
+  /// No description provided for @settingsExportSubject.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Wishlo-Daten'**
+  String get settingsExportSubject;
+
+  /// No description provided for @settingsModeration.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweise der Moderation'**
+  String get settingsModeration;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto löschen'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @analyticsConsentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dürfen wir mitzählen?'**
+  String get analyticsConsentTitle;
+
+  /// No description provided for @analyticsConsentBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir möchten anonym zählen, welche Funktionen genutzt werden – zum Beispiel wie oft Videos geliked oder Listen geteilt werden. Keine Namen, keine Inhalte. Du kannst das jederzeit in den Einstellungen ändern.'**
+  String get analyticsConsentBody;
+
+  /// No description provided for @analyticsConsentYes.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja, gern'**
+  String get analyticsConsentYes;
+
+  /// No description provided for @analyticsConsentNo.
+  ///
+  /// In de, this message translates to:
+  /// **'Nein, danke'**
+  String get analyticsConsentNo;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto löschen'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Das wird endgültig gelöscht:'**
+  String get deleteIntro;
+
+  /// No description provided for @deleteItemProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Profil, deine Freundschaften und Wunschlisten'**
+  String get deleteItemProfile;
+
+  /// No description provided for @deleteItemKids.
+  ///
+  /// In de, this message translates to:
+  /// **'Kinderprofile – außer ein zweites Elternteil verwaltet sie mit, dann übernimmt es'**
+  String get deleteItemKids;
+
+  /// No description provided for @deleteItemContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Videos, Kommentare, Reaktionen und gespeicherten Videos'**
+  String get deleteItemContent;
+
+  /// No description provided for @deleteItemChats.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Chat-Nachrichten (für alle geleert) samt Fotos und Videos'**
+  String get deleteItemChats;
+
+  /// No description provided for @deleteKept.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlungen in Geschenkgruppen bleiben für die Abrechnung erhalten, ohne Bezug zu deinem Konto.'**
+  String get deleteKept;
+
+  /// No description provided for @deleteExportFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Tipp: Exportiere vorher deine Daten.'**
+  String get deleteExportFirst;
+
+  /// No description provided for @deleteConfirmWord.
+  ///
+  /// In de, this message translates to:
+  /// **'LÖSCHEN'**
+  String get deleteConfirmWord;
+
+  /// No description provided for @deleteConfirmLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Bestätigung {word} eingeben'**
+  String deleteConfirmLabel(String word);
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto endgültig löschen'**
+  String get deleteButton;
+
+  /// No description provided for @deleteBlockedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Erst diese Gruppen abschließen'**
+  String get deleteBlockedTitle;
+
+  /// No description provided for @deleteBlockedBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Du organisierst Geschenkgruppen, in denen schon Geld liegt. Übertrage die Organisation an jemand anderen oder brich die Gruppe ab – dann bekommen alle ihr Geld zurück. Danach kannst du dein Konto löschen.'**
+  String get deleteBlockedBody;
+
+  /// No description provided for @deleteBlockerMoney.
+  ///
+  /// In de, this message translates to:
+  /// **'{amount} gesammelt'**
+  String deleteBlockerMoney(String amount);
+
+  /// No description provided for @deleteBlockerPayout.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlung läuft – bitte warten, bis sie abgeschlossen ist'**
+  String get deleteBlockerPayout;
+
+  /// No description provided for @deleteBlockerUntitled.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkgruppe'**
+  String get deleteBlockerUntitled;
+
+  /// No description provided for @deleteReauthTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte bestätige, dass du es bist'**
+  String get deleteReauthTitle;
+
+  /// No description provided for @deleteReauthBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir schicken dir einen Code an {email}.'**
+  String deleteReauthBody(String email);
+
+  /// No description provided for @deleteReauthSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Code senden'**
+  String get deleteReauthSend;
+
+  /// No description provided for @deleteReauthCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code aus der E-Mail'**
+  String get deleteReauthCode;
+
+  /// No description provided for @deleteReauthConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigen und löschen'**
+  String get deleteReauthConfirm;
+
+  /// No description provided for @deleteReauthApple.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Apple bestätigen'**
+  String get deleteReauthApple;
+
+  /// No description provided for @deleteReauthGoogle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Google bestätigen'**
+  String get deleteReauthGoogle;
+
+  /// No description provided for @deleteDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Konto wurde gelöscht.'**
+  String get deleteDone;
+
+  /// No description provided for @moderationTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweise der Moderation'**
+  String get moderationTitle;
+
+  /// No description provided for @moderationEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Hinweise – alles in Ordnung.'**
+  String get moderationEmpty;
+
+  /// No description provided for @moderationActionHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgeblendet'**
+  String get moderationActionHide;
+
+  /// No description provided for @moderationActionDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöscht'**
+  String get moderationActionDelete;
+
+  /// No description provided for @moderationActionBan.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto gesperrt'**
+  String get moderationActionBan;
+
+  /// No description provided for @moderationTargetVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video'**
+  String get moderationTargetVideo;
+
+  /// No description provided for @moderationTargetComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar'**
+  String get moderationTargetComment;
+
+  /// No description provided for @moderationTargetMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachricht'**
+  String get moderationTargetMessage;
+
+  /// No description provided for @moderationTargetProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get moderationTargetProfile;
+
+  /// No description provided for @moderationReason.
+  ///
+  /// In de, this message translates to:
+  /// **'Begründung: {reason}'**
+  String moderationReason(String reason);
+
+  /// No description provided for @moderationAppeal.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerspruch einlegen'**
+  String get moderationAppeal;
+
+  /// No description provided for @moderationAppealHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Warum war die Entscheidung falsch? Ein Mensch prüft sie erneut.'**
+  String get moderationAppealHint;
+
+  /// No description provided for @moderationAppealSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerspruch senden'**
+  String get moderationAppealSend;
+
+  /// No description provided for @moderationAppealSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerspruch eingegangen. Wir melden uns.'**
+  String get moderationAppealSent;
+
+  /// No description provided for @moderationAppealOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerspruch wird geprüft'**
+  String get moderationAppealOpen;
+
+  /// No description provided for @moderationAppealUpheld.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerspruch abgelehnt – die Entscheidung bleibt'**
+  String get moderationAppealUpheld;
+
+  /// No description provided for @moderationAppealReverted.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerspruch erfolgreich – rückgängig gemacht'**
+  String get moderationAppealReverted;
+
+  /// No description provided for @moderationAppealExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Frist für einen Widerspruch ist abgelaufen.'**
+  String get moderationAppealExpired;
+
+  /// No description provided for @moderationAppealNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Antwort: {note}'**
+  String moderationAppealNote(String note);
 }
 
 class _AppLocalizationsDelegate

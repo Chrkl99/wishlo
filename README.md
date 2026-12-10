@@ -91,6 +91,17 @@ curl -X POST http://127.0.0.1:54321/functions/v1/push-dispatch -H "Authorization
 Push in der App einschalten: Firebase-Werte in `app/.env` (siehe `app/.env.example` und
 `docs/TODO-keys.md`).
 
+## Admin-Ansicht und Konto löschen
+
+Die Melden-Warteschlange liegt unter `http://localhost:3000/admin` (Web-Ansicht starten wie oben).
+Seed-Admin: `admin@example.com`, Passwort `wishlo-dev-123`. Andere Konten sehen „keine Admin-Rechte“.
+
+Konto löschen und Datenexport gibt es in der App unter Profil → Zahnrad. Lokal braucht das
+`supabase functions serve` (Funktion `delete-account`). Carlas Konto ist absichtlich blockiert
+(sie organisiert eine Gruppe mit Geld).
+
+Ohne `POSTHOG_KEY` und `SENTRY_DSN` laufen Analytics und Fehlerberichte als Mock (nur Log).
+
 ## Struktur
 
 ```
