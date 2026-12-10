@@ -10,7 +10,7 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 | Google Sign-In | Login | 2 | OAuth-Clients (iOS, Android, Web) in Google Cloud; Web-Client in Supabase Auth (`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID/_SECRET`, Provider in `config.jsonc` aktivieren); `GOOGLE_WEB_CLIENT_ID` + `GOOGLE_IOS_CLIENT_ID` in `app/.env`, iOS-URL-Scheme in `Info.plist` | offen (Button deaktiviert) |
 | Mux | Video-Upload, HLS, Thumbnails | 3 | Konto (Region EU), Access Token (ID + Secret), Webhook auf `…/functions/v1/mux-webhook` mit Secret `MUX_WEBHOOK_SECRET`. Dazu `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` in die Function-Secrets. Bis dahin läuft `create-upload` im Mock-Modus (keine Datei, Video wird sofort geprüft) und Seed-Videos spielen ein Testvideo (`MOCK_VIDEO_URL`) | offen (Upload, Schnitt per Clip und Webhook fertig; mit echtem Konto testen) |
 | idealo | Preisvergleich | 6 | `IDEALO_API_KEY`, `IDEALO_API_URL`, `IDEALO_PARTNER_ID` als Function-Secrets; bis dahin Mock-Angebote | offen |
-| Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto, Connect (Express) aktivieren, Webhook-Secret; **PayPal früh beantragen** | offen |
+| Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto (EU), Connect **Express** aktivieren (Land DE, Auszahlungsplan täglich), `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` als Function-Secrets. Webhook-Endpunkt `…/functions/v1/stripe-webhook` mit den Ereignissen `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `account.updated` (inkl. Connect-Konten). Functions mit `--no-verify-jwt` deployen (`stripe-webhook`, `payments`). Apple Pay: Domain der Web-Ansicht in Stripe verifizieren. **PayPal früh beantragen** | offen (Mock: Test-Checkout-Seite, Konten sofort geprüft) |
 | Firebase (FCM) | Push | 8 | Firebase-Projekt, APNs-Key hochladen, Service-Account-JSON | offen |
 | Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key (`MODERATION_API_KEY`); neue Klasse hinter `ModerationProvider` in `_shared/moderation.ts` | offen (Stub: Wortliste + Format-Regeln) |
 | PostHog | Analytics | 9 | Projekt (EU-Cloud), Projekt-Key | offen |
@@ -41,6 +41,21 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 
 - Stripe-Gebühren in `payment_fee_config` (Startwerte: Karte/Wallets 1,5 % + 0,25 €, SEPA 0,35 €,
   PayPal deaktiviert) mit dem echten Stripe-Vertrag abgleichen.
+
+## Geschenkgruppen (M7)
+
+- **Zeitplaner für `group-jobs`:** stündlich `POST …/functions/v1/group-jobs` mit
+  `Authorization: Bearer <CRON_SECRET>` (z. B. `pg_cron` + `pg_net` in Supabase oder ein externer
+  Scheduler). Schließt abgelaufene Gruppen (Erstattung), legt Erinnerungen an, stößt offene Erstattungen an.
+- `PUBLIC_WEB_URL` (Function-Secret) = Domain der Web-Ansicht, z. B. `https://wishlo.app`.
+- In der Web-Ansicht in Produktion `NEXT_PUBLIC_ENABLE_MOCK_PAY` **leer lassen**.
+- **E-Mails an Gäste** (Zahlungsbestätigung kommt von Stripe; Erinnerungen und „Ziel verfehlt –
+  Geld kommt zurück“ brauchen SMTP, siehe oben). Bis dahin gibt es Erinnerungen nur in der App.
+- **Push** für Erinnerungen und „Ziel erreicht“ kommt mit FCM (M8); die Hinweise liegen schon in
+  `notifications`.
+- Rechtlich prüfen lassen: Rolle als Plattform bei „Separate Charges and Transfers“, Hinweise im
+  Checkout, Widerruf/Erstattung, Aufbewahrung der Belege (Bucket `receipts`).
+- App/Universal Links auch für `/g/<token>` (Android-Intent-Filter ist schon da).
 
 ## Teilen-Links → App
 
