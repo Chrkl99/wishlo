@@ -1,0 +1,450 @@
+// Beispieldaten für die Demo-Version (ohne Backend). Nur für die Vorschau im
+// Browser gedacht; die echte App nutzt Supabase.
+import 'package:wishlo/features/feed/domain/feed_item.dart';
+import 'package:wishlo/features/profile/domain/age_group.dart';
+import 'package:wishlo/features/profile/domain/birthday.dart';
+import 'package:wishlo/features/profile/domain/friend.dart';
+import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/search/domain/search_models.dart';
+import 'package:wishlo/features/upload/domain/tagging.dart';
+import 'package:wishlo/features/wishlist/domain/wish.dart';
+
+import '../test/support/wishlist_fakes.dart';
+
+const meId = 'p-anna';
+const benId = 'p-ben';
+
+class DemoProduct {
+  const DemoProduct(
+    this.id,
+    this.title,
+    this.brand,
+    this.category,
+    this.price, {
+    this.kids = false,
+  });
+
+  final String id;
+  final String title;
+  final String brand;
+  final String category;
+  final int price;
+  final bool kids;
+}
+
+const catalog = [
+  DemoProduct(
+    'prod-1',
+    'Siebträger-Espressomaschine',
+    'Barista Co.',
+    'kitchen',
+    12994,
+  ),
+  DemoProduct('prod-2', 'Kabellose Kopfhörer', 'Klangwerk', 'music', 7999),
+  DemoProduct('prod-3', 'Wanderrucksack 30 l', 'Gipfelgut', 'outdoor', 8995),
+  DemoProduct('prod-4', 'Sofortbildkamera', 'Lumio', 'tech', 8490),
+  DemoProduct('prod-5', 'Waffeleisen Herzform', 'Backstube', 'kitchen', 3999),
+  DemoProduct(
+    'prod-6',
+    'Weltkarten-Puzzle 1000 Teile',
+    'Rätselreich',
+    'games',
+    2499,
+  ),
+  DemoProduct(
+    'prod-7',
+    'Raketen-Bausatz aus Holz',
+    'Sternwerk',
+    'toys',
+    3499,
+    kids: true,
+  ),
+  DemoProduct(
+    'prod-8',
+    'Kochbuch „Pasta jeden Tag"',
+    'Tischlein',
+    'books',
+    2800,
+  ),
+  DemoProduct('prod-9', 'Yogamatte aus Kork', 'Flowzeit', 'sports', 4990),
+  DemoProduct('prod-10', 'Kräutergarten-Set', 'Grünling', 'home', 2990),
+  DemoProduct('prod-11', 'Plattenspieler', 'Klangwerk', 'music', 14900),
+  DemoProduct(
+    'prod-12',
+    'Holzeisenbahn Starterset',
+    'Sternwerk',
+    'toys',
+    5990,
+    kids: true,
+  ),
+];
+
+DemoProduct product(String id) => catalog.firstWhere((p) => p.id == id);
+
+class DemoPerson {
+  const DemoPerson(
+    this.id,
+    this.name,
+    this.handle,
+    this.relation, {
+    this.avatar,
+    this.interests = const {},
+    this.bio,
+  });
+
+  final String id;
+  final String name;
+  final String handle;
+  final FriendRelation relation;
+  final String? avatar;
+  final Set<String> interests;
+  final String? bio;
+}
+
+const people = [
+  DemoPerson(
+    'p-carla',
+    'Carla',
+    'carla',
+    FriendRelation.friend,
+    avatar: 'bunny',
+    interests: {'games', 'music', 'books'},
+    bio: 'Puzzle, Platten und gute Bücher.',
+  ),
+  DemoPerson(
+    'p-david',
+    'David',
+    'david',
+    FriendRelation.friend,
+    interests: {'kitchen', 'outdoor', 'tech'},
+    bio: 'Kaffee am Morgen, Berge am Wochenende.',
+  ),
+  DemoPerson(
+    'p-eva',
+    'Eva',
+    'eva',
+    FriendRelation.incoming,
+    avatar: 'leaf',
+    interests: {'home', 'sports'},
+  ),
+  DemoPerson(
+    'p-jonas',
+    'Jonas',
+    'jonas',
+    FriendRelation.none,
+    avatar: 'ball',
+    interests: {'sports', 'tech'},
+  ),
+];
+
+DemoPerson? person(String id) => people.where((p) => p.id == id).firstOrNull;
+
+final anna = Profile(
+  id: meId,
+  accountId: 'acc-anna',
+  type: ProfileType.main,
+  name: 'Anna',
+  handle: 'anna',
+  avatarPreset: 'fox',
+  bio: 'Ich liebe Kaffee und Wandern.',
+  visibility: ProfileVisibility.friends,
+  birthday: const Birthday(day: 14, month: 1),
+  onboardedAt: DateTime(2026),
+);
+
+final ben = Profile(
+  id: benId,
+  accountId: 'acc-anna',
+  type: ProfileType.child,
+  name: 'Ben',
+  visibility: ProfileVisibility.link,
+  avatarPreset: 'rocket',
+  birthday: const Birthday(day: 5, month: 3, year: 2019),
+  ageGroup: AgeGroup.age6to9,
+  onboardedAt: DateTime(2026),
+);
+
+/// Gemeinsamer Zustand, damit Likes im Feed auch im Wunschprofil, auf der
+/// Produktseite und in der Einschätzung auftauchen.
+class DemoWorld {
+  DemoWorld() {
+    _seedWishes();
+  }
+
+  final interests = <String, Set<String>>{
+    meId: {'kitchen', 'outdoor', 'tech'},
+    benId: {'toys', 'books'},
+    for (final p in people) p.id: {...p.interests},
+  };
+
+  late final wishes = FakeWishlistRepository(
+    overviews: {
+      meId: const ProfileOverview(
+        id: meId,
+        name: 'Anna',
+        handle: 'anna',
+        avatarPreset: 'fox',
+        bio: 'Ich liebe Kaffee und Wandern.',
+        isChild: false,
+        isMe: true,
+        isManager: true,
+        birthday: Birthday(day: 14, month: 1),
+        views30d: 23,
+      ),
+      benId: const ProfileOverview(
+        id: benId,
+        name: 'Ben',
+        avatarPreset: 'rocket',
+        isChild: true,
+        isManager: true,
+        ageGroup: AgeGroup.age6to9,
+        birthday: Birthday(day: 5, month: 3, year: 2019),
+        views30d: 7,
+      ),
+      for (final p in people)
+        p.id: ProfileOverview(
+          id: p.id,
+          name: p.name,
+          handle: p.handle,
+          avatarPreset: p.avatar,
+          bio: p.bio,
+          isChild: false,
+          isFriend: p.relation == FriendRelation.friend,
+          birthday: p.id == 'p-david'
+              ? const Birthday(day: 28, month: 12)
+              : const Birthday(day: 3, month: 6),
+        ),
+    },
+    lists: {
+      meId: const [Wishlist(id: 'list-anna', kind: WishlistKind.standard)],
+      benId: const [
+        Wishlist(id: 'list-ben', kind: WishlistKind.standard),
+        Wishlist(
+          id: 'list-ben-bday',
+          kind: WishlistKind.custom,
+          title: 'Geburtstag 7',
+          occasion: Occasion.birthday,
+          budgetCents: 6000,
+        ),
+      ],
+      'p-carla': const [
+        Wishlist(id: 'list-carla', kind: WishlistKind.standard),
+      ],
+      'p-david': const [
+        Wishlist(id: 'list-david', kind: WishlistKind.standard),
+      ],
+      'p-eva': const [Wishlist(id: 'list-eva', kind: WishlistKind.standard)],
+      'p-jonas': const [
+        Wishlist(id: 'list-jonas', kind: WishlistKind.standard),
+      ],
+    },
+    owned: {
+      meId: [_owned('prod-3', Satisfaction.happy)],
+      'p-carla': [
+        _owned('prod-6', Satisfaction.happy),
+        _owned('prod-2', Satisfaction.okay),
+      ],
+      'p-david': [_owned('prod-9', Satisfaction.unhappy)],
+    },
+    saved: {
+      meId: const [
+        SavedVideo(
+          videoId: 'v-8',
+          productTitle: 'Plattenspieler',
+          caption: 'Vinyl-Abend zu Hause',
+        ),
+      ],
+    },
+  );
+
+  final earmarks = <MyEarmark>[];
+  final ratings = <String, Map<String, Satisfaction>>{};
+
+  void _seedWishes() {
+    _add('list-anna', 'prod-4', priority: 2, note: 'Am liebsten in Mint');
+    _add('list-anna', 'prod-11');
+    _add('list-anna', 'prod-8');
+    _add('list-ben', 'prod-7', priority: 2);
+    _add('list-ben', 'prod-12');
+    _add('list-ben-bday', 'prod-7');
+    _add('list-carla', 'prod-11', priority: 1, note: 'Gern in Holzoptik');
+    _add('list-carla', 'prod-8');
+    _add('list-carla', 'prod-10', status: WishStatus.reservedByMe);
+    _add('list-david', 'prod-1', priority: 2, status: WishStatus.group);
+    _add('list-david', 'prod-2');
+    _add(
+      'list-david',
+      'prod-3',
+      status: WishStatus.reserved,
+      reservedBy: 'Carla',
+    );
+    _add('list-eva', 'prod-9');
+    _add('list-eva', 'prod-10');
+    _add('list-jonas', 'prod-4');
+  }
+
+  static OwnedProduct _owned(String id, Satisfaction s) {
+    final p = product(id);
+    return OwnedProduct(
+      productId: id,
+      title: p.title,
+      brand: p.brand,
+      categorySlug: p.category,
+      satisfaction: s.dbValue,
+    );
+  }
+
+  String listOf(String profileId) => wishes.listsByProfile[profileId]!.first.id;
+
+  void _add(
+    String listId,
+    String productId, {
+    int priority = 0,
+    String? note,
+    WishStatus? status,
+    String? reservedBy,
+  }) {
+    final p = product(productId);
+    final mine = listId == 'list-anna' || listId.startsWith('list-ben');
+    (wishes.itemsByList[listId] ??= []).add(
+      Wish(
+        itemId: 'i-$listId-$productId',
+        productId: productId,
+        title: p.title,
+        brand: p.brand,
+        createdAt: DateTime(2026, 12, 1),
+        priceFromCents: p.price,
+        priority: priority,
+        note: note,
+        categorySlug: p.category,
+        status: mine ? null : (status ?? WishStatus.free),
+        reservedByName: reservedBy,
+      ),
+    );
+  }
+
+  bool wants(String profileId, String productId) =>
+      (wishes.itemsByList[listOf(profileId)] ?? const []).any(
+        (w) => w.productId == productId,
+      );
+
+  bool owns(String profileId, String productId) =>
+      (wishes.ownedByProfile[profileId] ?? const []).any(
+        (o) => o.productId == productId,
+      );
+
+  Satisfaction? ratingOf(String profileId, String productId) =>
+      Satisfaction.fromDb(
+        (wishes.ownedByProfile[profileId] ?? const [])
+            .where((o) => o.productId == productId)
+            .firstOrNull
+            ?.satisfaction,
+      );
+
+  /// Reaktion wie im Backend: Like und "Hab ich" schließen sich aus.
+  void react(String profileId, String productId, Reaction r, bool on) {
+    final list = listOf(profileId);
+    if (r == Reaction.like || (on && r != Reaction.like)) {
+      wishes.itemsByList[list]?.removeWhere((w) => w.productId == productId);
+    }
+    if (r == Reaction.owned || (on && r != Reaction.owned)) {
+      wishes.ownedByProfile[profileId] = [
+        ...?wishes.ownedByProfile[profileId]?.where(
+          (o) => o.productId != productId,
+        ),
+      ];
+    }
+    if (!on) return;
+    if (r == Reaction.like) _add(list, productId);
+    if (r == Reaction.owned) {
+      final p = product(productId);
+      wishes.ownedByProfile[profileId] = [
+        OwnedProduct(
+          productId: productId,
+          title: p.title,
+          brand: p.brand,
+          categorySlug: p.category,
+        ),
+        ...?wishes.ownedByProfile[profileId],
+      ];
+    }
+  }
+
+  void rate(String profileId, String productId, Satisfaction? s) {
+    final owned = wishes.ownedByProfile[profileId];
+    if (owned == null) return;
+    for (final (i, o) in owned.indexed) {
+      if (o.productId == productId) {
+        owned[i] = OwnedProduct(
+          productId: o.productId,
+          title: o.title,
+          brand: o.brand,
+          categorySlug: o.categorySlug,
+          satisfaction: s?.dbValue,
+        );
+      }
+    }
+  }
+
+  /// Vereinfachte Fassung von `get_gift_fit` aus dem Backend.
+  GiftFit fit(String productId, String forId) {
+    final p = product(productId);
+    final name = forId == benId ? 'Ben' : (person(forId)?.name ?? 'Anna');
+    if (owns(forId, productId)) {
+      return GiftFit(verdict: FitVerdict.owned, name: name);
+    }
+    if (wants(forId, productId)) {
+      return GiftFit(verdict: FitVerdict.wished, name: name);
+    }
+    var score = 0;
+    final reasons = <FitReason>[];
+    if (interests[forId]?.contains(p.category) ?? false) {
+      score += 2;
+      reasons.add(FitReason(code: 'interest', category: p.category));
+    }
+    final liked = [
+      ...?wishes.itemsByList[listOf(forId)]?.map((w) => product(w.productId)),
+      ...?wishes.ownedByProfile[forId]
+          ?.where((o) => o.satisfaction != Satisfaction.unhappy.dbValue)
+          .map((o) => product(o.productId)),
+    ];
+    final similar = liked.where((x) => x.category == p.category).length;
+    if (similar > 0) {
+      score += similar.clamp(0, 3);
+      reasons.add(
+        FitReason(code: 'similar_likes', category: p.category, count: similar),
+      );
+    }
+    if (liked.any((x) => x.brand == p.brand)) {
+      score += 1;
+      reasons.add(FitReason(code: 'brand', brand: p.brand));
+    }
+    if (forId == benId && !p.kids) {
+      score -= 3;
+      reasons.add(const FitReason(code: 'age_mismatch'));
+    }
+    if (liked.length < 2 && score < 3) {
+      return GiftFit(verdict: FitVerdict.unknown, name: name);
+    }
+    return GiftFit(
+      verdict: score >= 3
+          ? FitVerdict.good
+          : score >= 1
+          ? FitVerdict.maybe
+          : FitVerdict.unlikely,
+      name: name,
+      reasons: reasons,
+    );
+  }
+}
+
+List<FriendSummary> friendSummaries() => [
+  for (final p in people)
+    FriendSummary(
+      profileId: p.id,
+      name: p.name,
+      handle: p.handle,
+      avatarPreset: p.avatar,
+      relation: p.relation,
+    ),
+];

@@ -109,6 +109,17 @@ Carla „an" (findet Anna) oder „espresso" (Geschenk) suchen. Im Tab „Freund
 Freund auswählen; „Für wen?" zeigt nach der Personenwahl eine Einschätzung, ob es passt. Details in
 `docs/DECISIONS.md`.
 
+## Demo ohne Backend
+
+`app/demo/main_demo.dart` startet die App mit festen Beispieldaten im Speicher (du bist Anna, Kind Ben,
+Freunde Carla und David). Kein Supabase, keine Schlüssel nötig:
+
+```bash
+cd app
+flutter create --platforms=web .   # einmalig, falls der web-Ordner fehlt
+flutter run -d chrome -t demo/main_demo.dart
+```
+
 ## Struktur
 
 ```

@@ -1,0 +1,695 @@
+// Repositories der Demo-Version: alles im Speicher, nichts verlässt den Browser.
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wishlo/core/errors/app_failure.dart';
+import 'package:wishlo/features/auth/data/auth_repository.dart';
+import 'package:wishlo/features/feed/data/feed_repository.dart';
+import 'package:wishlo/features/feed/domain/feed_item.dart';
+import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
+import 'package:wishlo/features/feed/presentation/widgets/category_visual.dart';
+import 'package:wishlo/features/profile/data/friends_repository.dart';
+import 'package:wishlo/features/profile/data/profile_repository.dart';
+import 'package:wishlo/features/profile/domain/birthday.dart';
+import 'package:wishlo/features/profile/domain/friend.dart';
+import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/search/domain/search_models.dart';
+import 'package:wishlo/features/wishlist/domain/wish.dart';
+
+import '../test/support/search_fakes.dart';
+import 'demo_world.dart';
+
+class DemoAuthRepository implements AuthRepository {
+  final _changes = StreamController<void>.broadcast();
+  bool _signedIn = true;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+  @override
+  bool get isSignedIn => _signedIn;
+  @override
+  bool get appleAvailable => false;
+  @override
+  bool get googleAvailable => false;
+
+  /// In der Demo passt jeder sechsstellige Code.
+  @override
+  Future<void> sendEmailCode(String email) async {}
+
+  @override
+  Future<void> verifyEmailCode({
+    required String email,
+    required String code,
+  }) async {
+    if (code.trim().length != 6) throw const AppFailure.invalidCode();
+    _signedIn = true;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> signInWithApple() => throw const AppFailure.notConfigured();
+  @override
+  Future<void> signInWithGoogle() => throw const AppFailure.notConfigured();
+
+  @override
+  Future<void> signOut() async {
+    _signedIn = false;
+    _changes.add(null);
+  }
+}
+
+class DemoProfileRepository implements ProfileRepository {
+  DemoProfileRepository(this.world);
+
+  final DemoWorld world;
+  MyProfiles profiles = MyProfiles(main: anna, children: [ben]);
+
+  @override
+  Future<MyProfiles> fetchMyProfiles() async => profiles;
+
+  @override
+  Future<List<String>> fetchCategories() async => const [
+    'tech', 'home', 'kitchen', 'fashion', 'beauty', 'sports', 'outdoor', //
+    'books', 'games', 'toys', 'music', 'travel', 'food_drink', 'diy', //
+    'pets', 'experiences',
+  ];
+
+  @override
+  Future<Set<String>> fetchInterests(String profileId) async => {
+    ...?world.interests[profileId],
+  };
+
+  @override
+  Future<void> setInterests(String profileId, Set<String> value) async =>
+      world.interests[profileId] = {...value};
+
+  @override
+  Future<void> completeOnboarding({
+    required String name,
+    required Birthday birthday,
+    required Set<String> interests,
+  }) async {}
+
+  @override
+  Future<bool> isHandleAvailable(String handle) async =>
+      people.every((p) => p.handle != handle);
+
+  @override
+  Future<void> updateProfile(Profile profile) async {
+    profiles = profile.type == ProfileType.main
+        ? MyProfiles(main: profile, children: profiles.children)
+        : MyProfiles(
+            main: profiles.main,
+            children: [
+              for (final c in profiles.children)
+                c.id == profile.id ? profile : c,
+            ],
+          );
+  }
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes, {required String extension}) =>
+      throw const AppFailure.notConfigured();
+
+  final _details = <String, ProfileDetails>{};
+  final _addresses = <String, Address?>{};
+
+  @override
+  Future<ProfileDetails?> fetchDetails(String profileId) async =>
+      _details[profileId];
+  @override
+  Future<void> saveDetails(String profileId, ProfileDetails details) async =>
+      _details[profileId] = details;
+  @override
+  Future<Address?> fetchAddress(String profileId) async =>
+      _addresses[profileId];
+  @override
+  Future<void> saveAddress(String profileId, Address? address) async =>
+      _addresses[profileId] = address;
+
+  @override
+  Future<Profile> createChild({
+    required String name,
+    required Birthday birthday,
+    required String avatarPreset,
+    required Set<String> interests,
+  }) async {
+    final child = Profile(
+      id: 'p-child-${profiles.children.length}',
+      accountId: 'acc-anna',
+      type: ProfileType.child,
+      name: name,
+      visibility: ProfileVisibility.link,
+      avatarPreset: avatarPreset,
+      birthday: birthday,
+      onboardedAt: DateTime.now(),
+    );
+    world.interests[child.id] = interests;
+    profiles = MyProfiles(
+      main: profiles.main,
+      children: [...profiles.children, child],
+    );
+    return child;
+  }
+}
+
+class DemoFriendsRepository implements FriendsRepository {
+  final list = friendSummaries();
+
+  void _set(String id, FriendRelation r) {
+    final i = list.indexWhere((p) => p.profileId == id);
+    if (i >= 0) list[i] = list[i].withRelation(r);
+  }
+
+  @override
+  Future<FriendOverview> fetchOverview(String myProfileId) async =>
+      FriendOverview(
+        friends: [...list.where((p) => p.relation == FriendRelation.friend)],
+        incoming: [...list.where((p) => p.relation == FriendRelation.incoming)],
+        outgoing: [...list.where((p) => p.relation == FriendRelation.outgoing)],
+      );
+
+  @override
+  Future<List<FriendSummary>> search(String query) async {
+    final q = query.replaceFirst('@', '').toLowerCase();
+    return [
+      ...list.where(
+        (p) => p.name.toLowerCase().contains(q) || (p.handle ?? '').contains(q),
+      ),
+    ];
+  }
+
+  @override
+  Future<FriendRelation> sendRequest(String profileId) async {
+    _set(profileId, FriendRelation.outgoing);
+    return FriendRelation.outgoing;
+  }
+
+  @override
+  Future<void> respond(String profileId, {required bool accept}) async =>
+      _set(profileId, accept ? FriendRelation.friend : FriendRelation.none);
+
+  @override
+  Future<void> remove(String profileId) async =>
+      _set(profileId, FriendRelation.none);
+}
+
+FeedItem _item(
+  String id,
+  String productId,
+  String creator,
+  String caption, {
+  String? overlay,
+  int likes = 0,
+  int comments = 0,
+  String? friendId,
+  FriendActivity? activity,
+  bool isAd = false,
+}) {
+  final p = product(productId);
+  final c = person('p-${creator.toLowerCase()}');
+  return FeedItem(
+    videoId: id,
+    playbackId: 'demo-${p.category}',
+    caption: caption,
+    overlayText: overlay,
+    isAd: isAd,
+    categorySlug: p.category,
+    duration: const Duration(seconds: 24),
+    creator: FeedCreator(
+      profileId: c?.id ?? 'p-${creator.toLowerCase()}',
+      name: creator,
+      handle: creator.toLowerCase(),
+      avatarPreset: c?.avatar,
+    ),
+    productId: productId,
+    productTitle: p.title,
+    productBrand: p.brand,
+    priceFromCents: p.price,
+    likeCount: likes,
+    commentCount: comments,
+    friendProfileId: friendId,
+    friendName: friendId == null ? null : person(friendId)?.name,
+    friendActivity: activity,
+  );
+}
+
+/// Feed im Speicher, verknüpft mit [DemoWorld].
+class DemoFeedRepository implements FeedRepository {
+  DemoFeedRepository(this.world) {
+    for (final i in [..._forYou, ..._friends, ..._kids]) {
+      _state[i.videoId] = i;
+    }
+  }
+
+  final DemoWorld world;
+  final _state = <String, FeedItem>{};
+  final _folders = <String, List<SaveFolder>>{};
+
+  static final _forYou = [
+    _item(
+      'v-1',
+      'prod-1',
+      'Eva',
+      'Perfekter Espresso zu Hause',
+      overlay: 'Crema wie im Café',
+      likes: 41,
+      comments: 3,
+    ),
+    _item('v-2', 'prod-4', 'Jonas', 'Fotos zum Anfassen', likes: 18),
+    _item(
+      'v-3',
+      'prod-3',
+      'David',
+      'Mein Begleiter für Mehrtagestouren',
+      likes: 25,
+      comments: 1,
+    ),
+    _item(
+      'v-4',
+      'prod-5',
+      'Eva',
+      'Sonntagswaffeln in Herzform',
+      likes: 33,
+      isAd: true,
+    ),
+    _item('v-5', 'prod-6', 'Carla', 'Ein Winter, 1000 Teile', likes: 12),
+    _item('v-6', 'prod-9', 'Jonas', 'Morgenroutine auf Kork', likes: 9),
+    _item('v-7', 'prod-10', 'Eva', 'Basilikum vom Fensterbrett', likes: 15),
+    _item('v-8', 'prod-11', 'Carla', 'Vinyl-Abend zu Hause', likes: 52),
+    _item('v-9', 'prod-2', 'Jonas', 'Ruhe im Zug', likes: 21),
+    _item('v-10', 'prod-8', 'Carla', 'Pasta in 15 Minuten', likes: 7),
+  ];
+
+  static final _friends = [
+    _item(
+      'v-11',
+      'prod-11',
+      'Eva',
+      'Warmer Klang, schönes Holz',
+      likes: 30,
+      friendId: 'p-carla',
+      activity: FriendActivity.liked,
+    ),
+    _item(
+      'v-12',
+      'prod-3',
+      'David',
+      'Mein Begleiter für Mehrtagestouren',
+      likes: 25,
+      friendId: 'p-david',
+      activity: FriendActivity.created,
+    ),
+    _item(
+      'v-13',
+      'prod-1',
+      'Eva',
+      'Perfekter Espresso zu Hause',
+      likes: 41,
+      friendId: 'p-david',
+      activity: FriendActivity.liked,
+    ),
+    _item(
+      'v-14',
+      'prod-6',
+      'Carla',
+      'Ein Winter, 1000 Teile',
+      likes: 12,
+      friendId: 'p-carla',
+      activity: FriendActivity.created,
+    ),
+    _item(
+      'v-15',
+      'prod-2',
+      'Jonas',
+      'Ruhe im Zug',
+      likes: 21,
+      friendId: 'p-david',
+      activity: FriendActivity.liked,
+    ),
+  ];
+
+  static final _kids = [
+    _item('v-20', 'prod-7', 'Eva', 'Countdown im Kinderzimmer', likes: 14),
+    _item('v-21', 'prod-12', 'Jonas', 'Erste Strecke aufgebaut', likes: 11),
+  ];
+
+  List<FeedItem> get allItems => [..._state.values];
+
+  @override
+  Future<List<FeedItem>> fetch({
+    required String profileId,
+    required FeedTab tab,
+    int limit = 8,
+    List<String> exclude = const [],
+    String? friendId,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    final source = profileId != meId
+        ? _kids
+        : tab == FeedTab.friends
+        ? _friends
+        : _forYou;
+    return [
+      for (final i in source)
+        if (!exclude.contains(i.videoId) &&
+            (friendId == null || i.friendProfileId == friendId))
+          _current(i, profileId),
+    ].take(limit).toList();
+  }
+
+  FeedItem _current(FeedItem i, String profileId) =>
+      _state[i.videoId]!.copyWith(
+        liked: world.wants(profileId, i.productId),
+        owned: world.owns(profileId, i.productId),
+        earmarked: world.earmarks.any((e) => e.productId == i.productId),
+      );
+
+  @override
+  Future<void> setReaction({
+    required String profileId,
+    required FeedItem item,
+    required Reaction reaction,
+    required bool on,
+  }) async {
+    world.react(profileId, item.productId, reaction, on);
+    for (final e in [..._state.entries]) {
+      if (e.value.productId == item.productId) {
+        _state[e.key] = e.value.withReaction(reaction, on: on);
+      }
+    }
+  }
+
+  @override
+  Future<void> setSaved({
+    required String profileId,
+    required String videoId,
+    required bool on,
+    String? folderId,
+  }) async {
+    final item = _state[videoId];
+    if (item == null) return;
+    _state[videoId] = item.copyWith(saved: on);
+    final saved = world.wishes.savedByProfile[profileId] ??= [];
+    saved.removeWhere((v) => v.videoId == videoId);
+    if (on) {
+      saved.insert(
+        0,
+        SavedVideo(
+          videoId: videoId,
+          productTitle: item.productTitle,
+          caption: item.caption,
+          folderId: folderId,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<List<SaveFolder>> folders(String profileId) async => [
+    ...?_folders[profileId],
+  ];
+
+  @override
+  Future<SaveFolder> createFolder(String profileId, String name) async {
+    final list = _folders[profileId] ??= [];
+    final f = SaveFolder(id: 'f-${list.length + 1}', name: name);
+    list.add(f);
+    return f;
+  }
+
+  @override
+  Future<void> recordView({
+    required String profileId,
+    required String videoId,
+    required int watchMs,
+    required bool completed,
+  }) async {}
+
+  @override
+  Future<void> recordShare({
+    required String profileId,
+    required String videoId,
+  }) async {}
+
+  @override
+  Future<List<Earmark>> earmarks({
+    required String mainProfileId,
+    required String productId,
+  }) async => [
+    for (final e in world.earmarks)
+      if (e.productId == productId)
+        Earmark(id: e.id, forProfileId: e.forProfileId, forName: e.forName),
+  ];
+
+  @override
+  Future<void> addEarmark({
+    required String mainProfileId,
+    required String productId,
+    String? videoId,
+    String? forProfileId,
+    String? forLabel,
+  }) async {
+    final p = product(productId);
+    final who = forProfileId == null
+        ? null
+        : forProfileId == benId
+        ? 'Ben'
+        : person(forProfileId)?.name;
+    world.earmarks.add(
+      MyEarmark(
+        id: 'e-${world.earmarks.length + 1}',
+        productId: productId,
+        productTitle: p.title,
+        productBrand: p.brand,
+        priceFromCents: p.price,
+        videoId: videoId,
+        forProfileId: forProfileId,
+        forName: who ?? forLabel,
+        forAvatarPreset: forProfileId == benId
+            ? 'rocket'
+            : person(forProfileId ?? '')?.avatar,
+      ),
+    );
+  }
+
+  @override
+  Future<void> removeEarmark(String earmarkId) async =>
+      world.earmarks.removeWhere((e) => e.id == earmarkId);
+
+  @override
+  Future<void> report({
+    required String reporterProfileId,
+    required ReportTarget target,
+    required String targetId,
+    required ReportReason reason,
+  }) async {}
+}
+
+/// Suche, Produktseite und Einschätzung auf Basis von [DemoWorld].
+class DemoSearchRepository extends FakeSearchRepository {
+  DemoSearchRepository(this.world, this.feed)
+    : super(
+        peopleHits: [
+          const PersonHit(
+            profileId: benId,
+            name: 'Ben',
+            relation: PersonRelation.ownChild,
+            isChild: true,
+            avatarPreset: 'rocket',
+          ),
+          for (final p in people)
+            PersonHit(
+              profileId: p.id,
+              name: p.name,
+              handle: p.handle,
+              avatarPreset: p.avatar,
+              relation: PersonRelation.fromDb(switch (p.relation) {
+                FriendRelation.friend => 'friend',
+                FriendRelation.incoming => 'incoming',
+                FriendRelation.outgoing => 'outgoing',
+                FriendRelation.none => 'none',
+              }),
+            ),
+        ],
+      );
+
+  final DemoWorld world;
+  final DemoFeedRepository feed;
+
+  List<VideoHit> _videosFor(String productId) => [
+    for (final i in feed.allItems)
+      if (productId.isEmpty || i.productId == productId) _hit(i),
+  ];
+
+  VideoHit _hit(FeedItem i) => VideoHit(
+    videoId: i.videoId,
+    playbackId: i.playbackId,
+    caption: i.caption,
+    creatorName: i.creator.name,
+    creatorHandle: i.creator.handle,
+    productId: i.productId,
+    productTitle: i.productTitle,
+    priceFromCents: i.priceFromCents,
+    likeCount: i.likeCount,
+  );
+
+  @override
+  Future<List<GiftHit>> gifts(String query) async {
+    final q = query.toLowerCase();
+    return [
+      for (final p in catalog)
+        if ('${p.title} ${p.brand}'.toLowerCase().contains(q))
+          GiftHit(
+            productId: p.id,
+            title: p.title,
+            brand: p.brand,
+            categorySlug: p.category,
+            priceFromCents: p.price,
+            videoCount: _videosFor(p.id).length,
+          ),
+    ];
+  }
+
+  @override
+  Future<List<VideoHit>> videos(String query) async {
+    final q = query.toLowerCase();
+    final seen = <String>{};
+    return [
+      for (final v in _videosFor(''))
+        if ('${v.caption} ${v.productTitle}'.toLowerCase().contains(q) &&
+            seen.add(v.caption ?? ''))
+          v,
+    ];
+  }
+
+  @override
+  Future<ProductPage> productPage({
+    required String productId,
+    required String profileId,
+  }) async {
+    final p = product(productId);
+    final ratings = [
+      for (final owned in world.wishes.ownedByProfile.values)
+        for (final o in owned)
+          if (o.productId == productId && o.satisfaction != null)
+            Satisfaction.fromDb(o.satisfaction)!,
+    ];
+    // Wie im Backend erst ab 3 Bewertungen; in der Demo mit Beispielwerten.
+    final happy = ratings.where((s) => s == Satisfaction.happy).length + 6;
+    final okay = ratings.where((s) => s == Satisfaction.okay).length + 2;
+    final unhappy = ratings.where((s) => s == Satisfaction.unhappy).length + 1;
+    return ProductPage(
+      id: p.id,
+      title: p.title,
+      brand: p.brand,
+      categorySlug: p.category,
+      priceFromCents: p.price,
+      liked: world.wants(profileId, productId),
+      owned: world.owns(profileId, productId),
+      mySatisfaction: world.ratingOf(profileId, productId),
+      earmarked: world.earmarks.any((e) => e.productId == productId),
+      satisfaction: SatisfactionSummary(
+        happy: happy,
+        okay: okay,
+        unhappy: unhappy,
+      ),
+      videos: _videosFor(productId),
+    );
+  }
+
+  @override
+  Future<void> setProductReaction({
+    required String profileId,
+    required String productId,
+    required Reaction reaction,
+    required bool on,
+  }) async => world.react(profileId, productId, reaction, on);
+
+  @override
+  Future<GiftFit> giftFit({
+    required String productId,
+    required String forProfileId,
+  }) async => world.fit(productId, forProfileId);
+
+  @override
+  Future<void> rateOwned({
+    required String profileId,
+    required String productId,
+    Satisfaction? rating,
+  }) async => world.rate(profileId, productId, rating);
+
+  @override
+  Future<List<MyEarmark>> myEarmarks() async => List.of(world.earmarks);
+
+  @override
+  Future<void> linkEarmark({
+    required String earmarkId,
+    required String profileId,
+  }) async {
+    final i = world.earmarks.indexWhere((e) => e.id == earmarkId);
+    if (i < 0) return;
+    final e = world.earmarks[i];
+    world.earmarks[i] = MyEarmark(
+      id: e.id,
+      productId: e.productId,
+      productTitle: e.productTitle,
+      productBrand: e.productBrand,
+      priceFromCents: e.priceFromCents,
+      videoId: e.videoId,
+      forProfileId: profileId,
+      forName: person(profileId)?.name ?? e.forName,
+      forAvatarPreset: person(profileId)?.avatar,
+    );
+  }
+}
+
+/// "Video" der Demo: Farbfläche mit Symbol der Kategorie statt echtem Clip.
+class DemoVideoHandle implements FeedVideoHandle {
+  DemoVideoHandle(this.url);
+
+  final Uri url;
+  final _phase = ValueNotifier(FeedVideoPhase.loading);
+  bool _playing = false;
+
+  String get _category =>
+      url.pathSegments.last.replaceFirst('demo-', '').replaceAll('.m3u8', '');
+
+  @override
+  ValueListenable<FeedVideoPhase> get phase => _phase;
+  @override
+  double get aspectRatio => 9 / 16;
+  @override
+  Duration get duration => const Duration(seconds: 24);
+  @override
+  Duration get position => Duration.zero;
+  @override
+  bool get isPlaying => _playing;
+  @override
+  Future<void> initialize() async => _phase.value = FeedVideoPhase.ready;
+  @override
+  Future<void> play() async => _playing = true;
+  @override
+  Future<void> pause() async => _playing = false;
+  @override
+  Future<void> setMuted(bool value) async {}
+  @override
+  Future<void> seekTo(Duration value) async {}
+  @override
+  Widget buildView() => Stack(
+    fit: StackFit.expand,
+    children: [
+      CategoryTile(slug: _category, iconSize: 120),
+      const Align(
+        alignment: Alignment(0, 0.3),
+        child: Text(
+          'Demo – hier läuft später das Video',
+          style: TextStyle(color: Colors.white60, fontSize: 13),
+        ),
+      ),
+    ],
+  );
+  @override
+  Future<void> dispose() async {}
+}

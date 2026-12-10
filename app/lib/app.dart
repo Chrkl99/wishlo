@@ -6,7 +6,10 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
 class WishloApp extends ConsumerWidget {
-  const WishloApp({super.key});
+  const WishloApp({this.locale, super.key});
+
+  /// Feste Sprache (z. B. für die Demo); sonst die des Geräts.
+  final Locale? locale;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,6 +21,7 @@ class WishloApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       routerConfig: router,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
     );
