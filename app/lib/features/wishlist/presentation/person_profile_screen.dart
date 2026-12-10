@@ -10,6 +10,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../chat/presentation/chat_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/profile_screen.dart';
+import '../../search/presentation/earmarks_screen.dart';
 import 'widgets/profile_tabs.dart';
 import 'widgets/wishlist_pane.dart';
 import 'wishlist_controller.dart';
@@ -79,6 +80,10 @@ class PersonProfileScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (!p.isMe)
+                SliverToBoxAdapter(
+                  child: EarmarksForPerson(profileId: p.id, name: p.name),
+                ),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: TabBarHeader(

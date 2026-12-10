@@ -15,6 +15,7 @@ abstract interface class FeedRepository {
     required FeedTab tab,
     int limit = 8,
     List<String> exclude = const [],
+    String? friendId,
   });
 
   Future<void> setReaction({
@@ -53,7 +54,8 @@ abstract interface class FeedRepository {
 
   Future<void> addEarmark({
     required String mainProfileId,
-    required FeedItem item,
+    required String productId,
+    String? videoId,
     String? forProfileId,
     String? forLabel,
   });
@@ -80,6 +82,7 @@ class SupabaseFeedRepository implements FeedRepository {
     required FeedTab tab,
     int limit = 8,
     List<String> exclude = const [],
+    String? friendId,
   }) => guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'get_feed',
@@ -88,6 +91,7 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_tab': tab.dbValue,
         'p_limit': limit,
         'p_exclude': exclude,
+        'p_friend_id': ?friendId,
       },
     );
     return rows
@@ -229,14 +233,15 @@ class SupabaseFeedRepository implements FeedRepository {
   @override
   Future<void> addEarmark({
     required String mainProfileId,
-    required FeedItem item,
+    required String productId,
+    String? videoId,
     String? forProfileId,
     String? forLabel,
   }) => guard(
     () => _client.from('earmarks').insert({
       'profile_id': mainProfileId,
-      'product_id': item.productId,
-      'video_id': item.videoId,
+      'product_id': productId,
+      'video_id': videoId,
       'for_profile_id': forProfileId,
       'for_label': forLabel?.trim(),
     }),

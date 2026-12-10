@@ -1,0 +1,331 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/widgets/profile_avatar.dart';
+import '../../../feed/presentation/widgets/category_visual.dart';
+import '../../../profile/presentation/widgets/labels.dart';
+import '../../domain/search_models.dart';
+import '../search_controller.dart';
+
+/// Bild eines Produkts oder Videos; ohne Bild Symbol und Farbverlauf der Kategorie.
+class ProductThumb extends StatelessWidget {
+  const ProductThumb({
+    this.imageUrl,
+    this.categorySlug,
+    this.size = 56,
+    this.radius = 12,
+    super.key,
+  });
+
+  final String? imageUrl;
+  final String? categorySlug;
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: categoryGradient(categorySlug),
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          categoryIcon(categorySlug),
+          color: Colors.white70,
+          size: size * 0.45,
+        ),
+      ),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox.square(
+        dimension: size,
+        child: imageUrl == null
+            ? placeholder
+            : Image.network(
+                imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => placeholder,
+              ),
+      ),
+    );
+  }
+}
+
+String relationLabel(AppLocalizations l10n, PersonRelation r) => switch (r) {
+  PersonRelation.friend => l10n.searchRelationFriend,
+  PersonRelation.ownChild => l10n.searchRelationChild,
+  PersonRelation.outgoing => l10n.searchRelationOutgoing,
+  PersonRelation.incoming => l10n.searchRelationIncoming,
+  PersonRelation.none => '',
+};
+
+class PersonHitTile extends StatelessWidget {
+  const PersonHitTile({required this.person, required this.onTap, super.key});
+
+  final PersonHit person;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final relation = relationLabel(l10n, person.relation);
+    final sub = [
+      if (person.handle != null) '@${person.handle}',
+      if (relation.isNotEmpty) relation,
+    ].join(' · ');
+    return ListTile(
+      key: Key('person-${person.profileId}'),
+      leading: ProfileAvatar(
+        name: person.name,
+        avatarUrl: person.avatarUrl,
+        avatarPreset: person.avatarPreset,
+      ),
+      title: Text(person.name),
+      subtitle: sub.isEmpty ? null : Text(sub),
+      onTap: onTap,
+    );
+  }
+}
+
+/// Icon, Farbe und Text zu einer Einschätzung.
+({IconData icon, Color color, String text}) fitLook(
+  BuildContext context,
+  GiftFit fit,
+) {
+  final l10n = AppLocalizations.of(context);
+  final scheme = Theme.of(context).colorScheme;
+  return switch (fit.verdict) {
+    FitVerdict.wished => (
+      icon: Icons.favorite,
+      color: Colors.pink.shade400,
+      text: l10n.fitWished(fit.name),
+    ),
+    FitVerdict.owned => (
+      icon: Icons.inventory_2_outlined,
+      color: scheme.error,
+      text: l10n.fitOwned(fit.name),
+    ),
+    FitVerdict.good => (
+      icon: Icons.thumb_up_alt,
+      color: Colors.green.shade600,
+      text: l10n.fitGood(fit.name),
+    ),
+    FitVerdict.maybe => (
+      icon: Icons.thumbs_up_down_outlined,
+      color: Colors.amber.shade700,
+      text: l10n.fitMaybe(fit.name),
+    ),
+    FitVerdict.unlikely => (
+      icon: Icons.thumb_down_alt_outlined,
+      color: scheme.outline,
+      text: l10n.fitUnlikely(fit.name),
+    ),
+    FitVerdict.unknown => (
+      icon: Icons.help_outline,
+      color: scheme.outline,
+      text: l10n.fitUnknown(fit.name),
+    ),
+  };
+}
+
+String? fitReasonText(AppLocalizations l10n, FitReason r) => switch (r.code) {
+  'interest' when r.category != null => l10n.fitReasonInterest(
+    categoryLabel(l10n, r.category!),
+  ),
+  'similar_likes' when r.category != null => l10n.fitReasonSimilar(
+    r.count ?? 1,
+    categoryLabel(l10n, r.category!),
+  ),
+  'brand' when r.brand != null => l10n.fitReasonBrand(r.brand!),
+  'age_mismatch' => l10n.fitReasonAge,
+  'owners_happy' => l10n.fitReasonOwnersHappy(r.percent ?? 0),
+  'owners_unhappy' => l10n.fitReasonOwnersUnhappy(r.percent ?? 0),
+  _ => null,
+};
+
+/// Einschätzung "Könnte das passen?" für eine Person.
+class GiftFitCard extends ConsumerWidget {
+  const GiftFitCard({
+    required this.productId,
+    required this.forProfileId,
+    super.key,
+  });
+
+  final String productId;
+  final String forProfileId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final fit = ref.watch(giftFitProvider(productId, forProfileId));
+    return Card(
+      key: const Key('gift-fit'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: switch (fit) {
+          AsyncData(:final value) => Builder(
+            builder: (context) {
+              final look = fitLook(context, value);
+              final reasons = [
+                for (final r in value.reasons) ?fitReasonText(l10n, r),
+              ];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(look.icon, color: look.color),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          look.text,
+                          key: Key('fit-${value.verdict.name}'),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  for (final r in reasons)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 36, top: 4),
+                      child: Text('· $r', style: theme.textTheme.bodySmall),
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.fitHint(value.name),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          AsyncError() => const SizedBox.shrink(),
+          _ => const Center(
+            child: Padding(
+              padding: EdgeInsets.all(8),
+              child: CircularProgressIndicator(),
+            ),
+          ),
+        },
+      ),
+    );
+  }
+}
+
+/// Emoji und Text zu einer Bewertung.
+String satisfactionEmoji(Satisfaction s) => switch (s) {
+  Satisfaction.happy => '😊',
+  Satisfaction.okay => '😐',
+  Satisfaction.unhappy => '🙁',
+};
+
+String satisfactionLabel(AppLocalizations l10n, Satisfaction s) => switch (s) {
+  Satisfaction.happy => l10n.satisfactionHappy,
+  Satisfaction.okay => l10n.satisfactionOkay,
+  Satisfaction.unhappy => l10n.satisfactionUnhappy,
+};
+
+/// Kurze Frage nach "Hab ich": Wie zufrieden bist du? `null` = übersprungen.
+Future<Satisfaction?> askSatisfaction(
+  BuildContext context, {
+  Satisfaction? current,
+}) => showModalBottomSheet<Satisfaction>(
+  context: context,
+  showDragHandle: true,
+  builder: (context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(
+          key: const Key('satisfaction-sheet'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.satisfactionQuestion, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(l10n.satisfactionHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                for (final s in Satisfaction.values)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: _RatingButton(
+                        rating: s,
+                        selected: s == current,
+                        onTap: () => Navigator.of(context).pop(s),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const Key('satisfaction-skip'),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.satisfactionSkip),
+            ),
+          ],
+        ),
+      ),
+    );
+  },
+);
+
+class _RatingButton extends StatelessWidget {
+  const _RatingButton({
+    required this.rating,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Satisfaction rating;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected
+          ? scheme.primaryContainer
+          : scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        key: Key('rate-${rating.name}'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Column(
+            children: [
+              Text(
+                satisfactionEmoji(rating),
+                style: const TextStyle(fontSize: 28),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                satisfactionLabel(l10n, rating),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

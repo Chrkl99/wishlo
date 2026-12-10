@@ -21,11 +21,13 @@ class FeedPageView extends ConsumerStatefulWidget {
     required this.tab,
     required this.state,
     required this.active,
+    this.friendId,
     super.key,
   });
 
   final Profile profile;
   final FeedTab tab;
+  final String? friendId;
   final FeedState state;
   final bool active;
 
@@ -51,7 +53,11 @@ class _FeedPageViewState extends ConsumerState<FeedPageView> {
   late FeedController _controller;
 
   void _readController() => _controller = ref.read(
-    feedControllerProvider(widget.profile.id, widget.tab).notifier,
+    feedControllerProvider(
+      widget.profile.id,
+      widget.tab,
+      friendId: widget.friendId,
+    ).notifier,
   );
 
   @override
@@ -187,6 +193,7 @@ class _FeedPageViewState extends ConsumerState<FeedPageView> {
       ref,
       profile: widget.profile,
       tab: widget.tab,
+      friendId: widget.friendId,
     );
     final showEnd = !widget.state.hasMore;
 

@@ -1,0 +1,360 @@
+/// Treffer, Produktseite, Einschätzung und Vormerkungen.
+/// Alle Beträge in Cent.
+library;
+
+/// Person in der Suche (Freunde, öffentliche Profile, eigene Kinder).
+class PersonHit {
+  const PersonHit({
+    required this.profileId,
+    required this.name,
+    required this.relation,
+    this.isChild = false,
+    this.handle,
+    this.avatarUrl,
+    this.avatarPreset,
+  });
+
+  factory PersonHit.fromJson(Map<String, dynamic> j) => PersonHit(
+    profileId: j['profile_id'] as String,
+    name: j['name'] as String,
+    isChild: j['type'] == 'child',
+    handle: j['handle'] as String?,
+    avatarUrl: j['avatar_url'] as String?,
+    avatarPreset: j['avatar_preset'] as String?,
+    relation: PersonRelation.fromDb(j['relation'] as String?),
+  );
+
+  final String profileId;
+  final String name;
+  final bool isChild;
+  final String? handle;
+  final String? avatarUrl;
+  final String? avatarPreset;
+  final PersonRelation relation;
+}
+
+enum PersonRelation {
+  friend,
+  ownChild,
+  outgoing,
+  incoming,
+  none;
+
+  static PersonRelation fromDb(String? v) => switch (v) {
+    'friend' => friend,
+    'own_child' => ownChild,
+    'outgoing' => outgoing,
+    'incoming' => incoming,
+    _ => none,
+  };
+}
+
+/// Produkt in der Suche.
+class GiftHit {
+  const GiftHit({
+    required this.productId,
+    required this.title,
+    this.brand,
+    this.imageUrl,
+    this.categorySlug,
+    this.priceFromCents,
+    this.currency = 'EUR',
+    this.videoCount = 0,
+    this.thumbnailUrl,
+  });
+
+  factory GiftHit.fromJson(Map<String, dynamic> j) => GiftHit(
+    productId: j['product_id'] as String,
+    title: j['title'] as String,
+    brand: j['brand'] as String?,
+    imageUrl: j['image_url'] as String?,
+    categorySlug: j['category_slug'] as String?,
+    priceFromCents: j['price_from_cents'] as int?,
+    currency: j['currency'] as String? ?? 'EUR',
+    videoCount: j['video_count'] as int? ?? 0,
+    thumbnailUrl: j['thumbnail_url'] as String?,
+  );
+
+  final String productId;
+  final String title;
+  final String? brand;
+  final String? imageUrl;
+  final String? categorySlug;
+  final int? priceFromCents;
+  final String currency;
+  final int videoCount;
+  final String? thumbnailUrl;
+}
+
+/// Video in der Suche bzw. auf der Produktseite.
+class VideoHit {
+  const VideoHit({
+    required this.videoId,
+    this.playbackId,
+    this.thumbnailUrl,
+    this.caption,
+    this.creatorName,
+    this.creatorHandle,
+    this.productId,
+    this.productTitle,
+    this.priceFromCents,
+    this.currency = 'EUR',
+    this.likeCount = 0,
+  });
+
+  factory VideoHit.fromJson(Map<String, dynamic> j) => VideoHit(
+    videoId: j['video_id'] as String,
+    playbackId: j['playback_id'] as String?,
+    thumbnailUrl: j['thumbnail_url'] as String?,
+    caption: j['caption'] as String?,
+    creatorName: j['creator_name'] as String?,
+    creatorHandle: j['creator_handle'] as String?,
+    productId: j['product_id'] as String?,
+    productTitle: j['product_title'] as String?,
+    priceFromCents: j['price_from_cents'] as int?,
+    currency: j['currency'] as String? ?? 'EUR',
+    likeCount: j['like_count'] as int? ?? 0,
+  );
+
+  final String videoId;
+  final String? playbackId;
+  final String? thumbnailUrl;
+  final String? caption;
+  final String? creatorName;
+  final String? creatorHandle;
+  final String? productId;
+  final String? productTitle;
+  final int? priceFromCents;
+  final String currency;
+  final int likeCount;
+}
+
+/// Wie zufrieden jemand mit etwas ist, das er schon hat.
+enum Satisfaction {
+  happy('happy'),
+  okay('okay'),
+  unhappy('unhappy');
+
+  const Satisfaction(this.dbValue);
+  final String dbValue;
+
+  static Satisfaction? fromDb(String? v) {
+    for (final s in values) {
+      if (s.dbValue == v) return s;
+    }
+    return null;
+  }
+}
+
+/// Anonym gezählte Zufriedenheit der Besitzer (erst ab 3 Bewertungen).
+class SatisfactionSummary {
+  const SatisfactionSummary({
+    required this.happy,
+    required this.okay,
+    required this.unhappy,
+  });
+
+  final int happy;
+  final int okay;
+  final int unhappy;
+
+  int get total => happy + okay + unhappy;
+  int get happyPercent => total == 0 ? 0 : (happy * 100) ~/ total;
+}
+
+class ProductPage {
+  const ProductPage({
+    required this.id,
+    required this.title,
+    this.brand,
+    this.imageUrl,
+    this.categorySlug,
+    this.priceFromCents,
+    this.currency = 'EUR',
+    this.liked = false,
+    this.owned = false,
+    this.mySatisfaction,
+    this.earmarked = false,
+    this.satisfaction,
+    this.videos = const [],
+  });
+
+  factory ProductPage.fromJson(Map<String, dynamic> j) {
+    final s = j['satisfaction'] as Map<String, dynamic>?;
+    return ProductPage(
+      id: j['id'] as String,
+      title: j['title'] as String,
+      brand: j['brand'] as String?,
+      imageUrl: j['image_url'] as String?,
+      categorySlug: j['category_slug'] as String?,
+      priceFromCents: j['price_from_cents'] as int?,
+      currency: j['currency'] as String? ?? 'EUR',
+      liked: j['liked'] as bool? ?? false,
+      owned: j['owned'] as bool? ?? false,
+      mySatisfaction: Satisfaction.fromDb(j['my_satisfaction'] as String?),
+      earmarked: j['earmarked'] as bool? ?? false,
+      satisfaction: s == null
+          ? null
+          : SatisfactionSummary(
+              happy: s['happy'] as int? ?? 0,
+              okay: s['okay'] as int? ?? 0,
+              unhappy: s['unhappy'] as int? ?? 0,
+            ),
+      videos: [
+        for (final v in (j['videos'] as List<dynamic>? ?? const []))
+          VideoHit.fromJson(v as Map<String, dynamic>),
+      ],
+    );
+  }
+
+  final String id;
+  final String title;
+  final String? brand;
+  final String? imageUrl;
+  final String? categorySlug;
+  final int? priceFromCents;
+  final String currency;
+  final bool liked;
+  final bool owned;
+  final Satisfaction? mySatisfaction;
+  final bool earmarked;
+  final SatisfactionSummary? satisfaction;
+  final List<VideoHit> videos;
+
+  ProductPage copyWith({
+    bool? liked,
+    bool? owned,
+    Satisfaction? mySatisfaction,
+    bool clearSatisfaction = false,
+    bool? earmarked,
+  }) => ProductPage(
+    id: id,
+    title: title,
+    brand: brand,
+    imageUrl: imageUrl,
+    categorySlug: categorySlug,
+    priceFromCents: priceFromCents,
+    currency: currency,
+    liked: liked ?? this.liked,
+    owned: owned ?? this.owned,
+    mySatisfaction: clearSatisfaction
+        ? null
+        : (mySatisfaction ?? this.mySatisfaction),
+    earmarked: earmarked ?? this.earmarked,
+    satisfaction: satisfaction,
+    videos: videos,
+  );
+}
+
+/// Einschätzung "Könnte das passen?" (berechnet im Backend).
+enum FitVerdict {
+  wished,
+  owned,
+  good,
+  maybe,
+  unlikely,
+  unknown;
+
+  static FitVerdict fromDb(String? v) =>
+      values.firstWhere((e) => e.name == v, orElse: () => unknown);
+}
+
+class FitReason {
+  const FitReason({
+    required this.code,
+    this.category,
+    this.count,
+    this.brand,
+    this.percent,
+  });
+
+  factory FitReason.fromJson(Map<String, dynamic> j) => FitReason(
+    code: j['code'] as String,
+    category: j['category'] as String?,
+    count: j['count'] as int?,
+    brand: j['brand'] as String?,
+    percent: j['percent'] as int?,
+  );
+
+  final String code;
+  final String? category;
+  final int? count;
+  final String? brand;
+  final int? percent;
+}
+
+class GiftFit {
+  const GiftFit({
+    required this.verdict,
+    required this.name,
+    this.reasons = const [],
+  });
+
+  factory GiftFit.fromJson(Map<String, dynamic> j) => GiftFit(
+    verdict: FitVerdict.fromDb(j['verdict'] as String?),
+    name: j['name'] as String? ?? '',
+    reasons: [
+      for (final r in (j['reasons'] as List<dynamic>? ?? const []))
+        FitReason.fromJson(r as Map<String, dynamic>),
+    ],
+  );
+
+  final FitVerdict verdict;
+  final String name;
+  final List<FitReason> reasons;
+}
+
+/// Eigene Vormerkung (für die Übersicht und im Profil einer Person).
+class MyEarmark {
+  const MyEarmark({
+    required this.id,
+    required this.productId,
+    required this.productTitle,
+    this.productBrand,
+    this.productImageUrl,
+    this.priceFromCents,
+    this.currency = 'EUR',
+    this.videoId,
+    this.thumbnailUrl,
+    this.forProfileId,
+    this.forName,
+    this.forAvatarUrl,
+    this.forAvatarPreset,
+  });
+
+  factory MyEarmark.fromJson(Map<String, dynamic> j) => MyEarmark(
+    id: j['id'] as String,
+    productId: j['product_id'] as String,
+    productTitle: j['product_title'] as String,
+    productBrand: j['product_brand'] as String?,
+    productImageUrl: j['product_image_url'] as String?,
+    priceFromCents: j['price_from_cents'] as int?,
+    currency: j['currency'] as String? ?? 'EUR',
+    videoId: j['video_id'] as String?,
+    thumbnailUrl: j['thumbnail_url'] as String?,
+    forProfileId: j['for_profile_id'] as String?,
+    forName: j['for_name'] as String?,
+    forAvatarUrl: j['for_avatar_url'] as String?,
+    forAvatarPreset: j['for_avatar_preset'] as String?,
+  );
+
+  final String id;
+  final String productId;
+  final String productTitle;
+  final String? productBrand;
+  final String? productImageUrl;
+  final int? priceFromCents;
+  final String currency;
+  final String? videoId;
+  final String? thumbnailUrl;
+  final String? forProfileId;
+  final String? forName;
+  final String? forAvatarUrl;
+  final String? forAvatarPreset;
+
+  /// Nur ein Name ("Mama"), noch ohne Profil.
+  bool get isLabelOnly => forProfileId == null;
+
+  /// Gruppierung: Profil oder Name.
+  String get groupKey => forProfileId ?? 'label:${forName ?? ''}';
+}

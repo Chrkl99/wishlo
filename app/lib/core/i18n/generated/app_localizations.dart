@@ -4198,6 +4198,390 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Antwort: {note}'**
   String moderationAppealNote(String note);
+
+  /// No description provided for @searchTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get searchTooltip;
+
+  /// No description provided for @searchFieldHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen, Geschenke, Videos …'**
+  String get searchFieldHint;
+
+  /// No description provided for @searchTabPeople.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen'**
+  String get searchTabPeople;
+
+  /// No description provided for @searchTabGifts.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenke'**
+  String get searchTabGifts;
+
+  /// No description provided for @searchTabVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Videos'**
+  String get searchTabVideos;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt gesucht'**
+  String get searchRecent;
+
+  /// No description provided for @searchClearRecent.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlauf löschen'**
+  String get searchClearRecent;
+
+  /// No description provided for @searchStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Such nach Freunden, Geschenkideen oder Videos.'**
+  String get searchStart;
+
+  /// No description provided for @searchTypeMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens 2 Zeichen eingeben.'**
+  String get searchTypeMore;
+
+  /// No description provided for @searchNoPeople.
+  ///
+  /// In de, this message translates to:
+  /// **'Niemand gefunden.'**
+  String get searchNoPeople;
+
+  /// No description provided for @searchNoGifts.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Geschenke gefunden.'**
+  String get searchNoGifts;
+
+  /// No description provided for @searchNoVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Videos gefunden.'**
+  String get searchNoVideos;
+
+  /// No description provided for @searchFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Freunde'**
+  String get searchFriends;
+
+  /// No description provided for @searchRelationFriend.
+  ///
+  /// In de, this message translates to:
+  /// **'Befreundet'**
+  String get searchRelationFriend;
+
+  /// No description provided for @searchRelationChild.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Kind'**
+  String get searchRelationChild;
+
+  /// No description provided for @searchRelationOutgoing.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfrage gesendet'**
+  String get searchRelationOutgoing;
+
+  /// No description provided for @searchRelationIncoming.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchte mit dir befreundet sein'**
+  String get searchRelationIncoming;
+
+  /// No description provided for @searchVideoCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Noch kein Video} =1{1 Video} other{{count} Videos}}'**
+  String searchVideoCount(int count);
+
+  /// No description provided for @productTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk'**
+  String get productTitle;
+
+  /// No description provided for @productWish.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsch ich mir'**
+  String get productWish;
+
+  /// No description provided for @productWished.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf meiner Wunschliste'**
+  String get productWished;
+
+  /// No description provided for @productWishFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} wünschen'**
+  String productWishFor(String name);
+
+  /// No description provided for @productOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich'**
+  String get productOwned;
+
+  /// No description provided for @productForWhom.
+  ///
+  /// In de, this message translates to:
+  /// **'Für wen?'**
+  String get productForWhom;
+
+  /// No description provided for @productVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Videos dazu'**
+  String get productVideos;
+
+  /// No description provided for @productNoVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Videos zu diesem Geschenk.'**
+  String get productNoVideos;
+
+  /// No description provided for @productSatisfaction.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} % von {total} Besitzern sind zufrieden'**
+  String productSatisfaction(int percent, int total);
+
+  /// No description provided for @productMyRating.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Bewertung'**
+  String get productMyRating;
+
+  /// No description provided for @productRateNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewerten'**
+  String get productRateNow;
+
+  /// No description provided for @satisfactionQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Bist du zufrieden damit?'**
+  String get satisfactionQuestion;
+
+  /// No description provided for @satisfactionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Freunde sehen das unter „Hab ich schon“. Das hilft ihnen beim Schenken.'**
+  String get satisfactionHint;
+
+  /// No description provided for @satisfactionHappy.
+  ///
+  /// In de, this message translates to:
+  /// **'Zufrieden'**
+  String get satisfactionHappy;
+
+  /// No description provided for @satisfactionOkay.
+  ///
+  /// In de, this message translates to:
+  /// **'Geht so'**
+  String get satisfactionOkay;
+
+  /// No description provided for @satisfactionUnhappy.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht zufrieden'**
+  String get satisfactionUnhappy;
+
+  /// No description provided for @satisfactionSkip.
+  ///
+  /// In de, this message translates to:
+  /// **'Überspringen'**
+  String get satisfactionSkip;
+
+  /// No description provided for @satisfactionThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke für deine Bewertung!'**
+  String get satisfactionThanks;
+
+  /// No description provided for @fitWished.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wünscht sich genau das!'**
+  String fitWished(String name);
+
+  /// No description provided for @fitOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat das schon.'**
+  String fitOwned(String name);
+
+  /// No description provided for @fitGood.
+  ///
+  /// In de, this message translates to:
+  /// **'Könnte {name} gut gefallen'**
+  String fitGood(String name);
+
+  /// No description provided for @fitMaybe.
+  ///
+  /// In de, this message translates to:
+  /// **'Könnte {name} gefallen'**
+  String fitMaybe(String name);
+
+  /// No description provided for @fitUnlikely.
+  ///
+  /// In de, this message translates to:
+  /// **'Passt eher nicht zu {name}'**
+  String fitUnlikely(String name);
+
+  /// No description provided for @fitUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eine Einschätzung hat {name} noch zu wenig gelikt.'**
+  String fitUnknown(String name);
+
+  /// No description provided for @fitReasonInterest.
+  ///
+  /// In de, this message translates to:
+  /// **'{category} gehört zu den Interessen'**
+  String fitReasonInterest(String category);
+
+  /// No description provided for @fitReasonSimilar.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Mag schon 1 Sache aus {category}} other{Mag schon {count} Sachen aus {category}}}'**
+  String fitReasonSimilar(int count, String category);
+
+  /// No description provided for @fitReasonBrand.
+  ///
+  /// In de, this message translates to:
+  /// **'Mag schon etwas von {brand}'**
+  String fitReasonBrand(String brand);
+
+  /// No description provided for @fitReasonAge.
+  ///
+  /// In de, this message translates to:
+  /// **'Passt nicht zur Altersgruppe'**
+  String get fitReasonAge;
+
+  /// No description provided for @fitReasonOwnersHappy.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} % der Besitzer sind zufrieden'**
+  String fitReasonOwnersHappy(int percent);
+
+  /// No description provided for @fitReasonOwnersUnhappy.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur {percent} % der Besitzer sind zufrieden'**
+  String fitReasonOwnersUnhappy(int percent);
+
+  /// No description provided for @fitHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt aus Likes, „Hab ich“ und Interessen. {name} erfährt davon nichts.'**
+  String fitHint(String name);
+
+  /// No description provided for @earmarkFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} vormerken'**
+  String earmarkFor(String name);
+
+  /// No description provided for @earmarkOtherPerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Person'**
+  String get earmarkOtherPerson;
+
+  /// No description provided for @earmarkSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Person suchen (Name oder @handle)'**
+  String get earmarkSearchHint;
+
+  /// No description provided for @earmarkOrName.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht in der App? Einfach einen Namen eingeben:'**
+  String get earmarkOrName;
+
+  /// No description provided for @earmarksTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Vormerkungen'**
+  String get earmarksTitle;
+
+  /// No description provided for @earmarksEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.'**
+  String get earmarksEmpty;
+
+  /// No description provided for @earmarksLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Profil verknüpfen'**
+  String get earmarksLink;
+
+  /// No description provided for @earmarksLinked.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit {name} verknüpft'**
+  String earmarksLinked(String name);
+
+  /// No description provided for @earmarksLinkTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'„{label}“ mit einem Profil verknüpfen'**
+  String earmarksLinkTitle(String label);
+
+  /// No description provided for @earmarksForPerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Vormerkungen für {name}'**
+  String earmarksForPerson(String name);
+
+  /// No description provided for @earmarksOnlyYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur du siehst das.'**
+  String get earmarksOnlyYou;
+
+  /// No description provided for @earmarksTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Vormerkungen'**
+  String get earmarksTooltip;
+
+  /// No description provided for @feedFriendsAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get feedFriendsAll;
+
+  /// No description provided for @feedFriendProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunschprofil von {name}'**
+  String feedFriendProfile(String name);
+
+  /// No description provided for @feedFriendEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat noch nichts gelikt.'**
+  String feedFriendEmpty(String name);
 }
 
 class _AppLocalizationsDelegate

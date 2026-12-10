@@ -2396,4 +2396,253 @@ class AppLocalizationsEn extends AppLocalizations {
   String moderationAppealNote(String note) {
     return 'Reply: $note';
   }
+
+  @override
+  String get searchTooltip => 'Search';
+
+  @override
+  String get searchFieldHint => 'People, gifts, videos …';
+
+  @override
+  String get searchTabPeople => 'People';
+
+  @override
+  String get searchTabGifts => 'Gifts';
+
+  @override
+  String get searchTabVideos => 'Videos';
+
+  @override
+  String get searchRecent => 'Recent searches';
+
+  @override
+  String get searchClearRecent => 'Clear history';
+
+  @override
+  String get searchStart => 'Search for friends, gift ideas or videos.';
+
+  @override
+  String get searchTypeMore => 'Please type at least 2 characters.';
+
+  @override
+  String get searchNoPeople => 'Nobody found.';
+
+  @override
+  String get searchNoGifts => 'No gifts found.';
+
+  @override
+  String get searchNoVideos => 'No videos found.';
+
+  @override
+  String get searchFriends => 'Your friends';
+
+  @override
+  String get searchRelationFriend => 'Friends';
+
+  @override
+  String get searchRelationChild => 'Your child';
+
+  @override
+  String get searchRelationOutgoing => 'Request sent';
+
+  @override
+  String get searchRelationIncoming => 'Wants to be friends';
+
+  @override
+  String searchVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+      zero: 'No video yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productTitle => 'Gift';
+
+  @override
+  String get productWish => 'I want this';
+
+  @override
+  String get productWished => 'On my wish list';
+
+  @override
+  String productWishFor(String name) {
+    return 'Wish for $name';
+  }
+
+  @override
+  String get productOwned => 'Got it';
+
+  @override
+  String get productForWhom => 'For whom?';
+
+  @override
+  String get productVideos => 'Videos';
+
+  @override
+  String get productNoVideos => 'No videos for this gift yet.';
+
+  @override
+  String productSatisfaction(int percent, int total) {
+    return '$percent% of $total owners are happy';
+  }
+
+  @override
+  String get productMyRating => 'Your rating';
+
+  @override
+  String get productRateNow => 'Rate';
+
+  @override
+  String get satisfactionQuestion => 'Are you happy with it?';
+
+  @override
+  String get satisfactionHint =>
+      'Your friends see this under “Got it”. It helps them choose gifts.';
+
+  @override
+  String get satisfactionHappy => 'Happy';
+
+  @override
+  String get satisfactionOkay => 'It’s okay';
+
+  @override
+  String get satisfactionUnhappy => 'Not happy';
+
+  @override
+  String get satisfactionSkip => 'Skip';
+
+  @override
+  String get satisfactionThanks => 'Thanks for rating!';
+
+  @override
+  String fitWished(String name) {
+    return '$name wishes for exactly this!';
+  }
+
+  @override
+  String fitOwned(String name) {
+    return '$name already has this.';
+  }
+
+  @override
+  String fitGood(String name) {
+    return '$name would probably like this';
+  }
+
+  @override
+  String fitMaybe(String name) {
+    return '$name might like this';
+  }
+
+  @override
+  String fitUnlikely(String name) {
+    return 'Probably not $name’s thing';
+  }
+
+  @override
+  String fitUnknown(String name) {
+    return '$name hasn’t liked enough yet for an estimate.';
+  }
+
+  @override
+  String fitReasonInterest(String category) {
+    return '$category is one of their interests';
+  }
+
+  @override
+  String fitReasonSimilar(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Already likes $count things from $category',
+      one: 'Already likes 1 thing from $category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fitReasonBrand(String brand) {
+    return 'Already likes something from $brand';
+  }
+
+  @override
+  String get fitReasonAge => 'Doesn’t fit the age group';
+
+  @override
+  String fitReasonOwnersHappy(int percent) {
+    return '$percent% of owners are happy';
+  }
+
+  @override
+  String fitReasonOwnersUnhappy(int percent) {
+    return 'Only $percent% of owners are happy';
+  }
+
+  @override
+  String fitHint(String name) {
+    return 'Estimated from likes, “Got it” and interests. $name won’t know.';
+  }
+
+  @override
+  String earmarkFor(String name) {
+    return 'Earmark for $name';
+  }
+
+  @override
+  String get earmarkOtherPerson => 'Someone else';
+
+  @override
+  String get earmarkSearchHint => 'Search someone (name or @handle)';
+
+  @override
+  String get earmarkOrName => 'Not on the app? Just type a name:';
+
+  @override
+  String get earmarksTitle => 'My earmarks';
+
+  @override
+  String get earmarksEmpty =>
+      'Nothing earmarked yet. Tap “For whom?” in the feed.';
+
+  @override
+  String get earmarksLink => 'Link to profile';
+
+  @override
+  String earmarksLinked(String name) {
+    return 'Linked to $name';
+  }
+
+  @override
+  String earmarksLinkTitle(String label) {
+    return 'Link “$label” to a profile';
+  }
+
+  @override
+  String earmarksForPerson(String name) {
+    return 'Your earmarks for $name';
+  }
+
+  @override
+  String get earmarksOnlyYou => 'Only you can see this.';
+
+  @override
+  String get earmarksTooltip => 'Earmarks';
+
+  @override
+  String get feedFriendsAll => 'All';
+
+  @override
+  String feedFriendProfile(String name) {
+    return '$name’s wish profile';
+  }
+
+  @override
+  String feedFriendEmpty(String name) {
+    return '$name hasn’t liked anything yet.';
+  }
 }

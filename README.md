@@ -102,6 +102,13 @@ Konto löschen und Datenexport gibt es in der App unter Profil → Zahnrad. Loka
 
 Ohne `POSTHOG_KEY` und `SENTRY_DSN` laufen Analytics und Fehlerberichte als Mock (nur Log).
 
+## Suche und Produktseite
+
+Die Lupe oben im Feed öffnet die Suche (Personen, Geschenke, Videos). Mit den Seed-Daten z. B. als
+Carla „an" (findet Anna) oder „espresso" (Geschenk) suchen. Im Tab „Freunde" lässt sich ein einzelner
+Freund auswählen; „Für wen?" zeigt nach der Personenwahl eine Einschätzung, ob es passt. Details in
+`docs/DECISIONS.md`.
+
 ## Struktur
 
 ```

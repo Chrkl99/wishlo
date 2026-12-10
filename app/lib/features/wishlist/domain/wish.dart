@@ -322,18 +322,26 @@ class OwnedProduct {
     required this.title,
     this.brand,
     this.imageUrl,
+    this.categorySlug,
+    this.satisfaction,
   });
 
   final String productId;
   final String title;
   final String? brand;
   final String? imageUrl;
+  final String? categorySlug;
+
+  /// Wie zufrieden die Person damit ist: happy, okay, unhappy oder null.
+  final String? satisfaction;
 
   factory OwnedProduct.fromJson(Map<String, dynamic> json) => OwnedProduct(
     productId: json['product_id'] as String,
     title: json['title'] as String,
     brand: json['brand'] as String?,
     imageUrl: json['image_url'] as String?,
+    categorySlug: json['category_slug'] as String?,
+    satisfaction: json['satisfaction'] as String?,
   );
 }
 

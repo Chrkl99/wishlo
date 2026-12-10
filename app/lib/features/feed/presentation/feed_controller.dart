@@ -41,12 +41,18 @@ class FeedController extends _$FeedController {
   /// Ab dieser Restanzahl wird nachgeladen.
   static const prefetchThreshold = 3;
 
+  /// [friendId]: im Tab "Freunde" nur, was diesem Freund gefällt.
   @override
-  Future<FeedState> build(String profileId, FeedTab tab) async {
+  Future<FeedState> build(
+    String profileId,
+    FeedTab tab, {
+    String? friendId,
+  }) async {
     final items = await _repo.fetch(
       profileId: profileId,
       tab: tab,
       limit: pageSize,
+      friendId: friendId,
     );
     return FeedState(items: items, hasMore: items.length == pageSize);
   }
@@ -69,6 +75,7 @@ class FeedController extends _$FeedController {
         tab: tab,
         limit: pageSize,
         exclude: [for (final i in current.items) i.videoId],
+        friendId: friendId,
       );
       final latest = state.value ?? current;
       final known = {for (final i in latest.items) i.videoId};

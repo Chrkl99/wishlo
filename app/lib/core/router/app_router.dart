@@ -16,6 +16,9 @@ import '../../features/kids/presentation/create_child_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/search/presentation/earmarks_screen.dart';
+import '../../features/search/presentation/product_screen.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/blocked_screen.dart';
 import '../../features/settings/presentation/delete_account_screen.dart';
 import '../../features/settings/presentation/moderation_screen.dart';
@@ -129,6 +132,16 @@ GoRouter appRouter(Ref ref) {
         path: '/u/:id',
         builder: (_, state) =>
             PersonProfileScreen(profileId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+      GoRoute(
+        path: '/product/:id',
+        builder: (_, state) =>
+            ProductScreen(productId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.earmarks,
+        builder: (_, _) => const EarmarksScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),

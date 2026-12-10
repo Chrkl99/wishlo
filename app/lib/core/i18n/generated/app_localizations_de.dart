@@ -2412,4 +2412,253 @@ class AppLocalizationsDe extends AppLocalizations {
   String moderationAppealNote(String note) {
     return 'Antwort: $note';
   }
+
+  @override
+  String get searchTooltip => 'Suchen';
+
+  @override
+  String get searchFieldHint => 'Personen, Geschenke, Videos …';
+
+  @override
+  String get searchTabPeople => 'Personen';
+
+  @override
+  String get searchTabGifts => 'Geschenke';
+
+  @override
+  String get searchTabVideos => 'Videos';
+
+  @override
+  String get searchRecent => 'Zuletzt gesucht';
+
+  @override
+  String get searchClearRecent => 'Verlauf löschen';
+
+  @override
+  String get searchStart => 'Such nach Freunden, Geschenkideen oder Videos.';
+
+  @override
+  String get searchTypeMore => 'Bitte mindestens 2 Zeichen eingeben.';
+
+  @override
+  String get searchNoPeople => 'Niemand gefunden.';
+
+  @override
+  String get searchNoGifts => 'Keine Geschenke gefunden.';
+
+  @override
+  String get searchNoVideos => 'Keine Videos gefunden.';
+
+  @override
+  String get searchFriends => 'Deine Freunde';
+
+  @override
+  String get searchRelationFriend => 'Befreundet';
+
+  @override
+  String get searchRelationChild => 'Dein Kind';
+
+  @override
+  String get searchRelationOutgoing => 'Anfrage gesendet';
+
+  @override
+  String get searchRelationIncoming => 'Möchte mit dir befreundet sein';
+
+  @override
+  String searchVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Videos',
+      one: '1 Video',
+      zero: 'Noch kein Video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get productTitle => 'Geschenk';
+
+  @override
+  String get productWish => 'Wünsch ich mir';
+
+  @override
+  String get productWished => 'Auf meiner Wunschliste';
+
+  @override
+  String productWishFor(String name) {
+    return 'Für $name wünschen';
+  }
+
+  @override
+  String get productOwned => 'Hab ich';
+
+  @override
+  String get productForWhom => 'Für wen?';
+
+  @override
+  String get productVideos => 'Videos dazu';
+
+  @override
+  String get productNoVideos => 'Noch keine Videos zu diesem Geschenk.';
+
+  @override
+  String productSatisfaction(int percent, int total) {
+    return '$percent % von $total Besitzern sind zufrieden';
+  }
+
+  @override
+  String get productMyRating => 'Deine Bewertung';
+
+  @override
+  String get productRateNow => 'Bewerten';
+
+  @override
+  String get satisfactionQuestion => 'Bist du zufrieden damit?';
+
+  @override
+  String get satisfactionHint =>
+      'Deine Freunde sehen das unter „Hab ich schon“. Das hilft ihnen beim Schenken.';
+
+  @override
+  String get satisfactionHappy => 'Zufrieden';
+
+  @override
+  String get satisfactionOkay => 'Geht so';
+
+  @override
+  String get satisfactionUnhappy => 'Nicht zufrieden';
+
+  @override
+  String get satisfactionSkip => 'Überspringen';
+
+  @override
+  String get satisfactionThanks => 'Danke für deine Bewertung!';
+
+  @override
+  String fitWished(String name) {
+    return '$name wünscht sich genau das!';
+  }
+
+  @override
+  String fitOwned(String name) {
+    return '$name hat das schon.';
+  }
+
+  @override
+  String fitGood(String name) {
+    return 'Könnte $name gut gefallen';
+  }
+
+  @override
+  String fitMaybe(String name) {
+    return 'Könnte $name gefallen';
+  }
+
+  @override
+  String fitUnlikely(String name) {
+    return 'Passt eher nicht zu $name';
+  }
+
+  @override
+  String fitUnknown(String name) {
+    return 'Für eine Einschätzung hat $name noch zu wenig gelikt.';
+  }
+
+  @override
+  String fitReasonInterest(String category) {
+    return '$category gehört zu den Interessen';
+  }
+
+  @override
+  String fitReasonSimilar(int count, String category) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mag schon $count Sachen aus $category',
+      one: 'Mag schon 1 Sache aus $category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fitReasonBrand(String brand) {
+    return 'Mag schon etwas von $brand';
+  }
+
+  @override
+  String get fitReasonAge => 'Passt nicht zur Altersgruppe';
+
+  @override
+  String fitReasonOwnersHappy(int percent) {
+    return '$percent % der Besitzer sind zufrieden';
+  }
+
+  @override
+  String fitReasonOwnersUnhappy(int percent) {
+    return 'Nur $percent % der Besitzer sind zufrieden';
+  }
+
+  @override
+  String fitHint(String name) {
+    return 'Geschätzt aus Likes, „Hab ich“ und Interessen. $name erfährt davon nichts.';
+  }
+
+  @override
+  String earmarkFor(String name) {
+    return 'Für $name vormerken';
+  }
+
+  @override
+  String get earmarkOtherPerson => 'Andere Person';
+
+  @override
+  String get earmarkSearchHint => 'Person suchen (Name oder @handle)';
+
+  @override
+  String get earmarkOrName => 'Nicht in der App? Einfach einen Namen eingeben:';
+
+  @override
+  String get earmarksTitle => 'Meine Vormerkungen';
+
+  @override
+  String get earmarksEmpty =>
+      'Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.';
+
+  @override
+  String get earmarksLink => 'Mit Profil verknüpfen';
+
+  @override
+  String earmarksLinked(String name) {
+    return 'Mit $name verknüpft';
+  }
+
+  @override
+  String earmarksLinkTitle(String label) {
+    return '„$label“ mit einem Profil verknüpfen';
+  }
+
+  @override
+  String earmarksForPerson(String name) {
+    return 'Deine Vormerkungen für $name';
+  }
+
+  @override
+  String get earmarksOnlyYou => 'Nur du siehst das.';
+
+  @override
+  String get earmarksTooltip => 'Vormerkungen';
+
+  @override
+  String get feedFriendsAll => 'Alle';
+
+  @override
+  String feedFriendProfile(String name) {
+    return 'Wunschprofil von $name';
+  }
+
+  @override
+  String feedFriendEmpty(String name) {
+    return '$name hat noch nichts gelikt.';
+  }
 }

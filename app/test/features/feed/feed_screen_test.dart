@@ -4,10 +4,12 @@ import 'package:wishlo/features/feed/domain/comment.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/search/domain/search_models.dart';
 import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../../support/fakes.dart';
 import '../../support/feed_fakes.dart';
+import '../../support/search_fakes.dart';
 import '../../support/wishlist_fakes.dart';
 
 final items = [
@@ -305,9 +307,19 @@ void main() {
     tester,
   ) async {
     final repo = FakeFeedRepository(forYou: items);
+    final search = FakeSearchRepository(
+      fits: {
+        'p-carla': const GiftFit(
+          verdict: FitVerdict.good,
+          name: 'Carla',
+          reasons: [FitReason(code: 'interest', category: 'kitchen')],
+        ),
+      },
+    );
     await pumpWishlo(
       tester,
       feed: repo,
+      search: search,
       friends: FakeFriendsRepository(
         people: const [
           FriendSummary(
@@ -324,7 +336,14 @@ void main() {
     expect(find.text('Nur du siehst deine Vormerkungen.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('earmark-friend-p-carla')));
     await tester.pumpAndSettle();
+    // Erst die Einschätzung, dann vormerken
+    expect(find.byKey(const Key('fit-good')), findsOneWidget);
+    expect(find.text('Könnte Carla gut gefallen'), findsOneWidget);
+    expect(find.text('· Küche gehört zu den Interessen'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('earmark-confirm')));
+    await tester.pumpAndSettle();
     expect(find.text('Für Carla vorgemerkt'), findsOneWidget);
+    expect(search.fitCalls.single, ('prod-v1', 'p-carla'));
     expect(repo.earmarkList.single, ('prod-v1', 'p-carla', null));
     await tester.pump(const Duration(seconds: 5)); // Snackbar weg
     await tester.pumpAndSettle();

@@ -69,6 +69,7 @@ class FeedItem {
     this.owned = false,
     this.saved = false,
     this.earmarked = false,
+    this.friendProfileId,
     this.friendName,
     this.friendActivity,
   });
@@ -96,6 +97,7 @@ class FeedItem {
   final bool owned;
   final bool saved;
   final bool earmarked;
+  final String? friendProfileId;
   final String? friendName;
   final FriendActivity? friendActivity;
 
@@ -129,6 +131,7 @@ class FeedItem {
       owned: json['owned'] as bool? ?? false,
       saved: json['saved'] as bool? ?? false,
       earmarked: json['earmarked'] as bool? ?? false,
+      friendProfileId: json['friend_profile_id'] as String?,
       friendName: json['friend_name'] as String?,
       friendActivity: FriendActivity.fromDb(json['friend_activity'] as String?),
     );
@@ -163,6 +166,7 @@ class FeedItem {
     owned: owned ?? this.owned,
     saved: saved ?? this.saved,
     earmarked: earmarked ?? this.earmarked,
+    friendProfileId: friendProfileId,
     friendName: friendName,
     friendActivity: friendActivity,
   );

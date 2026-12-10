@@ -1,11 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/errors/app_failure.dart';
 import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../feed/presentation/feed_controller.dart';
+import '../../../search/domain/search_models.dart';
+import '../../../search/presentation/widgets/search_widgets.dart';
 import '../wishlist_controller.dart';
 import 'wish_card.dart';
 
@@ -29,6 +33,7 @@ class _Tile extends StatelessWidget {
     required this.image,
     this.subtitle,
     this.trailing,
+    this.onTap,
     super.key,
   });
 
@@ -36,6 +41,7 @@ class _Tile extends StatelessWidget {
   final String? subtitle;
   final Widget image;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -43,41 +49,44 @@ class _Tile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                image,
-                if (trailing != null)
-                  Positioned(top: 2, right: 2, child: trailing!),
-              ],
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  image,
+                  if (trailing != null)
+                    Positioned(top: 2, right: 2, child: trailing!),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
-                if (subtitle != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    subtitle!,
-                    maxLines: 1,
+                    title,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
+                    style: theme.textTheme.titleSmall,
                   ),
-              ],
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -108,15 +117,25 @@ class OwnedView extends ConsumerWidget {
                   padding: const EdgeInsets.all(16),
                   gridDelegate: _grid,
                   itemCount: items.length,
-                  itemBuilder: (_, i) => _Tile(
-                    key: Key('owned-${items[i].productId}'),
-                    title: items[i].title,
-                    subtitle: items[i].brand,
-                    image: ProductImage(
-                      url: items[i].imageUrl,
-                      categorySlug: null,
-                    ),
-                  ),
+                  itemBuilder: (_, i) {
+                    final rating = Satisfaction.fromDb(items[i].satisfaction);
+                    return _Tile(
+                      key: Key('owned-${items[i].productId}'),
+                      title: items[i].title,
+                      subtitle: [
+                        if (rating != null)
+                          '${satisfactionEmoji(rating)} '
+                              '${satisfactionLabel(l10n, rating)}',
+                        ?items[i].brand,
+                      ].join(' · '),
+                      image: ProductImage(
+                        url: items[i].imageUrl,
+                        categorySlug: items[i].categorySlug,
+                      ),
+                      onTap: () =>
+                          context.push(AppRoutes.product(items[i].productId)),
+                    );
+                  },
                 ),
         );
   }

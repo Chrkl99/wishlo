@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wishlo/features/search/data/search_repository.dart';
 import 'package:wishlo/app.dart';
 import 'package:wishlo/core/analytics/analytics.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
@@ -31,6 +32,7 @@ import 'package:wishlo/features/upload/data/upload_repository.dart';
 import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
 import 'account_fakes.dart';
+import 'search_fakes.dart';
 import 'chat_fakes.dart';
 import 'feed_fakes.dart';
 import 'group_fakes.dart';
@@ -272,6 +274,7 @@ Future<void> pumpWishlo(
   FakeAccountRepository? account,
   FakeExportSharer? exporter,
   MockAnalytics? analytics,
+  FakeSearchRepository? search,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 
@@ -342,6 +345,9 @@ Future<void> pumpWishlo(
           (exporter ?? FakeExportSharer()).call,
         ),
         analyticsSinkProvider.overrideWithValue(analytics ?? MockAnalytics()),
+        searchRepositoryProvider.overrideWithValue(
+          search ?? FakeSearchRepository(),
+        ),
       ],
       child: const WishloApp(),
     ),

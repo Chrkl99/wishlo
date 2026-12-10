@@ -1346,5 +1346,222 @@
         "type": "String"
       }
     }
+  },
+  "searchTooltip": "Suchen",
+  "searchFieldHint": "Personen, Geschenke, Videos …",
+  "searchTabPeople": "Personen",
+  "searchTabGifts": "Geschenke",
+  "searchTabVideos": "Videos",
+  "searchRecent": "Zuletzt gesucht",
+  "searchClearRecent": "Verlauf löschen",
+  "searchStart": "Such nach Freunden, Geschenkideen oder Videos.",
+  "searchTypeMore": "Bitte mindestens 2 Zeichen eingeben.",
+  "searchNoPeople": "Niemand gefunden.",
+  "searchNoGifts": "Keine Geschenke gefunden.",
+  "searchNoVideos": "Keine Videos gefunden.",
+  "searchFriends": "Deine Freunde",
+  "searchRelationFriend": "Befreundet",
+  "searchRelationChild": "Dein Kind",
+  "searchRelationOutgoing": "Anfrage gesendet",
+  "searchRelationIncoming": "Möchte mit dir befreundet sein",
+  "searchVideoCount": "{count, plural, =0{Noch kein Video} =1{1 Video} other{{count} Videos}}",
+  "@searchVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productTitle": "Geschenk",
+  "productWish": "Wünsch ich mir",
+  "productWished": "Auf meiner Wunschliste",
+  "productWishFor": "Für {name} wünschen",
+  "@productWishFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productOwned": "Hab ich",
+  "productForWhom": "Für wen?",
+  "productVideos": "Videos dazu",
+  "productNoVideos": "Noch keine Videos zu diesem Geschenk.",
+  "productSatisfaction": "{percent} % von {total} Besitzern sind zufrieden",
+  "@productSatisfaction": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "productMyRating": "Deine Bewertung",
+  "productRateNow": "Bewerten",
+  "satisfactionQuestion": "Bist du zufrieden damit?",
+  "satisfactionHint": "Deine Freunde sehen das unter „Hab ich schon“. Das hilft ihnen beim Schenken.",
+  "satisfactionHappy": "Zufrieden",
+  "satisfactionOkay": "Geht so",
+  "satisfactionUnhappy": "Nicht zufrieden",
+  "satisfactionSkip": "Überspringen",
+  "satisfactionThanks": "Danke für deine Bewertung!",
+  "fitWished": "{name} wünscht sich genau das!",
+  "@fitWished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitOwned": "{name} hat das schon.",
+  "@fitOwned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitGood": "Könnte {name} gut gefallen",
+  "@fitGood": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitMaybe": "Könnte {name} gefallen",
+  "@fitMaybe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitUnlikely": "Passt eher nicht zu {name}",
+  "@fitUnlikely": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitUnknown": "Für eine Einschätzung hat {name} noch zu wenig gelikt.",
+  "@fitUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonInterest": "{category} gehört zu den Interessen",
+  "@fitReasonInterest": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonSimilar": "{count, plural, =1{Mag schon 1 Sache aus {category}} other{Mag schon {count} Sachen aus {category}}}",
+  "@fitReasonSimilar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonBrand": "Mag schon etwas von {brand}",
+  "@fitReasonBrand": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonAge": "Passt nicht zur Altersgruppe",
+  "fitReasonOwnersHappy": "{percent} % der Besitzer sind zufrieden",
+  "@fitReasonOwnersHappy": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "fitReasonOwnersUnhappy": "Nur {percent} % der Besitzer sind zufrieden",
+  "@fitReasonOwnersUnhappy": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "fitHint": "Geschätzt aus Likes, „Hab ich“ und Interessen. {name} erfährt davon nichts.",
+  "@fitHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarkFor": "Für {name} vormerken",
+  "@earmarkFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarkOtherPerson": "Andere Person",
+  "earmarkSearchHint": "Person suchen (Name oder @handle)",
+  "earmarkOrName": "Nicht in der App? Einfach einen Namen eingeben:",
+  "earmarksTitle": "Meine Vormerkungen",
+  "earmarksEmpty": "Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.",
+  "earmarksLink": "Mit Profil verknüpfen",
+  "earmarksLinked": "Mit {name} verknüpft",
+  "@earmarksLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarksLinkTitle": "„{label}“ mit einem Profil verknüpfen",
+  "@earmarksLinkTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarksForPerson": "Deine Vormerkungen für {name}",
+  "@earmarksForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarksOnlyYou": "Nur du siehst das.",
+  "earmarksTooltip": "Vormerkungen",
+  "feedFriendsAll": "Alle",
+  "feedFriendProfile": "Wunschprofil von {name}",
+  "@feedFriendProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedFriendEmpty": "{name} hat noch nichts gelikt.",
+  "@feedFriendEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

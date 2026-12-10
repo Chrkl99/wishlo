@@ -38,6 +38,12 @@ class ProfileScreen extends ConsumerWidget {
           title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
           actions: [
             IconButton(
+              key: const Key('open-earmarks'),
+              tooltip: l10n.earmarksTooltip,
+              icon: const Icon(Icons.card_giftcard_outlined),
+              onPressed: () => context.push(AppRoutes.earmarks),
+            ),
+            IconButton(
               key: const Key('open-friends'),
               tooltip: l10n.profileFriends,
               icon: const Icon(Icons.people_outline),

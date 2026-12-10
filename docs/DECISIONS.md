@@ -375,3 +375,31 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Admin-Kennzahlen:** Die Admin-Seite zeigt Zählerstände aus der Datenbank (Konten, Profile mit
   geteilter Liste, geteilte Kinderlisten, Gruppen gesamt/voll, offene Meldungen, Videos in Prüfung, offene
   Einsprüche); die eigentlichen Trichter laufen in PostHog.
+
+## Nach M9: Suche, Freunde-Filter, Passt-Einschätzung, Zufriedenheit
+
+- **Suche** (Lupe oben im Feed): Tabs Personen / Geschenke / Videos, ab 2 Zeichen, 300 ms Verzögerung,
+  letzte Suchen nur lokal auf dem Gerät. Läuft über Postgres-Funktionen (`search_people`, `search_gifts`,
+  `search_videos`) mit normalisiertem `ilike` – für die MVP-Datenmenge reicht das; eine Suchmaschine
+  (Typesense/Meilisearch) ist erst bei großen Katalogen nötig.
+- **Personensuche** findet nur Hauptprofile, die nicht auf „nur per Link" stehen, nicht blockiert und nicht
+  gelöscht sind, plus die eigenen Kinder. **Fremde Kinderprofile tauchen nie auf.** Im Kindermodus gibt es
+  keinen Personen-Tab und kein „Für wen?".
+- **Produktseite** (`/product/:id`): Preis, „Wo am günstigsten?", Wünsch ich mir / Hab ich / Für wen?,
+  eigene Bewertung und alle Live-Videos zum Produkt (für Kinder nach Altersgruppe gefiltert).
+- **Freunde-Leiste** im Tab „Freunde": Auswahl eines Freundes zeigt nur dessen Videos und das, was er
+  geliked hat (über das neueste Live-Video des Produkts), plus Sprung ins Wunschprofil. Nur für bestätigte
+  Freunde, sonst WL404.
+- **Vormerken mit echtem Profil:** Beim „Für wen?" wählt man einen Freund/ein eigenes Kind oder sucht eine
+  Person; ein freier Name bleibt möglich und lässt sich später unter Profil → Vormerkungen mit einem Profil
+  verknüpfen (Duplikate werden zusammengelegt). Ein Trigger prüft, dass das Zielprofil für einen sichtbar ist.
+  Vormerkungen sieht weiterhin nur, wer sie angelegt hat.
+- **Passt-Einschätzung** (`get_gift_fit`, im Backend): „hat er schon" bzw. „wünscht er sich" direkt; sonst
+  Punkte: +2 passendes Interesse, bis +3 für ähnliche Likes/Hab-ich in der Kategorie, +1 gleiche Marke,
+  −3 falsche Altersgruppe (Kind), ±1 aus der Zufriedenheit anderer Besitzer. Ergebnis „passt gut" (≥3),
+  „könnte passen" (≥1), „eher nicht"; bei zu wenig Signalen „zu wenig gelikt". Schwellen stehen in
+  `app_settings.gift_fit`. „Nicht mein Ding" und Gespeichertes fließen bewusst **nicht** ein. Der
+  Beschenkte erfährt nichts davon.
+- **Zufriedenheit:** Nach „Hab ich" fragt ein kleines Sheet „Bist du zufrieden?" (Zufrieden / Geht so /
+  Nicht zufrieden / Überspringen), später auf der Produktseite änderbar. Die eigene Bewertung sehen Freunde
+  unter „Hab ich schon". Auf der Produktseite erscheint nur ein anonymer Anteil, und erst ab 3 Bewertungen.

@@ -16,6 +16,7 @@ FeedItem feedItem(
   int likes = 0,
   int comments = 0,
   String? friendName,
+  String? friendProfileId,
   FriendActivity? friendActivity,
   String? caption,
   String? overlayText,
@@ -38,6 +39,7 @@ FeedItem feedItem(
   liked: liked,
   likeCount: likes,
   commentCount: comments,
+  friendProfileId: friendProfileId,
   friendName: friendName,
   friendActivity: friendActivity,
 );
@@ -55,7 +57,14 @@ class FakeFeedRepository implements FeedRepository {
   final Map<String, List<FeedItem>> _byProfile;
 
   final fetchCalls =
-      <({String profileId, FeedTab tab, List<String> exclude})>[];
+      <
+        ({
+          String profileId,
+          FeedTab tab,
+          List<String> exclude,
+          String? friendId,
+        })
+      >[];
   final reactions = <(String productId, Reaction reaction, bool on)>[];
   final saves = <(String videoId, bool on, String? folderId)>[];
   final views = <(String videoId, int ms)>[];
@@ -71,12 +80,19 @@ class FakeFeedRepository implements FeedRepository {
     required FeedTab tab,
     int limit = 8,
     List<String> exclude = const [],
+    String? friendId,
   }) async {
-    fetchCalls.add((profileId: profileId, tab: tab, exclude: exclude));
+    fetchCalls.add((
+      profileId: profileId,
+      tab: tab,
+      exclude: exclude,
+      friendId: friendId,
+    ));
     final source =
         _byProfile[profileId] ?? (tab == FeedTab.friends ? _friends : _forYou);
     return source
         .where((i) => !exclude.contains(i.videoId))
+        .where((i) => friendId == null || i.friendProfileId == friendId)
         .take(limit)
         .toList();
   }
@@ -137,10 +153,11 @@ class FakeFeedRepository implements FeedRepository {
   @override
   Future<void> addEarmark({
     required String mainProfileId,
-    required FeedItem item,
+    required String productId,
+    String? videoId,
     String? forProfileId,
     String? forLabel,
-  }) async => earmarkList.add((item.productId, forProfileId, forLabel));
+  }) async => earmarkList.add((productId, forProfileId, forLabel));
 
   @override
   Future<void> removeEarmark(String earmarkId) async {}

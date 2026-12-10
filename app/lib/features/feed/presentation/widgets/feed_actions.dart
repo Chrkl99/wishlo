@@ -10,6 +10,8 @@ import '../../../chat/presentation/share_to_chat_sheet.dart';
 import '../../../prices/presentation/offers_sheet.dart';
 import '../../../profile/domain/profile.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
+import '../../../search/data/search_repository.dart';
+import '../../../search/presentation/widgets/search_widgets.dart';
 import '../../data/feed_repository.dart';
 import '../../domain/feed_item.dart';
 import '../feed_controller.dart';
@@ -26,15 +28,18 @@ class FeedActions {
     this.ref, {
     required this.profile,
     required this.tab,
+    this.friendId,
   });
 
   final BuildContext context;
   final WidgetRef ref;
   final Profile profile;
   final FeedTab tab;
+  final String? friendId;
 
-  FeedController get _controller =>
-      ref.read(feedControllerProvider(profile.id, tab).notifier);
+  FeedController get _controller => ref.read(
+    feedControllerProvider(profile.id, tab, friendId: friendId).notifier,
+  );
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
   Future<void> _run(Future<void> Function() action, {String? success}) async {
@@ -60,10 +65,38 @@ class FeedActions {
     await toggleLike(item);
   }
 
-  Future<void> toggleOwned(FeedItem item) => _run(
-    () => _controller.setReaction(item.videoId, Reaction.owned, !item.owned),
-    success: item.owned ? null : _l10n.feedOwnedSnack,
-  );
+  /// "Hab ich": danach kurz fragen, wie zufrieden man damit ist.
+  Future<void> toggleOwned(FeedItem item) async {
+    if (item.owned) {
+      return _run(
+        () => _controller.setReaction(item.videoId, Reaction.owned, false),
+      );
+    }
+    final l10n = _l10n;
+    try {
+      await _controller.setReaction(item.videoId, Reaction.owned, true);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+      return;
+    }
+    if (!context.mounted) return;
+    final rating = await askSatisfaction(context);
+    if (!context.mounted) return;
+    if (rating == null) {
+      showSnack(context, l10n.feedOwnedSnack);
+      return;
+    }
+    await _run(
+      () => ref
+          .read(searchRepositoryProvider)
+          .rateOwned(
+            profileId: profile.id,
+            productId: item.productId,
+            rating: rating,
+          ),
+      success: l10n.satisfactionThanks,
+    );
+  }
 
   Future<void> notInterested(FeedItem item) => _run(
     () => _controller.notInterested(item.videoId),
@@ -110,7 +143,11 @@ class FeedActions {
   }
 
   Future<void> earmark(FeedItem item) async {
-    final result = await showEarmarkSheet(context, item);
+    final result = await showEarmarkSheet(
+      context,
+      productId: item.productId,
+      videoId: item.videoId,
+    );
     if (result != null) _controller.setEarmarked(item.videoId, result);
   }
 

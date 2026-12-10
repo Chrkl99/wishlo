@@ -13,6 +13,9 @@ abstract final class AppRoutes {
   static const myVideos = '/profile/videos';
   static String child(String id) => '/profile/children/$id';
   static String person(String id) => '/u/$id';
+  static const search = '/search';
+  static String product(String id) => '/product/$id';
+  static const earmarks = '/earmarks';
   static const settings = '/settings';
   static const blocked = '/settings/blocked';
   static const moderation = '/settings/moderation';

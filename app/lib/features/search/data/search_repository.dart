@@ -1,0 +1,167 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/errors/app_failure.dart';
+import '../../../core/supabase/supabase_providers.dart';
+import '../../feed/domain/feed_item.dart';
+import '../domain/search_models.dart';
+
+part 'search_repository.g.dart';
+
+/// Suche, Produktseite, Einschätzung "Könnte das passen?", Zufriedenheit
+/// und Vormerkungen. Sichtbarkeit prüft immer das Backend.
+abstract interface class SearchRepository {
+  Future<List<PersonHit>> people(String query);
+  Future<List<GiftHit>> gifts(String query);
+  Future<List<VideoHit>> videos(String query);
+
+  Future<ProductPage> productPage({
+    required String productId,
+    required String profileId,
+  });
+
+  /// Wunsch oder "Hab ich" direkt am Produkt (ohne Video).
+  Future<void> setProductReaction({
+    required String profileId,
+    required String productId,
+    required Reaction reaction,
+    required bool on,
+  });
+
+  Future<GiftFit> giftFit({
+    required String productId,
+    required String forProfileId,
+  });
+
+  /// `null` nimmt die Bewertung zurück.
+  Future<void> rateOwned({
+    required String profileId,
+    required String productId,
+    Satisfaction? rating,
+  });
+
+  Future<List<MyEarmark>> myEarmarks();
+  Future<void> linkEarmark({
+    required String earmarkId,
+    required String profileId,
+  });
+}
+
+class SupabaseSearchRepository implements SearchRepository {
+  SupabaseSearchRepository(this._client);
+
+  final SupabaseClient _client;
+
+  Future<List<T>> _rows<T>(
+    String fn,
+    Map<String, dynamic> params,
+    T Function(Map<String, dynamic>) map,
+  ) => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(fn, params: params);
+    return [for (final r in rows) map(r as Map<String, dynamic>)];
+  });
+
+  @override
+  Future<List<PersonHit>> people(String query) =>
+      _rows('search_people', {'p_query': query}, PersonHit.fromJson);
+
+  @override
+  Future<List<GiftHit>> gifts(String query) =>
+      _rows('search_gifts', {'p_query': query}, GiftHit.fromJson);
+
+  @override
+  Future<List<VideoHit>> videos(String query) =>
+      _rows('search_videos', {'p_query': query}, VideoHit.fromJson);
+
+  @override
+  Future<ProductPage> productPage({
+    required String productId,
+    required String profileId,
+  }) => guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'get_product_page',
+      params: {'p_product_id': productId, 'p_profile_id': profileId},
+    );
+    return ProductPage.fromJson(json);
+  });
+
+  @override
+  Future<void> setProductReaction({
+    required String profileId,
+    required String productId,
+    required Reaction reaction,
+    required bool on,
+  }) => guard(() async {
+    if (on) {
+      await _client
+          .from('reactions')
+          .upsert(
+            {
+              'profile_id': profileId,
+              'product_id': productId,
+              'type': reaction.dbValue,
+            },
+            onConflict: 'profile_id,product_id,type',
+            ignoreDuplicates: true,
+          );
+    } else {
+      await _client
+          .from('reactions')
+          .delete()
+          .eq('profile_id', profileId)
+          .eq('product_id', productId)
+          .eq('type', reaction.dbValue);
+    }
+  });
+
+  @override
+  Future<GiftFit> giftFit({
+    required String productId,
+    required String forProfileId,
+  }) => guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'get_gift_fit',
+      params: {'p_product_id': productId, 'p_for_profile_id': forProfileId},
+    );
+    return GiftFit.fromJson(json);
+  });
+
+  @override
+  Future<void> rateOwned({
+    required String profileId,
+    required String productId,
+    Satisfaction? rating,
+  }) => guard(
+    () => _client.rpc<void>(
+      'rate_owned',
+      params: {
+        'p_profile_id': profileId,
+        'p_product_id': productId,
+        'p_rating': rating?.dbValue,
+      },
+    ),
+  );
+
+  @override
+  Future<List<MyEarmark>> myEarmarks() => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('get_my_earmarks');
+    return [
+      for (final r in rows) MyEarmark.fromJson(r as Map<String, dynamic>),
+    ];
+  });
+
+  @override
+  Future<void> linkEarmark({
+    required String earmarkId,
+    required String profileId,
+  }) => guard(
+    () => _client.rpc<void>(
+      'link_earmark',
+      params: {'p_earmark_id': earmarkId, 'p_profile_id': profileId},
+    ),
+  );
+}
+
+@Riverpod(keepAlive: true)
+SearchRepository searchRepository(Ref ref) =>
+    SupabaseSearchRepository(ref.watch(supabaseClientProvider));
