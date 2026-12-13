@@ -37,8 +37,8 @@ void main() {
       expect(find.text('Siebträger'), findsOneWidget);
       expect(find.text('ab 129,94 €'), findsOneWidget);
       expect(find.byKey(const Key('ad-label')), findsOneWidget);
-      // Schlanke Produktzeile: "＋ Wunsch", Preise erst auf der Produktseite
-      expect(find.byKey(const Key('action-wish')), findsOneWidget);
+      // Schlanke Produktzeile, Preise erst auf der Produktseite
+      expect(find.byKey(const Key('action-gift')), findsOneWidget);
       expect(find.text('Wo am günstigsten?'), findsNothing);
 
       expect(videos.alive, hasLength(3), reason: 'aktuelle + 2 voraus');

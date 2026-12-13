@@ -1911,15 +1911,5 @@
   },
   "feedGiftMenu": "Geschenk",
   "feedGiftOwnedHint": "Dann schenkt es dir niemand doppelt.",
-  "feedMenuUnsave": "Aus „Gemerkt“ entfernen",
-  "feedWishAdd": "Wunsch",
-  "feedWishDone": "Gewünscht",
-  "feedWishFor": "Für {name}",
-  "@feedWishFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  }
+  "feedMenuUnsave": "Aus „Gemerkt“ entfernen"
 }

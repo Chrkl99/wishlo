@@ -5236,24 +5236,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aus „Gemerkt“ entfernen'**
   String get feedMenuUnsave;
-
-  /// No description provided for @feedWishAdd.
-  ///
-  /// In de, this message translates to:
-  /// **'Wunsch'**
-  String get feedWishAdd;
-
-  /// No description provided for @feedWishDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Gewünscht'**
-  String get feedWishDone;
-
-  /// No description provided for @feedWishFor.
-  ///
-  /// In de, this message translates to:
-  /// **'Für {name}'**
-  String feedWishFor(String name);
 }
 
 class _AppLocalizationsDelegate

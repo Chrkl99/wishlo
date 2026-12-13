@@ -30,7 +30,7 @@ class FeedSideRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.secondary;
-    final giftActive = item.earmarked || item.owned;
+    final giftActive = item.wished || item.earmarked || item.owned;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

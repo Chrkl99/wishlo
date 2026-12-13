@@ -239,7 +239,7 @@ class FeedActions {
     }, success: l10n.reportThanks);
   }
 
-  /// 🎁: "Als Idee für…" oder "Hab ich schon".
+  /// 🎁: "Wünsch ich mir", "Als Idee für…" oder "Hab ich schon".
   Future<void> giftMenu(
     FeedItem item, {
     required bool kidMode,
@@ -253,6 +253,8 @@ class FeedActions {
     );
     if (!context.mounted) return;
     switch (choice) {
+      case GiftMenuChoice.wish:
+        await toggleWish(item);
       case GiftMenuChoice.earmark:
         await earmark(item);
       case GiftMenuChoice.owned:

@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 
-enum GiftMenuChoice { earmark, owned }
+enum GiftMenuChoice { wish, earmark, owned }
 
-/// 🎁 in der Seitenleiste: die selteneren Geschenk-Aktionen.
+/// 🎁 in der Seitenleiste: Wunsch, Idee für jemanden, Hab ich schon.
 /// Kinderprofil und Profile ohne App: ohne "Als Idee für…".
 Future<GiftMenuChoice?> showGiftMenu(
   BuildContext context,
@@ -25,6 +25,15 @@ Future<GiftMenuChoice?> showGiftMenu(
         key: const Key('gift-menu'),
         mainAxisSize: MainAxisSize.min,
         children: [
+          ListTile(
+            key: const Key('action-wish'),
+            leading: Icon(item.wished ? Icons.redeem : Icons.redeem_outlined),
+            title: Text(
+              forName != null ? l10n.contactTabLikes(forName) : l10n.actionWish,
+            ),
+            trailing: check(item.wished),
+            onTap: () => Navigator.of(context).pop(GiftMenuChoice.wish),
+          ),
           if (!kidMode && forName == null)
             ListTile(
               key: const Key('action-earmark'),

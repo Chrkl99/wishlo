@@ -5,26 +5,14 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 import 'category_visual.dart';
 
-/// Schmale Produktzeile unten im Video: Bild, Titel, "ab Preis" und
-/// rechts "＋ Wunsch". Antippen öffnet die Produktseite (Bewertungen,
+/// Schmale Produktzeile unten im Video: Bild, Titel, "ab Preis".
+/// Antippen öffnet die Produktseite (Bewertungen,
 /// "Wo am günstigsten?").
 class ProductCard extends StatelessWidget {
-  const ProductCard({
-    required this.item,
-    required this.onOpen,
-    this.onWish,
-    this.forName,
-    super.key,
-  });
+  const ProductCard({required this.item, required this.onOpen, super.key});
 
   final FeedItem item;
   final VoidCallback onOpen;
-
-  /// "Wünsch ich mir"; null blendet den Knopf aus.
-  final VoidCallback? onWish;
-
-  /// Profil ohne App: "Für Oma" statt "Wunsch".
-  final String? forName;
 
   @override
   Widget build(BuildContext context) {
@@ -92,66 +80,10 @@ class ProductCard extends StatelessWidget {
                 ),
               ),
               Icon(Icons.chevron_right, size: 20, color: scheme.outline),
-              if (onWish != null) ...[
-                const SizedBox(width: 4),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 124),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _WishPill(
-                      wished: item.wished,
-                      label: item.wished
-                          ? l10n.feedWishDone
-                          : forName != null
-                          ? l10n.feedWishFor(forName!)
-                          : l10n.feedWishAdd,
-                      onTap: onWish!,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
-  }
-}
-
-class _WishPill extends StatelessWidget {
-  const _WishPill({
-    required this.wished,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool wished;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = FilledButton.styleFrom(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      minimumSize: const Size(0, 34),
-      visualDensity: VisualDensity.compact,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    );
-    final icon = Icon(wished ? Icons.check : Icons.add, size: 18);
-    return wished
-        ? FilledButton.tonalIcon(
-            key: const Key('action-wish'),
-            style: style,
-            onPressed: onTap,
-            icon: icon,
-            label: Text(label),
-          )
-        : FilledButton.icon(
-            key: const Key('action-wish'),
-            style: style,
-            onPressed: onTap,
-            icon: icon,
-            label: Text(label),
-          );
   }
 }

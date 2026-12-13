@@ -14,6 +14,7 @@ import 'category_visual.dart';
 import 'feed_actions.dart';
 import 'product_card.dart';
 import 'video_text_overlay.dart';
+import '../../../search/presentation/widgets/search_widgets.dart';
 
 /// Eine Seite im Feed: Video im Vollbild, rechts die Leiste fürs Video,
 /// unten Creator, Text, Produktkarte und die Geschenk-Knöpfe.
@@ -209,6 +210,26 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                                 }),
                               ),
                             ),
+                          if (item.friendActivity == FriendActivity.suggested &&
+                              item.friendReason != null)
+                            if (fitReasonText(l10n, item.friendReason!)
+                                case final why?)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 4,
+                                  bottom: 8,
+                                ),
+                                child: Text(
+                                  why,
+                                  key: Key('friend-reason-${item.videoId}'),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontStyle: FontStyle.italic,
+                                    shadows: [Shadow(blurRadius: 4)],
+                                  ),
+                                ),
+                              ),
                           Row(
                             children: [
                               Flexible(
@@ -286,9 +307,7 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                 const SizedBox(height: 8),
                 ProductCard(
                   item: item,
-                  forName: widget.forName,
                   onOpen: () => context.push(AppRoutes.product(item.productId)),
-                  onWish: () => actions.toggleWish(item),
                 ),
               ],
             ),

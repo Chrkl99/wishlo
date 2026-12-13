@@ -3080,15 +3080,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get feedMenuUnsave => 'Aus „Gemerkt“ entfernen';
-
-  @override
-  String get feedWishAdd => 'Wunsch';
-
-  @override
-  String get feedWishDone => 'Gewünscht';
-
-  @override
-  String feedWishFor(String name) {
-    return 'Für $name';
-  }
 }
