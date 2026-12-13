@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/prices/domain/offer.dart';
+import 'package:wishlo/features/prices/presentation/offers_sheet.dart';
 import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../../support/fakes.dart';
@@ -13,7 +14,12 @@ OfferList fresh(List<Offer> offers, [OffersStatus s = OffersStatus.fresh]) =>
     OfferList(status: s, offers: offers);
 
 Future<void> openOffers(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('compare-v1')));
+  // Im Feed führt die Produktzeile zur Produktseite, dort "Wo am günstigsten?"
+  OffersSheet.show(
+    tester.element(find.byKey(const Key('product-open-v1'))),
+    productId: 'prod-v1',
+    productTitle: 'Produkt v1',
+  );
   await tester.pumpAndSettle();
 }
 

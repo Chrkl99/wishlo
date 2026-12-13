@@ -5,41 +5,54 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 import 'category_visual.dart';
 
-/// Karte unten im Video: Produkt, "Preis ab" und "Wo am günstigsten?".
+/// Schmale Produktzeile unten im Video: Bild, Titel, "ab Preis" und
+/// rechts "＋ Wunsch". Antippen öffnet die Produktseite (Bewertungen,
+/// "Wo am günstigsten?").
 class ProductCard extends StatelessWidget {
   const ProductCard({
     required this.item,
-    required this.onCompare,
-    this.onOpen,
+    required this.onOpen,
+    this.onWish,
+    this.forName,
     super.key,
   });
 
   final FeedItem item;
-  final VoidCallback onCompare;
+  final VoidCallback onOpen;
 
-  /// Karte antippen: Produktseite mit Bewertungen.
-  final VoidCallback? onOpen;
+  /// "Wünsch ich mir"; null blendet den Knopf aus.
+  final VoidCallback? onWish;
+
+  /// Profil ohne App: "Für Oma" statt "Wunsch".
+  final String? forName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final price = item.priceFromCents;
+    final priceText = price == null
+        ? l10n.feedPriceUnknown
+        : l10n.feedPriceFrom(
+            formatCentsIn(context, price, currency: item.currency),
+          );
     return Material(
       key: Key('product-card-${item.videoId}'),
-      color: theme.colorScheme.surface.withValues(alpha: 0.94),
-      borderRadius: BorderRadius.circular(18),
+      color: scheme.surface.withValues(alpha: 0.9),
+      borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onOpen ?? onCompare,
+        key: Key('product-open-${item.videoId}'),
+        onTap: onOpen,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(9),
                 child: SizedBox.square(
-                  dimension: 52,
+                  dimension: 36,
                   child: item.productImageUrl != null
                       ? Image.network(
                           item.productImageUrl!,
@@ -50,59 +63,95 @@ class ProductCard extends StatelessWidget {
                       : CategoryTile(slug: item.categorySlug),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                flex: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      item.productTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall,
+                    Flexible(
+                      child: Text(
+                        item.productTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ),
-                    Text(
-                      price == null
-                          ? l10n.feedPriceUnknown
-                          : l10n.feedPriceFrom(
-                              formatCentsIn(
-                                context,
-                                price,
-                                currency: item.currency,
-                              ),
-                            ),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                    Text(' · ', style: theme.textTheme.bodyMedium),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 96),
+                      child: Text(
+                        priceText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                flex: 2,
-                child: FilledButton.tonal(
-                  key: Key('compare-${item.videoId}'),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+              Icon(Icons.chevron_right, size: 20, color: scheme.outline),
+              if (onWish != null) ...[
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 124),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _WishPill(
+                      wished: item.wished,
+                      label: item.wished
+                          ? l10n.feedWishDone
+                          : forName != null
+                          ? l10n.feedWishFor(forName!)
+                          : l10n.feedWishAdd,
+                      onTap: onWish!,
                     ),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  onPressed: onCompare,
-                  child: Text(
-                    l10n.feedWhereCheapest,
-                    textAlign: TextAlign.center,
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+class _WishPill extends StatelessWidget {
+  const _WishPill({
+    required this.wished,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool wished;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      minimumSize: const Size(0, 34),
+      visualDensity: VisualDensity.compact,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    final icon = Icon(wished ? Icons.check : Icons.add, size: 18);
+    return wished
+        ? FilledButton.tonalIcon(
+            key: const Key('action-wish'),
+            style: style,
+            onPressed: onTap,
+            icon: icon,
+            label: Text(label),
+          )
+        : FilledButton.icon(
+            key: const Key('action-wish'),
+            style: style,
+            onPressed: onTap,
+            icon: icon,
+            label: Text(label),
+          );
   }
 }

@@ -201,6 +201,8 @@ void main() {
     );
     await pumpWishlo(tester, feed: repo, search: search);
 
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-owned')));
     await tester.pumpAndSettle();
     expect(repo.reactions.single, ('prod-v1', Reaction.owned, true));
@@ -246,6 +248,8 @@ void main() {
       feed: FakeFeedRepository(forYou: [feedItem('v1')]),
       search: search,
     );
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-owned')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('satisfaction-skip')));
@@ -274,6 +278,8 @@ void main() {
     );
     await pumpWishlo(tester, feed: repo, search: search);
 
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-earmark')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('earmark-search')), 'ev');

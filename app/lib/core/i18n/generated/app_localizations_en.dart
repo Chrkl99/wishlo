@@ -3051,4 +3051,24 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get feedGiftMenu => 'Gift';
+
+  @override
+  String get feedGiftOwnedHint => 'So nobody gives it to you twice.';
+
+  @override
+  String get feedMenuUnsave => 'Remove from saved';
+
+  @override
+  String get feedWishAdd => 'Wish';
+
+  @override
+  String get feedWishDone => 'Wished';
+
+  @override
+  String feedWishFor(String name) {
+    return 'For $name';
+  }
 }

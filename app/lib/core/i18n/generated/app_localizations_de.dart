@@ -3071,4 +3071,24 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get feedGiftMenu => 'Geschenk';
+
+  @override
+  String get feedGiftOwnedHint => 'Dann schenkt es dir niemand doppelt.';
+
+  @override
+  String get feedMenuUnsave => 'Aus „Gemerkt“ entfernen';
+
+  @override
+  String get feedWishAdd => 'Wunsch';
+
+  @override
+  String get feedWishDone => 'Gewünscht';
+
+  @override
+  String feedWishFor(String name) {
+    return 'Für $name';
+  }
 }

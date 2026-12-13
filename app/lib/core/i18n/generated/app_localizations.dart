@@ -5218,6 +5218,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{Gruppe gestartet – 1 Person ist eingeladen.} other{Gruppe gestartet – {count} Personen sind eingeladen.}}'**
   String startGroupCreatedWith(int count);
+
+  /// No description provided for @feedGiftMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk'**
+  String get feedGiftMenu;
+
+  /// No description provided for @feedGiftOwnedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dann schenkt es dir niemand doppelt.'**
+  String get feedGiftOwnedHint;
+
+  /// No description provided for @feedMenuUnsave.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus „Gemerkt“ entfernen'**
+  String get feedMenuUnsave;
+
+  /// No description provided for @feedWishAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunsch'**
+  String get feedWishAdd;
+
+  /// No description provided for @feedWishDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewünscht'**
+  String get feedWishDone;
+
+  /// No description provided for @feedWishFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name}'**
+  String feedWishFor(String name);
 }
 
 class _AppLocalizationsDelegate

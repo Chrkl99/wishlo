@@ -6,7 +6,6 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/wishlo_theme.dart';
 import '../../../../core/widgets/profile_avatar.dart';
-import '../../../search/presentation/widgets/search_widgets.dart';
 import '../../domain/feed_item.dart';
 import '../feed_controller.dart';
 import '../video/feed_video.dart';
@@ -53,6 +52,7 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
     duration: const Duration(milliseconds: 900),
   );
   bool _held = false;
+  bool _captionOpen = false;
 
   @override
   void dispose() {
@@ -209,26 +209,6 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                                 }),
                               ),
                             ),
-                          if (item.friendActivity == FriendActivity.suggested &&
-                              item.friendReason != null)
-                            if (fitReasonText(l10n, item.friendReason!)
-                                case final why?)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 4,
-                                  bottom: 8,
-                                ),
-                                child: Text(
-                                  why,
-                                  key: Key('friend-reason-${item.videoId}'),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontStyle: FontStyle.italic,
-                                    shadows: [Shadow(blurRadius: 4)],
-                                  ),
-                                ),
-                              ),
                           Row(
                             children: [
                               Flexible(
@@ -271,11 +251,18 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                           if (item.caption != null && item.caption!.isNotEmpty)
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(
-                                item.caption!,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: onVideo.bodyMedium,
+                              // Eine Zeile; antippen klappt auf
+                              child: GestureDetector(
+                                key: Key('caption-${item.videoId}'),
+                                onTap: () => setState(
+                                  () => _captionOpen = !_captionOpen,
+                                ),
+                                child: Text(
+                                  item.caption!,
+                                  maxLines: _captionOpen ? 6 : 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: onVideo.bodyMedium,
+                                ),
                               ),
                             ),
                         ],
@@ -286,8 +273,11 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                       kidMode: widget.kidMode,
                       onLike: () => actions.toggleLike(item),
                       onComments: () => actions.comments(item),
-                      onSave: () => actions.toggleSave(item),
-                      onSaveLongPress: () => actions.saveToFolder(item),
+                      onGift: () => actions.giftMenu(
+                        item,
+                        kidMode: widget.kidMode,
+                        forName: widget.forName,
+                      ),
                       onShare: () => actions.share(item),
                       onMore: () => actions.menu(item),
                     ),
@@ -296,17 +286,9 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                 const SizedBox(height: 8),
                 ProductCard(
                   item: item,
-                  onCompare: () => actions.compare(item),
-                  onOpen: () => context.push(AppRoutes.product(item.productId)),
-                ),
-                const SizedBox(height: 8),
-                FeedGiftBar(
-                  item: item,
-                  kidMode: widget.kidMode,
                   forName: widget.forName,
+                  onOpen: () => context.push(AppRoutes.product(item.productId)),
                   onWish: () => actions.toggleWish(item),
-                  onEarmark: () => actions.earmark(item),
-                  onOwned: () => actions.toggleOwned(item),
                 ),
               ],
             ),

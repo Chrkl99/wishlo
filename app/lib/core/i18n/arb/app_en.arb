@@ -853,5 +853,11 @@
   "reviewFriend": "Friend",
   "wishAddCustomTooltip": "Add your own wish",
   "fitReasonBadExperience": "Bad experience with something similar ({category})",
-  "startGroupCreatedWith": "{count, plural, =1{Group started – 1 person invited.} other{Group started – {count} people invited.}}"
+  "startGroupCreatedWith": "{count, plural, =1{Group started – 1 person invited.} other{Group started – {count} people invited.}}",
+  "feedGiftMenu": "Gift",
+  "feedGiftOwnedHint": "So nobody gives it to you twice.",
+  "feedMenuUnsave": "Remove from saved",
+  "feedWishAdd": "Wish",
+  "feedWishDone": "Wished",
+  "feedWishFor": "For {name}"
 }

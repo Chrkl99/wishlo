@@ -17,6 +17,7 @@ import '../../domain/feed_item.dart';
 import '../feed_controller.dart';
 import '../sheets/comments_sheet.dart';
 import '../sheets/earmark_sheet.dart';
+import '../sheets/gift_menu_sheet.dart';
 import '../sheets/report_sheet.dart';
 import '../sheets/save_folder_sheet.dart';
 import '../sheets/video_menu_sheet.dart';
@@ -238,10 +239,35 @@ class FeedActions {
     }, success: l10n.reportThanks);
   }
 
+  /// 🎁: "Als Idee für…" oder "Hab ich schon".
+  Future<void> giftMenu(
+    FeedItem item, {
+    required bool kidMode,
+    String? forName,
+  }) async {
+    final choice = await showGiftMenu(
+      context,
+      item,
+      kidMode: kidMode,
+      forName: forName,
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case GiftMenuChoice.earmark:
+        await earmark(item);
+      case GiftMenuChoice.owned:
+        await toggleOwned(item);
+      case null:
+        break;
+    }
+  }
+
   Future<void> menu(FeedItem item) async {
     final choice = await showVideoMenu(context, item);
     if (!context.mounted) return;
     switch (choice) {
+      case VideoMenuChoice.save:
+        await toggleSave(item);
       case VideoMenuChoice.notInterested:
         await notInterested(item);
       case VideoMenuChoice.report:

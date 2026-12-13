@@ -37,7 +37,9 @@ void main() {
       expect(find.text('Siebträger'), findsOneWidget);
       expect(find.text('ab 129,94 €'), findsOneWidget);
       expect(find.byKey(const Key('ad-label')), findsOneWidget);
-      expect(find.text('Wo am günstigsten?'), findsOneWidget);
+      // Schlanke Produktzeile: "＋ Wunsch", Preise erst auf der Produktseite
+      expect(find.byKey(const Key('action-wish')), findsOneWidget);
+      expect(find.text('Wo am günstigsten?'), findsNothing);
 
       expect(videos.alive, hasLength(3), reason: 'aktuelle + 2 voraus');
       expect(videos.alive.where((h) => h.playing), hasLength(1));
@@ -206,7 +208,12 @@ void main() {
     expect(find.text('Feuerwehr'), findsOneWidget);
     expect(repo.fetchCalls.first.profileId, 'p-ben');
     expect(find.byKey(const Key('action-comments')), findsNothing);
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('action-owned')), findsOneWidget);
     expect(find.byKey(const Key('action-earmark')), findsNothing);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('kid-mode-frame')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('action-like')));
@@ -285,8 +292,11 @@ void main() {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
-    await tester.tap(onPage('v1', find.byKey(const Key('action-save'))));
+    await tester.tap(onPage('v1', find.byKey(const Key('action-more'))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-save')));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Gespeichert'), findsOneWidget);
     expect(repo.saves.single, ('v1', true, null));
 
@@ -331,7 +341,9 @@ void main() {
       ),
     );
 
-    await tester.tap(onPage('v1', find.byKey(const Key('action-earmark'))));
+    await tester.tap(onPage('v1', find.byKey(const Key('action-gift'))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('action-earmark')));
     await tester.pumpAndSettle();
     expect(find.text('Nur du siehst deine Vormerkungen.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('earmark-friend-p-carla')));
@@ -348,7 +360,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5)); // Snackbar weg
     await tester.pumpAndSettle();
 
-    await tester.tap(onPage('v1', find.byKey(const Key('action-earmark'))));
+    await tester.tap(onPage('v1', find.byKey(const Key('action-gift'))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('action-earmark')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('earmark-friend-p-carla')), findsNothing);
     await tester.enterText(find.byKey(const Key('earmark-label')), 'Mama');
