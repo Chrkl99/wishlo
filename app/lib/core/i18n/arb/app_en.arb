@@ -787,7 +787,7 @@
   "wishCustomAdded": "Added to the list.",
   "wishCustomBadge": "Own wish",
   "profileSectionMe": "For me",
-  "profileSectionFriends": "Family & Friends",
+  "profileSectionFriends": "Friends",
   "occasionsTab": "Occasions",
   "occasionsIntro": "Whoever is next comes first. Your friends' birthdays are added automatically.",
   "occasionsEmpty": "No occasions yet.",
@@ -856,5 +856,12 @@
   "startGroupCreatedWith": "{count, plural, =1{Group started – 1 person invited.} other{Group started – {count} people invited.}}",
   "feedGiftMenu": "Gift",
   "feedGiftOwnedHint": "So nobody gives it to you twice.",
-  "feedMenuUnsave": "Remove from saved"
+  "feedMenuUnsave": "Remove from saved",
+  "feedUpload": "Upload video",
+  "feedSendToFriends": "Send to friends",
+  "feedMenuShareLink": "Share link",
+  "feedMenuShareLinkHint": "Outside the app, e.g. via WhatsApp",
+  "feedLikedBurst": "Liked",
+  "settingsEditProfileHint": "Name, picture, bio and birthday",
+  "occasionsFriendList": "Friend list"
 }

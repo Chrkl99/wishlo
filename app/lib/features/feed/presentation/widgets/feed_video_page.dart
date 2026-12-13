@@ -44,7 +44,7 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
     with TickerProviderStateMixin {
   late final _heart = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: const Duration(milliseconds: 1100),
   );
 
   /// Kurzes Lautsprecher-Symbol nach dem Tippen.
@@ -148,12 +148,27 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                     curve: const Interval(0.6, 1),
                   ),
                 ),
-                child: Icon(
-                  Icons.favorite,
-                  size: 120,
-                  color: _heart.isDismissed
-                      ? Colors.transparent
-                      : theme.colorScheme.secondary,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.favorite,
+                      size: 120,
+                      color: _heart.isDismissed
+                          ? Colors.transparent
+                          : theme.colorScheme.secondary,
+                    ),
+                    if (!_heart.isDismissed)
+                      Text(
+                        l10n.feedLikedBurst,
+                        key: const Key('feed-liked-burst'),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          shadows: const [Shadow(blurRadius: 8)],
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -292,14 +307,17 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                     FeedSideRail(
                       item: item,
                       kidMode: widget.kidMode,
-                      onLike: () => actions.toggleLike(item),
+                      onLike: () {
+                        if (!item.liked) _heart.forward(from: 0);
+                        actions.toggleLike(item);
+                      },
                       onComments: () => actions.comments(item),
                       onGift: () => actions.giftMenu(
                         item,
                         kidMode: widget.kidMode,
                         forName: widget.forName,
                       ),
-                      onShare: () => actions.share(item),
+                      onShare: () => actions.send(item),
                       onMore: () => actions.menu(item),
                     ),
                   ],

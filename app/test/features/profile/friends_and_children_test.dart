@@ -21,6 +21,8 @@ const david = FriendSummary(
 Future<void> openFriends(WidgetTester tester) async {
   await tester.tap(find.text('Profil'));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('section-friends')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('open-friends')));
   await tester.pumpAndSettle();
 }

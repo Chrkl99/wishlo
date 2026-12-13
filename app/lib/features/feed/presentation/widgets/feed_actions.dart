@@ -193,20 +193,14 @@ class FeedActions {
 
   /// In einen Chat senden (als Karte) oder über das System teilen.
   /// Kinderprofile haben keinen Chat: dort direkt das System-Teilen.
-  Future<void> share(FeedItem item) async {
-    final kid = ref.read(activeProfileProvider)?.isChild ?? false;
-    if (!kid) {
-      final target = await askShareTarget(context);
-      if (target == null || !context.mounted) return;
-      if (target == ShareTarget.chat) {
-        final sent = await ShareToChatSheet.show(
-          context,
-          videoId: item.videoId,
-        );
-        if (sent) _controller.recordShare(item.videoId);
-        return;
-      }
-    }
+  /// Senden-Pfeil: nur an Chats in der App.
+  Future<void> send(FeedItem item) async {
+    final sent = await ShareToChatSheet.show(context, videoId: item.videoId);
+    if (sent) _controller.recordShare(item.videoId);
+  }
+
+  /// "…" → "Link teilen": nach außen (WhatsApp & Co.).
+  Future<void> shareLink(FeedItem item) async {
     final url = '${MediaEnv.shareBaseUrl}/v/${item.videoId}';
     try {
       await SharePlus.instance.share(
@@ -270,6 +264,8 @@ class FeedActions {
     switch (choice) {
       case VideoMenuChoice.save:
         await toggleSave(item);
+      case VideoMenuChoice.shareLink:
+        await shareLink(item);
       case VideoMenuChoice.notInterested:
         await notInterested(item);
       case VideoMenuChoice.report:

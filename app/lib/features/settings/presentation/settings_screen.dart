@@ -57,6 +57,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ListView(
         children: [
           header(l10n.settingsProfileSection),
+          ListTile(
+            key: const Key('edit-profile'),
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(l10n.profileEdit),
+            subtitle: Text(l10n.settingsEditProfileHint),
+            onTap: () => context.push(AppRoutes.editProfile),
+          ),
           const PublicProfileSwitch(),
           ListTile(
             key: const Key('open-blocked'),

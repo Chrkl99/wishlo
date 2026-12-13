@@ -23,9 +23,10 @@ enum _Section { me, friends }
 
 /// Eigenes Profil, klar getrennt:
 /// - "Für mich": Wünsche / Hab ich schon / Meine Videos / Gespeichert
-/// - "Family & Friends": anstehende Anlässe, nächste oben. Ideen stehen im
+/// - "Freunde": anstehende Anlässe, nächste oben. Ideen stehen im
 ///   Profil der jeweiligen Person.
-/// Kinderprofile stecken oben rechts hinter einem kleinen Knopf.
+/// Kinderprofile stecken oben rechts hinter einem kleinen Knopf, "Profil
+/// bearbeiten" im Zahnrad, Freunde hinter dem Zähler "Freunde".
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -59,10 +60,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           actions: [
             _ChildrenButton(children: profiles.children),
             IconButton(
-              key: const Key('open-friends'),
-              tooltip: l10n.profileFriends,
-              icon: const Icon(Icons.people_outline),
-              onPressed: () => context.push(AppRoutes.friends),
+              key: const Key('share-my-list'),
+              tooltip: l10n.shareMyList,
+              icon: const Icon(Icons.ios_share),
+              onPressed: () => quickShareWishlist(
+                context,
+                ref,
+                profileId: me.id,
+                ownerName: me.name,
+              ),
             ),
             IconButton(
               key: const Key('open-settings'),
@@ -103,36 +109,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              key: const Key('edit-profile'),
-                              onPressed: () =>
-                                  context.push(AppRoutes.editProfile),
-                              child: Text(l10n.profileEdit),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: FilledButton.icon(
-                              key: const Key('share-my-list'),
-                              onPressed: () => quickShareWishlist(
-                                context,
-                                ref,
-                                profileId: me.id,
-                                ownerName: me.name,
-                              ),
-                              icon: const Icon(Icons.ios_share),
-                              label: Text(l10n.shareMyList),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                      padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
                       child: SegmentedButton<_Section>(
                         key: const Key('profile-section'),
                         showSelectedIcon: false,

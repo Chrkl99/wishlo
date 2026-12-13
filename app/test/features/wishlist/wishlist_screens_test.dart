@@ -96,6 +96,8 @@ Future<void> openProfile(WidgetTester tester) async {
 
 Future<void> openCarla(WidgetTester tester) async {
   await openProfile(tester);
+  await tester.tap(find.byKey(const Key('section-friends')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('open-friends')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Carla'));

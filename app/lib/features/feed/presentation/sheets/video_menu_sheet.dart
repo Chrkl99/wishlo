@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 
-enum VideoMenuChoice { save, notInterested, report }
+enum VideoMenuChoice { save, shareLink, notInterested, report }
 
 /// "⋯" in der Seitenleiste oder lange drücken auf ein Video.
 Future<VideoMenuChoice?> showVideoMenu(BuildContext context, FeedItem item) =>
@@ -25,6 +25,14 @@ Future<VideoMenuChoice?> showVideoMenu(BuildContext context, FeedItem item) =>
                   item.saved ? l10n.feedMenuUnsave : l10n.actionSaveVideo,
                 ),
                 onTap: () => Navigator.of(context).pop(VideoMenuChoice.save),
+              ),
+              ListTile(
+                key: const Key('menu-share-link'),
+                leading: const Icon(Icons.ios_share),
+                title: Text(l10n.feedMenuShareLink),
+                subtitle: Text(l10n.feedMenuShareLinkHint),
+                onTap: () =>
+                    Navigator.of(context).pop(VideoMenuChoice.shareLink),
               ),
               ListTile(
                 key: const Key('menu-not-interested'),

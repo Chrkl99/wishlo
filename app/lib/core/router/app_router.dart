@@ -134,6 +134,8 @@ GoRouter appRouter(Ref ref) {
             PersonProfileScreen(profileId: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+      // Hochladen: ＋ oben links in Entdecken (nicht mehr in der Leiste)
+      GoRoute(path: AppRoutes.upload, builder: (_, _) => const UploadScreen()),
       GoRoute(
         path: '/product/:id',
         builder: (_, state) =>
@@ -151,14 +153,6 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.feed,
                 builder: (_, _) => const FeedScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.upload,
-                builder: (_, _) => const UploadScreen(),
               ),
             ],
           ),

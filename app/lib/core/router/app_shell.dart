@@ -9,8 +9,8 @@ import '../analytics/analytics_consent_gate.dart';
 import '../i18n/generated/app_localizations.dart';
 import '../push/push_service.dart';
 
-/// Grundgerüst mit unterer Navigation (Entdecken, Teilen, Chats, Gruppen,
-/// Profil). Einstellungen liegen hinter dem Zahnrad im Profil.
+/// Grundgerüst mit unterer Navigation (Entdecken, Chats, Gruppen, Profil).
+/// Hochladen steckt oben links im Entdecken-Bildschirm (＋). Einstellungen liegen hinter dem Zahnrad im Profil.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
@@ -34,11 +34,6 @@ class AppShell extends ConsumerWidget {
             icon: const Icon(Icons.play_circle_outline),
             selectedIcon: const Icon(Icons.play_circle),
             label: l10n.navFeed,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline),
-            selectedIcon: const Icon(Icons.add_circle),
-            label: l10n.navUpload,
           ),
           NavigationDestination(
             key: const Key('nav-chats'),

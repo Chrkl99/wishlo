@@ -1638,7 +1638,7 @@
   "wishCustomAdded": "Steht jetzt auf der Liste.",
   "wishCustomBadge": "Eigener Wunsch",
   "profileSectionMe": "Für mich",
-  "profileSectionFriends": "Family & Friends",
+  "profileSectionFriends": "Freunde",
   "occasionsTab": "Anlässe",
   "occasionsIntro": "Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.",
   "occasionsEmpty": "Noch keine Anlässe.",
@@ -1911,5 +1911,12 @@
   },
   "feedGiftMenu": "Geschenk",
   "feedGiftOwnedHint": "Dann schenkt es dir niemand doppelt.",
-  "feedMenuUnsave": "Aus „Gemerkt“ entfernen"
+  "feedMenuUnsave": "Aus „Gemerkt“ entfernen",
+  "feedUpload": "Video hochladen",
+  "feedSendToFriends": "An Freunde senden",
+  "feedMenuShareLink": "Link teilen",
+  "feedMenuShareLinkHint": "Außerhalb der App, z. B. per WhatsApp",
+  "feedLikedBurst": "Gefällt mir",
+  "settingsEditProfileHint": "Name, Bild, Bio und Geburtstag",
+  "occasionsFriendList": "Freundesliste"
 }

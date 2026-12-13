@@ -46,14 +46,24 @@ class OccasionsView extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.tonalIcon(
-                    key: const Key('occasion-add'),
-                    onPressed: () => AddOccasionSheet.show(context),
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.occasionAdd),
-                  ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.tonalIcon(
+                      key: const Key('occasion-add'),
+                      onPressed: () => AddOccasionSheet.show(context),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.occasionAdd),
+                    ),
+                    // Freundesliste: Anfragen, suchen, hinzufügen
+                    OutlinedButton.icon(
+                      key: const Key('open-friends'),
+                      onPressed: () => context.push(AppRoutes.friends),
+                      icon: const Icon(Icons.people_outline),
+                      label: Text(l10n.occasionsFriendList),
+                    ),
+                  ],
                 ),
               ),
               if (all.isEmpty)

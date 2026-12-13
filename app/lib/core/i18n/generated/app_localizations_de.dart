@@ -2794,7 +2794,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileSectionMe => 'Für mich';
 
   @override
-  String get profileSectionFriends => 'Family & Friends';
+  String get profileSectionFriends => 'Freunde';
 
   @override
   String get occasionsTab => 'Anlässe';
@@ -3080,4 +3080,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get feedMenuUnsave => 'Aus „Gemerkt“ entfernen';
+
+  @override
+  String get feedUpload => 'Video hochladen';
+
+  @override
+  String get feedSendToFriends => 'An Freunde senden';
+
+  @override
+  String get feedMenuShareLink => 'Link teilen';
+
+  @override
+  String get feedMenuShareLinkHint => 'Außerhalb der App, z. B. per WhatsApp';
+
+  @override
+  String get feedLikedBurst => 'Gefällt mir';
+
+  @override
+  String get settingsEditProfileHint => 'Name, Bild, Bio und Geburtstag';
+
+  @override
+  String get occasionsFriendList => 'Freundesliste';
 }

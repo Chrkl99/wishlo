@@ -57,12 +57,14 @@ class FeedSideRail extends StatelessWidget {
           color: giftActive ? accent : Colors.white,
           onTap: onGift,
         ),
-        _RailButton(
-          key: const Key('action-share'),
-          icon: Icons.ios_share,
-          tooltip: l10n.actionShare,
-          onTap: onShare,
-        ),
+        // Nur in der App senden; "Link teilen" steckt im "…"-Menü
+        if (!kidMode)
+          _RailButton(
+            key: const Key('action-share'),
+            icon: Icons.send_outlined,
+            tooltip: l10n.feedSendToFriends,
+            onTap: onShare,
+          ),
         _RailButton(
           key: const Key('action-more'),
           icon: Icons.more_horiz,

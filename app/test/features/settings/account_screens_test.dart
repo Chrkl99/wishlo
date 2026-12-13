@@ -15,7 +15,13 @@ Future<void> openSettings(WidgetTester tester) async {
 
 Future<void> openDelete(WidgetTester tester) async {
   await openSettings(tester);
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('open-delete-account')),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.ensureVisible(find.byKey(const Key('open-delete-account')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('open-delete-account')));
   await tester.pumpAndSettle();
 }

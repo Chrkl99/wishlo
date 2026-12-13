@@ -73,7 +73,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Row(
                         children: [
-                          const SizedBox(width: 48),
+                          if (profile == null || profile.isChild)
+                            const SizedBox(width: 48)
+                          else
+                            IconButton(
+                              key: const Key('feed-upload'),
+                              visualDensity: VisualDensity.compact,
+                              tooltip: AppLocalizations.of(context).feedUpload,
+                              color: Colors.white,
+                              onPressed: () => context.push(AppRoutes.upload),
+                              icon: const Icon(Icons.add_box_outlined),
+                            ),
                           const Spacer(),
                           Flexible(
                             flex: 8,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
@@ -11,8 +12,9 @@ import '../../support/fakes.dart';
 import '../../support/feed_fakes.dart';
 import '../../support/upload_fakes.dart';
 
+/// ＋ oben links in Entdecken (nicht mehr in der unteren Leiste).
 Future<void> openUpload(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.add_circle_outline));
+  await tester.tap(find.byKey(const Key('feed-upload')));
   await tester.pumpAndSettle();
 }
 
@@ -138,7 +140,10 @@ void main() {
         ),
         prefs: {'flutter.active_profile_id': child.id},
       );
-      await openUpload(tester);
+      // Im Kinderprofil gibt es kein ＋; direkt aufgerufen bleibt es gesperrt
+      expect(find.byKey(const Key('feed-upload')), findsNothing);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).push('/upload');
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('upload-kids-blocked')), findsOneWidget);
       expect(find.byKey(const Key('upload-gallery')), findsNothing);
 

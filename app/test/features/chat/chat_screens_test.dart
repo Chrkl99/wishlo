@@ -502,8 +502,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('share-to-chat')));
-    await tester.pumpAndSettle();
+    // Senden-Pfeil geht direkt in die Chat-Auswahl
     await tester.tap(find.byKey(const Key('share-chat-c-gift')));
     await tester.pumpAndSettle();
 

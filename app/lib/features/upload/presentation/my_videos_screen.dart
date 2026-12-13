@@ -77,7 +77,7 @@ class MyVideosView extends ConsumerWidget {
               icon: Icons.videocam_outlined,
               message: l10n.myVideosEmpty,
               action: FilledButton(
-                onPressed: () => context.go(AppRoutes.upload),
+                onPressed: () => context.push(AppRoutes.upload),
                 child: Text(l10n.myVideosUpload),
               ),
             )

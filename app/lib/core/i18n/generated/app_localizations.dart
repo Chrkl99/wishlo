@@ -4820,7 +4820,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSectionFriends.
   ///
   /// In de, this message translates to:
-  /// **'Family & Friends'**
+  /// **'Freunde'**
   String get profileSectionFriends;
 
   /// No description provided for @occasionsTab.
@@ -5236,6 +5236,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aus „Gemerkt“ entfernen'**
   String get feedMenuUnsave;
+
+  /// No description provided for @feedUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Video hochladen'**
+  String get feedUpload;
+
+  /// No description provided for @feedSendToFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'An Freunde senden'**
+  String get feedSendToFriends;
+
+  /// No description provided for @feedMenuShareLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link teilen'**
+  String get feedMenuShareLink;
+
+  /// No description provided for @feedMenuShareLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Außerhalb der App, z. B. per WhatsApp'**
+  String get feedMenuShareLinkHint;
+
+  /// No description provided for @feedLikedBurst.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefällt mir'**
+  String get feedLikedBurst;
+
+  /// No description provided for @settingsEditProfileHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, Bild, Bio und Geburtstag'**
+  String get settingsEditProfileHint;
+
+  /// No description provided for @occasionsFriendList.
+  ///
+  /// In de, this message translates to:
+  /// **'Freundesliste'**
+  String get occasionsFriendList;
 }
 
 class _AppLocalizationsDelegate
