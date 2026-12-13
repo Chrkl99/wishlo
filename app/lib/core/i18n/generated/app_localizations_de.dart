@@ -1074,7 +1074,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get wishStatusMine => 'Von dir reserviert';
 
   @override
-  String get wishGive => 'Schenken';
+  String get wishGive => 'Ich schenke das – reservieren';
 
   @override
   String get wishCancelReservation => 'Reservierung zurücknehmen';
@@ -3100,5 +3100,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsEditProfileHint => 'Name, Bild, Bio und Geburtstag';
 
   @override
-  String get occasionsFriendList => 'Freundesliste';
+  String get wishGiveHint =>
+      'Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.';
 }

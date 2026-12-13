@@ -318,7 +318,14 @@ class WishDetailSheet extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 20),
-          if (status == WishStatus.free && canReserve)
+          if (status == WishStatus.free && canReserve) ...[
+            // Klar machen: reservieren, nicht kaufen
+            Text(
+              l10n.wishGiveHint,
+              key: const Key('wish-give-hint'),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
             FilledButton.icon(
               key: const Key('wish-give'),
               onPressed: () => _run(
@@ -326,10 +333,10 @@ class WishDetailSheet extends ConsumerWidget {
                 () => reserve(ref, wish.itemId),
                 l10n.wishReservedDone,
               ),
-              icon: const Icon(Icons.redeem),
+              icon: const Icon(Icons.bookmark_add_outlined),
               label: Text(l10n.wishGive),
-            )
-          else if (status == WishStatus.reservedByMe) ...[
+            ),
+          ] else if (status == WishStatus.reservedByMe) ...[
             Text(
               l10n.wishStatusMine,
               textAlign: TextAlign.center,

@@ -522,7 +522,7 @@
   },
   "wishStatusReserved": "Reserviert",
   "wishStatusMine": "Von dir reserviert",
-  "wishGive": "Schenken",
+  "wishGive": "Ich schenke das – reservieren",
   "wishCancelReservation": "Reservierung zurücknehmen",
   "wishStartGroup": "Gruppe starten",
   "wishReservedDone": "Reserviert. Andere Schenkende sehen, dass du es kaufst.",
@@ -1918,5 +1918,5 @@
   "feedMenuShareLinkHint": "Außerhalb der App, z. B. per WhatsApp",
   "feedLikedBurst": "Gefällt mir",
   "settingsEditProfileHint": "Name, Bild, Bio und Geburtstag",
-  "occasionsFriendList": "Freundesliste"
+  "wishGiveHint": "Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl."
 }

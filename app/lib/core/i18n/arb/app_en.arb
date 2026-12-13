@@ -320,7 +320,7 @@
   "wishStatusReservedBy": "Reserved by {name}",
   "wishStatusReserved": "Reserved",
   "wishStatusMine": "Reserved by you",
-  "wishGive": "Give this",
+  "wishGive": "I will give this – reserve",
   "wishCancelReservation": "Cancel reservation",
   "wishStartGroup": "Start a group",
   "wishReservedDone": "Reserved. Other givers can see you’re buying it.",
@@ -863,5 +863,5 @@
   "feedMenuShareLinkHint": "Outside the app, e.g. via WhatsApp",
   "feedLikedBurst": "Liked",
   "settingsEditProfileHint": "Name, picture, bio and birthday",
-  "occasionsFriendList": "Friend list"
+  "wishGiveHint": "Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like."
 }

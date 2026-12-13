@@ -6,6 +6,7 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/wishlo_theme.dart';
 import '../../../core/widgets/profile_avatar.dart';
+import '../../../core/widgets/top_switch.dart';
 import '../../upload/presentation/my_videos_screen.dart';
 import '../../wishlist/domain/wish.dart';
 import '../../wishlist/presentation/widgets/profile_tabs.dart';
@@ -25,8 +26,9 @@ enum _Section { me, friends }
 /// - "Für mich": Wünsche / Hab ich schon / Meine Videos / Gespeichert
 /// - "Freunde": anstehende Anlässe, nächste oben. Ideen stehen im
 ///   Profil der jeweiligen Person.
-/// Kinderprofile stecken oben rechts hinter einem kleinen Knopf, "Profil
-/// bearbeiten" im Zahnrad, Freunde hinter dem Zähler "Freunde".
+/// Umschalter "Für mich | Freunde" ganz oben wie bei Entdecken. Kinder links
+/// oben, Profil wechseln über den Namen, "Profil bearbeiten" im Zahnrad,
+/// Freundesliste hinter dem Zähler "Freunde".
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -54,11 +56,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: ProfileSwitcherTitle(
-            fallback: me.handle != null ? '@${me.handle}' : l10n.navProfile,
+          // Wie bei Entdecken: Umschalter ganz oben in der Mitte
+          centerTitle: true,
+          leadingWidth: 64,
+          leading: Center(child: _ChildrenButton(children: profiles.children)),
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: TopSwitch<_Section>(
+              key: const Key('profile-section'),
+              value: _section,
+              onChanged: (s) => setState(() => _section = s),
+              segments: [
+                (_Section.me, l10n.profileSectionMe, const Key('section-me')),
+                (
+                  _Section.friends,
+                  l10n.profileSectionFriends,
+                  const Key('section-friends'),
+                ),
+              ],
+            ),
           ),
           actions: [
-            _ChildrenButton(children: profiles.children),
             IconButton(
               key: const Key('share-my-list'),
               tooltip: l10n.shareMyList,
@@ -88,6 +106,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     ProfileHeader(
                       name: me.name,
+                      // Name antippen: Profil wechseln (Kind, Oma …)
+                      onNameTap: () => showProfileSwitcher(context),
+                      subtitle: me.handle != null ? '@${me.handle}' : null,
                       avatarUrl: me.avatarUrl,
                       avatarPreset: me.avatarPreset,
                       bio: me.bio,
@@ -108,34 +129,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
-                      child: SegmentedButton<_Section>(
-                        key: const Key('profile-section'),
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: _Section.me,
-                            icon: const Icon(Icons.person_outline),
-                            label: Text(
-                              l10n.profileSectionMe,
-                              key: const Key('section-me'),
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: _Section.friends,
-                            icon: const Icon(Icons.redeem_outlined),
-                            label: Text(
-                              l10n.profileSectionFriends,
-                              key: const Key('section-friends'),
-                            ),
-                          ),
-                        ],
-                        selected: {_section},
-                        onSelectionChanged: (s) =>
-                            setState(() => _section = s.first),
-                      ),
-                    ),
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),
@@ -283,8 +277,12 @@ class ProfileHeader extends StatelessWidget {
     this.birthday,
     this.subtitle,
     this.ringColor,
+    this.onNameTap,
     super.key,
   });
+
+  /// Eigenes Profil: Name mit ▾ öffnet den Profilwechsel.
+  final VoidCallback? onNameTap;
 
   final String name;
   final String? avatarUrl;
@@ -309,7 +307,33 @@ class ProfileHeader extends StatelessWidget {
           ringColor: ringColor,
         ),
         const SizedBox(height: 12),
-        Text(name, style: theme.textTheme.headlineMedium),
+        if (onNameTap == null)
+          Text(name, style: theme.textTheme.headlineMedium)
+        else
+          Tooltip(
+            message: l10n.switcherOpen,
+            child: InkWell(
+              key: const Key('profile-switcher'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: onNameTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 2, 4, 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                    ),
+                    const Icon(Icons.keyboard_arrow_down),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (subtitle != null)
           Text(subtitle!, style: theme.textTheme.bodyMedium),
         if (bio != null) ...[
@@ -342,7 +366,7 @@ class _ChildrenButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ring = WishloTheme.of(context).kidModeFrame;
     return Padding(
-      padding: const EdgeInsets.only(right: 4),
+      padding: EdgeInsets.zero,
       child: InkWell(
         key: const Key('open-children'),
         borderRadius: BorderRadius.circular(20),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/top_switch.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/app_failure_message.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
@@ -388,28 +389,14 @@ class _TabSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SegmentedButton<FeedTab>(
-      showSelectedIcon: false,
-      style: SegmentedButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        backgroundColor: Colors.black38,
-        foregroundColor: Colors.white,
-        selectedBackgroundColor: Colors.white,
-        selectedForegroundColor: Colors.black,
-        side: const BorderSide(color: Colors.white24),
-      ),
+    return TopSwitch<FeedTab>(
+      onVideo: true,
+      value: tab,
+      onChanged: onChanged,
       segments: [
-        ButtonSegment(
-          value: FeedTab.forYou,
-          label: Text(l10n.feedTabForYou, key: const Key('tab-for-you')),
-        ),
-        ButtonSegment(
-          value: FeedTab.friends,
-          label: Text(l10n.feedTabFriends, key: const Key('tab-friends')),
-        ),
+        (FeedTab.forYou, l10n.feedTabForYou, const Key('tab-for-you')),
+        (FeedTab.friends, l10n.feedTabFriends, const Key('tab-friends')),
       ],
-      selected: {tab},
-      onSelectionChanged: (s) => onChanged(s.first),
     );
   }
 }

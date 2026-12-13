@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wishlo/core/router/app_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
@@ -21,9 +23,9 @@ const david = FriendSummary(
 Future<void> openFriends(WidgetTester tester) async {
   await tester.tap(find.text('Profil'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('section-friends')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('open-friends')));
+  // Freundesliste hinter dem Zähler "Freunde"; ohne Zähler direkt öffnen
+  GoRouter.of(tester.element(find.byKey(const Key('profile-section'))))
+      .push(AppRoutes.friends);
   await tester.pumpAndSettle();
 }
 

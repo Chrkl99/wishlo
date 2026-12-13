@@ -1067,7 +1067,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishStatusMine => 'Reserved by you';
 
   @override
-  String get wishGive => 'Give this';
+  String get wishGive => 'I will give this – reserve';
 
   @override
   String get wishCancelReservation => 'Cancel reservation';
@@ -3080,5 +3080,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEditProfileHint => 'Name, picture, bio and birthday';
 
   @override
-  String get occasionsFriendList => 'Friend list';
+  String get wishGiveHint =>
+      'Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like.';
 }

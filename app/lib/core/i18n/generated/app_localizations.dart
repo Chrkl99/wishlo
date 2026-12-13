@@ -2018,7 +2018,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishGive.
   ///
   /// In de, this message translates to:
-  /// **'Schenken'**
+  /// **'Ich schenke das – reservieren'**
   String get wishGive;
 
   /// No description provided for @wishCancelReservation.
@@ -5273,11 +5273,11 @@ abstract class AppLocalizations {
   /// **'Name, Bild, Bio und Geburtstag'**
   String get settingsEditProfileHint;
 
-  /// No description provided for @occasionsFriendList.
+  /// No description provided for @wishGiveHint.
   ///
   /// In de, this message translates to:
-  /// **'Freundesliste'**
-  String get occasionsFriendList;
+  /// **'Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.'**
+  String get wishGiveHint;
 }
 
 class _AppLocalizationsDelegate

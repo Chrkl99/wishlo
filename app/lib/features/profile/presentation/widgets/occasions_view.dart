@@ -56,13 +56,6 @@ class OccasionsView extends ConsumerWidget {
                       icon: const Icon(Icons.add),
                       label: Text(l10n.occasionAdd),
                     ),
-                    // Freundesliste: Anfragen, suchen, hinzufügen
-                    OutlinedButton.icon(
-                      key: const Key('open-friends'),
-                      onPressed: () => context.push(AppRoutes.friends),
-                      icon: const Icon(Icons.people_outline),
-                      label: Text(l10n.occasionsFriendList),
-                    ),
                   ],
                 ),
               ),
