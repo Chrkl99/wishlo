@@ -146,6 +146,65 @@ enum Satisfaction {
   }
 }
 
+/// Rückmeldung nach "Hab ich schon": Zufriedenheit und ein kurzer Satz.
+class OwnedFeedback {
+  const OwnedFeedback({this.rating, this.comment});
+
+  final Satisfaction? rating;
+  final String? comment;
+
+  /// Negativ = "nicht zufrieden" oder ein Satz, der klar negativ klingt.
+  /// Solche Rückmeldungen senken im Feed und bei Vorschlägen das Gewicht
+  /// ähnlicher Produkte (gleiche Kategorie, gleiche Marke).
+  bool get isNegative =>
+      rating == Satisfaction.unhappy ||
+      (rating != Satisfaction.happy && looksNegative(comment));
+}
+
+/// Grobe Einschätzung eines kurzen Satzes (Deutsch/Englisch). Bewusst
+/// einfach; das Backend kann das später genauer machen.
+bool looksNegative(String? text) {
+  if (text == null) return false;
+  final t = ' ${text.toLowerCase()} ';
+  const words = [
+    'schlecht', 'kaputt', 'enttäusch', 'nervt', 'nervig', 'billig', //
+    'zu laut', 'zu klein', 'zu groß', 'zu schwer', 'unbequem', 'bereue', //
+    'nie wieder', 'nicht gut', 'nicht so gut', 'nicht empfehl', 'mies', //
+    'schrott', 'murks', 'geht nicht', 'funktioniert nicht', 'liegt nur', //
+    'benutze ich nie', 'nutze ich nie', 'staubt', 'rausgeschmissen', //
+    'zurückgeschickt', 'bad', 'broken', 'disappoint', 'waste', 'never use',
+  ];
+  return words.any(t.contains);
+}
+
+/// Bewertung eines Besitzers auf der Produktseite.
+class ProductReview {
+  const ProductReview({
+    required this.name,
+    required this.rating,
+    this.comment,
+    this.avatarPreset,
+    this.isFriend = false,
+    this.createdAt,
+  });
+
+  factory ProductReview.fromJson(Map<String, dynamic> j) => ProductReview(
+    name: j['name'] as String? ?? '',
+    rating: Satisfaction.fromDb(j['rating'] as String?) ?? Satisfaction.okay,
+    comment: j['comment'] as String?,
+    avatarPreset: j['avatar_preset'] as String?,
+    isFriend: j['is_friend'] as bool? ?? false,
+    createdAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
+  );
+
+  final String name;
+  final Satisfaction rating;
+  final String? comment;
+  final String? avatarPreset;
+  final bool isFriend;
+  final DateTime? createdAt;
+}
+
 /// Anonym gezählte Zufriedenheit der Besitzer (erst ab 3 Bewertungen).
 class SatisfactionSummary {
   const SatisfactionSummary({
@@ -177,6 +236,8 @@ class ProductPage {
     this.earmarked = false,
     this.satisfaction,
     this.videos = const [],
+    this.reviews = const [],
+    this.myComment,
   });
 
   factory ProductPage.fromJson(Map<String, dynamic> j) {
@@ -204,6 +265,11 @@ class ProductPage {
         for (final v in (j['videos'] as List<dynamic>? ?? const []))
           VideoHit.fromJson(v as Map<String, dynamic>),
       ],
+      reviews: [
+        for (final r in (j['reviews'] as List<dynamic>? ?? const []))
+          ProductReview.fromJson(r as Map<String, dynamic>),
+      ],
+      myComment: j['my_comment'] as String?,
     );
   }
 
@@ -221,12 +287,19 @@ class ProductPage {
   final SatisfactionSummary? satisfaction;
   final List<VideoHit> videos;
 
+  /// Bewertungen der Besitzer, Freunde zuerst.
+  final List<ProductReview> reviews;
+
+  /// Mein Satz zu "Hab ich schon".
+  final String? myComment;
+
   ProductPage copyWith({
     bool? liked,
     bool? owned,
     Satisfaction? mySatisfaction,
     bool clearSatisfaction = false,
     bool? earmarked,
+    String? myComment,
   }) => ProductPage(
     id: id,
     title: title,
@@ -243,6 +316,8 @@ class ProductPage {
     earmarked: earmarked ?? this.earmarked,
     satisfaction: satisfaction,
     videos: videos,
+    reviews: reviews,
+    myComment: clearSatisfaction ? null : (myComment ?? this.myComment),
   );
 }
 

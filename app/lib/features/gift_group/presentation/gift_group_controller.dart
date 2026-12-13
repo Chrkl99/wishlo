@@ -41,9 +41,14 @@ Future<GroupInvite?> groupInvite(Ref ref, String token) =>
     ref.watch(giftGroupRepositoryProvider).invite(token);
 
 @riverpod
-Future<GroupQuote> groupQuote(Ref ref, int giftCents, int bufferCents) => ref
+Future<GroupQuote> groupQuote(
+  Ref ref,
+  int giftCents,
+  int bufferCents, {
+  int members = 1,
+}) => ref
     .watch(giftGroupRepositoryProvider)
-    .quote(giftCents: giftCents, bufferCents: bufferCents);
+    .quote(giftCents: giftCents, bufferCents: bufferCents, members: members);
 
 /// Alle Aktionen rund um Gruppen und Geld. keepAlive, damit ein Aufruf nicht
 /// abbricht, wenn der Bildschirm dabei geschlossen wird.
@@ -62,6 +67,9 @@ class GiftGroupActions extends _$GiftGroupActions {
 
   Future<String> start(StartGroupInput input) async {
     final id = await _repo.start(input);
+    if (input.memberProfileIds.isNotEmpty) {
+      await _repo.addMembers(id, input.memberProfileIds);
+    }
     ref.read(analyticsProvider).capture(AnalyticsEvent.groupStarted);
     _refresh();
     return id;

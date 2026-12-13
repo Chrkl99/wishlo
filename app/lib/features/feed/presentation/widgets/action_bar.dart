@@ -238,13 +238,16 @@ class _GiftButton extends StatelessWidget {
                 children: [
                   Icon(icon, color: fg, size: 18),
                   const SizedBox(width: 4),
+                  // Lieber etwas kleiner als abgeschnitten
                   Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                 ],

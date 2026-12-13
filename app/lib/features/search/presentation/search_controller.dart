@@ -120,14 +120,15 @@ class ProductPageController extends _$ProductPageController {
     ),
   );
 
-  Future<void> rate(Satisfaction? rating) => _optimistic(
-    (p) => rating == null
+  Future<void> rate(Satisfaction? rating, {String? comment}) => _optimistic(
+    (p) => rating == null && comment == null
         ? p.copyWith(clearSatisfaction: true)
-        : p.copyWith(mySatisfaction: rating),
+        : p.copyWith(mySatisfaction: rating, myComment: comment),
     () => _repo.rateOwned(
       profileId: profileId,
       productId: productId,
       rating: rating,
+      comment: comment,
     ),
   );
 

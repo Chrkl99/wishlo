@@ -194,7 +194,7 @@ void main() {
     expect(find.text('Waffeleisen'), findsOneWidget);
   });
 
-  testWidgets('Hab ich im Feed: kurz fragen, wie zufrieden', (tester) async {
+  testWidgets('Hab ich im Feed: wie zufrieden plus ein Satz', (tester) async {
     final search = FakeSearchRepository();
     final repo = FakeFeedRepository(
       forYou: [feedItem('v1', title: 'Rucksack')],
@@ -206,8 +206,37 @@ void main() {
     expect(repo.reactions.single, ('prod-v1', Reaction.owned, true));
     expect(find.byKey(const Key('satisfaction-sheet')), findsOneWidget);
     await tester.tap(find.byKey(const Key('rate-okay')));
+    await tester.enterText(
+      find.byKey(const Key('owned-comment')),
+      'Bequem, aber etwas schwer',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('satisfaction-save')));
     await tester.pumpAndSettle();
     expect(search.ratings.single, ('p-anna', 'prod-v1', Satisfaction.okay));
+    expect(search.comments.single, 'Bequem, aber etwas schwer');
+  });
+
+  test('Negative "Hab ich schon"-Rückmeldung wird erkannt', () {
+    expect(
+      const OwnedFeedback(rating: Satisfaction.unhappy).isNegative,
+      isTrue,
+    );
+    expect(
+      const OwnedFeedback(comment: 'Leider nach einer Woche kaputt').isNegative,
+      isTrue,
+    );
+    expect(
+      const OwnedFeedback(
+        rating: Satisfaction.happy,
+        comment: 'Nicht zu laut, super',
+      ).isNegative,
+      isFalse,
+    );
+    expect(
+      const OwnedFeedback(comment: 'Nutze ich jeden Tag').isNegative,
+      isFalse,
+    );
   });
 
   testWidgets('Hab ich im Feed: Bewertung überspringen', (tester) async {

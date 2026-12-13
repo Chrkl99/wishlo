@@ -84,7 +84,7 @@ Future<void> main() async {
         wishlistRepositoryProvider.overrideWithValue(world.wishes),
         pricesRepositoryProvider.overrideWithValue(_prices()),
         linkOpenerProvider.overrideWithValue(_openDemoShop),
-        giftGroupRepositoryProvider.overrideWithValue(_groups()),
+        giftGroupRepositoryProvider.overrideWithValue(_groups(world)),
         paymentsRepositoryProvider.overrideWithValue(FakePaymentsRepository()),
         receiptPickerProvider.overrideWithValue(FakeReceiptPicker()),
         chatRepositoryProvider.overrideWithValue(_chats()),
@@ -233,20 +233,27 @@ List<Comment> _comments() {
 }
 
 FakePricesRepository _prices() {
-  const shops = ['Kaufhaus Nord', 'Versandhaus Süd', 'Fachmarkt West'];
+  // (Shop, Aufpreis in Cent, Versand in Cent, Lieferzeit)
+  const shops = [
+    ('Kaufhaus Nord', 0, 0, '1–2 Werktage'),
+    ('Versandhaus Süd', 250, 495, '1–2 Werktage'),
+    ('Fachmarkt West', 450, 0, '3–5 Werktage'),
+    ('Elektro & Mehr', 690, 0, '2–3 Werktage'),
+    ('Marktplatz Ost', -120, 599, '4–7 Werktage'),
+  ];
   final byProduct = <String, OfferList>{};
   final links = <String, String>{};
   for (final p in catalog) {
     final offers = [
-      for (final (i, shop) in shops.indexed)
+      for (final (i, (shop, extra, shipping, delivery)) in shops.indexed)
         offer(
           '${p.id}-o$i',
           shop,
-          p.price + i * 450,
-          shipping: i == 1 ? 495 : 0,
-          delivery: i == 2 ? '3–5 Werktage' : '1–2 Werktage',
+          p.price + extra,
+          shipping: shipping,
+          delivery: delivery,
         ),
-    ];
+    ]..sort((a, b) => a.totalCents.compareTo(b.totalCents));
     byProduct[p.id] = OfferList(status: OffersStatus.fresh, offers: offers);
     for (final o in offers) {
       links[o.id] =
@@ -256,10 +263,11 @@ FakePricesRepository _prices() {
   return FakePricesRepository(byProduct: byProduct, links: links);
 }
 
-FakeGiftGroupRepository _groups() {
+FakeGiftGroupRepository _groups(DemoWorld world) {
   final t = targetFor(12994);
   final share = (t.target / 3).ceil();
   return _DemoGroupRepository(
+    world,
     groups: [
       giftGroup(
         title: 'Espressomaschine für David',
@@ -328,17 +336,39 @@ FakeChatRepository _chats() {
 /// Wie der Fake, aber neue Gruppen bekommen Empfänger und Geschenk aus der
 /// Vormerkung (`earmark:<produkt>:<person>`) und eine eigene Id.
 class _DemoGroupRepository extends FakeGiftGroupRepository {
-  _DemoGroupRepository({super.groups});
+  _DemoGroupRepository(this.world, {super.groups});
 
+  final DemoWorld world;
   var _n = 0;
+
+  /// Geschenk und Empfänger aus dem Eintrag: Wunsch (`i-<liste>-<produkt>`),
+  /// Idee (`earmark:<id>`) oder Vormerkung (`earmark:<produkt>:<person>`).
+  (String productId, String? recipientId) _resolve(String itemId) {
+    final parts = itemId.split(':');
+    if (parts.length == 3) return (parts[1], parts[2]);
+    if (parts.length == 2) {
+      final e = world.earmarks.where((e) => e.id == parts[1]).firstOrNull;
+      if (e != null) return (e.productId, e.forProfileId);
+    }
+    for (final entry in world.wishes.itemsByList.entries) {
+      for (final w in entry.value) {
+        if (w.itemId == itemId) {
+          final owner = world.wishes.listsByProfile.entries
+              .where((l) => l.value.any((x) => x.id == entry.key))
+              .firstOrNull
+              ?.key;
+          return (w.productId, owner);
+        }
+      }
+    }
+    return ('prod-1', null);
+  }
 
   @override
   Future<String> start(StartGroupInput input) async {
     await super.start(input);
-    final parts = (input.itemId ?? '').split(':');
-    final productId = parts.length == 3 ? parts[1] : 'prod-1';
-    final recipientId =
-        input.recipientProfileId ?? (parts.length == 3 ? parts[2] : 'p-david');
+    final (productId, fromItem) = _resolve(input.itemId ?? '');
+    final recipientId = input.recipientProfileId ?? fromItem ?? 'p-david';
     final p = catalog.where((c) => c.id == productId).firstOrNull;
     final title = input.title ?? p?.title ?? 'Geschenk';
     final t = targetFor(input.giftCents + input.bufferCents);
@@ -352,7 +382,7 @@ class _DemoGroupRepository extends FakeGiftGroupRepository {
         bufferCents: input.bufferCents,
         deadline: input.deadline,
         recipientId: recipientId,
-        recipientName: person(recipientId)?.name ?? 'David',
+        recipientName: nameOf(recipientId),
         productId: productId,
         productTitle: p?.title ?? title,
         members: [
@@ -360,5 +390,47 @@ class _DemoGroupRepository extends FakeGiftGroupRepository {
         ],
       );
     return id;
+  }
+
+  /// Neue Mitglieder kommen wirklich in die Gruppe; Anteile gleich verteilt.
+  @override
+  Future<int> addMembers(String groupId, List<String> profileIds) async {
+    await super.addMembers(groupId, profileIds);
+    final g = byId[groupId];
+    if (g == null) return 0;
+    final names = [
+      for (final m in g.members) (m.id, m.name, m.isMe, m.isOrganizer, m.paid),
+      for (final id in profileIds)
+        if (!g.members.any((m) => m.profileId == id))
+          ('m-${id.replaceFirst('p-', '')}', nameOf(id), false, false, false),
+    ];
+    final target = g.targetCents ?? 0;
+    final share = (target / names.length).ceil();
+    byId[groupId] = giftGroup(
+      id: g.id,
+      title: g.title,
+      giftCents: g.giftCents ?? 0,
+      bufferCents: g.bufferCents,
+      collected: g.collectedCents,
+      deadline: g.deadline,
+      recipientId: g.recipient.id,
+      recipientName: g.recipient.name,
+      productId: g.product?.id ?? 'prod-1',
+      productTitle: g.product?.title ?? '',
+      members: [
+        for (final (i, (id, name, me, org, paid)) in names.indexed)
+          member(
+            id,
+            name,
+            share: i == names.length - 1
+                ? target - share * (names.length - 1)
+                : share,
+            me: me,
+            organizer: org,
+            paid: paid,
+          ),
+      ],
+    );
+    return names.length - g.members.length;
   }
 }

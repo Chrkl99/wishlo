@@ -16,6 +16,7 @@ import '../domain/birthday.dart';
 import '../domain/profile.dart';
 import 'my_profiles_controller.dart';
 import 'widgets/labels.dart';
+import 'widgets/profile_switcher.dart';
 import 'widgets/occasions_view.dart';
 
 enum _Section { me, friends }
@@ -52,7 +53,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
+          title: ProfileSwitcherTitle(
+            fallback: me.handle != null ? '@${me.handle}' : l10n.navProfile,
+          ),
           actions: [
             _ChildrenButton(children: profiles.children),
             IconButton(

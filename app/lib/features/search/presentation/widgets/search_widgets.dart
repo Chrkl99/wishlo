@@ -144,6 +144,9 @@ String? fitReasonText(AppLocalizations l10n, FitReason r) => switch (r.code) {
   ),
   'brand' when r.brand != null => l10n.fitReasonBrand(r.brand!),
   'age_mismatch' => l10n.fitReasonAge,
+  'bad_experience' when r.category != null => l10n.fitReasonBadExperience(
+    categoryLabel(l10n, r.category!),
+  ),
   'owners_happy' => l10n.fitReasonOwnersHappy(r.percent ?? 0),
   'owners_unhappy' => l10n.fitReasonOwnersUnhappy(r.percent ?? 0),
   _ => null,
@@ -235,55 +238,174 @@ String satisfactionLabel(AppLocalizations l10n, Satisfaction s) => switch (s) {
   Satisfaction.unhappy => l10n.satisfactionUnhappy,
 };
 
-/// Kurze Frage nach "Hab ich": Wie zufrieden bist du? `null` = übersprungen.
-Future<Satisfaction?> askSatisfaction(
+/// Kurze Frage nach "Hab ich schon": Wie zufrieden bist du, plus ein Satz
+/// dazu (beides freiwillig). `null` = übersprungen.
+Future<OwnedFeedback?> askOwnedFeedback(
   BuildContext context, {
   Satisfaction? current,
-}) => showModalBottomSheet<Satisfaction>(
+  String? comment,
+}) => showModalBottomSheet<OwnedFeedback>(
   context: context,
   showDragHandle: true,
-  builder: (context) {
+  isScrollControlled: true,
+  builder: (context) => _OwnedFeedbackSheet(current: current, comment: comment),
+);
+
+class _OwnedFeedbackSheet extends StatefulWidget {
+  const _OwnedFeedbackSheet({this.current, this.comment});
+
+  final Satisfaction? current;
+  final String? comment;
+
+  @override
+  State<_OwnedFeedbackSheet> createState() => _OwnedFeedbackSheetState();
+}
+
+class _OwnedFeedbackSheetState extends State<_OwnedFeedbackSheet> {
+  late Satisfaction? _rating = widget.current;
+  late final _text = TextEditingController(text: widget.comment);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final c = _text.text.trim();
+    Navigator.of(context)
+        .pop(OwnedFeedback(rating: _rating, comment: c.isEmpty ? null : c));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-        child: Column(
-          key: const Key('satisfaction-sheet'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.satisfactionQuestion, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(l10n.satisfactionHint, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                for (final s in Satisfaction.values)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: _RatingButton(
-                        rating: s,
-                        selected: s == current,
-                        onTap: () => Navigator.of(context).pop(s),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            key: const Key('satisfaction-sheet'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.satisfactionQuestion,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(l10n.satisfactionHint, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  for (final s in Satisfaction.values)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: _RatingButton(
+                          rating: s,
+                          selected: s == _rating,
+                          onTap: () => setState(() => _rating = s),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              key: const Key('satisfaction-skip'),
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.satisfactionSkip),
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('owned-comment'),
+                controller: _text,
+                maxLength: 120,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l10n.ownedCommentLabel,
+                  hintText: l10n.ownedCommentHint,
+                ),
+              ),
+              const SizedBox(height: 4),
+              FilledButton(
+                key: const Key('satisfaction-save'),
+                onPressed: _rating == null && _text.text.trim().isEmpty
+                    ? null
+                    : _save,
+                child: Text(l10n.actionSave),
+              ),
+              TextButton(
+                key: const Key('satisfaction-skip'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.satisfactionSkip),
+              ),
+            ],
+          ),
         ),
       ),
     );
-  },
-);
+  }
+}
+
+/// Bewertungen der Besitzer: Gesicht, Name, kurzer Satz.
+class ProductReviewTile extends StatelessWidget {
+  const ProductReviewTile({required this.review, super.key});
+
+  final ProductReview review;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final r = review;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfileAvatar(name: r.name, avatarPreset: r.avatarPreset, radius: 18),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        r.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    if (r.isFriend) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        l10n.reviewFriend,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Text(
+                  '${satisfactionEmoji(r.rating)} '
+                  '${satisfactionLabel(l10n, r.rating)}',
+                  style: theme.textTheme.bodySmall,
+                ),
+                if (r.comment != null && r.comment!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(r.comment!, style: theme.textTheme.bodyMedium),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _RatingButton extends StatelessWidget {
   const _RatingButton({

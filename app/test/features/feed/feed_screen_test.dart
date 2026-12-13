@@ -117,13 +117,13 @@ void main() {
     expect(repo.reactions, hasLength(1));
   });
 
-  testWidgets('Lange drücken: "Nicht mein Ding" nimmt das Video raus', (
+  testWidgets('Menü (…): "Nicht mein Ding" nimmt das Video raus', (
     tester,
   ) async {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
-    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.tap(find.byKey(const Key('action-more')).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-not-interested')));
     await tester.pumpAndSettle();
@@ -138,7 +138,7 @@ void main() {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
-    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.tap(find.byKey(const Key('action-more')).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-report')));
     await tester.pumpAndSettle();

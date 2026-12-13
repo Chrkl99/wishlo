@@ -589,13 +589,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get earmarkTitle => 'Save as idea';
+  String get earmarkTitle => 'Idea for…';
 
   @override
   String get earmarkPrivateHint => 'Only you see your ideas.';
 
   @override
-  String get earmarkForLabel => 'For whom? (e.g. Mom)';
+  String get earmarkForLabel => 'Idea for… (e.g. Mum)';
 
   @override
   String get earmarkExisting => 'Already saved as idea for';
@@ -703,7 +703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get actionEarmarkShort => 'For whom?';
+  String get actionEarmarkShort => 'Idea for…';
 
   @override
   String get navUpload => 'Share';
@@ -1386,8 +1386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupsTitle => 'Gift groups';
 
   @override
-  String get groupsEmpty =>
-      'No gift groups yet. Start one from a wish on someone’s list.';
+  String get groupsEmpty => 'No gift group yet. Tap + at the top to start one.';
 
   @override
   String get groupsActive => 'Active';
@@ -2478,7 +2477,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productOwned => 'Got it';
 
   @override
-  String get productForWhom => 'For whom?';
+  String get productForWhom => 'Idea for…';
 
   @override
   String get productVideos => 'Videos';
@@ -2606,7 +2605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earmarksTitle => 'My ideas';
 
   @override
-  String get earmarksEmpty => 'No ideas yet. Tap “For whom?” in the feed.';
+  String get earmarksEmpty => 'No ideas yet. Tap \"Idea for…\" in the feed.';
 
   @override
   String get earmarksLink => 'Link to profile';
@@ -2891,7 +2890,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ideasEmptyFor(String name) {
-    return 'No ideas for $name yet. Tap “For whom?” in the feed or discover for $name.';
+    return 'No ideas for $name yet. Tap “Idea for…” in the feed or discover for $name.';
   }
 
   @override
@@ -2969,5 +2968,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String feedForContact(String name) {
     return 'Likes go to $name';
+  }
+
+  @override
+  String get startGroupMembersTitle => 'Who is chipping in?';
+
+  @override
+  String get startGroupMembersHint =>
+      'Pick who should join right away. You can invite more later.';
+
+  @override
+  String startGroupPerPersonN(String target, String per, int count) {
+    return 'Target $target · $per each for $count people';
+  }
+
+  @override
+  String get newGroupTitle => 'New gift group';
+
+  @override
+  String get newGroupWho => 'Who are you giving a gift to?';
+
+  @override
+  String newGroupGiftFor(String name) {
+    return 'Gift for $name';
+  }
+
+  @override
+  String newGroupWishes(String name) {
+    return '$name wishes for';
+  }
+
+  @override
+  String get newGroupIdeas => 'Your ideas';
+
+  @override
+  String newGroupNoWishes(String name) {
+    return '$name has no wishes yet.';
+  }
+
+  @override
+  String newGroupNoIdeas(String name) {
+    return 'No ideas for $name yet. Collect them in the feed via \"Idea for…\".';
+  }
+
+  @override
+  String get newGroupHasGroup => 'Group already running';
+
+  @override
+  String get ownedCommentLabel => 'A sentence about it (optional)';
+
+  @override
+  String get ownedCommentHint => 'e.g. Really quiet, I use it every day';
+
+  @override
+  String get ownedNegativeSnack =>
+      'Thanks! We will show you and your friends fewer similar things.';
+
+  @override
+  String get productReviews => 'Reviews';
+
+  @override
+  String get productNoReviews => 'No reviews yet.';
+
+  @override
+  String get reviewFriend => 'Friend';
+
+  @override
+  String get wishAddCustomTooltip => 'Add your own wish';
+
+  @override
+  String fitReasonBadExperience(String category) {
+    return 'Bad experience with something similar ($category)';
+  }
+
+  @override
+  String startGroupCreatedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Group started – $count people invited.',
+      one: 'Group started – 1 person invited.',
+    );
+    return '$_temp0';
   }
 }

@@ -94,12 +94,18 @@ class _ProductBody extends ConsumerWidget {
   }
 
   Future<void> _rate(BuildContext context, AppLocalizations l10n) async {
-    final rating = await askSatisfaction(context, current: page.mySatisfaction);
-    if (rating == null || !context.mounted) return;
+    final feedback = await askOwnedFeedback(
+      context,
+      current: page.mySatisfaction,
+      comment: page.myComment,
+    );
+    if (feedback == null || !context.mounted) return;
     await _run(
       context,
-      () => controller.rate(rating),
-      success: l10n.satisfactionThanks,
+      () => controller.rate(feedback.rating, comment: feedback.comment),
+      success: feedback.isNegative
+          ? l10n.ownedNegativeSnack
+          : l10n.satisfactionThanks,
     );
   }
 
@@ -144,7 +150,7 @@ class _ProductBody extends ConsumerWidget {
             TextButton.icon(
               key: const Key('product-compare'),
               icon: const Icon(Icons.storefront_outlined),
-              onPressed: () => OffersSheet.openCheapest(
+              onPressed: () => OffersSheet.show(
                 context,
                 productId: page.id,
                 productTitle: page.title,
@@ -227,15 +233,42 @@ class _ProductBody extends ConsumerWidget {
               style: const TextStyle(fontSize: 24),
             ),
             title: Text(l10n.productMyRating),
-            subtitle: page.mySatisfaction == null
+            subtitle: page.mySatisfaction == null && page.myComment == null
                 ? null
-                : Text(satisfactionLabel(l10n, page.mySatisfaction!)),
+                : Text(
+                    [
+                      if (page.mySatisfaction != null)
+                        satisfactionLabel(l10n, page.mySatisfaction!),
+                      if (page.myComment != null) '„${page.myComment}“',
+                    ].join(' · '),
+                  ),
             trailing: TextButton(
               onPressed: () => _rate(context, l10n),
               child: Text(l10n.productRateNow),
             ),
           ),
         ],
+        const SizedBox(height: 24),
+        Text(
+          l10n.productReviews,
+          key: const Key('product-reviews'),
+          style: theme.textTheme.titleMedium,
+        ),
+        if (s != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _ReviewSummary(summary: s),
+          ),
+        if (page.reviews.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.productNoReviews,
+              style: theme.textTheme.bodyMedium,
+            ),
+          )
+        else
+          for (final r in page.reviews) ProductReviewTile(review: r),
         const SizedBox(height: 24),
         Text(l10n.productVideos, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -305,6 +338,59 @@ class _ProductBody extends ConsumerWidget {
                 ),
             ],
           ),
+      ],
+    );
+  }
+}
+
+/// Balken: wie viele Besitzer zufrieden, geht so, nicht zufrieden sind.
+class _ReviewSummary extends StatelessWidget {
+  const _ReviewSummary({required this.summary});
+
+  final SatisfactionSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final total = summary.total == 0 ? 1 : summary.total;
+    Widget row(Satisfaction s, int n) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(
+              '${satisfactionEmoji(s)} ${satisfactionLabel(l10n, s)}',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: n / total,
+                minHeight: 8,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 32,
+            child: Text(
+              '$n',
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        row(Satisfaction.happy, summary.happy),
+        row(Satisfaction.okay, summary.okay),
+        row(Satisfaction.unhappy, summary.unhappy),
       ],
     );
   }

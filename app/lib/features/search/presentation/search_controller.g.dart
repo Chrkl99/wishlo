@@ -341,7 +341,7 @@ final class ProductPageControllerProvider
 }
 
 String _$productPageControllerHash() =>
-    r'140b88cd8187e933b75a5280a44d91ac5e4a226c';
+    r'b5441a6a067442c651c74bef75e338e058a751ff';
 
 /// Produktseite für ein Profil (eigenes oder Kind). Reaktionen sofort
 /// anzeigen, bei Fehler zurücknehmen.

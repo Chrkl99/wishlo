@@ -127,6 +127,26 @@ class FeedController extends _$FeedController {
     );
   }
 
+  /// Nach negativer "Hab ich schon"-Rückmeldung: kommende Videos derselben
+  /// Kategorie oder Marke aus dem geladenen Feed nehmen (das aktuelle bleibt).
+  void dropSimilar(FeedItem item) {
+    final current = state.value;
+    if (current == null) return;
+    final at = current.items.indexWhere((i) => i.videoId == item.videoId);
+    state = AsyncData(
+      current.copyWith(
+        items: [
+          for (final (n, i) in current.items.indexed)
+            if (n <= at ||
+                (i.categorySlug != item.categorySlug &&
+                    (item.productBrand == null ||
+                        i.productBrand != item.productBrand)))
+              i,
+        ],
+      ),
+    );
+  }
+
   /// Optimistisch ändern; bei Fehler alten Stand zurück und Fehler weitergeben.
   Future<void> _optimistic(
     String videoId,

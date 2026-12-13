@@ -13,13 +13,12 @@ import '../../../core/widgets/profile_avatar.dart';
 import '../../profile/domain/friend.dart';
 import '../../profile/presentation/friends_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
-import '../../profile/presentation/widgets/profile_switcher.dart';
 import '../domain/feed_item.dart';
 import 'feed_controller.dart';
 import 'widgets/feed_page_view.dart';
 
 /// Vertikaler Video-Feed mit den Tabs "Für dich" und "Freunde".
-/// Oben links: Profilwechsel (für wen gelikt wird).
+/// Profilwechsel gibt es im Profil; Ton an/aus per Tippen aufs Video.
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
 
@@ -30,11 +29,9 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen> {
   FeedTab _tab = FeedTab.forYou;
 
-  /// Im Tab "Freunde": nur dieser Freund (null = alle).
+  /// Im Tab "Freunde": nur dieser Freund (null = alle). Was ihm gefällt
+  /// und was ihm gefallen könnte, steht direkt am Video.
   String? _friendId;
-
-  /// Mit gewähltem Freund: seine Wünsche oder was ihm gefallen könnte.
-  var _friendMode = FriendFeedMode.wishes;
 
   @override
   Widget build(BuildContext context) {
@@ -59,14 +56,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                       _FeedTabBody(
                         key: ValueKey(
                           '${profile.id}-${tab.name}-'
-                          '${tab == FeedTab.friends ? '$_friendId-${_friendMode.name}' : ''}',
+                          '${tab == FeedTab.friends ? _friendId : ''}',
                         ),
                         profile: profile,
                         tab: tab,
                         friendId: tab == FeedTab.friends ? _friendId : null,
-                        friendMode: tab == FeedTab.friends && _friendId != null
-                            ? _friendMode
-                            : null,
                         active: visible && tab == _tab,
                       ),
                   ],
@@ -79,7 +73,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Row(
                         children: [
-                          const ProfileSwitcherButton(),
+                          const SizedBox(width: 48),
                           const Spacer(),
                           Flexible(
                             flex: 8,
@@ -100,7 +94,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                             onPressed: () => context.push(AppRoutes.search),
                             icon: const Icon(Icons.search),
                           ),
-                          const _MuteButton(),
                         ],
                       ),
                     ),
@@ -135,12 +128,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                         !profile.isContact)
                       _FriendStrip(
                         selected: _friendId,
-                        mode: _friendMode,
-                        onSelected: (id) => setState(() {
-                          _friendId = id;
-                          _friendMode = FriendFeedMode.wishes;
-                        }),
-                        onMode: (m) => setState(() => _friendMode = m),
+                        onSelected: (id) => setState(() => _friendId = id),
                       ),
                   ],
                 ),
@@ -159,14 +147,12 @@ class _FeedTabBody extends ConsumerWidget {
     required this.tab,
     required this.active,
     this.friendId,
-    this.friendMode,
     super.key,
   });
 
   final Profile profile;
   final FeedTab tab;
   final String? friendId;
-  final FriendFeedMode? friendMode;
   final bool active;
 
   @override
@@ -176,7 +162,6 @@ class _FeedTabBody extends ConsumerWidget {
       profile.id,
       tab,
       friendId: friendId,
-      friendMode: friendMode,
     );
     final feed = ref.watch(provider);
     final friendName = friendId == null
@@ -194,18 +179,11 @@ class _FeedTabBody extends ConsumerWidget {
             ? Icons.people_outline
             : Icons.auto_awesome,
         message: friendName != null
-            ? (friendMode == FriendFeedMode.mightLike
-                  ? l10n.feedFriendMightEmpty(friendName)
-                  : l10n.feedFriendEmpty(friendName))
+            ? l10n.feedFriendEmpty(friendName)
             : tab == FeedTab.friends
             ? l10n.feedEmptyFriends
             : l10n.feedEmptyForYou,
-        action: friendId != null
-            ? FilledButton.tonal(
-                onPressed: () => context.push(AppRoutes.person(friendId!)),
-                child: Text(l10n.feedToProfile(friendName ?? '')),
-              )
-            : tab == FeedTab.friends && !profile.isChild
+        action: tab == FeedTab.friends && friendId == null && !profile.isChild
             ? FilledButton.tonal(
                 onPressed: () => context.push(AppRoutes.friends),
                 child: Text(l10n.feedFindFriends),
@@ -216,7 +194,6 @@ class _FeedTabBody extends ConsumerWidget {
         profile: profile,
         tab: tab,
         friendId: friendId,
-        friendMode: friendMode,
         state: value,
         active: active,
       ),
@@ -235,20 +212,12 @@ class _FeedTabBody extends ConsumerWidget {
 }
 
 /// Ein Knopf "Alle ▾": öffnet die Freundesliste (mit Suche, passt auch bei
-/// vielen Freunden). Gewählt: "Das wünscht sich X" oder "Das könnte X
-/// gefallen", plus Sprung zu seinem Profil.
+/// vielen Freunden). Gewählt: nur noch Videos zu diesem Freund.
 class _FriendStrip extends ConsumerWidget {
-  const _FriendStrip({
-    required this.selected,
-    required this.mode,
-    required this.onSelected,
-    required this.onMode,
-  });
+  const _FriendStrip({required this.selected, required this.onSelected});
 
   final String? selected;
-  final FriendFeedMode mode;
   final ValueChanged<String?> onSelected;
-  final ValueChanged<FriendFeedMode> onMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,90 +225,36 @@ class _FriendStrip extends ConsumerWidget {
     final friends = ref.watch(friendsControllerProvider).value?.friends ?? [];
     if (friends.isEmpty) return const SizedBox.shrink();
     final current = friends.where((f) => f.profileId == selected).firstOrNull;
-    const side = BorderSide(color: Colors.white24);
     return Padding(
       key: const Key('friend-strip'),
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          ActionChip(
-            key: const Key('friend-pick'),
-            avatar: current == null
-                ? const Icon(Icons.group, size: 18, color: Colors.white)
-                : ProfileAvatar(
-                    name: current.name,
-                    avatarUrl: current.avatarUrl,
-                    avatarPreset: current.avatarPreset,
-                    radius: 12,
-                  ),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(current?.name ?? l10n.feedFriendsAll),
-                const Icon(Icons.arrow_drop_down, color: Colors.white),
-              ],
-            ),
-            backgroundColor: Colors.black54,
-            labelStyle: const TextStyle(color: Colors.white),
-            side: side,
-            onPressed: () async {
-              final picked = await _pickFriend(context, friends, selected);
-              if (picked != null) onSelected(picked.isEmpty ? null : picked);
-            },
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ActionChip(
+          key: const Key('friend-pick'),
+          avatar: current == null
+              ? const Icon(Icons.group, size: 18, color: Colors.white)
+              : ProfileAvatar(
+                  name: current.name,
+                  avatarUrl: current.avatarUrl,
+                  avatarPreset: current.avatarPreset,
+                  radius: 12,
+                ),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(current?.name ?? l10n.feedFriendsAll),
+              const Icon(Icons.arrow_drop_down, color: Colors.white),
+            ],
           ),
-          if (current != null) ...[
-            ActionChip(
-              key: const Key('friend-open-profile'),
-              avatar: const Icon(
-                Icons.card_giftcard,
-                size: 18,
-                color: Colors.white,
-              ),
-              label: Text(l10n.feedToProfile(current.name)),
-              backgroundColor: Colors.black54,
-              labelStyle: const TextStyle(color: Colors.white),
-              side: side,
-              onPressed: () =>
-                  context.push(AppRoutes.person(current.profileId)),
-            ),
-            for (final (m, key, text, icon) in [
-              (
-                FriendFeedMode.wishes,
-                'friend-mode-wishes',
-                l10n.feedModeWishes(current.name),
-                Icons.redeem,
-              ),
-              (
-                FriendFeedMode.mightLike,
-                'friend-mode-might',
-                l10n.feedModeMightLike(current.name),
-                Icons.auto_awesome,
-              ),
-            ])
-              ChoiceChip(
-                key: Key(key),
-                avatar: Icon(
-                  icon,
-                  size: 16,
-                  color: mode == m ? Colors.black : Colors.white,
-                ),
-                showCheckmark: false,
-                label: Text(text),
-                selected: mode == m,
-                selectedColor: Colors.white,
-                backgroundColor: Colors.black54,
-                labelStyle: TextStyle(
-                  color: mode == m ? Colors.black : Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-                side: side,
-                onSelected: (_) => onMode(m),
-              ),
-          ],
-        ],
+          backgroundColor: Colors.black54,
+          labelStyle: const TextStyle(color: Colors.white),
+          side: const BorderSide(color: Colors.white24),
+          onPressed: () async {
+            final picked = await _pickFriend(context, friends, selected);
+            if (picked != null) onSelected(picked.isEmpty ? null : picked);
+          },
+        ),
       ),
     );
   }
@@ -485,24 +400,6 @@ class _TabSwitch extends StatelessWidget {
       ],
       selected: {tab},
       onSelectionChanged: (s) => onChanged(s.first),
-    );
-  }
-}
-
-class _MuteButton extends ConsumerWidget {
-  const _MuteButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final muted = ref.watch(feedMutedProvider);
-    return IconButton(
-      key: const Key('feed-mute'),
-      visualDensity: VisualDensity.compact,
-      tooltip: muted ? l10n.feedUnmute : l10n.feedMute,
-      color: Colors.white,
-      onPressed: () => ref.read(feedMutedProvider.notifier).toggle(),
-      icon: Icon(muted ? Icons.volume_off : Icons.volume_up),
     );
   }
 }

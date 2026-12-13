@@ -103,6 +103,7 @@ class _EarmarkSheetState extends ConsumerState<_EarmarkSheet> {
           itemId: 'earmark:${widget.productId}:$profileId',
           giftTitle: widget.productTitle ?? '',
           recipientName: name,
+          recipientProfileId: profileId,
           priceCents: widget.priceCents,
         );
         return;

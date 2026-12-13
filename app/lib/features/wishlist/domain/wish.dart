@@ -390,6 +390,7 @@ class OwnedProduct {
     this.imageUrl,
     this.categorySlug,
     this.satisfaction,
+    this.comment,
   });
 
   final String productId;
@@ -401,6 +402,9 @@ class OwnedProduct {
   /// Wie zufrieden die Person damit ist: happy, okay, unhappy oder null.
   final String? satisfaction;
 
+  /// Ein kurzer Satz dazu ("Super leise, nutze ich jeden Tag").
+  final String? comment;
+
   factory OwnedProduct.fromJson(Map<String, dynamic> json) => OwnedProduct(
     productId: json['product_id'] as String,
     title: json['title'] as String,
@@ -408,6 +412,7 @@ class OwnedProduct {
     imageUrl: json['image_url'] as String?,
     categorySlug: json['category_slug'] as String?,
     satisfaction: json['satisfaction'] as String?,
+    comment: json['comment'] as String?,
   );
 }
 

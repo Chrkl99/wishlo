@@ -595,13 +595,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get earmarkTitle => 'Als Idee merken';
+  String get earmarkTitle => 'Als Idee für…';
 
   @override
   String get earmarkPrivateHint => 'Nur du siehst deine Ideen.';
 
   @override
-  String get earmarkForLabel => 'Für wen? (z. B. Mama)';
+  String get earmarkForLabel => 'Als Idee für… (z. B. Mama)';
 
   @override
   String get earmarkExisting => 'Schon als Idee gemerkt für';
@@ -710,7 +710,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get actionEarmarkShort => 'Für wen?';
+  String get actionEarmarkShort => 'Als Idee für…';
 
   @override
   String get navUpload => 'Teilen';
@@ -1397,7 +1397,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groupsEmpty =>
-      'Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.';
+      'Noch keine Geschenkgruppe. Tippe oben auf +, um eine zu starten.';
 
   @override
   String get groupsActive => 'Laufend';
@@ -2494,7 +2494,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productOwned => 'Hab ich';
 
   @override
-  String get productForWhom => 'Für wen?';
+  String get productForWhom => 'Als Idee für…';
 
   @override
   String get productVideos => 'Videos dazu';
@@ -2622,7 +2622,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get earmarksTitle => 'Meine Ideen';
 
   @override
-  String get earmarksEmpty => 'Noch keine Ideen. Tipp im Feed auf „Für wen?“.';
+  String get earmarksEmpty =>
+      'Noch keine Ideen. Tipp im Feed auf „Als Idee für…“.';
 
   @override
   String get earmarksLink => 'Mit Profil verknüpfen';
@@ -2909,7 +2910,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ideasEmptyFor(String name) {
-    return 'Noch keine Ideen für $name. Tipp im Feed auf „Für wen?“ oder entdecke für $name.';
+    return 'Noch keine Ideen für $name. Tipp im Feed auf „Als Idee für…“ oder entdecke für $name.';
   }
 
   @override
@@ -2987,5 +2988,87 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String feedForContact(String name) {
     return 'Likes landen bei $name';
+  }
+
+  @override
+  String get startGroupMembersTitle => 'Wer schenkt mit?';
+
+  @override
+  String get startGroupMembersHint =>
+      'Wähle direkt aus, wer dabei sein soll. Weitere kannst du später einladen.';
+
+  @override
+  String startGroupPerPersonN(String target, String per, int count) {
+    return 'Ziel $target · $per pro Person bei $count Personen';
+  }
+
+  @override
+  String get newGroupTitle => 'Neue Geschenkgruppe';
+
+  @override
+  String get newGroupWho => 'Wen wollt ihr beschenken?';
+
+  @override
+  String newGroupGiftFor(String name) {
+    return 'Geschenk für $name';
+  }
+
+  @override
+  String newGroupWishes(String name) {
+    return 'Das wünscht sich $name';
+  }
+
+  @override
+  String get newGroupIdeas => 'Deine Ideen';
+
+  @override
+  String newGroupNoWishes(String name) {
+    return '$name hat noch keine Wünsche.';
+  }
+
+  @override
+  String newGroupNoIdeas(String name) {
+    return 'Noch keine Ideen für $name. Im Feed über „Als Idee für…“ sammeln.';
+  }
+
+  @override
+  String get newGroupHasGroup => 'Gruppe läuft schon';
+
+  @override
+  String get ownedCommentLabel => 'Ein Satz dazu (freiwillig)';
+
+  @override
+  String get ownedCommentHint => 'z. B. Super leise, nutze ich jeden Tag';
+
+  @override
+  String get ownedNegativeSnack =>
+      'Danke! Wir zeigen dir und deinen Freunden weniger Ähnliches.';
+
+  @override
+  String get productReviews => 'Bewertungen';
+
+  @override
+  String get productNoReviews => 'Noch keine Bewertungen.';
+
+  @override
+  String get reviewFriend => 'Freund*in';
+
+  @override
+  String get wishAddCustomTooltip => 'Eigenen Wunsch hinzufügen';
+
+  @override
+  String fitReasonBadExperience(String category) {
+    return 'Schlechte Erfahrung mit Ähnlichem ($category)';
+  }
+
+  @override
+  String startGroupCreatedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gruppe gestartet – $count Personen sind eingeladen.',
+      one: 'Gruppe gestartet – 1 Person ist eingeladen.',
+    );
+    return '$_temp0';
   }
 }

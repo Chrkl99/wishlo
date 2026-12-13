@@ -288,9 +288,9 @@
       }
     }
   },
-  "earmarkTitle": "Als Idee merken",
+  "earmarkTitle": "Als Idee für…",
   "earmarkPrivateHint": "Nur du siehst deine Ideen.",
-  "earmarkForLabel": "Für wen? (z. B. Mama)",
+  "earmarkForLabel": "Als Idee für… (z. B. Mama)",
   "earmarkExisting": "Schon als Idee gemerkt für",
   "earmarkDone": "Als Idee für {name} gemerkt",
   "@earmarkDone": {
@@ -360,7 +360,7 @@
       }
     }
   },
-  "actionEarmarkShort": "Für wen?",
+  "actionEarmarkShort": "Als Idee für…",
   "navUpload": "Teilen",
   "uploadTitle": "Geschenkidee teilen",
   "uploadStepSource": "Video",
@@ -692,7 +692,7 @@
   "loginForSharedList": "Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.",
   "navGroups": "Gruppen",
   "groupsTitle": "Geschenkgruppen",
-  "groupsEmpty": "Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.",
+  "groupsEmpty": "Noch keine Geschenkgruppe. Tippe oben auf +, um eine zu starten.",
   "groupsActive": "Laufend",
   "groupsDone": "Abgeschlossen",
   "groupsNotices": "Neuigkeiten",
@@ -1384,7 +1384,7 @@
     }
   },
   "productOwned": "Hab ich",
-  "productForWhom": "Für wen?",
+  "productForWhom": "Als Idee für…",
   "productVideos": "Videos dazu",
   "productNoVideos": "Noch keine Videos zu diesem Geschenk.",
   "productSatisfaction": "{percent} % von {total} Besitzern sind zufrieden",
@@ -1519,7 +1519,7 @@
   "earmarkSearchHint": "Person suchen (Name oder @handle)",
   "earmarkOrName": "Nicht in der App? Einfach einen Namen eingeben:",
   "earmarksTitle": "Meine Ideen",
-  "earmarksEmpty": "Noch keine Ideen. Tipp im Feed auf „Für wen?“.",
+  "earmarksEmpty": "Noch keine Ideen. Tipp im Feed auf „Als Idee für…“.",
   "earmarksLink": "Mit Profil verknüpfen",
   "earmarksLinked": "Mit {name} verknüpft",
   "@earmarksLinked": {
@@ -1731,7 +1731,7 @@
       }
     }
   },
-  "ideasEmptyFor": "Noch keine Ideen für {name}. Tipp im Feed auf „Für wen?“ oder entdecke für {name}.",
+  "ideasEmptyFor": "Noch keine Ideen für {name}. Tipp im Feed auf „Als Idee für…“ oder entdecke für {name}.",
   "@ideasEmptyFor": {
     "placeholders": {
       "name": {
@@ -1831,6 +1831,81 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "startGroupMembersTitle": "Wer schenkt mit?",
+  "startGroupMembersHint": "Wähle direkt aus, wer dabei sein soll. Weitere kannst du später einladen.",
+  "startGroupPerPersonN": "Ziel {target} · {per} pro Person bei {count} Personen",
+  "@startGroupPerPersonN": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "per": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newGroupTitle": "Neue Geschenkgruppe",
+  "newGroupWho": "Wen wollt ihr beschenken?",
+  "newGroupGiftFor": "Geschenk für {name}",
+  "@newGroupGiftFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupWishes": "Das wünscht sich {name}",
+  "@newGroupWishes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupIdeas": "Deine Ideen",
+  "newGroupNoWishes": "{name} hat noch keine Wünsche.",
+  "@newGroupNoWishes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupNoIdeas": "Noch keine Ideen für {name}. Im Feed über „Als Idee für…“ sammeln.",
+  "@newGroupNoIdeas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupHasGroup": "Gruppe läuft schon",
+  "ownedCommentLabel": "Ein Satz dazu (freiwillig)",
+  "ownedCommentHint": "z. B. Super leise, nutze ich jeden Tag",
+  "ownedNegativeSnack": "Danke! Wir zeigen dir und deinen Freunden weniger Ähnliches.",
+  "productReviews": "Bewertungen",
+  "productNoReviews": "Noch keine Bewertungen.",
+  "reviewFriend": "Freund*in",
+  "wishAddCustomTooltip": "Eigenen Wunsch hinzufügen",
+  "fitReasonBadExperience": "Schlechte Erfahrung mit Ähnlichem ({category})",
+  "@fitReasonBadExperience": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "startGroupCreatedWith": "{count, plural, =1{Gruppe gestartet – 1 Person ist eingeladen.} other{Gruppe gestartet – {count} Personen sind eingeladen.}}",
+  "@startGroupCreatedWith": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

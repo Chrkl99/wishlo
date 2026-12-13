@@ -175,6 +175,7 @@ class EarmarkTile extends StatelessWidget {
                 itemId: 'earmark:${e.id}',
                 giftTitle: e.productTitle,
                 recipientName: e.forName!,
+                recipientProfileId: e.forProfileId,
                 priceCents: e.priceFromCents,
               ),
             ),

@@ -32,6 +32,7 @@ class _Tile extends StatelessWidget {
     required this.title,
     required this.image,
     this.subtitle,
+    this.note,
     this.trailing,
     this.onTap,
     super.key,
@@ -39,6 +40,9 @@ class _Tile extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Kurzer Satz der Person (bei "Hab ich schon").
+  final String? note;
   final Widget image;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -81,6 +85,15 @@ class _Tile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall,
+                    ),
+                  if (note != null && note!.isNotEmpty)
+                    Text(
+                      '„$note“',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                 ],
               ),
@@ -185,6 +198,7 @@ class OwnedView extends ConsumerWidget {
                                 '${satisfactionLabel(l10n, rating)}',
                           ?o.brand,
                         ].join(' · '),
+                        note: o.comment,
                         image: ProductImage(
                           url: o.imageUrl,
                           categorySlug: o.categorySlug,

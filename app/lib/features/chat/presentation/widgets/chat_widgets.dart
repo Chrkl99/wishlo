@@ -433,7 +433,7 @@ class SharedVideoCard extends ConsumerWidget {
             Text(video.caption!, maxLines: 2, overflow: TextOverflow.ellipsis),
           if (video.productId != null)
             TextButton.icon(
-              onPressed: () => OffersSheet.openCheapest(
+              onPressed: () => OffersSheet.show(
                 context,
                 productId: video.productId!,
                 productTitle: video.productTitle ?? '',
@@ -494,7 +494,7 @@ class SharedProductCard extends StatelessWidget {
             ),
           TextButton.icon(
             key: Key('shared-product-${product.id}'),
-            onPressed: () => OffersSheet.openCheapest(
+            onPressed: () => OffersSheet.show(
               context,
               productId: product.id,
               productTitle: product.title,

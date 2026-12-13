@@ -38,6 +38,58 @@ class ProfileSwitcherButton extends ConsumerWidget {
   }
 }
 
+/// Profil wählen, für das im Feed gelikt wird (aus dem Profil heraus).
+Future<void> showProfileSwitcher(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const _SwitcherSheet(),
+    );
+
+/// Titel im Profil: "@anna ▾" – tippen öffnet den Profilwechsel.
+class ProfileSwitcherTitle extends ConsumerWidget {
+  const ProfileSwitcherTitle({required this.fallback, super.key});
+
+  final String fallback;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active = ref.watch(activeProfileProvider);
+    final l10n = AppLocalizations.of(context);
+    final label = fallback;
+    return Tooltip(
+      message: l10n.switcherOpen,
+      child: InkWell(
+        key: const Key('profile-switcher'),
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => showProfileSwitcher(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (active != null && (active.isChild || active.isContact)) ...[
+                ProfileAvatar(
+                  name: active.name,
+                  avatarUrl: active.avatarUrl,
+                  avatarPreset: active.avatarPreset,
+                  radius: 13,
+                  ringColor: active.isChild
+                      ? WishloTheme.of(context).kidModeFrame
+                      : Theme.of(context).colorScheme.tertiary,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+              const Icon(Icons.keyboard_arrow_down),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SwitcherSheet extends ConsumerWidget {
   const _SwitcherSheet();
 

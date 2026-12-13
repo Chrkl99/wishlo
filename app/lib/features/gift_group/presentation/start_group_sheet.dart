@@ -8,7 +8,9 @@ import '../../../core/errors/app_failure_message.dart';
 import '../../../core/format/money.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/widgets/profile_avatar.dart';
 import '../../../core/widgets/snack.dart';
+import '../../profile/presentation/friends_controller.dart';
 import '../domain/gift_group.dart';
 import 'gift_group_controller.dart';
 import 'widgets/group_widgets.dart';
@@ -24,6 +26,7 @@ class StartGroupSheet extends ConsumerStatefulWidget {
     this.shareToken,
     this.birthDay,
     this.birthMonth,
+    this.recipientProfileId,
     super.key,
   });
 
@@ -35,6 +38,9 @@ class StartGroupSheet extends ConsumerStatefulWidget {
   final int? birthDay;
   final int? birthMonth;
 
+  /// Der Beschenkte: taucht nie in der Auswahl der Mitschenkenden auf.
+  final String? recipientProfileId;
+
   static Future<void> show(
     BuildContext context, {
     required String itemId,
@@ -44,6 +50,7 @@ class StartGroupSheet extends ConsumerStatefulWidget {
     String? shareToken,
     int? birthDay,
     int? birthMonth,
+    String? recipientProfileId,
   }) => showGroupSheet<void>(
     context,
     StartGroupSheet(
@@ -54,6 +61,7 @@ class StartGroupSheet extends ConsumerStatefulWidget {
       shareToken: shareToken,
       birthDay: birthDay,
       birthMonth: birthMonth,
+      recipientProfileId: recipientProfileId,
     ),
   );
 
@@ -76,6 +84,7 @@ class _StartGroupSheetState extends ConsumerState<StartGroupSheet> {
   bool _bufferValid = true;
   Timer? _debounce;
   var _busy = false;
+  final _members = <String>{};
 
   static String _plain(int cents) =>
       '${cents ~/ 100},${(cents % 100).toString().padLeft(2, '0')}';
@@ -143,6 +152,8 @@ class _StartGroupSheetState extends ConsumerState<StartGroupSheet> {
               giftCents: gift,
               bufferCents: buffer,
               deadline: _deadline,
+              recipientProfileId: widget.recipientProfileId,
+              memberProfileIds: _members.toList(),
             ),
           );
       if (!mounted) return;
@@ -151,7 +162,15 @@ class _StartGroupSheetState extends ConsumerState<StartGroupSheet> {
       Navigator.of(context).pop();
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.startGroupCreated)));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              _members.isEmpty
+                  ? l10n.startGroupCreated
+                  : l10n.startGroupCreatedWith(_members.length),
+            ),
+          ),
+        );
       unawaited(router.push(AppRoutes.group(id)));
     } catch (e) {
       if (mounted) {
@@ -168,7 +187,13 @@ class _StartGroupSheetState extends ConsumerState<StartGroupSheet> {
     final gift = _giftCents;
     final quote = gift == null || gift <= 0 || !_bufferValid
         ? null
-        : ref.watch(groupQuoteProvider(gift, _bufferCents));
+        : ref.watch(
+            groupQuoteProvider(
+              gift,
+              _bufferCents,
+              members: _members.length + 1,
+            ),
+          );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -215,6 +240,13 @@ class _StartGroupSheetState extends ConsumerState<StartGroupSheet> {
             onTap: _pickDate,
           ),
           const SizedBox(height: 8),
+          _MemberPicker(
+            recipientProfileId: widget.recipientProfileId,
+            recipientName: widget.recipientName,
+            selected: _members,
+            onChanged: () => setState(() {}),
+          ),
+          const SizedBox(height: 8),
           if (quote != null)
             quote.when(
               data: (q) => _QuoteCard(quote: q),
@@ -242,6 +274,68 @@ class _StartGroupSheetState extends ConsumerState<StartGroupSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Wer schenkt mit? Freunde direkt beim Start auswählen (ohne den
+/// Beschenkten). Weitere lassen sich später noch einladen.
+class _MemberPicker extends ConsumerWidget {
+  const _MemberPicker({
+    required this.recipientProfileId,
+    required this.recipientName,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String? recipientProfileId;
+  final String recipientName;
+  final Set<String> selected;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final friends = (ref.watch(friendsControllerProvider).value?.friends ?? [])
+        .where(
+          (f) => recipientProfileId != null
+              ? f.profileId != recipientProfileId
+              : f.name != recipientName,
+        )
+        .toList();
+    if (friends.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: const Key('start-group-members'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.startGroupMembersTitle, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 2),
+        Text(l10n.startGroupMembersHint, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final f in friends)
+              FilterChip(
+                key: Key('start-group-member-${f.profileId}'),
+                avatar: ProfileAvatar(
+                  name: f.name,
+                  avatarUrl: f.avatarUrl,
+                  avatarPreset: f.avatarPreset,
+                  radius: 12,
+                ),
+                label: Text(f.name),
+                selected: selected.contains(f.profileId),
+                onSelected: (on) {
+                  on ? selected.add(f.profileId) : selected.remove(f.profileId);
+                  onChanged();
+                },
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -277,10 +371,16 @@ class _QuoteCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              l10n.startGroupPerPerson(
-                eur(quote.targetCents),
-                eur(quote.perMemberCents),
-              ),
+              quote.members > 1
+                  ? l10n.startGroupPerPersonN(
+                      eur(quote.targetCents),
+                      eur(quote.perMemberCents),
+                      quote.members,
+                    )
+                  : l10n.startGroupPerPerson(
+                      eur(quote.targetCents),
+                      eur(quote.perMemberCents),
+                    ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

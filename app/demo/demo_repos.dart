@@ -455,7 +455,7 @@ class DemoFeedRepository implements FeedRepository {
         ? _kids
         : tab == FeedTab.friends
         ? _friendItems()
-        : _forYou;
+        : _ranked(profileId);
     return [
       for (final i in source)
         if (!exclude.contains(i.videoId) &&
@@ -463,6 +463,24 @@ class DemoFeedRepository implements FeedRepository {
             (friendMode == null || friendMode.matches(i.friendActivity)))
           _current(i, profileId),
     ].take(limit).toList();
+  }
+
+  /// "Für dich" wie im Backend gewichtet: Ähnliches zu schlechten
+  /// Erfahrungen ("Hab ich schon", negativ) rutscht nach hinten bzw. fällt
+  /// bei starkem Abzug ganz raus. Sonst bleibt die Reihenfolge.
+  List<FeedItem> _ranked(String profileId) {
+    final scored =
+        [
+          for (final (n, i) in _forYou.indexed)
+            (i, n, world.penalty(profileId, i.productId)),
+        ]..sort((a, b) {
+          final p = a.$3.compareTo(b.$3);
+          return p != 0 ? p : a.$2.compareTo(b.$2);
+        });
+    return [
+      for (final (i, _, minus) in scored)
+        if (minus < 3) i,
+    ];
   }
 
   /// Tab "Freunde": was jeder Freund sich wünscht, was ihm gefällt und
@@ -787,7 +805,33 @@ class DemoSearchRepository extends FakeSearchRepository {
         unhappy: unhappy,
       ),
       videos: _videosFor(productId),
+      myComment: world.commentOf(profileId, productId),
+      reviews: _reviews(p, profileId),
     );
+  }
+
+  /// Bewertungen: echte "Hab ich schon" aus der Demo (Freunde zuerst),
+  /// dazu Beispielstimmen.
+  List<ProductReview> _reviews(DemoProduct p, String me) {
+    final own = <ProductReview>[];
+    for (final MapEntry(key: who, value: owned)
+        in world.wishes.ownedByProfile.entries) {
+      for (final o in owned) {
+        final rating = Satisfaction.fromDb(o.satisfaction);
+        if (o.productId != p.id || rating == null || who == me) continue;
+        own.add(
+          ProductReview(
+            name: nameOf(who),
+            rating: rating,
+            comment: o.comment,
+            avatarPreset: person(who)?.avatar,
+            isFriend: person(who)?.relation == FriendRelation.friend,
+          ),
+        );
+      }
+    }
+    own.sort((a, b) => (b.isFriend ? 1 : 0) - (a.isFriend ? 1 : 0));
+    return [...own, ...sampleReviews(p)];
   }
 
   @override
@@ -809,7 +853,8 @@ class DemoSearchRepository extends FakeSearchRepository {
     required String profileId,
     required String productId,
     Satisfaction? rating,
-  }) async => world.rate(profileId, productId, rating);
+    String? comment,
+  }) async => world.rate(profileId, productId, rating, comment: comment);
 
   @override
   Future<List<GiftSuggestion>> suggestions(String profileId) async => [

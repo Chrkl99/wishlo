@@ -1178,7 +1178,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkTitle.
   ///
   /// In de, this message translates to:
-  /// **'Als Idee merken'**
+  /// **'Als Idee für…'**
   String get earmarkTitle;
 
   /// No description provided for @earmarkPrivateHint.
@@ -1190,7 +1190,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkForLabel.
   ///
   /// In de, this message translates to:
-  /// **'Für wen? (z. B. Mama)'**
+  /// **'Als Idee für… (z. B. Mama)'**
   String get earmarkForLabel;
 
   /// No description provided for @earmarkExisting.
@@ -1358,7 +1358,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionEarmarkShort.
   ///
   /// In de, this message translates to:
-  /// **'Für wen?'**
+  /// **'Als Idee für…'**
   String get actionEarmarkShort;
 
   /// No description provided for @navUpload.
@@ -2552,7 +2552,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.'**
+  /// **'Noch keine Geschenkgruppe. Tippe oben auf +, um eine zu starten.'**
   String get groupsEmpty;
 
   /// No description provided for @groupsActive.
@@ -4340,7 +4340,7 @@ abstract class AppLocalizations {
   /// No description provided for @productForWhom.
   ///
   /// In de, this message translates to:
-  /// **'Für wen?'**
+  /// **'Als Idee für…'**
   String get productForWhom;
 
   /// No description provided for @productVideos.
@@ -4526,7 +4526,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Ideen. Tipp im Feed auf „Für wen?“.'**
+  /// **'Noch keine Ideen. Tipp im Feed auf „Als Idee für…“.'**
   String get earmarksEmpty;
 
   /// No description provided for @earmarksLink.
@@ -4988,7 +4988,7 @@ abstract class AppLocalizations {
   /// No description provided for @ideasEmptyFor.
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Ideen für {name}. Tipp im Feed auf „Für wen?“ oder entdecke für {name}.'**
+  /// **'Noch keine Ideen für {name}. Tipp im Feed auf „Als Idee für…“ oder entdecke für {name}.'**
   String ideasEmptyFor(String name);
 
   /// No description provided for @contactBadge.
@@ -5098,6 +5098,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Likes landen bei {name}'**
   String feedForContact(String name);
+
+  /// No description provided for @startGroupMembersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer schenkt mit?'**
+  String get startGroupMembersTitle;
+
+  /// No description provided for @startGroupMembersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle direkt aus, wer dabei sein soll. Weitere kannst du später einladen.'**
+  String get startGroupMembersHint;
+
+  /// No description provided for @startGroupPerPersonN.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel {target} · {per} pro Person bei {count} Personen'**
+  String startGroupPerPersonN(String target, String per, int count);
+
+  /// No description provided for @newGroupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Geschenkgruppe'**
+  String get newGroupTitle;
+
+  /// No description provided for @newGroupWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wen wollt ihr beschenken?'**
+  String get newGroupWho;
+
+  /// No description provided for @newGroupGiftFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk für {name}'**
+  String newGroupGiftFor(String name);
+
+  /// No description provided for @newGroupWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'Das wünscht sich {name}'**
+  String newGroupWishes(String name);
+
+  /// No description provided for @newGroupIdeas.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Ideen'**
+  String get newGroupIdeas;
+
+  /// No description provided for @newGroupNoWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat noch keine Wünsche.'**
+  String newGroupNoWishes(String name);
+
+  /// No description provided for @newGroupNoIdeas.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ideen für {name}. Im Feed über „Als Idee für…“ sammeln.'**
+  String newGroupNoIdeas(String name);
+
+  /// No description provided for @newGroupHasGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe läuft schon'**
+  String get newGroupHasGroup;
+
+  /// No description provided for @ownedCommentLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Satz dazu (freiwillig)'**
+  String get ownedCommentLabel;
+
+  /// No description provided for @ownedCommentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Super leise, nutze ich jeden Tag'**
+  String get ownedCommentHint;
+
+  /// No description provided for @ownedNegativeSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Wir zeigen dir und deinen Freunden weniger Ähnliches.'**
+  String get ownedNegativeSnack;
+
+  /// No description provided for @productReviews.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewertungen'**
+  String get productReviews;
+
+  /// No description provided for @productNoReviews.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Bewertungen.'**
+  String get productNoReviews;
+
+  /// No description provided for @reviewFriend.
+  ///
+  /// In de, this message translates to:
+  /// **'Freund*in'**
+  String get reviewFriend;
+
+  /// No description provided for @wishAddCustomTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenen Wunsch hinzufügen'**
+  String get wishAddCustomTooltip;
+
+  /// No description provided for @fitReasonBadExperience.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlechte Erfahrung mit Ähnlichem ({category})'**
+  String fitReasonBadExperience(String category);
+
+  /// No description provided for @startGroupCreatedWith.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Gruppe gestartet – 1 Person ist eingeladen.} other{Gruppe gestartet – {count} Personen sind eingeladen.}}'**
+  String startGroupCreatedWith(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -7,10 +7,18 @@ import 'category_visual.dart';
 
 /// Karte unten im Video: Produkt, "Preis ab" und "Wo am günstigsten?".
 class ProductCard extends StatelessWidget {
-  const ProductCard({required this.item, required this.onCompare, super.key});
+  const ProductCard({
+    required this.item,
+    required this.onCompare,
+    this.onOpen,
+    super.key,
+  });
 
   final FeedItem item;
   final VoidCallback onCompare;
+
+  /// Karte antippen: Produktseite mit Bewertungen.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +31,7 @@ class ProductCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onCompare,
+        onTap: onOpen ?? onCompare,
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(

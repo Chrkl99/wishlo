@@ -93,22 +93,34 @@ class FeedActions {
       return;
     }
     if (!context.mounted) return;
-    final rating = await askSatisfaction(context);
+    final feedback = await askOwnedFeedback(context);
     if (!context.mounted) return;
-    if (rating == null) {
+    if (feedback == null) {
       showSnack(context, l10n.feedOwnedSnack);
       return;
     }
-    await _run(
-      () => ref
+    try {
+      await ref
           .read(searchRepositoryProvider)
           .rateOwned(
             profileId: profile.id,
             productId: item.productId,
-            rating: rating,
-          ),
-      success: l10n.satisfactionThanks,
-    );
+            rating: feedback.rating,
+            comment: feedback.comment,
+          );
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+      return;
+    }
+    if (!context.mounted) return;
+    if (feedback.isNegative) {
+      // Negative Erfahrung: Ähnliches (gleiche Kategorie) kommt seltener.
+      // Hier sofort sichtbar, dauerhaft über das Gewicht im Backend.
+      _controller.dropSimilar(item);
+      showSnack(context, l10n.ownedNegativeSnack);
+    } else {
+      showSnack(context, l10n.satisfactionThanks);
+    }
   }
 
   Future<void> notInterested(FeedItem item) => _run(
@@ -172,7 +184,7 @@ class FeedActions {
     onCountChanged: (n) => _controller.setCommentCount(item.videoId, n),
   );
 
-  Future<void> compare(FeedItem item) => OffersSheet.openCheapest(
+  Future<void> compare(FeedItem item) => OffersSheet.show(
     context,
     productId: item.productId,
     productTitle: item.productTitle,

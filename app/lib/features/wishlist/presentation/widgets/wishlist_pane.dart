@@ -248,16 +248,6 @@ class _ListView extends ConsumerWidget {
                     ),
                   ),
                 if (manager)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ActionChip(
-                      key: const Key('wish-add-custom'),
-                      avatar: const Icon(Icons.edit_note, size: 18),
-                      label: Text(l10n.wishAddCustom),
-                      onPressed: onCustomWish,
-                    ),
-                  ),
-                if (manager)
                   ActionChip(
                     key: const Key('list-new'),
                     avatar: const Icon(Icons.add, size: 18),
@@ -288,6 +278,13 @@ class _ListView extends ConsumerWidget {
                 ),
               const Spacer(),
               if (manager) ...[
+                // Eigener Wunsch: einfach "+" statt eigenem Reiter
+                IconButton.filledTonal(
+                  key: const Key('wish-add-custom'),
+                  tooltip: l10n.wishAddCustomTooltip,
+                  icon: const Icon(Icons.add),
+                  onPressed: onCustomWish,
+                ),
                 IconButton(
                   key: const Key('wish-sort'),
                   tooltip: sorting ? l10n.wishSortDone : l10n.wishSort,

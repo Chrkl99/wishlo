@@ -353,12 +353,32 @@ class DemoWorld {
       'c-oma': const [Wishlist(id: 'list-c-oma', kind: WishlistKind.standard)],
     },
     owned: {
-      meId: [_owned('prod-3', Satisfaction.happy)],
-      'p-carla': [
-        _owned('prod-6', Satisfaction.happy),
-        _owned('prod-2', Satisfaction.okay),
+      meId: [
+        _owned(
+          'prod-3',
+          Satisfaction.happy,
+          'Super bequem, auch bei 20 km am Stück.',
+        ),
       ],
-      'p-david': [_owned('prod-9', Satisfaction.unhappy)],
+      'p-carla': [
+        _owned(
+          'prod-6',
+          Satisfaction.happy,
+          'Hat uns einen ganzen Winter beschäftigt!',
+        ),
+        _owned(
+          'prod-2',
+          Satisfaction.okay,
+          'Klang top, drückt aber nach zwei Stunden.',
+        ),
+      ],
+      'p-david': [
+        _owned(
+          'prod-9',
+          Satisfaction.unhappy,
+          'Rutscht und riecht stark – nutze ich nie.',
+        ),
+      ],
       'c-mama': [
         _owned('prod-5', Satisfaction.happy),
         const OwnedProduct(productId: 'custom-m1', title: 'Kaffeevollautomat'),
@@ -398,6 +418,16 @@ class DemoWorld {
       forProfileId: 'p-david',
       forName: 'David',
     ),
+    const MyEarmark(
+      id: 'e-3',
+      productId: 'prod-15',
+      productTitle: 'Bluetooth-Lautsprecher',
+      productBrand: 'Klangwerk',
+      priceFromCents: 5900,
+      forProfileId: 'p-carla',
+      forName: 'Carla',
+      forAvatarPreset: 'bunny',
+    ),
   ];
   final ratings = <String, Map<String, Satisfaction>>{};
 
@@ -428,7 +458,7 @@ class DemoWorld {
 
   bool isKid(String profileId) => profileId == benId;
 
-  static OwnedProduct _owned(String id, Satisfaction s) {
+  static OwnedProduct _owned(String id, Satisfaction s, [String? comment]) {
     final p = product(id);
     return OwnedProduct(
       productId: id,
@@ -436,8 +466,40 @@ class DemoWorld {
       brand: p.brand,
       categorySlug: p.category,
       satisfaction: s.dbValue,
+      comment: comment,
     );
   }
+
+  /// Negative "Hab ich schon": "nicht zufrieden" oder ein negativer Satz.
+  /// Fließt in Feed-Reihenfolge, Einschätzung und Vorschläge ein.
+  List<DemoProduct> negatives(String profileId) => [
+    for (final o in wishes.ownedByProfile[profileId] ?? const <OwnedProduct>[])
+      if (!o.productId.startsWith('custom-') &&
+          OwnedFeedback(
+            rating: Satisfaction.fromDb(o.satisfaction),
+            comment: o.comment,
+          ).isNegative)
+        product(o.productId),
+  ];
+
+  /// Abzug für ein Produkt: gleiche Kategorie wie eine schlechte Erfahrung
+  /// -2, gleiche Marke zusätzlich -1.
+  int penalty(String profileId, String productId) {
+    final p = product(productId);
+    var minus = 0;
+    for (final n in negatives(profileId)) {
+      if (n.id == p.id) continue;
+      if (n.category == p.category) minus += 2;
+      if (n.brand == p.brand) minus += 1;
+    }
+    return minus;
+  }
+
+  String? commentOf(String profileId, String productId) =>
+      (wishes.ownedByProfile[profileId] ?? const [])
+          .where((o) => o.productId == productId)
+          .firstOrNull
+          ?.comment;
 
   String listOf(String profileId) => wishes.listsByProfile[profileId]!.first.id;
 
@@ -546,7 +608,12 @@ class DemoWorld {
     }
   }
 
-  void rate(String profileId, String productId, Satisfaction? s) {
+  void rate(
+    String profileId,
+    String productId,
+    Satisfaction? s, {
+    String? comment,
+  }) {
     final owned = wishes.ownedByProfile[profileId];
     if (owned == null) return;
     for (final (i, o) in owned.indexed) {
@@ -557,6 +624,7 @@ class DemoWorld {
           brand: o.brand,
           categorySlug: o.categorySlug,
           satisfaction: s?.dbValue,
+          comment: comment,
         );
       }
     }
@@ -600,7 +668,18 @@ class DemoWorld {
       score -= 3;
       reasons.add(const FitReason(code: 'age_mismatch'));
     }
-    if (liked.length < 2 && score < 3) {
+    // Schlechte Erfahrung mit etwas Ähnlichem ("Hab ich schon", negativ)
+    final minus = penalty(forId, productId);
+    if (minus > 0) {
+      score -= minus;
+      final bad = negatives(forId)
+          .firstWhere((n) => n.category == p.category || n.brand == p.brand);
+      reasons.insert(
+        0,
+        FitReason(code: 'bad_experience', category: bad.category),
+      );
+    }
+    if (liked.length < 2 && score < 3 && minus == 0) {
       return GiftFit(verdict: FitVerdict.unknown, name: name);
     }
     return GiftFit(
@@ -643,4 +722,55 @@ List<(DemoProduct, GiftFit)> suggestionsFor(DemoWorld w, String forId) {
     return r != 0 ? r : b.$2.reasons.length.compareTo(a.$2.reasons.length);
   });
   return out.take(8).toList();
+}
+
+/// Beispielstimmen anderer Besitzer (Demo), je Kategorie zwei.
+List<ProductReview> sampleReviews(DemoProduct p) {
+  const byCategory = {
+    'kitchen': [
+      ('Miriam', Satisfaction.happy, 'Wird bei uns jeden Tag benutzt.'),
+      ('Tobias', Satisfaction.okay, 'Gut, aber etwas schwer zu reinigen.'),
+    ],
+    'music': [
+      ('Jana', Satisfaction.happy, 'Toller Klang für den Preis.'),
+      ('Felix', Satisfaction.okay, 'Akku könnte länger halten.'),
+    ],
+    'outdoor': [
+      (
+        'Sven',
+        Satisfaction.happy,
+        'Robust, hat schon drei Touren hinter sich.',
+      ),
+      ('Leonie', Satisfaction.happy, 'Leicht und gut verarbeitet.'),
+    ],
+    'tech': [
+      ('Kai', Satisfaction.happy, 'Einfach einzurichten, macht Spaß.'),
+      ('Nora', Satisfaction.unhappy, 'Nach zwei Monaten kaputt gegangen.'),
+    ],
+    'games': [
+      ('Paula', Satisfaction.happy, 'Perfekt für lange Abende.'),
+      ('Ben S.', Satisfaction.okay, 'Teile passen manchmal schwer.'),
+    ],
+    'toys': [
+      ('Sarah', Satisfaction.happy, 'Unser Sohn spielt jeden Tag damit.'),
+      ('Max', Satisfaction.happy, 'Stabil und schön gemacht.'),
+    ],
+    'books': [
+      ('Anja', Satisfaction.happy, 'Einfache Rezepte, alle gelungen.'),
+      ('Timo', Satisfaction.okay, 'Schön, aber wenig Neues.'),
+    ],
+    'sports': [
+      ('Lisa', Satisfaction.okay, 'Angenehm, riecht anfangs aber stark.'),
+      ('Jonas K.', Satisfaction.unhappy, 'Rutscht bei Schweiß leider.'),
+    ],
+    'home': [
+      ('Eli', Satisfaction.happy, 'Die Kräuter wachsen super.'),
+      ('Ralf', Satisfaction.okay, 'Braucht viel Licht.'),
+    ],
+  };
+  return [
+    for (final (name, rating, comment)
+        in byCategory[p.category] ?? const <(String, Satisfaction, String)>[])
+      ProductReview(name: name, rating: rating, comment: comment),
+  ];
 }
