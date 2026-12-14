@@ -4316,7 +4316,7 @@ abstract class AppLocalizations {
   /// No description provided for @productWish.
   ///
   /// In de, this message translates to:
-  /// **'Wünsch ich mir'**
+  /// **'Wünsche ich mir'**
   String get productWish;
 
   /// No description provided for @productWished.
@@ -4586,7 +4586,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionWish.
   ///
   /// In de, this message translates to:
-  /// **'Wünsch ich mir'**
+  /// **'Wünsche ich mir'**
   String get actionWish;
 
   /// No description provided for @actionOwnedLong.
@@ -5290,6 +5290,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch keine Vorschläge. Trag ein, was {name} schon hat, oder merk dir Ideen für {name} – daraus entstehen Vorschläge.'**
   String contactSuggestEmpty(String name);
+
+  /// No description provided for @listDatePick.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum (optional)'**
+  String get listDatePick;
+
+  /// No description provided for @listDateClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum entfernen'**
+  String get listDateClear;
+
+  /// No description provided for @listDateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Datum erscheint der Anlass bei deinen Freunden, z. B. eure Hochzeit.'**
+  String get listDateHint;
+
+  /// No description provided for @listPartnersLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeinsam mit'**
+  String get listPartnersLabel;
+
+  /// No description provided for @listPartnersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Hochzeit oder gemeinsame Feier: Die Liste gehört euch beiden.'**
+  String get listPartnersHint;
+
+  /// No description provided for @listTogetherWith.
+  ///
+  /// In de, this message translates to:
+  /// **'gemeinsam mit {names}'**
+  String listTogetherWith(String names);
+
+  /// No description provided for @occasionPresetWedding.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochzeit'**
+  String get occasionPresetWedding;
+
+  /// No description provided for @occasionYearlyLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Jedes Jahr'**
+  String get occasionYearlyLabel;
+
+  /// No description provided for @occasionOnce.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur einmal, z. B. eine Hochzeit. Danach verschwindet der Anlass.'**
+  String get occasionOnce;
+
+  /// No description provided for @wishTargetTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf welche Wunschliste?'**
+  String get wishTargetTitle;
+
+  /// No description provided for @wishTargetDefaultHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle deine Wünsche'**
+  String get wishTargetDefaultHint;
+
+  /// No description provided for @wishTargetListHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Noch leer} =1{1 Wunsch} other{{count} Wünsche}} · landet auch in „Wünsche“'**
+  String wishTargetListHint(int count);
+
+  /// No description provided for @wishTargetNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Liste für einen Anlass'**
+  String get wishTargetNew;
+
+  /// No description provided for @wishTargetNewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Geburtstag, Hochzeit, Weihnachten'**
+  String get wishTargetNewHint;
+
+  /// No description provided for @wishAddedToList.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf „{title}“ gelegt'**
+  String wishAddedToList(String title);
 }
 
 class _AppLocalizationsDelegate

@@ -198,6 +198,9 @@ class DemoProfileRepository implements ProfileRepository {
 }
 
 class DemoFriendsRepository implements FriendsRepository {
+  DemoFriendsRepository(this.world);
+
+  final DemoWorld world;
   final list = friendSummaries();
 
   void _set(String id, FriendRelation r) {
@@ -284,8 +287,42 @@ class DemoFriendsRepository implements FriendsRepository {
   var _occasionCounter = 0;
 
   @override
-  Future<List<PersonOccasion>> occasions(String myProfileId) async =>
-      List.of(occasionList);
+  Future<List<PersonOccasion>> occasions(String myProfileId) async => [
+    ...occasionList,
+    ..._listEvents(myProfileId),
+  ];
+
+  /// Listen mit Datum (Hochzeit, gemeinsame Feier) von Freunden erscheinen
+  /// als einmaliger Anlass, verknüpft mit der Liste.
+  List<PersonOccasion> _listEvents(String me) {
+    final owners = <String, List<String>>{};
+    final lists = <String, Wishlist>{};
+    world.wishes.listsByProfile.forEach((profileId, ls) {
+      for (final l in ls) {
+        if (l.eventDate == null) continue;
+        (owners[l.id] ??= []).add(profileId);
+        lists[l.id] = l;
+      }
+    });
+    return [
+      for (final MapEntry(key: id, value: who) in owners.entries)
+        if (!who.contains(me))
+          PersonOccasion(
+            id: 'list-$id',
+            name: who.map(nameOf).join(' & '),
+            profileId: who.first,
+            avatarPreset: person(who.first)?.avatar,
+            title: lists[id]!.title,
+            date: Birthday(
+              day: lists[id]!.eventDate!.day,
+              month: lists[id]!.eventDate!.month,
+            ),
+            yearly: false,
+            year: lists[id]!.eventDate!.year,
+            listId: id,
+          ),
+    ];
+  }
 
   @override
   Future<void> addOccasion({
@@ -293,6 +330,8 @@ class DemoFriendsRepository implements FriendsRepository {
     required String title,
     required Birthday date,
     String? profileId,
+    bool yearly = true,
+    int? year,
   }) async => occasionList.add(
     PersonOccasion(
       id: 'o-${++_occasionCounter}',
@@ -301,6 +340,8 @@ class DemoFriendsRepository implements FriendsRepository {
       date: date,
       profileId: profileId,
       isCustom: true,
+      yearly: yearly,
+      year: year,
     ),
   );
 

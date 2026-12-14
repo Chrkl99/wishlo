@@ -23,6 +23,8 @@ abstract interface class FriendsRepository {
     required String title,
     required Birthday date,
     String? profileId,
+    bool yearly = true,
+    int? year,
   });
   Future<void> removeOccasion(String id);
 }
@@ -32,7 +34,7 @@ class SupabaseFriendsRepository implements FriendsRepository {
 
   final SupabaseClient _client;
 
-  // Anlässe: Backend folgt nach Freigabe der Demo.
+  // Anlässe (inkl. jährlich/einmalig): Backend folgt nach Freigabe der Demo.
   @override
   Future<List<PersonOccasion>> occasions(String myProfileId) async => const [];
 
@@ -42,6 +44,8 @@ class SupabaseFriendsRepository implements FriendsRepository {
     required String title,
     required Birthday date,
     String? profileId,
+    bool yearly = true,
+    int? year,
   }) async {}
 
   @override

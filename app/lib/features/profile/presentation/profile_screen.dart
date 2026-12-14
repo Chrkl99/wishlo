@@ -89,7 +89,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     // Kompakt: kleines Bild, Name, Bio – ohne eigenen
                     // Geburtstag und Aufrufe
-                    _MyHeader(profile: me),
+                    ProfileHeader(
+                      name: me.name,
+                      avatarUrl: me.avatarUrl,
+                      avatarPreset: me.avatarPreset,
+                      bio: me.bio,
+                    ),
                     if (overview != null)
                       ProfileCounts(
                         overview: overview,
@@ -158,47 +163,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 )
               : const OccasionsView(),
         ),
-      ),
-    );
-  }
-}
-
-/// Eigener Profilkopf: kleines Bild links, Name und Bio rechts.
-class _MyHeader extends StatelessWidget {
-  const _MyHeader({required this.profile});
-
-  final Profile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-      child: Row(
-        children: [
-          ProfileAvatar(
-            name: profile.name,
-            avatarUrl: profile.avatarUrl,
-            avatarPreset: profile.avatarPreset,
-            radius: 28,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(profile.name, style: theme.textTheme.titleLarge),
-                if (profile.bio != null && profile.bio!.isNotEmpty)
-                  Text(
-                    profile.bio!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -322,34 +286,59 @@ class ProfileHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final days = birthday?.daysUntilNext(DateTime.now());
-    return Column(
-      children: [
-        ProfileAvatar(
-          name: name,
-          avatarUrl: avatarUrl,
-          avatarPreset: avatarPreset,
-          radius: 44,
-          ringColor: ringColor,
-        ),
-        const SizedBox(height: 12),
-        Text(name, style: theme.textTheme.headlineMedium),
-        if (subtitle != null)
-          Text(subtitle!, style: theme.textTheme.bodyMedium),
-        if (bio != null) ...[
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(bio!, textAlign: TextAlign.center),
+    // Kompakt wie das eigene Profil: kleines Bild links, Text rechts
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfileAvatar(
+            name: name,
+            avatarUrl: avatarUrl,
+            avatarPreset: avatarPreset,
+            radius: 28,
+            ringColor: ringColor,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.titleLarge),
+                if (subtitle != null)
+                  Text(subtitle!, style: theme.textTheme.bodySmall),
+                if (bio != null && bio!.isNotEmpty)
+                  Text(
+                    bio!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                if (days != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.cake_outlined,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          days == 0
+                              ? l10n.birthdayToday
+                              : l10n.birthdayIn(days),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
-        if (days != null) ...[
-          const SizedBox(height: 8),
-          Chip(
-            avatar: const Icon(Icons.cake_outlined, size: 18),
-            label: Text(days == 0 ? l10n.birthdayToday : l10n.birthdayIn(days)),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

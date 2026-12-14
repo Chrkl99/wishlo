@@ -57,7 +57,9 @@ Future<void> main() async {
         profileRepositoryProvider.overrideWithValue(
           DemoProfileRepository(world),
         ),
-        friendsRepositoryProvider.overrideWithValue(DemoFriendsRepository()),
+        friendsRepositoryProvider.overrideWithValue(
+          DemoFriendsRepository(world),
+        ),
         feedRepositoryProvider.overrideWithValue(feed),
         commentsRepositoryProvider.overrideWithValue(
           FakeCommentsRepository(_comments()),

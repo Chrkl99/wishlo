@@ -1373,7 +1373,7 @@
     }
   },
   "productTitle": "Geschenk",
-  "productWish": "Wünsch ich mir",
+  "productWish": "Wünsche ich mir",
   "productWished": "Auf meiner Wunschliste",
   "productWishFor": "Für {name} wünschen",
   "@productWishFor": {
@@ -1564,7 +1564,7 @@
       }
     }
   },
-  "actionWish": "Wünsch ich mir",
+  "actionWish": "Wünsche ich mir",
   "actionOwnedLong": "Hab ich schon",
   "actionMore": "Mehr",
   "feedFriendWished": "{name} wünscht sich das",
@@ -1931,6 +1931,42 @@
   "@contactSuggestEmpty": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listDatePick": "Datum (optional)",
+  "listDateClear": "Datum entfernen",
+  "listDateHint": "Mit Datum erscheint der Anlass bei deinen Freunden, z. B. eure Hochzeit.",
+  "listPartnersLabel": "Gemeinsam mit",
+  "listPartnersHint": "Für Hochzeit oder gemeinsame Feier: Die Liste gehört euch beiden.",
+  "listTogetherWith": "gemeinsam mit {names}",
+  "@listTogetherWith": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionPresetWedding": "Hochzeit",
+  "occasionYearlyLabel": "Jedes Jahr",
+  "occasionOnce": "Nur einmal, z. B. eine Hochzeit. Danach verschwindet der Anlass.",
+  "wishTargetTitle": "Auf welche Wunschliste?",
+  "wishTargetDefaultHint": "Alle deine Wünsche",
+  "wishTargetListHint": "{count, plural, =0{Noch leer} =1{1 Wunsch} other{{count} Wünsche}} · landet auch in „Wünsche“",
+  "@wishTargetListHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wishTargetNew": "Neue Liste für einen Anlass",
+  "wishTargetNewHint": "z. B. Geburtstag, Hochzeit, Weihnachten",
+  "wishAddedToList": "Auf „{title}“ gelegt",
+  "@wishAddedToList": {
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }

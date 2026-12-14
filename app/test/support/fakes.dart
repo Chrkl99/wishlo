@@ -287,6 +287,8 @@ class FakeFriendsRepository implements FriendsRepository {
     required String title,
     required Birthday date,
     String? profileId,
+    bool yearly = true,
+    int? year,
   }) async => occasionList.add(
     PersonOccasion(
       id: 'o-${++_occasionCounter}',
@@ -295,6 +297,8 @@ class FakeFriendsRepository implements FriendsRepository {
       date: date,
       profileId: profileId,
       isCustom: true,
+      yearly: yearly,
+      year: year,
     ),
   );
 

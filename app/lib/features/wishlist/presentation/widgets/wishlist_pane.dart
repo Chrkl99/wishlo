@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/errors/app_failure.dart';
@@ -54,16 +55,32 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
   WishlistActions get _actions =>
       ref.read(wishlistActionsProvider(widget.profileId).notifier);
 
-  Future<void> _newList() async {
-    final values = await ListEditSheet.show(context);
+  bool get _allowPartners =>
+      widget.isManager && !widget.isChild && !widget.isContact;
+
+  /// Neue Liste: anlegen und gleich Wünsche übernehmen.
+  Future<void> _newList(Wishlist def) async {
+    final values = await ListEditSheet.show(
+      context,
+      allowPartners: _allowPartners,
+    );
     if (values == null || !mounted) return;
     try {
       final id = await _actions.create(
         title: values.title,
         occasion: values.occasion,
         budgetCents: values.budgetCents,
+        eventDate: values.eventDate,
+        partners: values.partners,
       );
-      if (mounted) setState(() => _listId = id);
+      if (!mounted) return;
+      setState(() => _listId = id);
+      await AddWishesSheet.show(
+        context,
+        profileId: widget.profileId,
+        defaultListId: def.id,
+        targetListId: id,
+      );
     } catch (e) {
       if (mounted) showFailure(context, e);
     }
@@ -95,13 +112,19 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
     try {
       switch (action) {
         case _ListAction.edit:
-          final v = await ListEditSheet.show(context, initial: list);
+          final v = await ListEditSheet.show(
+            context,
+            initial: list,
+            allowPartners: _allowPartners,
+          );
           if (v == null) return;
           await _actions.update(
             list.id,
             title: v.title,
             occasion: v.occasion,
             budgetCents: v.budgetCents,
+            eventDate: v.eventDate,
+            partners: v.partners,
           );
         case _ListAction.add:
           await AddWishesSheet.show(
@@ -161,7 +184,7 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
             _listId = id;
             _sorting = false;
           }),
-          onNewList: _newList,
+          onNewList: () => _newList(def),
           onCustomWish: () => _customWish(list),
           onFilter: () async {
             final f = await WishFilterSheet.show(context, _filter);
@@ -242,6 +265,9 @@ class _ListView extends ConsumerWidget {
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       key: Key('list-chip-${l.id}'),
+                      avatar: l.eventDate != null || l.partners.isNotEmpty
+                          ? const Icon(Icons.event, size: 18)
+                          : null,
                       label: Text('${titleOf(l)} · ${l.itemCount}'),
                       selected: l.id == list.id,
                       onSelected: (_) => onSelect(l.id),
@@ -257,6 +283,8 @@ class _ListView extends ConsumerWidget {
               ],
             ),
           ),
+        if (list.eventDate != null || list.partners.isNotEmpty)
+          _ListEventLine(list: list),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
           child: Row(
@@ -458,6 +486,56 @@ class _ListView extends ConsumerWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Datum und "gemeinsam mit" einer Anlass-Liste (z. B. Hochzeit).
+class _ListEventLine extends StatelessWidget {
+  const _ListEventLine({required this.list});
+
+  final Wishlist list;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = list.eventDate;
+    final parts = <String>[
+      if (date != null) ...[
+        DateFormat.yMMMMd(locale).format(date),
+        l10n.occasionInDays(
+          DateTime.utc(date.year, date.month, date.day)
+              .difference(
+                DateTime.utc(
+                  DateTime.now().year,
+                  DateTime.now().month,
+                  DateTime.now().day,
+                ),
+              )
+              .inDays,
+        ),
+      ],
+      if (list.partners.isNotEmpty)
+        l10n.listTogetherWith(list.partners.map((p) => p.name).join(', ')),
+    ];
+    return Padding(
+      key: const Key('list-event-line'),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+      child: Row(
+        children: [
+          Icon(
+            Icons.celebration_outlined,
+            size: 18,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(parts.join(' · '), style: theme.textTheme.bodyMedium),
+          ),
+        ],
       ),
     );
   }

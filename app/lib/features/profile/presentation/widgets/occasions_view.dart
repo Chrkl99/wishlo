@@ -83,8 +83,12 @@ class _OccasionTile extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final days = o.daysUntil(DateTime.now());
     final soon = days <= 14;
-    final date = DateFormat.MMMMd(locale)
-        .format(DateTime(2000, o.date.month, o.date.day));
+    // Einmalige Anlässe (Hochzeit) mit Jahr
+    final date = o.yearly || o.year == null
+        ? DateFormat.MMMMd(locale)
+              .format(DateTime(2000, o.date.month, o.date.day))
+        : DateFormat.yMMMMd(locale)
+              .format(DateTime(o.year!, o.date.month, o.date.day));
     return ListTile(
       key: Key('occasion-${o.id}'),
       leading: o.profileId != null
@@ -166,6 +170,9 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
   final _title = TextEditingController();
   _Person? _friend;
   DateTime? _date;
+
+  /// Geburtstag, Hochzeitstag: jedes Jahr. Hochzeit: nur einmal.
+  var _yearly = true;
   var _saving = false;
 
   @override
@@ -186,7 +193,7 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
       context: context,
       initialDate: _date ?? now,
       firstDate: DateTime(now.year - 100),
-      lastDate: DateTime(now.year + 2, 12, 31),
+      lastDate: DateTime(now.year + 5, 12, 31),
     );
     if (d != null) setState(() => _date = d);
   }
@@ -204,6 +211,8 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
             title: _title.text.trim(),
             date: Birthday(day: _date!.day, month: _date!.month),
             profileId: _friend?.profileId,
+            yearly: _yearly,
+            year: _yearly ? null : _date!.year,
           );
       nav.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.occasionAdded)));
@@ -229,11 +238,13 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
       for (final p in [...?mine?.contacts, ...?mine?.children])
         (profileId: p.id, name: p.name, avatarPreset: p.avatarPreset),
     ];
+    // (Titel, kommt jedes Jahr wieder?)
     final presets = [
-      l10n.occasionBirthday,
-      l10n.occasionPresetWeddingDay,
-      l10n.occasionPresetAnniversary,
-      l10n.occasionPresetNameDay,
+      (l10n.occasionBirthday, true),
+      (l10n.occasionPresetWedding, false),
+      (l10n.occasionPresetWeddingDay, true),
+      (l10n.occasionPresetAnniversary, true),
+      (l10n.occasionPresetNameDay, true),
     ];
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -285,11 +296,14 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final p in presets)
+                for (final (p, yearly) in presets)
                   ChoiceChip(
                     label: Text(p),
                     selected: _title.text == p,
-                    onSelected: (_) => setState(() => _title.text = p),
+                    onSelected: (_) => setState(() {
+                      _title.text = p;
+                      _yearly = yearly;
+                    }),
                   ),
               ],
             ),
@@ -308,15 +322,19 @@ class _AddOccasionSheetState extends ConsumerState<AddOccasionSheet> {
               label: Text(
                 _date == null
                     ? l10n.occasionPickDate
-                    : DateFormat.MMMMd(locale).format(_date!),
+                    : (_yearly
+                              ? DateFormat.MMMMd(locale)
+                              : DateFormat.yMMMMd(locale))
+                          .format(_date!),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                l10n.occasionYearly,
-                style: theme.textTheme.bodySmall,
-              ),
+            SwitchListTile(
+              key: const Key('occasion-yearly'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.occasionYearlyLabel),
+              subtitle: Text(_yearly ? l10n.occasionYearly : l10n.occasionOnce),
+              value: _yearly,
+              onChanged: (v) => setState(() => _yearly = v),
             ),
             const SizedBox(height: 20),
             FilledButton(

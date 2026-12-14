@@ -20,6 +20,8 @@ import '../../../gift_group/presentation/start_group_sheet.dart';
 import '../../../gift_group/presentation/widgets/group_widgets.dart';
 import '../../../chat/presentation/share_to_chat_sheet.dart';
 import '../../../prices/presentation/offers_sheet.dart';
+import '../../../profile/domain/friend.dart';
+import '../../../profile/presentation/friends_controller.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../../profile/domain/birthday.dart';
 import '../../../profile/presentation/categories_provider.dart';
@@ -782,22 +784,38 @@ class _WishFilterSheetState extends ConsumerState<WishFilterSheet> {
   }
 }
 
-/// Werte einer Liste (Name, Anlass, Budget).
-typedef ListValues = ({String title, Occasion? occasion, int? budgetCents});
+/// Werte einer Liste (Name, Anlass, Budget, Datum, gemeinsam mit).
+typedef ListValues = ({
+  String title,
+  Occasion? occasion,
+  int? budgetCents,
+  DateTime? eventDate,
+  List<ListPartner> partners,
+});
 
-class ListEditSheet extends StatefulWidget {
-  const ListEditSheet({this.initial, super.key});
+class ListEditSheet extends ConsumerStatefulWidget {
+  const ListEditSheet({this.initial, this.allowPartners = false, super.key});
 
   final Wishlist? initial;
 
-  static Future<ListValues?> show(BuildContext context, {Wishlist? initial}) =>
-      _sheet<ListValues>(context, ListEditSheet(initial: initial));
+  /// Eigenes Profil: Liste mit Partner/Freunden teilen (Hochzeit,
+  /// gemeinsamer Geburtstag). Nicht für Kinder und Profile ohne App.
+  final bool allowPartners;
+
+  static Future<ListValues?> show(
+    BuildContext context, {
+    Wishlist? initial,
+    bool allowPartners = false,
+  }) => _sheet<ListValues>(
+    context,
+    ListEditSheet(initial: initial, allowPartners: allowPartners),
+  );
 
   @override
-  State<ListEditSheet> createState() => _ListEditSheetState();
+  ConsumerState<ListEditSheet> createState() => _ListEditSheetState();
 }
 
-class _ListEditSheetState extends State<ListEditSheet> {
+class _ListEditSheetState extends ConsumerState<ListEditSheet> {
   late final _title = TextEditingController(text: widget.initial?.title);
   late final _budget = TextEditingController(
     text: widget.initial?.budgetCents == null
@@ -805,6 +823,11 @@ class _ListEditSheetState extends State<ListEditSheet> {
         : (widget.initial!.budgetCents! ~/ 100).toString(),
   );
   late Occasion? _occasion = widget.initial?.occasion;
+  late DateTime? _date = widget.initial?.eventDate;
+  late final _partners = <String, ListPartner>{
+    for (final p in widget.initial?.partners ?? const <ListPartner>[])
+      p.profileId: p,
+  };
 
   @override
   void dispose() {
@@ -813,12 +836,33 @@ class _ListEditSheetState extends State<ListEditSheet> {
     super.dispose();
   }
 
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _date ?? now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5, 12, 31),
+    );
+    if (d != null) setState(() => _date = d);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final friends = widget.allowPartners
+        ? ref.watch(friendsControllerProvider).value?.friends ??
+              const <FriendSummary>[]
+        : const <FriendSummary>[];
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        0,
+        24,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -828,17 +872,94 @@ class _ListEditSheetState extends State<ListEditSheet> {
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 12),
+          Text(l10n.wishOccasionLabel, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final o in Occasion.values)
+                ChoiceChip(
+                  key: Key('list-occasion-${o.dbValue}'),
+                  label: Text(occasionLabel(l10n, o)),
+                  selected: _occasion == o,
+                  onSelected: (on) => setState(() {
+                    _occasion = on ? o : null;
+                    // Name vorschlagen, solange keiner eingetragen ist
+                    if (on && _title.text.trim().isEmpty) {
+                      _title.text = occasionLabel(l10n, o);
+                    }
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
           TextField(
             key: const Key('list-title'),
             controller: _title,
             maxLength: 80,
-            autofocus: widget.initial == null,
             decoration: InputDecoration(
               labelText: l10n.listTitleLabel,
               hintText: l10n.listTitleHint,
             ),
             onChanged: (_) => setState(() {}),
           ),
+          // Datum des Anlasses: erscheint bei Freunden unter "Anlässe"
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('list-date'),
+                  onPressed: _pickDate,
+                  icon: const Icon(Icons.event),
+                  label: Text(
+                    _date == null
+                        ? l10n.listDatePick
+                        : DateFormat.yMMMMd(locale).format(_date!),
+                  ),
+                ),
+              ),
+              if (_date != null)
+                IconButton(
+                  key: const Key('list-date-clear'),
+                  tooltip: l10n.listDateClear,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => _date = null),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(l10n.listDateHint, style: theme.textTheme.bodySmall),
+          ),
+          if (friends.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(l10n.listPartnersLabel, style: theme.textTheme.titleSmall),
+            Text(l10n.listPartnersHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final f in friends)
+                  FilterChip(
+                    key: Key('list-partner-${f.profileId}'),
+                    label: Text(f.name),
+                    selected: _partners.containsKey(f.profileId),
+                    onSelected: (on) => setState(
+                      () => on
+                          ? _partners[f.profileId] = ListPartner(
+                              profileId: f.profileId,
+                              name: f.name,
+                              avatarPreset: f.avatarPreset,
+                            )
+                          : _partners.remove(f.profileId),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 8),
           TextField(
             key: const Key('list-budget'),
             controller: _budget,
@@ -852,22 +973,6 @@ class _ListEditSheetState extends State<ListEditSheet> {
               hintText: l10n.listBudgetHint,
             ),
           ),
-          const SizedBox(height: 16),
-          Text(l10n.wishOccasionLabel, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final o in Occasion.values)
-                ChoiceChip(
-                  key: Key('list-occasion-${o.dbValue}'),
-                  label: Text(occasionLabel(l10n, o)),
-                  selected: _occasion == o,
-                  onSelected: (on) => setState(() => _occasion = on ? o : null),
-                ),
-            ],
-          ),
           const SizedBox(height: 24),
           FilledButton(
             key: const Key('list-save'),
@@ -879,6 +984,8 @@ class _ListEditSheetState extends State<ListEditSheet> {
                       title: _title.text.trim(),
                       occasion: _occasion,
                       budgetCents: euros == null ? null : euros * 100,
+                      eventDate: _date,
+                      partners: _partners.values.toList(),
                     ));
                   },
             child: Text(l10n.listSave),

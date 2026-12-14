@@ -13,6 +13,9 @@ class PersonOccasion {
     this.avatarPreset,
     this.isBirthday = false,
     this.isCustom = false,
+    this.yearly = true,
+    this.year,
+    this.listId,
   });
 
   factory PersonOccasion.fromJson(Map<String, dynamic> j) => PersonOccasion(
@@ -24,6 +27,9 @@ class PersonOccasion {
     date: Birthday(day: j['day'] as int, month: j['month'] as int),
     isBirthday: j['kind'] == 'birthday',
     isCustom: j['is_custom'] as bool? ?? false,
+    yearly: j['yearly'] as bool? ?? true,
+    year: j['year'] as int?,
+    listId: j['list_id'] as String?,
   );
 
   final String id;
@@ -45,9 +51,25 @@ class PersonOccasion {
   /// Selbst eingetragen (löschbar).
   final bool isCustom;
 
-  int daysUntil(DateTime today) => date.daysUntilNext(today);
+  /// Geburtstag, Hochzeitstag: jedes Jahr. Hochzeit: einmal ([year]).
+  final bool yearly;
+  final int? year;
+
+  /// Verknüpfte Wunschliste (z. B. Hochzeitsliste eines Freundes).
+  final String? listId;
+
+  int daysUntil(DateTime today) {
+    if (yearly || year == null) return date.daysUntilNext(today);
+    final start = DateTime.utc(today.year, today.month, today.day);
+    return DateTime.utc(year!, date.month, date.day).difference(start).inDays;
+  }
+
+  /// Einmalige Anlässe verschwinden, wenn sie vorbei sind.
+  bool isPast(DateTime today) => daysUntil(today) < 0;
 }
 
-/// Nächste zuerst.
-List<PersonOccasion> sortByNext(List<PersonOccasion> all, DateTime today) =>
-    [...all]..sort((a, b) => a.daysUntil(today).compareTo(b.daysUntil(today)));
+/// Nächste zuerst; vergangene einmalige Anlässe fallen raus.
+List<PersonOccasion> sortByNext(List<PersonOccasion> all, DateTime today) => [
+  for (final o in all)
+    if (!o.isPast(today)) o,
+]..sort((a, b) => a.daysUntil(today).compareTo(b.daysUntil(today)));

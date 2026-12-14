@@ -214,6 +214,16 @@ final omaOpa = Profile(
   avatarPreset: 'bunny',
 );
 
+/// Beispiel: gemeinsame Hochzeitsliste (einmaliger Anlass mit Datum).
+final _carlaWedding = Wishlist(
+  id: 'list-carla-wedding',
+  kind: WishlistKind.custom,
+  title: 'Hochzeit',
+  occasion: Occasion.wedding,
+  eventDate: DateTime(2027, 6, 12),
+  partners: const [ListPartner(profileId: 'p-jonas', name: 'Jonas')],
+);
+
 /// Name für die Einschätzung "Könnte das passen?".
 String nameOf(String id) => switch (id) {
   benId => 'Ben',
@@ -340,15 +350,17 @@ class DemoWorld {
           budgetCents: 6000,
         ),
       ],
-      'p-carla': const [
-        Wishlist(id: 'list-carla', kind: WishlistKind.standard),
+      'p-carla': [
+        const Wishlist(id: 'list-carla', kind: WishlistKind.standard),
+        _carlaWedding,
       ],
       'p-david': const [
         Wishlist(id: 'list-david', kind: WishlistKind.standard),
       ],
       'p-eva': const [Wishlist(id: 'list-eva', kind: WishlistKind.standard)],
-      'p-jonas': const [
-        Wishlist(id: 'list-jonas', kind: WishlistKind.standard),
+      'p-jonas': [
+        const Wishlist(id: 'list-jonas', kind: WishlistKind.standard),
+        _carlaWedding,
       ],
       'p-lena': const [Wishlist(id: 'list-lena', kind: WishlistKind.standard)],
       'c-mama': const [
@@ -443,6 +455,10 @@ class DemoWorld {
     _add('list-ben', 'prod-12');
     _add('list-ben-bday', 'prod-7');
     _add('list-carla', 'prod-11', priority: 1, note: 'Gern in Holzoptik');
+    // Gemeinsame Hochzeitsliste von Carla und Jonas
+    _add('list-carla-wedding', 'prod-16', priority: 2);
+    _add('list-carla-wedding', 'prod-5');
+    _add('list-carla-wedding', 'prod-10');
     _add('list-carla', 'prod-8');
     _add('list-carla', 'prod-10', status: WishStatus.reservedByMe);
     _add('list-david', 'prod-1', priority: 2, status: WishStatus.group);

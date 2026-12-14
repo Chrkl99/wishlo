@@ -104,6 +104,8 @@ class FakeWishlistRepository implements WishlistRepository {
         itemCount: itemsByList[l.id]?.length ?? 0,
         shareToken: l.shareToken,
         shareExpiresAt: l.shareExpiresAt,
+        eventDate: l.eventDate,
+        partners: l.partners,
       ),
   ];
 
@@ -189,17 +191,23 @@ class FakeWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     final id = 'list-new-${++_listCounter}';
-    (listsByProfile[profileId] ??= []).add(
-      Wishlist(
-        id: id,
-        kind: WishlistKind.custom,
-        title: title,
-        occasion: occasion,
-        budgetCents: budgetCents,
-      ),
+    final list = Wishlist(
+      id: id,
+      kind: WishlistKind.custom,
+      title: title,
+      occasion: occasion,
+      budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
+    // Gemeinsame Liste: auch im Profil der Partner
+    for (final owner in {profileId, ...partners.map((p) => p.profileId)}) {
+      (listsByProfile[owner] ??= []).add(list);
+    }
     itemsByList[id] = [];
     return id;
   }
@@ -226,6 +234,8 @@ class FakeWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async => _swapList(
     listId,
     (l) => Wishlist(
@@ -236,6 +246,8 @@ class FakeWishlistRepository implements WishlistRepository {
       budgetCents: budgetCents,
       shareToken: l.shareToken,
       shareExpiresAt: l.shareExpiresAt,
+      eventDate: eventDate,
+      partners: partners,
     ),
   );
 

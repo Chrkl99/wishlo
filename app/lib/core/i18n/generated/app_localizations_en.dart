@@ -2463,7 +2463,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productTitle => 'Gift';
 
   @override
-  String get productWish => 'I want this';
+  String get productWish => 'I wish for this';
 
   @override
   String get productWished => 'On my wish list';
@@ -2645,7 +2645,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get actionWish => 'I want this';
+  String get actionWish => 'I wish for this';
 
   @override
   String get actionOwnedLong => 'Got it already';
@@ -3091,5 +3091,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String contactSuggestEmpty(String name) {
     return 'No suggestions yet. Add what $name already has or save ideas for $name – suggestions come from that.';
+  }
+
+  @override
+  String get listDatePick => 'Date (optional)';
+
+  @override
+  String get listDateClear => 'Remove date';
+
+  @override
+  String get listDateHint =>
+      'With a date the occasion shows up for your friends, e.g. your wedding.';
+
+  @override
+  String get listPartnersLabel => 'Together with';
+
+  @override
+  String get listPartnersHint =>
+      'For a wedding or joint party: the list belongs to both of you.';
+
+  @override
+  String listTogetherWith(String names) {
+    return 'together with $names';
+  }
+
+  @override
+  String get occasionPresetWedding => 'Wedding';
+
+  @override
+  String get occasionYearlyLabel => 'Every year';
+
+  @override
+  String get occasionOnce =>
+      'Just once, e.g. a wedding. Afterwards it disappears.';
+
+  @override
+  String get wishTargetTitle => 'Which wish list?';
+
+  @override
+  String get wishTargetDefaultHint => 'All your wishes';
+
+  @override
+  String wishTargetListHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wishes',
+      one: '1 wish',
+      zero: 'Still empty',
+    );
+    return '$_temp0 · also goes into “Wishes”';
+  }
+
+  @override
+  String get wishTargetNew => 'New list for an occasion';
+
+  @override
+  String get wishTargetNewHint => 'e.g. birthday, wedding, Christmas';
+
+  @override
+  String wishAddedToList(String title) {
+    return 'Added to “$title”';
   }
 }

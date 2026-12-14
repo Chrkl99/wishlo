@@ -40,12 +40,16 @@ abstract interface class WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   });
   Future<void> updateList(
     String listId, {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   });
   Future<void> deleteList(String listId);
   Future<int> addToList(String listId, List<String> productIds);
@@ -220,7 +224,10 @@ class SupabaseWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) => guard(
+    // TODO(backend): eventDate und partners (gemeinsame Liste) speichern.
     () => _client.rpc<String>(
       'create_wishlist',
       params: {
@@ -238,7 +245,10 @@ class SupabaseWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) => guard(() async {
+    // TODO(backend): eventDate und partners speichern.
     await _client
         .from('wishlists')
         .update({

@@ -27,6 +27,8 @@ class OccasionsController extends _$OccasionsController {
     required String title,
     required Birthday date,
     String? profileId,
+    bool yearly = true,
+    int? year,
   }) async {
     // Jemand ohne App bekommt gleich ein eigenes Profil (z. B. Mama).
     if (profileId == null) {
@@ -41,6 +43,8 @@ class OccasionsController extends _$OccasionsController {
       title: title,
       date: date,
       profileId: profileId,
+      yearly: yearly,
+      year: year,
     );
     ref.invalidateSelf();
   }

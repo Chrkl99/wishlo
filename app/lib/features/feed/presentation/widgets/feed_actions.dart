@@ -21,6 +21,9 @@ import '../sheets/gift_menu_sheet.dart';
 import '../sheets/report_sheet.dart';
 import '../sheets/save_folder_sheet.dart';
 import '../sheets/video_menu_sheet.dart';
+import '../sheets/wish_target_sheet.dart';
+import '../../../wishlist/presentation/widgets/wish_sheets.dart';
+import '../../../wishlist/presentation/wishlist_controller.dart';
 
 /// Alle Aktionen auf einem Feed-Video mit Rückmeldung an den Nutzer.
 class FeedActions {
@@ -72,6 +75,54 @@ class FeedActions {
     () => _controller.toggleWish(item.videoId),
     success: item.wished ? null : _wishedMessage,
   );
+
+  /// "Wünsche ich mir": gleich fragen, auf welche Liste (oder neue
+  /// Anlass-Liste anlegen). Landet immer auch in "Wünsche".
+  Future<void> wishInto(FeedItem item) async {
+    final target = await showWishTarget(context, profile.id);
+    if (target == null || !context.mounted) return;
+    final lists = ref.read(wishlistActionsProvider(profile.id).notifier);
+    String? listId;
+    String? title;
+    switch (target) {
+      case WishTargetList(:final list) when !list.isDefault:
+        listId = list.id;
+        title = list.title;
+      case WishTargetList():
+        break;
+      case WishTargetNew():
+        final v = await ListEditSheet.show(
+          context,
+          allowPartners: !profile.isChild && !profile.isContact,
+        );
+        if (v == null || !context.mounted) return;
+        try {
+          listId = await lists.create(
+            title: v.title,
+            occasion: v.occasion,
+            budgetCents: v.budgetCents,
+            eventDate: v.eventDate,
+            partners: v.partners,
+          );
+          title = v.title;
+        } catch (e) {
+          if (context.mounted) showFailure(context, e);
+          return;
+        }
+    }
+    try {
+      await _controller.toggleWish(item.videoId);
+      if (listId != null) await lists.add(listId, [item.productId]);
+      if (context.mounted) {
+        showSnack(
+          context,
+          title != null ? _l10n.wishAddedToList(title) : _wishedMessage,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
 
   /// Doppeltipp: nur hinzufügen, nie entfernen.
   Future<void> likeOnly(FeedItem item) async {
@@ -248,7 +299,7 @@ class FeedActions {
     if (!context.mounted) return;
     switch (choice) {
       case GiftMenuChoice.wish:
-        await toggleWish(item);
+        await (item.wished ? toggleWish(item) : wishInto(item));
       case GiftMenuChoice.earmark:
         await earmark(item);
       case GiftMenuChoice.owned:

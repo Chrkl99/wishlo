@@ -136,13 +136,21 @@ class WishlistActions extends _$WishlistActions {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     final id = await _repo.createList(
       profileId,
       title: title,
       occasion: occasion,
       budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
+    // Gemeinsame Liste: Partnerprofile neu laden
+    for (final p in partners) {
+      ref.invalidate(wishlistsProvider(p.profileId));
+    }
     _refresh();
     return id;
   }
@@ -152,12 +160,16 @@ class WishlistActions extends _$WishlistActions {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     await _repo.updateList(
       listId,
       title: title,
       occasion: occasion,
       budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
     _refresh();
   }

@@ -209,6 +209,19 @@ class WishFilter {
 
 enum WishlistKind { standard, custom }
 
+/// Mit wem eine Liste gemeinsam gehört (Hochzeit, gemeinsamer Geburtstag).
+class ListPartner {
+  const ListPartner({
+    required this.profileId,
+    required this.name,
+    this.avatarPreset,
+  });
+
+  final String profileId;
+  final String name;
+  final String? avatarPreset;
+}
+
 /// Eine Liste eines Profils (Standardliste "Wünsche" oder eigene Liste).
 class Wishlist {
   const Wishlist({
@@ -220,10 +233,18 @@ class Wishlist {
     this.itemCount = 0,
     this.shareToken,
     this.shareExpiresAt,
+    this.eventDate,
+    this.partners = const [],
   });
 
   final String id;
   final WishlistKind kind;
+
+  /// Eigener Anlass zur Liste, z. B. Hochzeit am 12.06.2027 (einmalig).
+  final DateTime? eventDate;
+
+  /// Gemeinsame Liste: erscheint auch im Profil dieser Personen.
+  final List<ListPartner> partners;
 
   /// null bei der Standardliste (Anzeigename kommt aus i18n).
   final String? title;
