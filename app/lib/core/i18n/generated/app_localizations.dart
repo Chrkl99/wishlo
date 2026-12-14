@@ -998,7 +998,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionLike.
   ///
   /// In de, this message translates to:
-  /// **'Wunsch'**
+  /// **'Gefällt mir'**
   String get actionLike;
 
   /// No description provided for @actionOwned.

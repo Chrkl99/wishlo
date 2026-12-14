@@ -495,7 +495,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get feedVideoUnavailable => 'Video gerade nicht verfügbar';
 
   @override
-  String get actionLike => 'Wunsch';
+  String get actionLike => 'Gefällt mir';
 
   @override
   String get actionOwned => 'Hab ich';

@@ -489,7 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedVideoUnavailable => 'Video currently unavailable';
 
   @override
-  String get actionLike => 'Wish';
+  String get actionLike => 'Like';
 
   @override
   String get actionOwned => 'Got it';
