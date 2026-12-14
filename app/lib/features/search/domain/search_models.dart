@@ -129,21 +129,39 @@ class VideoHit {
   final int likeCount;
 }
 
-/// Wie zufrieden jemand mit etwas ist, das er schon hat.
+/// Bewertung von etwas, das jemand schon hat: 1 bis 5 Sterne.
 enum Satisfaction {
-  happy('happy'),
-  okay('okay'),
-  unhappy('unhappy');
+  one(1),
+  two(2),
+  three(3),
+  four(4),
+  five(5);
 
-  const Satisfaction(this.dbValue);
-  final String dbValue;
+  const Satisfaction(this.stars);
+  final int stars;
 
-  static Satisfaction? fromDb(String? v) {
-    for (final s in values) {
-      if (s.dbValue == v) return s;
-    }
-    return null;
-  }
+  // Frühere Dreistufen-Werte, damit bestehende Daten lesbar bleiben.
+  static const happy = five;
+  static const okay = three;
+  static const unhappy = one;
+
+  bool get isPositive => stars >= 4;
+  bool get isNegative => stars <= 2;
+
+  /// Gespeichert als '1'…'5'. Alte Werte (happy/okay/unhappy) werden
+  /// auf 5/3/1 Sterne abgebildet.
+  String get dbValue => '$stars';
+
+  static Satisfaction? fromStars(int? n) =>
+      n == null || n < 1 || n > 5 ? null : values[n - 1];
+
+  static Satisfaction? fromDb(String? v) => switch (v) {
+    null => null,
+    'happy' => five,
+    'okay' => three,
+    'unhappy' => one,
+    _ => fromStars(int.tryParse(v)),
+  };
 }
 
 /// Rückmeldung nach "Hab ich schon": Zufriedenheit und ein kurzer Satz.
@@ -157,8 +175,8 @@ class OwnedFeedback {
   /// Solche Rückmeldungen senken im Feed und bei Vorschlägen das Gewicht
   /// ähnlicher Produkte (gleiche Kategorie, gleiche Marke).
   bool get isNegative =>
-      rating == Satisfaction.unhappy ||
-      (rating != Satisfaction.happy && looksNegative(comment));
+      (rating?.isNegative ?? false) ||
+      (!(rating?.isPositive ?? false) && looksNegative(comment));
 }
 
 /// Grobe Einschätzung eines kurzen Satzes (Deutsch/Englisch). Bewusst
@@ -190,7 +208,7 @@ class ProductReview {
 
   factory ProductReview.fromJson(Map<String, dynamic> j) => ProductReview(
     name: j['name'] as String? ?? '',
-    rating: Satisfaction.fromDb(j['rating'] as String?) ?? Satisfaction.okay,
+    rating: Satisfaction.fromDb(j['rating']?.toString()) ?? Satisfaction.three,
     comment: j['comment'] as String?,
     avatarPreset: j['avatar_preset'] as String?,
     isFriend: j['is_friend'] as bool? ?? false,
@@ -205,20 +223,25 @@ class ProductReview {
   final DateTime? createdAt;
 }
 
-/// Anonym gezählte Zufriedenheit der Besitzer (erst ab 3 Bewertungen).
+/// Anonym gezählte Sterne der Besitzer (erst ab 3 Bewertungen).
 class SatisfactionSummary {
-  const SatisfactionSummary({
-    required this.happy,
-    required this.okay,
-    required this.unhappy,
-  });
+  /// `counts[0]` = Anzahl 1 Stern … `counts[4]` = Anzahl 5 Sterne.
+  const SatisfactionSummary(this.counts);
 
-  final int happy;
-  final int okay;
-  final int unhappy;
+  final List<int> counts;
 
-  int get total => happy + okay + unhappy;
-  int get happyPercent => total == 0 ? 0 : (happy * 100) ~/ total;
+  int count(int stars) => counts[stars - 1];
+  int get total => counts.fold(0, (a, b) => a + b);
+
+  /// Durchschnitt 1,0–5,0 (0, wenn keine Bewertung).
+  double get average {
+    if (total == 0) return 0;
+    var sum = 0;
+    for (var i = 0; i < 5; i++) {
+      sum += counts[i] * (i + 1);
+    }
+    return sum / total;
+  }
 }
 
 class ProductPage {
@@ -256,11 +279,18 @@ class ProductPage {
       earmarked: j['earmarked'] as bool? ?? false,
       satisfaction: s == null
           ? null
-          : SatisfactionSummary(
-              happy: s['happy'] as int? ?? 0,
-              okay: s['okay'] as int? ?? 0,
-              unhappy: s['unhappy'] as int? ?? 0,
-            ),
+          // TODO(backend): Zusammenfassung als Liste `stars` (1–5) liefern.
+          : s['stars'] is List
+          ? SatisfactionSummary([
+              for (final n in (s['stars'] as List).take(5)) n as int? ?? 0,
+            ])
+          : SatisfactionSummary([
+              s['unhappy'] as int? ?? 0,
+              0,
+              s['okay'] as int? ?? 0,
+              0,
+              s['happy'] as int? ?? 0,
+            ]),
       videos: [
         for (final v in (j['videos'] as List<dynamic>? ?? const []))
           VideoHit.fromJson(v as Map<String, dynamic>),

@@ -24,6 +24,13 @@ abstract interface class UploadRepository {
     required void Function(double progress) onProgress,
   });
 
+  /// Lädt die Fotos eines Foto-Beitrags hoch (Fortschritt 0..1).
+  Future<void> sendImages(
+    String uploadUrl,
+    List<PickedImage> images, {
+    required void Function(double progress) onProgress,
+  });
+
   Future<List<MyVideo>> myVideos(String mainProfileId);
   Future<void> delete(String videoId);
 
@@ -84,6 +91,17 @@ class SupabaseUploadRepository implements UploadRepository {
     } finally {
       client.close();
     }
+  });
+
+  // TODO(backend): Speicherort und Ablauf für Foto-Beiträge festlegen
+  // (z. B. Supabase Storage, je Bild eine signierte Upload-URL).
+  @override
+  Future<void> sendImages(
+    String uploadUrl,
+    List<PickedImage> images, {
+    required void Function(double progress) onProgress,
+  }) => guard(() async {
+    throw AppFailure.unexpected('photo posts not supported by backend yet');
   });
 
   @override

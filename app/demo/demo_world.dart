@@ -675,7 +675,7 @@ class DemoWorld {
       if (!contact)
         ...?wishes.itemsByList[listOf(forId)]?.map((w) => product(w.productId)),
       for (final o in wishes.ownedByProfile[forId] ?? const <OwnedProduct>[])
-        if (o.satisfaction != Satisfaction.unhappy.dbValue)
+        if (Satisfaction.fromDb(o.satisfaction)?.isNegative != true)
           ?productOrNull(o.productId),
     ];
     final similar = liked.where((x) => x.category == p.category).length;
@@ -757,11 +757,11 @@ List<ProductReview> sampleReviews(DemoProduct p) {
   const byCategory = {
     'kitchen': [
       ('Miriam', Satisfaction.happy, 'Wird bei uns jeden Tag benutzt.'),
-      ('Tobias', Satisfaction.okay, 'Gut, aber etwas schwer zu reinigen.'),
+      ('Tobias', Satisfaction.four, 'Gut, aber etwas schwer zu reinigen.'),
     ],
     'music': [
       ('Jana', Satisfaction.happy, 'Toller Klang für den Preis.'),
-      ('Felix', Satisfaction.okay, 'Akku könnte länger halten.'),
+      ('Felix', Satisfaction.four, 'Akku könnte länger halten.'),
     ],
     'outdoor': [
       (
@@ -769,11 +769,11 @@ List<ProductReview> sampleReviews(DemoProduct p) {
         Satisfaction.happy,
         'Robust, hat schon drei Touren hinter sich.',
       ),
-      ('Leonie', Satisfaction.happy, 'Leicht und gut verarbeitet.'),
+      ('Leonie', Satisfaction.four, 'Leicht und gut verarbeitet.'),
     ],
     'tech': [
       ('Kai', Satisfaction.happy, 'Einfach einzurichten, macht Spaß.'),
-      ('Nora', Satisfaction.unhappy, 'Nach zwei Monaten kaputt gegangen.'),
+      ('Nora', Satisfaction.two, 'Nach zwei Monaten kaputt gegangen.'),
     ],
     'games': [
       ('Paula', Satisfaction.happy, 'Perfekt für lange Abende.'),
@@ -781,7 +781,7 @@ List<ProductReview> sampleReviews(DemoProduct p) {
     ],
     'toys': [
       ('Sarah', Satisfaction.happy, 'Unser Sohn spielt jeden Tag damit.'),
-      ('Max', Satisfaction.happy, 'Stabil und schön gemacht.'),
+      ('Max', Satisfaction.four, 'Stabil und schön gemacht.'),
     ],
     'books': [
       ('Anja', Satisfaction.happy, 'Einfache Rezepte, alle gelungen.'),

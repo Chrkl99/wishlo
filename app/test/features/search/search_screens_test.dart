@@ -28,7 +28,7 @@ const _espresso = ProductPage(
   brand: 'Barista Co.',
   categorySlug: 'kitchen',
   priceFromCents: 12994,
-  satisfaction: SatisfactionSummary(happy: 3, okay: 1, unhappy: 0),
+  satisfaction: SatisfactionSummary([0, 0, 1, 0, 3]),
   videos: [
     VideoHit(
       videoId: 'v1',
@@ -101,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Siebträger-Espressomaschine'), findsOneWidget);
       expect(find.text('ab 129,94 €'), findsOneWidget);
-      expect(find.textContaining('75 % von 4 Besitzern'), findsOneWidget);
+      expect(find.text('4,5 von 5 · 4 Bewertungen'), findsOneWidget);
       expect(find.byKey(const Key('product-video-v1')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('product-wish')));
@@ -112,12 +112,15 @@ void main() {
       // "Hab ich" fragt kurz nach der Zufriedenheit
       await tester.tap(find.byKey(const Key('product-owned')));
       await tester.pumpAndSettle();
-      expect(find.text('Bist du zufrieden damit?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rate-happy')));
+      expect(find.text('Wie viele Sterne gibst du?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('star-5')));
+      await tester.pump();
+      expect(find.text('Begeistert'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('satisfaction-save')));
       await tester.pumpAndSettle();
-      expect(search.ratings.single, ('p-anna', 'prod-1', Satisfaction.happy));
+      expect(search.ratings.single, ('p-anna', 'prod-1', Satisfaction.five));
       expect(find.text('Danke für deine Bewertung!'), findsOneWidget);
-      expect(find.text('Zufrieden'), findsOneWidget);
+      expect(find.byKey(const Key('product-my-rating')), findsOneWidget);
 
       // Zurück: der Begriff steht im Verlauf
       GoRouter.of(tester.element(find.byKey(const Key('product-wish')))).pop();
@@ -207,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.reactions.single, ('prod-v1', Reaction.owned, true));
     expect(find.byKey(const Key('satisfaction-sheet')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('rate-okay')));
+    await tester.tap(find.byKey(const Key('star-3')));
     await tester.enterText(
       find.byKey(const Key('owned-comment')),
       'Bequem, aber etwas schwer',
@@ -215,8 +218,17 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('satisfaction-save')));
     await tester.pumpAndSettle();
-    expect(search.ratings.single, ('p-anna', 'prod-v1', Satisfaction.okay));
+    expect(search.ratings.single, ('p-anna', 'prod-v1', Satisfaction.three));
     expect(search.comments.single, 'Bequem, aber etwas schwer');
+  });
+
+  test('Sterne: alte Werte lesbar, Durchschnitt stimmt', () {
+    expect(Satisfaction.fromDb('happy'), Satisfaction.five);
+    expect(Satisfaction.fromDb('4'), Satisfaction.four);
+    expect(Satisfaction.fromDb('9'), isNull);
+    expect(const SatisfactionSummary([0, 0, 1, 0, 3]).average, 4.5);
+    expect(const OwnedFeedback(rating: Satisfaction.two).isNegative, isTrue);
+    expect(const OwnedFeedback(rating: Satisfaction.three).isNegative, isFalse);
   });
 
   test('Negative "Hab ich schon"-Rückmeldung wird erkannt', () {

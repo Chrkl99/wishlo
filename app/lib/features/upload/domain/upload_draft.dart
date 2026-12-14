@@ -22,6 +22,15 @@ class PickedVideo {
   bool get isPortrait => height > width;
 }
 
+/// Ein ausgewähltes Foto für einen Foto-Beitrag.
+class PickedImage {
+  const PickedImage({required this.path, this.width = 0, this.height = 0});
+
+  final String path;
+  final int width;
+  final int height;
+}
+
 /// Warum ein Quellvideo nicht genommen werden kann.
 enum SourceProblem { landscape, tooShort, tooLong }
 
@@ -33,6 +42,7 @@ abstract final class UploadLimits {
   static const captionMax = 300;
   static const overlayMax = 80;
   static const tagsMax = 10;
+  static const imagesMax = 10;
 }
 
 SourceProblem? checkSource(PickedVideo video) {
@@ -47,6 +57,7 @@ SourceProblem? checkSource(PickedVideo video) {
 class UploadDraft {
   const UploadDraft({
     this.source,
+    this.images = const [],
     this.trimStart = Duration.zero,
     this.trimEnd = Duration.zero,
     this.cover = Duration.zero,
@@ -62,6 +73,11 @@ class UploadDraft {
   });
 
   final PickedVideo? source;
+
+  /// Fotos eines Foto-Beitrags (statt Video), in Anzeigereihenfolge.
+  final List<PickedImage> images;
+
+  bool get isPhotoPost => source == null && images.isNotEmpty;
   final Duration trimStart;
   final Duration trimEnd;
 
@@ -92,6 +108,7 @@ class UploadDraft {
         : video.duration;
     return copyWith(
       source: video,
+      images: const [],
       trimStart: Duration.zero,
       trimEnd: end,
       cover: Duration.zero,
@@ -125,6 +142,20 @@ class UploadDraft {
     return copyWith(trimStart: s, trimEnd: e, cover: _clamp(cover, s, e));
   }
 
+  /// Fotos statt Video (höchstens [UploadLimits.imagesMax]).
+  UploadDraft withImages(List<PickedImage> list) => UploadDraft(
+    images: list.take(UploadLimits.imagesMax).toList(),
+    caption: caption,
+    overlayText: overlayText,
+    product: product,
+    categorySlug: categorySlug,
+    occasions: occasions,
+    ageGroups: ageGroups,
+    priceRange: priceRange,
+    tags: tags,
+    isAd: isAd,
+  );
+
   UploadDraft withCover(Duration at) =>
       copyWith(cover: _clamp(at, trimStart, trimEnd));
 
@@ -136,11 +167,13 @@ class UploadDraft {
     priceRange: priceRange ?? PriceRange.forCents(p.priceFromCents),
   );
 
-  bool get hasValidSource => source != null && checkSource(source!) == null;
+  bool get hasValidSource =>
+      isPhotoPost || (source != null && checkSource(source!) == null);
   bool get hasValidEdit =>
       hasValidSource &&
-      clipLength >= UploadLimits.minClip &&
-      clipLength <= UploadLimits.maxClip &&
+      (isPhotoPost ||
+          (clipLength >= UploadLimits.minClip &&
+              clipLength <= UploadLimits.maxClip)) &&
       caption.length <= UploadLimits.captionMax &&
       overlayText.length <= UploadLimits.overlayMax;
   bool get hasProduct => product != null;
@@ -152,8 +185,29 @@ class UploadDraft {
 
   /// Anfrage an die Edge Function `create-upload`.
   Map<String, Object?> toRequest() {
-    final s = source!;
     String? text(String v) => v.trim().isEmpty ? null : v.trim();
+    final common = <String, Object?>{
+      'productId': product!.id,
+      'caption': text(caption),
+      'overlayText': text(overlayText),
+      'categorySlug': categorySlug,
+      'occasions': [
+        for (final o in Occasion.values)
+          if (occasions.contains(o)) o.dbValue,
+      ],
+      'ageGroups': [
+        for (final g in AgeGroup.values)
+          if (ageGroups.contains(g)) g.dbValue,
+      ],
+      'priceRange': priceRange?.dbValue,
+      'tags': tags,
+      'isAd': isAd ?? false,
+    };
+    // TODO(backend): Foto-Beiträge in `create-upload` annehmen.
+    if (isPhotoPost) {
+      return {...common, 'mediaType': 'photos', 'imageCount': images.length};
+    }
+    final s = source!;
     return {
       'productId': product!.id,
       'sourceMs': s.duration.inMilliseconds,
@@ -183,6 +237,7 @@ class UploadDraft {
 
   UploadDraft copyWith({
     PickedVideo? source,
+    List<PickedImage>? images,
     Duration? trimStart,
     Duration? trimEnd,
     Duration? cover,
@@ -197,6 +252,7 @@ class UploadDraft {
     bool? isAd,
   }) => UploadDraft(
     source: source ?? this.source,
+    images: images ?? this.images,
     trimStart: trimStart ?? this.trimStart,
     trimEnd: trimEnd ?? this.trimEnd,
     cover: cover ?? this.cover,

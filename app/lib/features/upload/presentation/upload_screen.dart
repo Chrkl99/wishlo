@@ -80,7 +80,9 @@ class UploadScreen extends ConsumerWidget {
                     index: step.index,
                     total: total,
                     label: l10n.uploadStepOf(step.index + 1, total),
-                    title: _stepLabel(l10n, step),
+                    title: step == UploadStep.edit && state.draft.isPhotoPost
+                        ? l10n.uploadStepPhotos
+                        : _stepLabel(l10n, step),
                   ),
                 ),
         ),

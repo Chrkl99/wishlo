@@ -165,11 +165,21 @@ class _ProductBody extends ConsumerWidget {
         ),
         if (s != null) ...[
           const SizedBox(height: 4),
-          Text(
-            '${satisfactionEmoji(Satisfaction.happy)} '
-            '${l10n.productSatisfaction(s.happyPercent, s.total)}',
+          Row(
             key: const Key('product-satisfaction'),
-            style: theme.textTheme.bodySmall,
+            children: [
+              StarRating(value: s.average),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  l10n.productStars(
+                    s.average.toStringAsFixed(1).replaceAll('.', ','),
+                    s.total,
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: 16),
@@ -226,21 +236,18 @@ class _ProductBody extends ConsumerWidget {
           ListTile(
             key: const Key('product-my-rating'),
             contentPadding: EdgeInsets.zero,
-            leading: Text(
-              page.mySatisfaction == null
-                  ? '⭐'
-                  : satisfactionEmoji(page.mySatisfaction!),
-              style: const TextStyle(fontSize: 24),
-            ),
             title: Text(l10n.productMyRating),
             subtitle: page.mySatisfaction == null && page.myComment == null
                 ? null
-                : Text(
-                    [
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       if (page.mySatisfaction != null)
-                        satisfactionLabel(l10n, page.mySatisfaction!),
-                      if (page.myComment != null) '„${page.myComment}“',
-                    ].join(' · '),
+                        StarRating(
+                          value: page.mySatisfaction!.stars.toDouble(),
+                        ),
+                      if (page.myComment != null) Text('„${page.myComment}“'),
+                    ],
                   ),
             trailing: TextButton(
               onPressed: () => _rate(context, l10n),
@@ -343,7 +350,7 @@ class _ProductBody extends ConsumerWidget {
   }
 }
 
-/// Balken: wie viele Besitzer zufrieden, geht so, nicht zufrieden sind.
+/// Balken: wie viele Besitzer 5, 4, 3, 2 oder 1 Stern gegeben haben.
 class _ReviewSummary extends StatelessWidget {
   const _ReviewSummary({required this.summary});
 
@@ -351,26 +358,26 @@ class _ReviewSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final total = summary.total == 0 ? 1 : summary.total;
-    Widget row(Satisfaction s, int n) => Padding(
+    Widget row(int stars) => Padding(
+      key: Key('stars-row-$stars'),
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
           SizedBox(
-            width: 130,
-            child: Text(
-              '${satisfactionEmoji(s)} ${satisfactionLabel(l10n, s)}',
-              style: theme.textTheme.bodySmall,
-            ),
+            width: 28,
+            child: Text('$stars', style: theme.textTheme.bodySmall),
           ),
+          const Icon(Icons.star_rounded, size: 14, color: Color(0xFFF5A623)),
+          const SizedBox(width: 8),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
-                value: n / total,
+                value: summary.count(stars) / total,
                 minHeight: 8,
+                color: const Color(0xFFF5A623),
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
             ),
@@ -378,7 +385,7 @@ class _ReviewSummary extends StatelessWidget {
           SizedBox(
             width: 32,
             child: Text(
-              '$n',
+              '${summary.count(stars)}',
               textAlign: TextAlign.end,
               style: theme.textTheme.bodySmall,
             ),
@@ -386,12 +393,6 @@ class _ReviewSummary extends StatelessWidget {
         ],
       ),
     );
-    return Column(
-      children: [
-        row(Satisfaction.happy, summary.happy),
-        row(Satisfaction.okay, summary.okay),
-        row(Satisfaction.unhappy, summary.unhappy),
-      ],
-    );
+    return Column(children: [for (var i = 5; i >= 1; i--) row(i)]);
   }
 }

@@ -93,6 +93,28 @@ class UploadController extends _$UploadController {
     );
   }
 
+  /// Fotos statt Video wählen (mehrere, zum Durchwischen).
+  Future<void> pickImages() async {
+    final images = await ref.read(mediaPickerProvider).pickImages();
+    if (!ref.mounted || images.isEmpty) return;
+    state = UploadState(draft: state.draft.withImages(images));
+  }
+
+  /// Weitere Fotos anhängen (bis zur Höchstzahl).
+  Future<void> addImages() async {
+    final more = await ref.read(mediaPickerProvider).pickImages();
+    if (!ref.mounted || more.isEmpty) return;
+    _draft((d) => d.withImages([...d.images, ...more]));
+  }
+
+  void reorderImages(List<PickedImage> list) =>
+      _draft((d) => d.withImages(list));
+
+  void removeImage(int index) => _draft((d) {
+    final list = [...d.images]..removeAt(index);
+    return list.isEmpty ? const UploadDraft() : d.withImages(list);
+  });
+
   void setTrim(Duration start, Duration end) =>
       _draft((d) => d.withTrim(start, end));
   void setCover(Duration at) => _draft((d) => d.withCover(at));
@@ -137,14 +159,14 @@ class UploadController extends _$UploadController {
       if (!ref.mounted) return;
       state = state.copyWith(started: started);
       final url = started.uploadUrl;
+      void progress(double p) {
+        if (ref.mounted) state = state.copyWith(progress: p);
+      }
+
       if (url != null) {
-        await repo.sendFile(
-          url,
-          draft.source!,
-          onProgress: (p) {
-            if (ref.mounted) state = state.copyWith(progress: p);
-          },
-        );
+        draft.isPhotoPost
+            ? await repo.sendImages(url, draft.images, onProgress: progress)
+            : await repo.sendFile(url, draft.source!, onProgress: progress);
       }
       if (!ref.mounted) return;
       state = state.copyWith(

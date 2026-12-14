@@ -121,4 +121,30 @@ void main() {
     await ctrl().pick(VideoOrigin.camera);
     expect(state().draft.source, isNull);
   });
+
+  test('Foto-Beitrag: mehrere Bilder, entfernen, hochladen', () async {
+    repo.uploadUrl = 'https://upload.example/x';
+    await ctrl().pickImages();
+    expect(state().draft.isPhotoPost, isTrue);
+    expect(state().draft.images, hasLength(3));
+    ctrl().removeImage(1);
+    expect(state().draft.images, hasLength(2));
+    expect(ctrl().next(), isTrue);
+    expect(ctrl().next(), isTrue, reason: 'kein Schnitt bei Fotos');
+    ctrl().selectProduct(kopfhoerer);
+    ctrl().setAd(false);
+    await ctrl().publish();
+    expect(state().phase, PublishPhase.done);
+    expect(repo.sentImages, ['demo-photo:home:0', 'demo-photo:home:2']);
+    expect(repo.sentFiles, isEmpty);
+    expect(repo.started.single['mediaType'], 'photos');
+    expect(repo.started.single['imageCount'], 2);
+  });
+
+  test('Video wählen ersetzt Fotos', () async {
+    await ctrl().pickImages();
+    await ctrl().pick(VideoOrigin.gallery);
+    expect(state().draft.isPhotoPost, isFalse);
+    expect(state().draft.images, isEmpty);
+  });
 }

@@ -17,6 +17,7 @@ import 'package:wishlo/features/profile/domain/person_occasion.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/search/domain/search_models.dart';
 import 'package:wishlo/features/upload/domain/my_video.dart';
+import 'package:wishlo/features/upload/domain/upload_draft.dart';
 import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../test/support/search_fakes.dart';
@@ -361,12 +362,14 @@ FeedItem _item(
   String? friendId,
   FriendActivity? activity,
   bool isAd = false,
+  int photos = 0,
 }) {
   final p = product(productId);
   final c = people.where((p) => p.name == creator).firstOrNull;
   return FeedItem(
     videoId: id,
-    playbackId: 'demo-${p.category}',
+    playbackId: photos > 0 ? null : 'demo-${p.category}',
+    images: [for (var n = 0; n < photos; n++) 'demo-photo:${p.category}:$n'],
     caption: caption,
     overlayText: overlay,
     isAd: isAd,
@@ -421,6 +424,16 @@ class DemoFeedRepository implements FeedRepository {
       likes: 41,
       comments: 3,
     ),
+    _item(
+      'v-p1',
+      'prod-10',
+      'Eva',
+      'Mein Kräutergarten in 4 Bildern – wisch durch!',
+      overlay: 'Vorher → nachher',
+      likes: 37,
+      comments: 2,
+      photos: 4,
+    ),
     _item('v-2', 'prod-4', 'Jonas', 'Fotos zum Anfassen', likes: 18),
     _item(
       'v-3',
@@ -438,7 +451,14 @@ class DemoFeedRepository implements FeedRepository {
       likes: 33,
       isAd: true,
     ),
-    _item('v-5', 'prod-6', 'Carla', 'Ein Winter, 1000 Teile', likes: 12),
+    _item(
+      'v-5',
+      'prod-6',
+      'Carla',
+      'Ein Winter, 1000 Teile',
+      likes: 12,
+      photos: 3,
+    ),
     _item('v-6', 'prod-9', 'Jonas', 'Morgenroutine auf Kork', likes: 9),
     _item('v-7', 'prod-10', 'Eva', 'Basilikum vom Fensterbrett', likes: 15),
     _item('v-8', 'prod-11', 'Carla', 'Vinyl-Abend zu Hause', likes: 52),
@@ -481,6 +501,36 @@ class DemoFeedRepository implements FeedRepository {
   ];
 
   List<FeedItem> get allItems => [..._state.values];
+
+  /// Eigener Upload: erscheint in der Demo sofort oben in "Für dich".
+  void addOwnPost(String id, UploadDraft draft) {
+    final p = draft.product!;
+    final me = person(meId);
+    final item = FeedItem(
+      videoId: id,
+      playbackId: draft.isPhotoPost ? null : 'demo-${p.categorySlug}',
+      images: [for (final i in draft.images) i.path],
+      caption: draft.caption.trim().isEmpty ? null : draft.caption.trim(),
+      overlayText: draft.overlayText.trim().isEmpty
+          ? null
+          : draft.overlayText.trim(),
+      isAd: draft.isAd ?? false,
+      categorySlug: draft.categorySlug ?? p.categorySlug,
+      duration: draft.isPhotoPost ? null : draft.clipLength,
+      creator: FeedCreator(
+        profileId: meId,
+        name: me?.name ?? 'Anna',
+        handle: me?.handle,
+        avatarPreset: me?.avatar,
+      ),
+      productId: p.id,
+      productTitle: p.title,
+      productBrand: p.brand,
+      priceFromCents: p.priceFromCents,
+    );
+    _forYou.insert(0, item);
+    _state[id] = item;
+  }
 
   @override
   Future<List<FeedItem>> fetch({
@@ -590,6 +640,7 @@ class DemoFeedRepository implements FeedRepository {
       () => FeedItem(
         videoId: id,
         playbackId: base.playbackId,
+        images: base.images,
         caption: base.caption,
         categorySlug: base.categorySlug,
         duration: base.duration,
@@ -827,9 +878,10 @@ class DemoSearchRepository extends FakeSearchRepository {
             Satisfaction.fromDb(o.satisfaction)!,
     ];
     // Wie im Backend erst ab 3 Bewertungen; in der Demo mit Beispielwerten.
-    final happy = ratings.where((s) => s == Satisfaction.happy).length + 6;
-    final okay = ratings.where((s) => s == Satisfaction.okay).length + 2;
-    final unhappy = ratings.where((s) => s == Satisfaction.unhappy).length + 1;
+    final counts = [1, 0, 2, 3, 5];
+    for (final r in ratings) {
+      counts[r.stars - 1]++;
+    }
     return ProductPage(
       id: p.id,
       title: p.title,
@@ -840,11 +892,7 @@ class DemoSearchRepository extends FakeSearchRepository {
       owned: world.owns(profileId, productId),
       mySatisfaction: world.ratingOf(profileId, productId),
       earmarked: world.earmarks.any((e) => e.productId == productId),
-      satisfaction: SatisfactionSummary(
-        happy: happy,
-        okay: okay,
-        unhappy: unhappy,
-      ),
+      satisfaction: SatisfactionSummary(counts),
       videos: _videosFor(productId),
       myComment: world.commentOf(profileId, productId),
       reviews: _reviews(p, profileId),

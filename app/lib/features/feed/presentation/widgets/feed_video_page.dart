@@ -9,6 +9,7 @@ import '../../../../core/widgets/profile_avatar.dart';
 import '../../domain/feed_item.dart';
 import '../feed_controller.dart';
 import '../video/feed_video.dart';
+import 'post_images.dart';
 import 'action_bar.dart';
 import 'category_visual.dart';
 import 'feed_actions.dart';
@@ -94,17 +95,31 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
       fit: StackFit.expand,
       children: [
         const ColoredBox(color: Colors.black),
-        _VideoSurface(item: item, handle: widget.handle),
-        const _Scrims(),
-        GestureDetector(
-          key: Key('video-${item.videoId}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: _toggleMute,
-          onDoubleTap: _doubleTap,
-          onLongPressStart: (_) => _hold(true),
-          onLongPressEnd: (_) => _hold(false),
-          onLongPressCancel: () => _hold(false),
-        ),
+        if (item.isPhotoPost)
+          // Fotos: seitlich durchwischen, Doppeltipp = Gefällt mir
+          GestureDetector(
+            key: Key('video-${item.videoId}'),
+            onDoubleTap: _doubleTap,
+            child: PostCarousel(
+              images: item.images,
+              counterTop: MediaQuery.paddingOf(context).top + 64,
+              dotsBottom: 150,
+            ),
+          )
+        else ...[
+          _VideoSurface(item: item, handle: widget.handle),
+          const _Scrims(),
+          GestureDetector(
+            key: Key('video-${item.videoId}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggleMute,
+            onDoubleTap: _doubleTap,
+            onLongPressStart: (_) => _hold(true),
+            onLongPressEnd: (_) => _hold(false),
+            onLongPressCancel: () => _hold(false),
+          ),
+        ],
+        if (item.isPhotoPost) const _Scrims(),
         IgnorePointer(
           child: Center(
             child: FadeTransition(

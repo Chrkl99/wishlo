@@ -420,7 +420,7 @@ class OwnedProduct {
   final String? imageUrl;
   final String? categorySlug;
 
-  /// Wie zufrieden die Person damit ist: happy, okay, unhappy oder null.
+  /// Sterne 1–5 als Text ("1"…"5"), alte Werte happy/okay/unhappy oder null.
   final String? satisfaction;
 
   /// Ein kurzer Satz dazu ("Super leise, nutze ich jeden Tag").

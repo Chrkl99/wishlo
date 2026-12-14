@@ -1376,7 +1376,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadStepSource.
   ///
   /// In de, this message translates to:
-  /// **'Video'**
+  /// **'Video oder Fotos'**
   String get uploadStepSource;
 
   /// No description provided for @uploadStepEdit.
@@ -1448,7 +1448,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadFromGallery.
   ///
   /// In de, this message translates to:
-  /// **'Aus der Galerie'**
+  /// **'Video aus der Galerie'**
   String get uploadFromGallery;
 
   /// No description provided for @uploadSourceLandscape.
@@ -4376,7 +4376,7 @@ abstract class AppLocalizations {
   /// No description provided for @satisfactionQuestion.
   ///
   /// In de, this message translates to:
-  /// **'Bist du zufrieden damit?'**
+  /// **'Wie viele Sterne gibst du?'**
   String get satisfactionQuestion;
 
   /// No description provided for @satisfactionHint.
@@ -5380,6 +5380,102 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Auf „{title}“ gelegt'**
   String wishAddedToList(String title);
+
+  /// No description provided for @listEmptyCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Liste ist noch leer. Füge Wünsche hinzu, wann du willst: über ＋ oder aus deinen Wünschen.'**
+  String get listEmptyCustom;
+
+  /// No description provided for @stars1.
+  ///
+  /// In de, this message translates to:
+  /// **'Gar nicht zufrieden'**
+  String get stars1;
+
+  /// No description provided for @stars2.
+  ///
+  /// In de, this message translates to:
+  /// **'Eher nicht zufrieden'**
+  String get stars2;
+
+  /// No description provided for @stars3.
+  ///
+  /// In de, this message translates to:
+  /// **'Geht so'**
+  String get stars3;
+
+  /// No description provided for @stars4.
+  ///
+  /// In de, this message translates to:
+  /// **'Zufrieden'**
+  String get stars4;
+
+  /// No description provided for @stars5.
+  ///
+  /// In de, this message translates to:
+  /// **'Begeistert'**
+  String get stars5;
+
+  /// No description provided for @starsTapHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf die Sterne'**
+  String get starsTapHint;
+
+  /// No description provided for @starsSemantics.
+  ///
+  /// In de, this message translates to:
+  /// **'{value} von 5 Sternen'**
+  String starsSemantics(String value);
+
+  /// No description provided for @productStars.
+  ///
+  /// In de, this message translates to:
+  /// **'{average} von 5 · {total} Bewertungen'**
+  String productStars(String average, int total);
+
+  /// No description provided for @uploadSourceIntroMedia.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeig eine Geschenkidee in einem kurzen Video (höchstens 60 Sekunden, Hochformat) oder mit mehreren Fotos zum Durchwischen.'**
+  String get uploadSourceIntroMedia;
+
+  /// No description provided for @uploadPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos wählen (bis zu {max})'**
+  String uploadPhotos(int max);
+
+  /// No description provided for @uploadPhotosInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Foto ausgewählt} other{{count} Fotos ausgewählt}}'**
+  String uploadPhotosInfo(int count);
+
+  /// No description provided for @uploadPhotosTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Foto} other{{count} Fotos}}'**
+  String uploadPhotosTitle(int count);
+
+  /// No description provided for @uploadPhotosHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gedrückt halten und ziehen, um die Reihenfolge zu ändern. Das erste Foto ist das Titelbild.'**
+  String get uploadPhotosHint;
+
+  /// No description provided for @uploadStepPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos'**
+  String get uploadStepPhotos;
+
+  /// No description provided for @uploadOverlayLabelPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Text auf dem Bild'**
+  String get uploadOverlayLabelPhoto;
 }
 
 class _AppLocalizationsDelegate

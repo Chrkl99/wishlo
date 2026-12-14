@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/upload/domain/my_video.dart';
 import 'package:wishlo/features/upload/domain/upload_product.dart';
 
@@ -63,7 +64,7 @@ void main() {
     await pumpWishlo(tester, uploads: uploads, picker: picker, videos: videos);
     await openUpload(tester);
 
-    expect(find.text('Schritt 1 von 5 · Video'), findsOneWidget);
+    expect(find.text('Schritt 1 von 5 · Video oder Fotos'), findsOneWidget);
     expect(nextButton(tester).onPressed, isNull);
     await tester.tap(find.byKey(const Key('upload-gallery')));
     await tester.pumpAndSettle();
@@ -268,7 +269,7 @@ void main() {
     // Zurück-Taste (System) auf dem Ergebnis verlässt den Ablauf nicht kaputt
     await tester.tap(find.byKey(const Key('upload-another')));
     await tester.pumpAndSettle();
-    expect(find.text('Schritt 1 von 5 · Video'), findsOneWidget);
+    expect(find.text('Schritt 1 von 5 · Video oder Fotos'), findsOneWidget);
   });
 
   testWidgets('Meine Videos: Status, Begründung, löschen', (tester) async {
@@ -328,5 +329,29 @@ void main() {
     );
     expect(find.text('Für Kaffeefans'), findsOneWidget);
     expect(find.byKey(const Key('video-overlay-text')), findsOneWidget);
+  });
+
+  testWidgets('Foto-Beitrag im Feed: seitlich durchwischen', (tester) async {
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(
+        forYou: [
+          FeedItem(
+            videoId: 'p1',
+            images: const ['demo-photo:home:0', 'demo-photo:home:1'],
+            creator: const FeedCreator(profileId: 'p-x', name: 'Eva'),
+            productId: 'prod-1',
+            productTitle: 'Kräutergarten',
+          ),
+        ],
+      ),
+    );
+    expect(find.text('1/2'), findsOneWidget);
+    await tester.drag(
+      find.byKey(const Key('post-carousel')),
+      const Offset(-300, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2/2'), findsOneWidget);
   });
 }

@@ -75,12 +75,6 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
       );
       if (!mounted) return;
       setState(() => _listId = id);
-      await AddWishesSheet.show(
-        context,
-        profileId: widget.profileId,
-        defaultListId: def.id,
-        targetListId: id,
-      );
     } catch (e) {
       if (mounted) showFailure(context, e);
     }
@@ -425,7 +419,17 @@ class _ListView extends ConsumerWidget {
                 hasScrollBody: false,
                 child: EmptyState(
                   icon: Icons.favorite_border,
-                  message: !filter.isEmpty
+                  action: filter.isEmpty && manager && !list.isDefault
+                      ? OutlinedButton.icon(
+                          key: const Key('list-empty-add'),
+                          onPressed: () => onMenu(_ListAction.add),
+                          icon: const Icon(Icons.playlist_add),
+                          label: Text(l10n.listAddWishesTitle),
+                        )
+                      : null,
+                  message: filter.isEmpty && manager && !list.isDefault
+                      ? l10n.listEmptyCustom
+                      : !filter.isEmpty
                       ? l10n.wishEmptyFiltered
                       : pane.isContact
                       ? l10n.contactLikesEmpty(pane.ownerName)

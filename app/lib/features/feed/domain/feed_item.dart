@@ -80,6 +80,7 @@ class FeedItem {
     required this.productId,
     required this.productTitle,
     this.playbackId,
+    this.images = const [],
     this.thumbnailUrl,
     this.duration,
     this.caption,
@@ -105,6 +106,11 @@ class FeedItem {
 
   final String videoId;
   final String? playbackId;
+
+  /// Bilder eines Foto-Beitrags (zum Durchwischen); leer bei Videos.
+  final List<String> images;
+
+  bool get isPhotoPost => images.isNotEmpty;
   final String? thumbnailUrl;
   final Duration? duration;
   final String? caption;
@@ -139,6 +145,10 @@ class FeedItem {
     return FeedItem(
       videoId: json['video_id'] as String,
       playbackId: json['playback_id'] as String?,
+      images: [
+        for (final u in json['image_urls'] as List<dynamic>? ?? const [])
+          u as String,
+      ],
       thumbnailUrl: json['thumbnail_url'] as String?,
       duration: durationMs == null ? null : Duration(milliseconds: durationMs),
       caption: json['caption'] as String?,
@@ -185,6 +195,7 @@ class FeedItem {
   }) => FeedItem(
     videoId: videoId,
     playbackId: playbackId,
+    images: images,
     thumbnailUrl: thumbnailUrl,
     duration: duration,
     caption: caption,

@@ -32,6 +32,7 @@ class _Tile extends StatelessWidget {
     required this.title,
     required this.image,
     this.subtitle,
+    this.rating,
     this.note,
     this.trailing,
     this.onTap,
@@ -40,6 +41,9 @@ class _Tile extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Sterne bei "Hab ich schon".
+  final Satisfaction? rating;
 
   /// Kurzer Satz der Person (bei "Hab ich schon").
   final String? note;
@@ -79,6 +83,8 @@ class _Tile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall,
                   ),
+                  if (rating != null)
+                    StarRating(value: rating!.stars.toDouble(), size: 14),
                   if (subtitle != null)
                     Text(
                       subtitle!,
@@ -192,12 +198,8 @@ class OwnedView extends ConsumerWidget {
                       return _Tile(
                         key: Key('owned-${o.productId}'),
                         title: o.title,
-                        subtitle: [
-                          if (rating != null)
-                            '${satisfactionEmoji(rating)} '
-                                '${satisfactionLabel(l10n, rating)}',
-                          ?o.brand,
-                        ].join(' · '),
+                        rating: rating,
+                        subtitle: o.brand,
                         note: o.comment,
                         image: ProductImage(
                           url: o.imageUrl,

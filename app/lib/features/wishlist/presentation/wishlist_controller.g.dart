@@ -576,7 +576,7 @@ final class WishlistActionsProvider
   }
 }
 
-String _$wishlistActionsHash() => r'610ca4d1bf9de1aa7f644ce263f71593274c7955';
+String _$wishlistActionsHash() => r'616a33b6c0dfa49d69ebead7f4671640afa07728';
 
 /// Listen anlegen, ändern, teilen (für Inhaber und Eltern).
 /// keepAlive: wird nur per read() benutzt; ohne Zuhörer wäre `ref`

@@ -719,7 +719,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadTitle => 'Geschenkidee teilen';
 
   @override
-  String get uploadStepSource => 'Video';
+  String get uploadStepSource => 'Video oder Fotos';
 
   @override
   String get uploadStepEdit => 'Schnitt';
@@ -759,7 +759,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadRecord => 'Aufnehmen';
 
   @override
-  String get uploadFromGallery => 'Aus der Galerie';
+  String get uploadFromGallery => 'Video aus der Galerie';
 
   @override
   String get uploadSourceLandscape =>
@@ -2514,7 +2514,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productRateNow => 'Bewerten';
 
   @override
-  String get satisfactionQuestion => 'Bist du zufrieden damit?';
+  String get satisfactionQuestion => 'Wie viele Sterne gibst du?';
 
   @override
   String get satisfactionHint =>
@@ -3173,4 +3173,77 @@ class AppLocalizationsDe extends AppLocalizations {
   String wishAddedToList(String title) {
     return 'Auf „$title“ gelegt';
   }
+
+  @override
+  String get listEmptyCustom =>
+      'Die Liste ist noch leer. Füge Wünsche hinzu, wann du willst: über ＋ oder aus deinen Wünschen.';
+
+  @override
+  String get stars1 => 'Gar nicht zufrieden';
+
+  @override
+  String get stars2 => 'Eher nicht zufrieden';
+
+  @override
+  String get stars3 => 'Geht so';
+
+  @override
+  String get stars4 => 'Zufrieden';
+
+  @override
+  String get stars5 => 'Begeistert';
+
+  @override
+  String get starsTapHint => 'Tippe auf die Sterne';
+
+  @override
+  String starsSemantics(String value) {
+    return '$value von 5 Sternen';
+  }
+
+  @override
+  String productStars(String average, int total) {
+    return '$average von 5 · $total Bewertungen';
+  }
+
+  @override
+  String get uploadSourceIntroMedia =>
+      'Zeig eine Geschenkidee in einem kurzen Video (höchstens 60 Sekunden, Hochformat) oder mit mehreren Fotos zum Durchwischen.';
+
+  @override
+  String uploadPhotos(int max) {
+    return 'Fotos wählen (bis zu $max)';
+  }
+
+  @override
+  String uploadPhotosInfo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos ausgewählt',
+      one: '1 Foto ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos',
+      one: '1 Foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadPhotosHint =>
+      'Gedrückt halten und ziehen, um die Reihenfolge zu ändern. Das erste Foto ist das Titelbild.';
+
+  @override
+  String get uploadStepPhotos => 'Fotos';
+
+  @override
+  String get uploadOverlayLabelPhoto => 'Text auf dem Bild';
 }

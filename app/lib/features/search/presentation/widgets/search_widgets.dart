@@ -225,18 +225,79 @@ class GiftFitCard extends ConsumerWidget {
   }
 }
 
-/// Emoji und Text zu einer Bewertung.
-String satisfactionEmoji(Satisfaction s) => switch (s) {
-  Satisfaction.happy => '😊',
-  Satisfaction.okay => '😐',
-  Satisfaction.unhappy => '🙁',
+/// Kurzer Text zu einer Sternezahl.
+String satisfactionLabel(AppLocalizations l10n, Satisfaction s) => switch (s) {
+  Satisfaction.one => l10n.stars1,
+  Satisfaction.two => l10n.stars2,
+  Satisfaction.three => l10n.stars3,
+  Satisfaction.four => l10n.stars4,
+  Satisfaction.five => l10n.stars5,
 };
 
-String satisfactionLabel(AppLocalizations l10n, Satisfaction s) => switch (s) {
-  Satisfaction.happy => l10n.satisfactionHappy,
-  Satisfaction.okay => l10n.satisfactionOkay,
-  Satisfaction.unhappy => l10n.satisfactionUnhappy,
-};
+/// Sterne zur Anzeige, auch halbe (z. B. Durchschnitt 4,3).
+class StarRating extends StatelessWidget {
+  const StarRating({required this.value, this.size = 16, super.key});
+
+  final double value;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    const color = Color(0xFFF5A623);
+    return Semantics(
+      label: l10n.starsSemantics(value.toStringAsFixed(1)),
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              Icon(
+                value >= i
+                    ? Icons.star_rounded
+                    : value >= i - 0.5
+                    ? Icons.star_half_rounded
+                    : Icons.star_outline_rounded,
+                size: size,
+                color: color,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sterne zum Antippen (1–5).
+class StarPicker extends StatelessWidget {
+  const StarPicker({required this.value, required this.onChanged, super.key});
+
+  final Satisfaction? value;
+  final ValueChanged<Satisfaction> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    const color = Color(0xFFF5A623);
+    final n = value?.stars ?? 0;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (final s in Satisfaction.values)
+          IconButton(
+            key: Key('star-${s.stars}'),
+            tooltip: satisfactionLabel(l10n, s),
+            iconSize: 40,
+            onPressed: () => onChanged(s),
+            icon: Icon(
+              s.stars <= n ? Icons.star_rounded : Icons.star_outline_rounded,
+              color: color,
+            ),
+          ),
+      ],
+    );
+  }
+}
 
 /// Kurze Frage nach "Hab ich schon": Wie zufrieden bist du, plus ein Satz
 /// dazu (beides freiwillig). `null` = übersprungen.
@@ -298,20 +359,17 @@ class _OwnedFeedbackSheetState extends State<_OwnedFeedbackSheet> {
               const SizedBox(height: 4),
               Text(l10n.satisfactionHint, style: theme.textTheme.bodySmall),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  for (final s in Satisfaction.values)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: _RatingButton(
-                          rating: s,
-                          selected: s == _rating,
-                          onTap: () => setState(() => _rating = s),
-                        ),
-                      ),
-                    ),
-                ],
+              StarPicker(
+                value: _rating,
+                onChanged: (s) => setState(() => _rating = s),
+              ),
+              Text(
+                _rating == null
+                    ? l10n.starsTapHint
+                    : satisfactionLabel(l10n, _rating!),
+                key: const Key('star-label'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
               TextField(
@@ -388,10 +446,9 @@ class ProductReviewTile extends StatelessWidget {
                     ],
                   ],
                 ),
-                Text(
-                  '${satisfactionEmoji(r.rating)} '
-                  '${satisfactionLabel(l10n, r.rating)}',
-                  style: theme.textTheme.bodySmall,
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: StarRating(value: r.rating.stars.toDouble(), size: 14),
                 ),
                 if (r.comment != null && r.comment!.isNotEmpty)
                   Padding(
@@ -402,51 +459,6 @@ class ProductReviewTile extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RatingButton extends StatelessWidget {
-  const _RatingButton({
-    required this.rating,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final Satisfaction rating;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected
-          ? scheme.primaryContainer
-          : scheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        key: Key('rate-${rating.name}'),
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Column(
-            children: [
-              Text(
-                satisfactionEmoji(rating),
-                style: const TextStyle(fontSize: 28),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                satisfactionLabel(l10n, rating),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

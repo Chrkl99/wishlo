@@ -70,6 +70,7 @@ Future<void> main() async {
         feedVideoFactoryProvider.overrideWithValue(DemoVideoHandle.new),
         uploadRepositoryProvider.overrideWithValue(
           FakeUploadRepository(
+            onStarted: feed.addOwnPost,
             catalog: [
               for (final p in catalog)
                 UploadProduct(

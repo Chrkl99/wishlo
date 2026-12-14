@@ -363,7 +363,7 @@
   "actionEarmarkShort": "Als Idee für…",
   "navUpload": "Teilen",
   "uploadTitle": "Geschenkidee teilen",
-  "uploadStepSource": "Video",
+  "uploadStepSource": "Video oder Fotos",
   "uploadStepEdit": "Schnitt",
   "uploadStepProduct": "Produkt",
   "uploadStepDetails": "Details",
@@ -385,7 +385,7 @@
   "uploadSwitchToMain": "Zu meinem Profil wechseln",
   "uploadSourceIntro": "Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.",
   "uploadRecord": "Aufnehmen",
-  "uploadFromGallery": "Aus der Galerie",
+  "uploadFromGallery": "Video aus der Galerie",
   "uploadSourceLandscape": "Das Video ist im Querformat. Bitte nimm es im Hochformat auf.",
   "uploadSourceTooShort": "Das Video ist zu kurz.",
   "uploadSourceTooLong": "Das Video ist länger als 10 Minuten. Bitte wähle ein kürzeres.",
@@ -1400,7 +1400,7 @@
   },
   "productMyRating": "Deine Bewertung",
   "productRateNow": "Bewerten",
-  "satisfactionQuestion": "Bist du zufrieden damit?",
+  "satisfactionQuestion": "Wie viele Sterne gibst du?",
   "satisfactionHint": "Deine Freunde sehen das unter „Hab ich schon“. Das hilft ihnen beim Schenken.",
   "satisfactionHappy": "Zufrieden",
   "satisfactionOkay": "Geht so",
@@ -1970,5 +1970,59 @@
         "type": "String"
       }
     }
-  }
+  },
+  "listEmptyCustom": "Die Liste ist noch leer. Füge Wünsche hinzu, wann du willst: über ＋ oder aus deinen Wünschen.",
+  "stars1": "Gar nicht zufrieden",
+  "stars2": "Eher nicht zufrieden",
+  "stars3": "Geht so",
+  "stars4": "Zufrieden",
+  "stars5": "Begeistert",
+  "starsTapHint": "Tippe auf die Sterne",
+  "starsSemantics": "{value} von 5 Sternen",
+  "@starsSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "productStars": "{average} von 5 · {total} Bewertungen",
+  "@productStars": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadSourceIntroMedia": "Zeig eine Geschenkidee in einem kurzen Video (höchstens 60 Sekunden, Hochformat) oder mit mehreren Fotos zum Durchwischen.",
+  "uploadPhotos": "Fotos wählen (bis zu {max})",
+  "@uploadPhotos": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadPhotosInfo": "{count, plural, =1{1 Foto ausgewählt} other{{count} Fotos ausgewählt}}",
+  "@uploadPhotosInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadPhotosTitle": "{count, plural, =1{1 Foto} other{{count} Fotos}}",
+  "@uploadPhotosTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadPhotosHint": "Gedrückt halten und ziehen, um die Reihenfolge zu ändern. Das erste Foto ist das Titelbild.",
+  "uploadStepPhotos": "Fotos",
+  "uploadOverlayLabelPhoto": "Text auf dem Bild"
 }
