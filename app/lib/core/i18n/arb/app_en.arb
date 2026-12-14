@@ -863,5 +863,7 @@
   "feedMenuShareLinkHint": "Outside the app, e.g. via WhatsApp",
   "feedLikedBurst": "Liked",
   "settingsEditProfileHint": "Name, picture, bio and birthday",
-  "wishGiveHint": "Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like."
+  "wishGiveHint": "Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like.",
+  "contactSuggestHint": "Based on what {name} already has and your ideas for {name}.",
+  "contactSuggestEmpty": "No suggestions yet. Add what {name} already has or save ideas for {name} – suggestions come from that."
 }

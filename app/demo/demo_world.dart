@@ -99,6 +99,10 @@ const catalog = [
 
 DemoProduct product(String id) => catalog.firstWhere((p) => p.id == id);
 
+/// Selbst eingetragene Dinge ("custom-…") stehen nicht im Katalog.
+DemoProduct? productOrNull(String id) =>
+    catalog.where((p) => p.id == id).firstOrNull;
+
 class DemoPerson {
   const DemoPerson(
     this.id,
@@ -637,7 +641,8 @@ class DemoWorld {
     if (owns(forId, productId)) {
       return GiftFit(verdict: FitVerdict.owned, name: name);
     }
-    if (wants(forId, productId)) {
+    final contact = forId.startsWith('c-');
+    if (!contact && wants(forId, productId)) {
       return GiftFit(verdict: FitVerdict.wished, name: name);
     }
     var score = 0;
@@ -646,12 +651,16 @@ class DemoWorld {
       score += 2;
       reasons.add(FitReason(code: 'interest', category: p.category));
     }
+    // Profile ohne App (c-…): keine Likes/Wünsche, dafür meine Ideen
     final liked = [
-      ...?likes[forId]?.map(product),
-      ...?wishes.itemsByList[listOf(forId)]?.map((w) => product(w.productId)),
-      ...?wishes.ownedByProfile[forId]
-          ?.where((o) => o.satisfaction != Satisfaction.unhappy.dbValue)
-          .map((o) => product(o.productId)),
+      if (!contact) ...?likes[forId]?.map(product),
+      for (final e in earmarks)
+        if (e.forProfileId == forId) product(e.productId),
+      if (!contact)
+        ...?wishes.itemsByList[listOf(forId)]?.map((w) => product(w.productId)),
+      for (final o in wishes.ownedByProfile[forId] ?? const <OwnedProduct>[])
+        if (o.satisfaction != Satisfaction.unhappy.dbValue)
+          ?productOrNull(o.productId),
     ];
     final similar = liked.where((x) => x.category == p.category).length;
     if (similar > 0) {
@@ -713,7 +722,10 @@ List<(DemoProduct, GiftFit)> suggestionsFor(DemoWorld w, String forId) {
     for (final p in catalog)
       if (!w.wants(forId, p.id) &&
           !w.owns(forId, p.id) &&
-          !w.likesIt(forId, p.id))
+          !w.likesIt(forId, p.id) &&
+          !w.earmarks.any(
+            (e) => e.forProfileId == forId && e.productId == p.id,
+          ))
         if (w.fit(p.id, forId) case final f when rank.containsKey(f.verdict))
           (p, f),
   ];

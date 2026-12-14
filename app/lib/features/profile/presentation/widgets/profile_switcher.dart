@@ -112,7 +112,9 @@ class _SwitcherSheet extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          for (final p in profiles.all)
+          // Nur ich und meine Kinder; für Profile ohne App (Mama) liked
+          // niemand – ihre Vorschläge kommen aus "hat sie schon" und Ideen.
+          for (final p in profiles.all.where((p) => !p.isContact))
             ListTile(
               key: Key('switch-to-${p.id}'),
               leading: ProfileAvatar(

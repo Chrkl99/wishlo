@@ -5278,6 +5278,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.'**
   String get wishGiveHint;
+
+  /// No description provided for @contactSuggestHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus dem, was {name} schon hat, und deinen Ideen für {name}.'**
+  String contactSuggestHint(String name);
+
+  /// No description provided for @contactSuggestEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Vorschläge. Trag ein, was {name} schon hat, oder merk dir Ideen für {name} – daraus entstehen Vorschläge.'**
+  String contactSuggestEmpty(String name);
 }
 
 class _AppLocalizationsDelegate

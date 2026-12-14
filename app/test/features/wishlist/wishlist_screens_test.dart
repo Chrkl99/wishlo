@@ -130,7 +130,7 @@ const carlaFriend = FriendSummary(
 );
 
 void main() {
-  testWidgets('Eigenes Profil: Wünsche ohne Status, Aufrufe, Tabs', (
+  testWidgets('Eigenes Profil: Wünsche ohne Status, ohne Aufrufe, Tabs', (
     tester,
   ) async {
     await pumpWishlo(tester, wishes: repo());
@@ -138,8 +138,8 @@ void main() {
 
     expect(find.text('Espressomaschine'), findsOneWidget);
     expect(find.byKey(const Key('wish-status-i-a1')), findsNothing);
-    expect(find.byKey(const Key('profile-views')), findsOneWidget);
-    expect(find.textContaining('7'), findsWidgets);
+    // Aufrufe stehen nicht mehr im eigenen Profil
+    expect(find.byKey(const Key('profile-views')), findsNothing);
 
     await tapVisible(tester, find.text('Hab ich schon'));
     expect(find.text('Kopfhörer'), findsOneWidget);

@@ -15,6 +15,7 @@ import '../../search/presentation/earmarks_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/wishlist_repository.dart';
 import '../domain/wish.dart';
+import 'widgets/contact_suggestions_view.dart';
 import 'widgets/profile_tabs.dart';
 import 'widgets/wishlist_pane.dart';
 import 'wishlist_controller.dart';
@@ -116,9 +117,10 @@ class PersonProfileScreen extends ConsumerWidget {
                 TabBar(
                   tabs: contact
                       ? [
+                          // Kein "Gefällt Mama": man liked nur für sich selbst
                           Tab(
-                            key: const Key('tab-contact-likes'),
-                            text: l10n.contactTabLikes(p.name),
+                            key: const Key('tab-contact-suggest'),
+                            text: l10n.feedFriendMaySuit(p.name),
                           ),
                           Tab(
                             key: const Key('tab-contact-owned'),
@@ -137,14 +139,17 @@ class PersonProfileScreen extends ConsumerWidget {
           ],
           body: TabBarView(
             children: [
-              WishlistPane(
-                profileId: p.id,
-                ownerName: p.name,
-                isManager: p.isManager,
-                isChild: p.isChild,
-                isContact: contact,
-                birthday: p.birthday,
-              ),
+              if (contact)
+                ContactSuggestionsView(profileId: p.id, name: p.name)
+              else
+                WishlistPane(
+                  profileId: p.id,
+                  ownerName: p.name,
+                  isManager: p.isManager,
+                  isChild: p.isChild,
+                  isContact: contact,
+                  birthday: p.birthday,
+                ),
               OwnedView(
                 profileId: p.id,
                 isOwn: p.isMe,
@@ -210,7 +215,8 @@ class _FollowButtonState extends ConsumerState<_FollowButton> {
   }
 }
 
-/// Profil ohne App: wer es pflegt, "Für X entdecken" und "Mitpflegen einladen".
+/// Profil ohne App: wer es pflegt und "Mitpflegen einladen". Kein "Für X
+/// entdecken" mehr: Likes gibt es nur für sich selbst.
 class _ContactInfo extends ConsumerWidget {
   const _ContactInfo({required this.overview});
 
@@ -239,21 +245,6 @@ class _ContactInfo extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                child: FilledButton.icon(
-                  key: const Key('contact-discover'),
-                  onPressed: () async {
-                    final router = GoRouter.of(context);
-                    await ref
-                        .read(activeProfileIdProvider.notifier)
-                        .select(p.id);
-                    router.go(AppRoutes.feed);
-                  },
-                  icon: const Icon(Icons.swipe_vertical_outlined),
-                  label: Text(l10n.contactDiscover(p.name)),
-                ),
-              ),
-              const SizedBox(height: 8),
               SizedBox(
                 child: OutlinedButton.icon(
                   key: const Key('contact-invite'),

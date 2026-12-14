@@ -3082,4 +3082,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wishGiveHint =>
       'Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like.';
+
+  @override
+  String contactSuggestHint(String name) {
+    return 'Based on what $name already has and your ideas for $name.';
+  }
+
+  @override
+  String contactSuggestEmpty(String name) {
+    return 'No suggestions yet. Add what $name already has or save ideas for $name – suggestions come from that.';
+  }
 }

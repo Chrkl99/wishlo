@@ -1918,5 +1918,21 @@
   "feedMenuShareLinkHint": "Außerhalb der App, z. B. per WhatsApp",
   "feedLikedBurst": "Gefällt mir",
   "settingsEditProfileHint": "Name, Bild, Bio und Geburtstag",
-  "wishGiveHint": "Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl."
+  "wishGiveHint": "Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.",
+  "contactSuggestHint": "Aus dem, was {name} schon hat, und deinen Ideen für {name}.",
+  "@contactSuggestHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactSuggestEmpty": "Noch keine Vorschläge. Trag ein, was {name} schon hat, oder merk dir Ideen für {name} – daraus entstehen Vorschläge.",
+  "@contactSuggestEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

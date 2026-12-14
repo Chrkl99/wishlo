@@ -26,9 +26,9 @@ enum _Section { me, friends }
 /// - "Für mich": Wünsche / Hab ich schon / Meine Videos / Gespeichert
 /// - "Freunde": anstehende Anlässe, nächste oben. Ideen stehen im
 ///   Profil der jeweiligen Person.
-/// Umschalter "Für mich | Freunde" ganz oben wie bei Entdecken. Kinder links
-/// oben, Profil wechseln über den Namen, "Profil bearbeiten" im Zahnrad,
-/// Freundesliste hinter dem Zähler "Freunde".
+/// Kompakter Kopf, darunter Zähler und "Für mich | Freunde". Profil wechseln
+/// über "@anna ▾", "Profil bearbeiten" im Zahnrad, Freundesliste hinter dem
+/// Zähler "Freunde".
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -48,7 +48,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
     final me = profiles.main;
     final overview = ref.watch(profileOverviewProvider(me.id)).value;
-    final views = overview?.views30d;
     final forMe = _section == _Section.me;
 
     return DefaultTabController(
@@ -56,27 +55,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          // Wie bei Entdecken: Umschalter ganz oben in der Mitte
-          centerTitle: true,
-          leadingWidth: 64,
-          leading: Center(child: _ChildrenButton(children: profiles.children)),
-          title: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: TopSwitch<_Section>(
-              key: const Key('profile-section'),
-              value: _section,
-              onChanged: (s) => setState(() => _section = s),
-              segments: [
-                (_Section.me, l10n.profileSectionMe, const Key('section-me')),
-                (
-                  _Section.friends,
-                  l10n.profileSectionFriends,
-                  const Key('section-friends'),
-                ),
-              ],
-            ),
+          title: ProfileSwitcherTitle(
+            fallback: me.handle != null ? '@${me.handle}' : l10n.navProfile,
           ),
           actions: [
+            _ChildrenButton(children: profiles.children),
             IconButton(
               key: const Key('share-my-list'),
               tooltip: l10n.shareMyList,
@@ -104,32 +87,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ProfileHeader(
-                      name: me.name,
-                      // Name antippen: Profil wechseln (Kind, Oma …)
-                      onNameTap: () => showProfileSwitcher(context),
-                      subtitle: me.handle != null ? '@${me.handle}' : null,
-                      avatarUrl: me.avatarUrl,
-                      avatarPreset: me.avatarPreset,
-                      bio: me.bio,
-                      birthday: me.birthday,
-                    ),
+                    // Kompakt: kleines Bild, Name, Bio – ohne eigenen
+                    // Geburtstag und Aufrufe
+                    _MyHeader(profile: me),
                     if (overview != null)
                       ProfileCounts(
                         overview: overview,
                         onFriends: () => context.push(AppRoutes.friends),
                       ),
-                    if (views != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          l10n.wishViews(views),
-                          key: const Key('profile-views'),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall,
+                    // "Für mich | Freunde" direkt unter den Zählern
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+                      child: Center(
+                        child: TopSwitch<_Section>(
+                          key: const Key('profile-section'),
+                          value: _section,
+                          onChanged: (s) => setState(() => _section = s),
+                          segments: [
+                            (
+                              _Section.me,
+                              l10n.profileSectionMe,
+                              const Key('section-me'),
+                            ),
+                            (
+                              _Section.friends,
+                              l10n.profileSectionFriends,
+                              const Key('section-friends'),
+                            ),
+                          ],
                         ),
                       ),
-                    const SizedBox(height: 12),
+                    ),
                   ],
                 ),
               ),
@@ -170,6 +158,47 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 )
               : const OccasionsView(),
         ),
+      ),
+    );
+  }
+}
+
+/// Eigener Profilkopf: kleines Bild links, Name und Bio rechts.
+class _MyHeader extends StatelessWidget {
+  const _MyHeader({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Row(
+        children: [
+          ProfileAvatar(
+            name: profile.name,
+            avatarUrl: profile.avatarUrl,
+            avatarPreset: profile.avatarPreset,
+            radius: 28,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(profile.name, style: theme.textTheme.titleLarge),
+                if (profile.bio != null && profile.bio!.isNotEmpty)
+                  Text(
+                    profile.bio!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -277,12 +306,8 @@ class ProfileHeader extends StatelessWidget {
     this.birthday,
     this.subtitle,
     this.ringColor,
-    this.onNameTap,
     super.key,
   });
-
-  /// Eigenes Profil: Name mit ▾ öffnet den Profilwechsel.
-  final VoidCallback? onNameTap;
 
   final String name;
   final String? avatarUrl;
@@ -307,33 +332,7 @@ class ProfileHeader extends StatelessWidget {
           ringColor: ringColor,
         ),
         const SizedBox(height: 12),
-        if (onNameTap == null)
-          Text(name, style: theme.textTheme.headlineMedium)
-        else
-          Tooltip(
-            message: l10n.switcherOpen,
-            child: InkWell(
-              key: const Key('profile-switcher'),
-              borderRadius: BorderRadius.circular(12),
-              onTap: onNameTap,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 2, 4, 2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                    ),
-                    const Icon(Icons.keyboard_arrow_down),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        Text(name, style: theme.textTheme.headlineMedium),
         if (subtitle != null)
           Text(subtitle!, style: theme.textTheme.bodyMedium),
         if (bio != null) ...[
@@ -366,7 +365,7 @@ class _ChildrenButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ring = WishloTheme.of(context).kidModeFrame;
     return Padding(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(right: 4),
       child: InkWell(
         key: const Key('open-children'),
         borderRadius: BorderRadius.circular(20),
