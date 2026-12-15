@@ -23,6 +23,8 @@ import 'package:wishlo/features/gift_group/data/receipt_picker.dart';
 import 'package:wishlo/features/payments/data/payments_repository.dart';
 import 'package:wishlo/features/prices/data/prices_repository.dart';
 import 'package:wishlo/features/prices/domain/offer.dart';
+import 'package:wishlo/features/prices/domain/video_price.dart';
+import 'package:wishlo/features/upload/domain/shop_link.dart';
 import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
 import 'package:wishlo/features/search/data/search_repository.dart';
@@ -151,7 +153,33 @@ FakePricesRepository _prices() {
       links[o.id] = 'https://example.com/${o.id}';
     }
   }
-  return FakePricesRepository(byProduct: byProduct, links: links);
+  // Shop-Links je Video: Wishlo mit Preisen, gesponsert nur der Creator-Link
+  final byVideo = <String, List<VideoPrice>>{};
+  final shopUrls = <String, String>{};
+  for (final v in DemoFeedRepository.videos) {
+    final sponsored = v.kind == VideoKind.sponsored;
+    final price = product(v.productId).price;
+    final list = [
+      for (final (i, shop) in (sponsored ? shops.take(1) : shops).indexed)
+        videoPrice(
+          '${v.videoId}-l$i',
+          shop,
+          position: i + 1,
+          price: sponsored ? null : price + i * 450,
+        ),
+    ];
+    byVideo[v.videoId] = list;
+    shopUrls[v.videoId] = 'https://example.com/${v.videoId}-l0';
+    for (final l in list) {
+      shopUrls['${v.videoId}/${l.linkId}'] = 'https://example.com/${l.linkId}';
+    }
+  }
+  return FakePricesRepository(
+    byProduct: byProduct,
+    links: links,
+    byVideo: byVideo,
+    shopUrls: shopUrls,
+  );
 }
 
 FakeGiftGroupRepository _groups() {

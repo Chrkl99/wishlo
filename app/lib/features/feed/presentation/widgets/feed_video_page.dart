@@ -5,6 +5,7 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/wishlo_theme.dart';
 import '../../../../core/widgets/profile_avatar.dart';
+import '../../../upload/domain/shop_link.dart';
 import '../../domain/feed_item.dart';
 import '../video/feed_video.dart';
 import 'action_bar.dart';
@@ -178,7 +179,8 @@ class _FeedVideoPageState extends State<FeedVideoPage>
                       ),
                     ),
                   ),
-                  if (item.isAd) ...[
+                  // Gesponsert: "Werbung" steht in der Produktkarte
+                  if (item.isAd && item.kind != VideoKind.sponsored) ...[
                     const SizedBox(width: 8),
                     _AdLabel(text: l10n.feedAdLabel),
                   ],
@@ -195,7 +197,13 @@ class _FeedVideoPageState extends State<FeedVideoPage>
                   ),
                 ),
               const SizedBox(height: 10),
-              ProductCard(item: item, onCompare: () => actions.compare(item)),
+              ProductCard(
+                item: item,
+                onToShop: () => actions.toShop(item),
+                onMoreShops: () => actions.moreShops(item),
+                onCopyCode: () => actions.copyCode(item),
+                onBought: () => actions.markBought(item),
+              ),
               const SizedBox(height: 8),
               FeedActionBar(
                 item: item,

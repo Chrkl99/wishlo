@@ -4,7 +4,9 @@ import 'package:wishlo/features/feed/data/comments_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/domain/comment.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
+import 'package:wishlo/features/feed/domain/price_band.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
+import 'package:wishlo/features/upload/domain/shop_link.dart';
 
 FeedItem feedItem(
   String id, {
@@ -20,6 +22,12 @@ FeedItem feedItem(
   FriendActivity? friendActivity,
   String? caption,
   String? overlayText,
+  VideoKind kind = VideoKind.wishlo,
+  String? brand,
+  String? discountCode,
+
+  /// Abrufzeitpunkt des Preises (Standard: jetzt, also „heute“).
+  DateTime? fetchedAt,
 }) => FeedItem(
   videoId: id,
   playbackId: 'mock-$id',
@@ -36,9 +44,21 @@ FeedItem feedItem(
   productId: 'prod-$id',
   productTitle: title,
   priceFromCents: price,
-  priceIsToday: price != null,
-  priceFetchedAt: price == null ? null : DateTime.now(),
+  priceIsToday: price != null && fetchedAt == null,
+  priceFetchedAt: price == null ? null : fetchedAt ?? DateTime.now(),
   priceMerchant: price == null ? null : 'Shop Süd',
+  priceBand: price == null
+      ? null
+      : price < 2500
+      ? 'lt_25'
+      : price < 5000
+      ? 'r25_50'
+      : price < 10000
+      ? 'r50_100'
+      : 'gte_100',
+  kind: kind,
+  brand: brand,
+  discountCode: discountCode,
   liked: liked,
   likeCount: likes,
   commentCount: comments,
@@ -66,6 +86,7 @@ class FakeFeedRepository implements FeedRepository {
           FeedTab tab,
           List<String> exclude,
           String? friendId,
+          Set<PriceBand> budget,
         })
       >[];
   final reactions = <(String productId, Reaction reaction, bool on)>[];
@@ -84,18 +105,23 @@ class FakeFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    Set<PriceBand> budget = const {},
   }) async {
     fetchCalls.add((
       profileId: profileId,
       tab: tab,
       exclude: exclude,
       friendId: friendId,
+      budget: budget,
     ));
     final source =
         _byProfile[profileId] ?? (tab == FeedTab.friends ? _friends : _forYou);
     return source
         .where((i) => !exclude.contains(i.videoId))
         .where((i) => friendId == null || i.friendProfileId == friendId)
+        .where(
+          (i) => budget.isEmpty || budget.any((b) => b.dbValue == i.priceBand),
+        )
         .take(limit)
         .toList();
   }

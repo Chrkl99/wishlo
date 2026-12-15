@@ -7,6 +7,7 @@ import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/auth/data/auth_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
+import 'package:wishlo/features/feed/domain/price_band.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
 import 'package:wishlo/features/feed/presentation/widgets/category_visual.dart';
 import 'package:wishlo/features/profile/data/friends_repository.dart';
@@ -15,6 +16,7 @@ import 'package:wishlo/features/profile/domain/birthday.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/search/domain/search_models.dart';
+import 'package:wishlo/features/upload/domain/shop_link.dart';
 import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../test/support/search_fakes.dart';
@@ -206,8 +208,11 @@ FeedItem _item(
   String? friendId,
   FriendActivity? activity,
   bool isAd = false,
+  String? brand,
+  String? discountCode,
 }) {
   final p = product(productId);
+  final sponsored = brand != null;
   final c = person('p-${creator.toLowerCase()}');
   return FeedItem(
     videoId: id,
@@ -226,7 +231,15 @@ FeedItem _item(
     productId: productId,
     productTitle: p.title,
     productBrand: p.brand,
-    priceFromCents: p.price,
+    // Gesponsert: kein Preisvergleich
+    priceFromCents: sponsored ? null : p.price,
+    priceMerchant: sponsored ? null : 'Kaufhaus Nord',
+    priceIsToday: !sponsored,
+    priceFetchedAt: sponsored ? null : DateTime.now(),
+    priceBand: sponsored ? null : _band(p.price),
+    kind: sponsored ? VideoKind.sponsored : VideoKind.wishlo,
+    brand: brand,
+    discountCode: discountCode,
     likeCount: likes,
     commentCount: comments,
     friendProfileId: friendId,
@@ -234,6 +247,14 @@ FeedItem _item(
     friendActivity: activity,
   );
 }
+
+String _band(int cents) => cents < 2500
+    ? 'lt_25'
+    : cents < 5000
+    ? 'r25_50'
+    : cents < 10000
+    ? 'r50_100'
+    : 'gte_100';
 
 /// Feed im Speicher, verknüpft mit [DemoWorld].
 class DemoFeedRepository implements FeedRepository {
@@ -273,6 +294,8 @@ class DemoFeedRepository implements FeedRepository {
       'Sonntagswaffeln in Herzform',
       likes: 33,
       isAd: true,
+      brand: 'Herzeisen',
+      discountCode: 'WAFFEL15',
     ),
     _item('v-5', 'prod-6', 'Carla', 'Ein Winter, 1000 Teile', likes: 12),
     _item('v-6', 'prod-9', 'Jonas', 'Morgenroutine auf Kork', likes: 9),
@@ -337,6 +360,9 @@ class DemoFeedRepository implements FeedRepository {
 
   List<FeedItem> get allItems => [..._state.values];
 
+  /// Alle Demo-Videos (für Preise und Shop-Links in der Demo).
+  static List<FeedItem> get videos => [..._forYou, ..._friends, ..._kids];
+
   @override
   Future<List<FeedItem>> fetch({
     required String profileId,
@@ -344,6 +370,7 @@ class DemoFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    Set<PriceBand> budget = const {},
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     final source = profileId != meId
@@ -354,7 +381,8 @@ class DemoFeedRepository implements FeedRepository {
     return [
       for (final i in source)
         if (!exclude.contains(i.videoId) &&
-            (friendId == null || i.friendProfileId == friendId))
+            (friendId == null || i.friendProfileId == friendId) &&
+            (budget.isEmpty || budget.any((b) => b.dbValue == i.priceBand)))
           _current(i, profileId),
     ].take(limit).toList();
   }

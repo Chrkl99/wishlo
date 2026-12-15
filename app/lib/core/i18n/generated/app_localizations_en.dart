@@ -2839,4 +2839,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uploadCreatorPending =>
       'Your creator application is still being reviewed. After that, you can upload videos here.';
+
+  @override
+  String feedPriceFromAt(String price, String shop) {
+    return 'from $price at $shop';
+  }
+
+  @override
+  String get priceStandToday => 'As of today';
+
+  @override
+  String get feedToShop => 'To the shop';
+
+  @override
+  String get feedMoreShops => 'More shops';
+
+  @override
+  String get feedAffiliateNote => 'Ad · Commission link';
+
+  @override
+  String get feedBought => 'I bought it';
+
+  @override
+  String get feedBoughtDone => 'Got it';
+
+  @override
+  String get feedBoughtSnack => 'Now under \"Got it\"';
+
+  @override
+  String get actionUndo => 'Undo';
+
+  @override
+  String get feedDiscountCode => 'Discount code';
+
+  @override
+  String get feedCopyCode => 'Copy';
+
+  @override
+  String get feedCodeCopied => 'Code copied';
+
+  @override
+  String get shopsTitle => 'More shops';
+
+  @override
+  String get shopsEmpty => 'There are no shop links for this video right now.';
+
+  @override
+  String get shopsUnavailable => 'Currently unavailable';
+
+  @override
+  String get shopsAffiliateHint =>
+      'Commission links: if you buy through them, Wishlo may earn a commission. Your price stays the same. Prices exclude shipping, sorted by price.';
+
+  @override
+  String get feedBudget => 'Budget';
+
+  @override
+  String get feedBudgetHint =>
+      'Only shows videos with a current price in this range.';
+
+  @override
+  String get feedBudgetAll => 'All prices';
+
+  @override
+  String get budgetUnder25 => 'under €25';
+
+  @override
+  String get budget25to50 => '€25–50';
+
+  @override
+  String get budget50to100 => '€50–100';
+
+  @override
+  String get budgetOver100 => 'over €100';
+
+  @override
+  String get feedBudgetEmpty => 'No videos in this budget.';
+
+  @override
+  String get feedBudgetReset => 'Reset filter';
 }

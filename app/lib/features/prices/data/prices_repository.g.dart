@@ -94,4 +94,4 @@ final class LinkOpenerProvider
   }
 }
 
-String _$linkOpenerHash() => r'0019a07293f8b8ffd081499fcd2fa51843d1fc72';
+String _$linkOpenerHash() => r'378f6df7ecebd55d7798a2f0259b646423513bc4';

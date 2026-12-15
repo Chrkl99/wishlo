@@ -4894,6 +4894,156 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen.'**
   String get uploadCreatorPending;
+
+  /// No description provided for @feedPriceFromAt.
+  ///
+  /// In de, this message translates to:
+  /// **'ab {price} bei {shop}'**
+  String feedPriceFromAt(String price, String shop);
+
+  /// No description provided for @priceStandToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand: heute'**
+  String get priceStandToday;
+
+  /// No description provided for @feedToShop.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Shop'**
+  String get feedToShop;
+
+  /// No description provided for @feedMoreShops.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Shops'**
+  String get feedMoreShops;
+
+  /// No description provided for @feedAffiliateNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeige · Provisionslink'**
+  String get feedAffiliateNote;
+
+  /// No description provided for @feedBought.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich hab\'s gekauft'**
+  String get feedBought;
+
+  /// No description provided for @feedBoughtDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Besorgt'**
+  String get feedBoughtDone;
+
+  /// No description provided for @feedBoughtSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt unter „Hab ich schon“'**
+  String get feedBoughtSnack;
+
+  /// No description provided for @actionUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get actionUndo;
+
+  /// No description provided for @feedDiscountCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Rabattcode'**
+  String get feedDiscountCode;
+
+  /// No description provided for @feedCopyCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get feedCopyCode;
+
+  /// No description provided for @feedCodeCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Code kopiert'**
+  String get feedCodeCopied;
+
+  /// No description provided for @shopsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Shops'**
+  String get shopsTitle;
+
+  /// No description provided for @shopsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Video gibt es gerade keine Shop-Links.'**
+  String get shopsEmpty;
+
+  /// No description provided for @shopsUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade nicht lieferbar'**
+  String get shopsUnavailable;
+
+  /// No description provided for @shopsAffiliateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Provisionslinks: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht. Preise ohne Versand, Reihenfolge nach Preis.'**
+  String get shopsAffiliateHint;
+
+  /// No description provided for @feedBudget.
+  ///
+  /// In de, this message translates to:
+  /// **'Budget'**
+  String get feedBudget;
+
+  /// No description provided for @feedBudgetHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt nur Videos mit aktuellem Preis in diesem Bereich.'**
+  String get feedBudgetHint;
+
+  /// No description provided for @feedBudgetAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Preise'**
+  String get feedBudgetAll;
+
+  /// No description provided for @budgetUnder25.
+  ///
+  /// In de, this message translates to:
+  /// **'unter 25 €'**
+  String get budgetUnder25;
+
+  /// No description provided for @budget25to50.
+  ///
+  /// In de, this message translates to:
+  /// **'25–50 €'**
+  String get budget25to50;
+
+  /// No description provided for @budget50to100.
+  ///
+  /// In de, this message translates to:
+  /// **'50–100 €'**
+  String get budget50to100;
+
+  /// No description provided for @budgetOver100.
+  ///
+  /// In de, this message translates to:
+  /// **'über 100 €'**
+  String get budgetOver100;
+
+  /// No description provided for @feedBudgetEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Videos in diesem Budget.'**
+  String get feedBudgetEmpty;
+
+  /// No description provided for @feedBudgetReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter zurücksetzen'**
+  String get feedBudgetReset;
 }
 
 class _AppLocalizationsDelegate

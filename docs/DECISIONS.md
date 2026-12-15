@@ -503,3 +503,30 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
 - **Wortlaut:** „Wo am günstigsten?“/„Am günstigsten“ ersetzt durch „Preise vergleichen“; keine
   Hervorhebung des niedrigsten Preises mehr.
 - Seed: Die Beispielpreise sind jetzt Shop-Links der Seed-Videos; die Werbe-Videos sind gesponsert.
+
+## Creator-Programm, Schritt 5: Feed-Overlay (15. Dezember 2026)
+
+- **Overlay statt eingebrannt:** Preis, Hinweise und Knöpfe sind Teil der Produktkarte der App, nie im
+  Video. Die Karte unterscheidet nach `kind`:
+  - **Wishlo:** „ab XX,XX € bei Shop“ (niedrigster aktueller Preis der eigenen Links), darunter klein
+    „Stand: heute · zzgl. Versand“ (sonst „Stand: Datum“; ohne aktuellen Preis „Preis im Shop“, kein
+    Stand), „Zum Shop“, „Weitere Shops“ und klein „Anzeige · Provisionslink“. Nirgends „am günstigsten“.
+  - **Gesponsert:** „Werbung“-Label, Marke, Rabattcode groß mit „Kopieren“, „Zum Shop“ mit dem Link des
+    Creators. Kein Preis, keine weiteren Shops. Das Werbe-Label steht nur in der Karte (nicht doppelt
+    neben dem Creator).
+- **„Zum Shop“** ruft `open_shop_link(video, link?)` auf: zählt den Klick (weiterhin ohne Personenbezug
+  in `offer_clicks`) und liefert das Ziel. Ohne Link-Wahl: Wishlo → Link mit niedrigstem aktuellem
+  Preis, sonst der erste; gesponsert → Creator-Link **exakt wie eingegeben**. Wishlo-Links gehen bis
+  Schritt 6 als bereinigter Link (ohne fremde Partner-Parameter) raus; dort kommt die
+  Affiliate-Umwandlung samt Klick-ID über eine Edge Function.
+- **„Weitere Shops“:** Sheet mit allen Links des Videos (`get_video_prices`), nach Preis sortiert, Links
+  ohne aktuellen Preis am Ende mit „Preis im Shop“ bzw. „Gerade nicht lieferbar“. Der Preisvergleich
+  je Produkt („Preise vergleichen“) bleibt für Wunschliste, Chat und Produktseite.
+- **In-App-Browser:** Shop-Links öffnen in Custom Tabs / Safari View Controller
+  (`LaunchMode.inAppBrowserView`), bei Fehler im externen Browser.
+- **„Ich hab's gekauft“** setzt die Reaktion „Hab ich schon“: Der Wunsch verschwindet aus der
+  Wunschliste und steht unter „Hab ich schon“ (besorgt). Ohne Zufriedenheitsfrage (gerade erst
+  gekauft); „Rückgängig“ stellt auch den Wunsch wieder her. Es gilt für das aktive Profil.
+- **Budget-Filter:** €-Knopf oben im Feed, Mehrfachauswahl der vier Preisbänder, gilt für beide Tabs.
+  Bei aktivem Filter fallen Videos ohne aktuellen Preis (auch gesponserte) heraus; leerer Feed zeigt
+  „Filter zurücksetzen“.

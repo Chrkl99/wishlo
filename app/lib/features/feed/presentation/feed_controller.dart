@@ -6,6 +6,7 @@ import '../../../core/analytics/analytics.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../data/feed_repository.dart';
 import '../domain/feed_item.dart';
+import '../domain/price_band.dart';
 
 part 'feed_controller.g.dart';
 
@@ -53,6 +54,7 @@ class FeedController extends _$FeedController {
       tab: tab,
       limit: pageSize,
       friendId: friendId,
+      budget: ref.watch(feedBudgetProvider),
     );
     return FeedState(items: items, hasMore: items.length == pageSize);
   }
@@ -76,6 +78,7 @@ class FeedController extends _$FeedController {
         limit: pageSize,
         exclude: [for (final i in current.items) i.videoId],
         friendId: friendId,
+        budget: ref.read(feedBudgetProvider),
       );
       final latest = state.value ?? current;
       final known = {for (final i in latest.items) i.videoId};
@@ -227,6 +230,20 @@ class FeedController extends _$FeedController {
           .catchError((_) {}),
     );
   }
+}
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+@Riverpod(keepAlive: true)
+class FeedBudget extends _$FeedBudget {
+  @override
+  Set<PriceBand> build() => const {};
+
+  void toggle(PriceBand band) => state = state.contains(band)
+      ? ({...state}..remove(band))
+      : {...state, band};
+
+  void clear() => state = const {};
 }
 
 /// Ob der Ton im Feed an ist (gilt für alle Videos).

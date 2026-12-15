@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/feed_item.dart';
+import '../domain/price_band.dart';
 
 part 'feed_repository.g.dart';
 
@@ -16,6 +17,9 @@ abstract interface class FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+
+    /// Budget-Filter (leer = alle Preise).
+    Set<PriceBand> budget = const {},
   });
 
   Future<void> setReaction({
@@ -83,6 +87,7 @@ class SupabaseFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    Set<PriceBand> budget = const {},
   }) => guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'get_feed',
@@ -92,6 +97,7 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_limit': limit,
         'p_exclude': exclude,
         'p_friend_id': ?friendId,
+        if (budget.isNotEmpty) 'p_budget': [for (final b in budget) b.dbValue],
       },
     );
     return rows

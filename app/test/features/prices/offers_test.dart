@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/prices/domain/offer.dart';
+import 'package:wishlo/features/prices/presentation/offers_sheet.dart';
 import 'package:wishlo/features/wishlist/domain/wish.dart';
 
 import '../../support/fakes.dart';
@@ -12,8 +15,13 @@ import '../../support/wishlist_fakes.dart';
 OfferList fresh(List<Offer> offers, [OffersStatus s = OffersStatus.fresh]) =>
     OfferList(status: s, offers: offers);
 
+/// Öffnet den Preisvergleich eines Produkts (wie aus Wunschliste, Chat und
+/// Produktseite) über dem Feed.
 Future<void> openOffers(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('compare-v1')));
+  final context = tester.element(find.byKey(const Key('product-card-v1')));
+  unawaited(
+    OffersSheet.show(context, productId: 'prod-v1', productTitle: 'Produkt'),
+  );
   await tester.pumpAndSettle();
 }
 

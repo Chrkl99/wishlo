@@ -14,6 +14,7 @@ import '../../profile/presentation/friends_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../../profile/presentation/widgets/profile_switcher.dart';
 import '../domain/feed_item.dart';
+import '../domain/price_band.dart';
 import 'feed_controller.dart';
 import 'widgets/feed_page_view.dart';
 
@@ -85,6 +86,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                             ),
                           ),
                           const Spacer(),
+                          const _BudgetButton(),
                           IconButton(
                             key: const Key('feed-search'),
                             visualDensity: VisualDensity.compact,
@@ -147,7 +149,18 @@ class _FeedTabBody extends ConsumerWidget {
               .where((f) => f.profileId == friendId)
               .firstOrNull
               ?.name;
+    final budget = ref.watch(feedBudgetProvider);
     return switch (feed) {
+      AsyncData(:final value) when value.items.isEmpty && budget.isNotEmpty =>
+        EmptyState(
+          icon: Icons.euro,
+          message: l10n.feedBudgetEmpty,
+          action: FilledButton.tonal(
+            key: const Key('budget-reset'),
+            onPressed: () => ref.read(feedBudgetProvider.notifier).clear(),
+            child: Text(l10n.feedBudgetReset),
+          ),
+        ),
       AsyncData(:final value) when value.items.isEmpty => EmptyState(
         icon: tab == FeedTab.friends
             ? Icons.people_outline
@@ -329,3 +342,84 @@ class _MuteButton extends ConsumerWidget {
     );
   }
 }
+
+/// Budget-Filter: Knopf oben im Feed, Auswahl im Sheet (Mehrfachauswahl).
+class _BudgetButton extends ConsumerWidget {
+  const _BudgetButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final active = ref.watch(feedBudgetProvider).isNotEmpty;
+    return IconButton(
+      key: const Key('feed-budget'),
+      visualDensity: VisualDensity.compact,
+      tooltip: l10n.feedBudget,
+      color: Colors.white,
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => const _BudgetSheet(),
+      ),
+      icon: Badge(
+        key: const Key('feed-budget-active'),
+        isLabelVisible: active,
+        smallSize: 8,
+        child: const Icon(Icons.euro),
+      ),
+    );
+  }
+}
+
+class _BudgetSheet extends ConsumerWidget {
+  const _BudgetSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final budget = ref.watch(feedBudgetProvider);
+    final notifier = ref.read(feedBudgetProvider.notifier);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.feedBudget, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text(l10n.feedBudgetHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('budget-all'),
+                  label: Text(l10n.feedBudgetAll),
+                  selected: budget.isEmpty,
+                  onSelected: (_) => notifier.clear(),
+                ),
+                for (final band in PriceBand.values)
+                  FilterChip(
+                    key: Key('budget-${band.dbValue}'),
+                    label: Text(budgetLabel(l10n, band)),
+                    selected: budget.contains(band),
+                    onSelected: (_) => notifier.toggle(band),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String budgetLabel(AppLocalizations l10n, PriceBand band) => switch (band) {
+  PriceBand.under25 => l10n.budgetUnder25,
+  PriceBand.from25to50 => l10n.budget25to50,
+  PriceBand.from50to100 => l10n.budget50to100,
+  PriceBand.over100 => l10n.budgetOver100,
+};

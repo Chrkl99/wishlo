@@ -2858,4 +2858,83 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get uploadCreatorPending =>
       'Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen.';
+
+  @override
+  String feedPriceFromAt(String price, String shop) {
+    return 'ab $price bei $shop';
+  }
+
+  @override
+  String get priceStandToday => 'Stand: heute';
+
+  @override
+  String get feedToShop => 'Zum Shop';
+
+  @override
+  String get feedMoreShops => 'Weitere Shops';
+
+  @override
+  String get feedAffiliateNote => 'Anzeige · Provisionslink';
+
+  @override
+  String get feedBought => 'Ich hab\'s gekauft';
+
+  @override
+  String get feedBoughtDone => 'Besorgt';
+
+  @override
+  String get feedBoughtSnack => 'Jetzt unter „Hab ich schon“';
+
+  @override
+  String get actionUndo => 'Rückgängig';
+
+  @override
+  String get feedDiscountCode => 'Rabattcode';
+
+  @override
+  String get feedCopyCode => 'Kopieren';
+
+  @override
+  String get feedCodeCopied => 'Code kopiert';
+
+  @override
+  String get shopsTitle => 'Weitere Shops';
+
+  @override
+  String get shopsEmpty => 'Für dieses Video gibt es gerade keine Shop-Links.';
+
+  @override
+  String get shopsUnavailable => 'Gerade nicht lieferbar';
+
+  @override
+  String get shopsAffiliateHint =>
+      'Provisionslinks: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht. Preise ohne Versand, Reihenfolge nach Preis.';
+
+  @override
+  String get feedBudget => 'Budget';
+
+  @override
+  String get feedBudgetHint =>
+      'Zeigt nur Videos mit aktuellem Preis in diesem Bereich.';
+
+  @override
+  String get feedBudgetAll => 'Alle Preise';
+
+  @override
+  String get budgetUnder25 => 'unter 25 €';
+
+  @override
+  String get budget25to50 => '25–50 €';
+
+  @override
+  String get budget50to100 => '50–100 €';
+
+  @override
+  String get budgetOver100 => 'über 100 €';
+
+  @override
+  String get feedBudgetEmpty => 'Keine Videos in diesem Budget.';
+
+  @override
+  String get feedBudgetReset => 'Filter zurücksetzen';
 }

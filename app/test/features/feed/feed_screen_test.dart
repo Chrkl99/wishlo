@@ -35,10 +35,10 @@ void main() {
       );
 
       expect(find.text('Siebträger'), findsOneWidget);
-      expect(find.text('ab 129,94 €'), findsOneWidget);
-      expect(find.text('Preis von heute · zzgl. Versand'), findsOneWidget);
+      expect(find.text('ab 129,94 € bei Shop Süd'), findsOneWidget);
+      expect(find.text('Stand: heute · zzgl. Versand'), findsOneWidget);
       expect(find.byKey(const Key('ad-label')), findsOneWidget);
-      expect(find.text('Preise vergleichen'), findsOneWidget);
+      expect(find.text('Zum Shop'), findsOneWidget);
 
       expect(videos.alive, hasLength(3), reason: 'aktuelle + 2 voraus');
       expect(videos.alive.where((h) => h.playing), hasLength(1));
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('E-Reader'), findsOneWidget);
-    expect(find.text('Preise vergleichen'), findsOneWidget);
+    expect(find.text('Zum Shop'), findsOneWidget);
     final playing = videos.alive.where((h) => h.playing).toList();
     expect(playing, hasLength(1));
     expect(playing.single.url.toString(), isNot(contains('v1')));

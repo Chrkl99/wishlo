@@ -1670,5 +1670,40 @@
   "creatorTermsTitle": "Nutzungsbedingungen für Creator",
   "creatorTermsText": "1. Lizenz: Du räumst Wishlo das einfache, unentgeltliche, räumlich unbeschränkte Recht ein, deine hochgeladenen Videos in der App zu zeigen, technisch anzupassen (z. B. Format, Vorschaubild) und für Werbung für Wishlo zu nutzen, auch in sozialen Medien und Anzeigen. Löschst du ein Video, endet die Nutzung in der App; bereits laufende Werbung darf bis zu ihrem Ende weiterlaufen.\n2. Rechte: Du versicherst, dass du alle Rechte an deinen Videos hast und dass gezeigte Personen einverstanden sind.\n3. Provision: Du erhältst deinen vereinbarten Anteil (Standard 70 %) an der Provision, die Wishlo für Käufe über deine Videos erhält, sobald der Shop den Kauf bestätigt hat. Ausgezahlt wird monatlich ab 25 €. Käufe bei Amazon lassen sich keinem Video zuordnen und werden nicht beteiligt.\n4. Steuern: Für die Versteuerung deiner Einnahmen bist du selbst verantwortlich.\n5. Prüfung: Wishlo prüft jedes Video und darf Videos ablehnen oder entfernen sowie die Zusammenarbeit mit einer Frist von 14 Tagen, bei Verstößen sofort, beenden.",
   "uploadCreatorsOnly": "Videos laden bei Wishlo nur Creator hoch. Bewirb dich – wir prüfen jede Bewerbung persönlich.",
-  "uploadCreatorPending": "Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen."
+  "uploadCreatorPending": "Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen.",
+  "feedPriceFromAt": "ab {price} bei {shop}",
+  "@feedPriceFromAt": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "priceStandToday": "Stand: heute",
+  "feedToShop": "Zum Shop",
+  "feedMoreShops": "Weitere Shops",
+  "feedAffiliateNote": "Anzeige · Provisionslink",
+  "feedBought": "Ich hab's gekauft",
+  "feedBoughtDone": "Besorgt",
+  "feedBoughtSnack": "Jetzt unter „Hab ich schon“",
+  "actionUndo": "Rückgängig",
+  "feedDiscountCode": "Rabattcode",
+  "feedCopyCode": "Kopieren",
+  "feedCodeCopied": "Code kopiert",
+  "shopsTitle": "Weitere Shops",
+  "shopsEmpty": "Für dieses Video gibt es gerade keine Shop-Links.",
+  "shopsUnavailable": "Gerade nicht lieferbar",
+  "shopsAffiliateHint": "Provisionslinks: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht. Preise ohne Versand, Reihenfolge nach Preis.",
+  "feedBudget": "Budget",
+  "feedBudgetHint": "Zeigt nur Videos mit aktuellem Preis in diesem Bereich.",
+  "feedBudgetAll": "Alle Preise",
+  "budgetUnder25": "unter 25 €",
+  "budget25to50": "25–50 €",
+  "budget50to100": "50–100 €",
+  "budgetOver100": "über 100 €",
+  "feedBudgetEmpty": "Keine Videos in diesem Budget.",
+  "feedBudgetReset": "Filter zurücksetzen"
 }

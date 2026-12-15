@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -7,7 +8,8 @@ import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/snack.dart';
 import '../../../chat/presentation/share_to_chat_sheet.dart';
-import '../../../prices/presentation/offers_sheet.dart';
+import '../../../prices/data/prices_repository.dart';
+import '../../../prices/presentation/shop_links_sheet.dart';
 import '../../../profile/domain/profile.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../../search/data/search_repository.dart';
@@ -157,11 +159,66 @@ class FeedActions {
     onCountChanged: (n) => _controller.setCommentCount(item.videoId, n),
   );
 
-  Future<void> compare(FeedItem item) => OffersSheet.show(
+  /// "Zum Shop": Backend zählt den Klick und wählt den Link
+  /// (Wishlo: niedrigster aktueller Preis; gesponsert: Creator-Link).
+  Future<void> toShop(FeedItem item, {String? linkId}) async {
+    final l10n = _l10n;
+    try {
+      final url = await ref
+          .read(pricesRepositoryProvider)
+          .openShop(item.videoId, linkId: linkId);
+      final ok = await ref.read(linkOpenerProvider)(Uri.parse(url));
+      if (!ok && context.mounted) showSnack(context, l10n.offersOpenFailed);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
+
+  /// "Weitere Shops": alle Links des Videos mit Preisen.
+  Future<void> moreShops(FeedItem item) => ShopLinksSheet.show(
     context,
-    productId: item.productId,
+    videoId: item.videoId,
     productTitle: item.productTitle,
+    onOpen: (p) => toShop(item, linkId: p.linkId),
   );
+
+  /// Rabattcode in die Zwischenablage.
+  Future<void> copyCode(FeedItem item) async {
+    final code = item.discountCode;
+    if (code == null) return;
+    final l10n = _l10n;
+    await Clipboard.setData(ClipboardData(text: code));
+    if (context.mounted) showSnack(context, l10n.feedCodeCopied);
+  }
+
+  /// "Ich hab's gekauft": Wunsch wandert nach "Hab ich schon" (besorgt).
+  /// Rückgängig stellt auch den Wunsch wieder her.
+  Future<void> markBought(FeedItem item) async {
+    if (item.owned) return;
+    final l10n = _l10n;
+    final wasLiked = item.liked;
+    try {
+      await _controller.setReaction(item.videoId, Reaction.owned, true);
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+      return;
+    }
+    if (!context.mounted) return;
+    showSnack(
+      context,
+      l10n.feedBoughtSnack,
+      action: SnackBarAction(
+        key: const Key('bought-undo'),
+        label: l10n.actionUndo,
+        onPressed: () => _run(() async {
+          await _controller.setReaction(item.videoId, Reaction.owned, false);
+          if (wasLiked) {
+            await _controller.setReaction(item.videoId, Reaction.like, true);
+          }
+        }),
+      ),
+    );
+  }
 
   /// In einen Chat senden (als Karte) oder über das System teilen.
   /// Kinderprofile haben keinen Chat: dort direkt das System-Teilen.

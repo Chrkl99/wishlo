@@ -59,7 +59,7 @@ final class FeedControllerProvider
   }
 }
 
-String _$feedControllerHash() => r'cb718a33d496addf877bec0588c1931b6246ac8e';
+String _$feedControllerHash() => r'c309122f9a70972df35b22dab557454818f9217a';
 
 /// Feed eines Profils in einem Tab. Lädt seitenweise nach und schließt
 /// bereits gezeigte Videos aus. Reaktionen werden sofort angezeigt und bei
@@ -127,6 +127,68 @@ abstract class _$FeedController extends $AsyncNotifier<FeedState> {
       ref,
       () => build(_$args.$1, _$args.$2, friendId: _$args.friendId),
     );
+  }
+}
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+
+@ProviderFor(FeedBudget)
+final feedBudgetProvider = FeedBudgetProvider._();
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+final class FeedBudgetProvider
+    extends $NotifierProvider<FeedBudget, Set<PriceBand>> {
+  /// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+  /// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+  FeedBudgetProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'feedBudgetProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$feedBudgetHash();
+
+  @$internal
+  @override
+  FeedBudget create() => FeedBudget();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<PriceBand> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<PriceBand>>(value),
+    );
+  }
+}
+
+String _$feedBudgetHash() => r'c91ce2a049515344e131ab56ed56b4156fb963af';
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+
+abstract class _$FeedBudget extends $Notifier<Set<PriceBand>> {
+  Set<PriceBand> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<PriceBand>, Set<PriceBand>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<PriceBand>, Set<PriceBand>>,
+              Set<PriceBand>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
   }
 }
 
