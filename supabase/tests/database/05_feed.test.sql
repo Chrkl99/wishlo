@@ -77,6 +77,7 @@ select throws_ok(
 create temp table before_view as
   select score from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
   where video_id = 'd0000000-0000-4000-8000-000000000014';
+select public.set_analytics_consent(true);
 select lives_ok(
   $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 12000, false, true) $$,
   'Aufruf wird gespeichert');

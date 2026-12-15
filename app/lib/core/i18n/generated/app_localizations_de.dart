@@ -3063,4 +3063,45 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get moderationReported =>
       'Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline.';
+
+  @override
+  String get settingsMyReports => 'Meine Meldungen';
+
+  @override
+  String get settingsMyReportsHint =>
+      'Stand und Entscheidung zu deinen Meldungen';
+
+  @override
+  String get myReportsTitle => 'Meine Meldungen';
+
+  @override
+  String get myReportsEmpty => 'Du hast noch nichts gemeldet.';
+
+  @override
+  String get myReportsOpen => 'Eingegangen – wartet auf Prüfung';
+
+  @override
+  String get myReportsInReview =>
+      'In Prüfung – der Inhalt ist bis dahin offline';
+
+  @override
+  String get myReportsResolved => 'Entschieden: Wir haben Maßnahmen ergriffen';
+
+  @override
+  String get myReportsRejected => 'Entschieden: kein Verstoß festgestellt';
+
+  @override
+  String myReportsReceived(String when) {
+    return 'Gemeldet $when';
+  }
+
+  @override
+  String myReportsDecided(String when) {
+    return 'Entschieden $when';
+  }
+
+  @override
+  String myReportsDetails(String text) {
+    return 'Deine Beschreibung: „$text“';
+  }
 }

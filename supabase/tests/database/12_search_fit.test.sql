@@ -72,10 +72,8 @@ select throws_ok($$ select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000
 select is((select satisfaction from public.get_owned_products(pg_temp.gid('anna'))
            where product_id = 'c0000000-0000-4000-8000-000000000003'),
   'happy', 'Freundin sieht Annas Bewertung bei "Hab ich"');
-update public.reactions set satisfaction = 'unhappy' where type = 'owned';
-select is((select satisfaction from public.get_owned_products(pg_temp.gid('anna'))
-           where product_id = 'c0000000-0000-4000-8000-000000000003'),
-  'happy', 'Reaktionen lassen sich nicht direkt ändern');
+select throws_ok($$ update public.reactions set satisfaction = 'unhappy' where type = 'owned' $$,
+  '42501', null, 'Reaktionen lassen sich nicht direkt ändern');
 
 select pg_temp.logout();
 select throws_ok($$ update public.reactions set satisfaction = 'happy'

@@ -1,8 +1,8 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import {
   classifyFcmError,
-  FcmPushSender,
   fcmPayload,
+  FcmPushSender,
   MockPushSender,
   type PushMessage,
   type PushSender,
@@ -165,4 +165,12 @@ Deno.test("Moderation: Begründung im Text, Ziel ist der Verlauf in den Einstell
   assertEquals(m.data, { kind: "moderation", action_id: "a1", route: "/settings/moderation" });
   const e = renderPush(job("appeal_decided", { action_id: "a1", reverted: true }, "en"));
   assertEquals(e.body, "Your appeal was successful");
+});
+
+Deno.test("Meldung entschieden: Rückmeldung an die meldende Person (DSA)", () => {
+  const m = renderPush(job("report_decided", { report_id: "r1", status: "rejected", target_type: "video" }));
+  assertEquals(m.title, "Deine Meldung wurde geprüft");
+  assertStringIncludes(m.body, "keinen Verstoß");
+  assertEquals(m.data, { kind: "report_decided", report_id: "r1", route: "/settings/reports" });
+  assertStringIncludes(renderPush(job("report_decided", { status: "resolved" }, "en")).body, "took action");
 });

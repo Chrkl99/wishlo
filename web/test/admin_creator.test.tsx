@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ApplicationList, CreatorList } from "@/components/admin/Creators";
+import { DsaPanel } from "@/components/admin/DsaPanel";
 import { RevenuePanel } from "@/components/admin/RevenuePanel";
 import { LinkTable, ReviewQueue } from "@/components/admin/ReviewQueue";
 import {
@@ -320,6 +321,35 @@ describe("Admin: Ansichten", () => {
     expect(html).toContain("Letzter Abgleich (skimlinks)");
     expect(html).toContain("Amazon-Umsatz eintragen");
     expect(html).not.toContain("noch nicht aktiv");
+  });
+
+  it("DSA-Transparenz: Meldungen, Bearbeitungszeit, Gründe, Widersprüche", () => {
+    const html = renderToStaticMarkup(
+      <DsaPanel
+        locale="de"
+        stats={{
+          from: "2026-06-15",
+          to: "2026-12-15",
+          reports: 12,
+          open: 2,
+          resolved: 4,
+          rejected: 6,
+          by_target: { video: 9, comment: 3 },
+          by_reason: { misleading: 5, spam: 4 },
+          median_hours: 5.5,
+          auto_offline: 1,
+          actions: { hide: 3 },
+          appeals: 2,
+          appeals_reverted: 1,
+          video_rejections: 4,
+        }}
+      />,
+    );
+    expect(html).toContain("Meldungen und Moderation 15. Juni 2026 – 15. Dezember 2026");
+    expect(html).toContain("Eingegangene Meldungen");
+    expect(html).toContain("5,5 h");
+    expect(html).toContain("Preis, Link oder Produkt stimmt nicht: 5");
+    expect(html).toContain("2 (davon stattgegeben: 1)");
   });
 
   it("Euro-Eingabe in Cent", () => {

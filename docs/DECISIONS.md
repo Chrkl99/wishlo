@@ -589,3 +589,56 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
   - Zum Aktivieren muss `begin_creator_upload` bzw. der Mux-Webhook bei `eligible` und eingeschaltet direkt `live` setzen und dabei per Zufall `trust_spot_check_percent` % trotzdem in `review` schicken. Ein Problemvideo setzt die Stufe automatisch zurück, weil `eligible` dann false ist.
 - **KI-Prüfung:** Die Schnittstelle besteht schon (Moderations-Stub aus M4, `moderation_events` mit `provider`). Ein Anbieter schreibt dort `verdict` (`ok`/`review`/`reject`) mit Gründen. Bei `review`/`reject` bleibt das Video in der Admin-Prüfung, die die Ergebnisse unter „Automatische Prüfungen“ zeigt.
 - **Verwarnungen:** `moderation_actions`/`strikes` aus M9 gibt es für Konten. Geplant ist, dass Ablehnungen mit `missing_label`/`link_mismatch` und abgewiesene Meldungen in eine Creator-Verwarnung münden. Ab X Verwarnungen sinkt die Vertrauensstufe und es folgt ein Hinweis bzw. eine Sperre. Noch nicht verdrahtet.
+
+## Creator-Programm, Schritt 8: Sicherheit & Recht (15. Dezember 2026)
+
+**RLS und Rechte.** Alle Tabellen in `public` haben RLS. Meta-Tests in `00_rls_coverage` sichern das ab:
+- Keine Tabelle ist ohne Policy, außer bewusst backend-only.
+- `anon` hat keine Tabellenrechte.
+- App-Rollen haben kein TRUNCATE/TRIGGER/REFERENCES. Vorher hatte `authenticated` TRUNCATE auf 46 Tabellen; über die API war das nicht erreichbar, bei direktem DB-Zugang hätte es RLS umgangen. Default Privileges sind ebenfalls angepasst.
+- Schreibrechte gibt es nur, wo eine Policy das Schreiben regelt.
+- Ohne Anmeldung sind nur Teilen-Links und Gastzugang aufrufbar (feste Liste).
+- Keine security-definer-Funktion ist für PUBLIC freigegeben.
+
+Interne Funktionen mit Seiteneffekt (`app.notify`, `app.set_account_ban`, Zahlungs- und Push-Helfer, `refresh_video_stats`, `creator_trust`) sind nur noch aus Backend-Funktionen aufrufbar.
+
+**Creator sehen nur eigene Daten.**
+- `creators`, `creator_applications` und `link_checks` sind per Policy auf das eigene Profil beschränkt.
+- `get_creator_earnings` rechnet nur eigene Videos.
+- Admin-Funktionen verlangen `require_admin`.
+- `clicks`, `affiliate_transactions`, `creator_payouts` und `amazon_revenue` sind für die App gar nicht lesbar.
+- Tests: `19_security_legal`.
+
+**Klicks, Umsätze, Preise nur über Edge Functions.** `shop_links` (Preise), `price_fetch_log`, `product_best_prices`, Klick-, Umsatz- und Auszahlungstabellen sowie `video_stats` haben keine Schreibrechte für App-Rollen. Die schreibenden Funktionen (`click_record`, `affiliate_store_transactions`, `price_refresh_*`, `creator_payout_*`, `open_offer`) darf nur die Service-Rolle aufrufen. Beides ist getestet.
+
+**Tracking nur nach Einwilligung.**
+- Die App fragt einmal nach der Analyse-Einwilligung (wie bisher). PostHog sendet nur mit Einwilligung.
+- Neu: Der Stand wird an den Server gemeldet (`set_analytics_consent`) und als Nachweis protokolliert (`consent_events`, DSGVO Art. 7 Abs. 1).
+- Der Server prüft die Einwilligung selbst: Persönliche Sehhistorie (`video_views`) und Klicks mit Profilbezug (`click_resolve`) gibt es nur, wenn die Einwilligung auch serverseitig vorliegt. Das App-Flag allein reicht nicht.
+- Ein Widerruf löscht die persönliche Sehhistorie.
+- Ohne Einwilligung bleiben nur anonyme Zähler je Video (Qualitätswert) und Klicks ohne Personenbezug (für die Provision nötig, berechtigtes Interesse).
+- Der Status lässt sich nicht per Kontoupdate ändern.
+- Sentry läuft ohne PII (`sendDefaultPii = false`, Scrubbing).
+- Die Web-Ansicht zählt geteilte Links serverseitig, ohne Cookies und mit zufälliger ID je Aufruf. Es gibt keinen Zugriff aufs Endgerät, daher keine Einwilligung nach § 25 TDDDG nötig.
+- Bestehende Nutzer: Beim nächsten App-Start überträgt die App den lokalen Stand. Bis dahin gilt serverseitig „keine Einwilligung“.
+
+**DSA Notice-and-Action.**
+- Meldungen haben jetzt:
+  - `created_at` (Eingang) und `updated_at`;
+  - `handled_at` und `handled_by` (Entscheidung);
+  - `automated` (Schwellwert);
+  - einen vollständigen Statusverlauf (`report_events`).
+- Die meldende Person sieht unter Einstellungen → „Meine Meldungen“ ihre Meldungen der letzten 12 Monate mit Stand: eingegangen, in Prüfung, Maßnahme ergriffen oder kein Verstoß, jeweils mit Zeitpunkt. Das ist die Eingangsbestätigung nach Art. 16 Abs. 4.
+- Bei der Entscheidung bekommt sie eine Benachrichtigung bzw. einen Push (Art. 16 Abs. 5).
+- Betroffene Creator sehen die Begründung (Art. 17) bereits unter „Meine Videos“ bzw. „Hinweise der Moderation“ mit Widerspruch (Art. 20, seit M9).
+- Für den Transparenzbericht (Art. 15/24) liefert `admin_get_dsa_stats` die Kennzahlen; das Web-Admin zeigt sie im Tab „Transparenz (DSA)“:
+  - Meldungen nach Art, Grund und Ergebnis;
+  - Median-Bearbeitungszeit;
+  - automatische Offline-Schaltungen;
+  - Maßnahmen und Widersprüche.
+- Der Datenexport enthält Einwilligungen und eigene Meldungen.
+
+**Shop-Links: Schutz vor Zugriffen ins interne Netz.**
+- Vor jedem Abruf und nach jeder Weiterleitung prüft `fetchPage` jetzt auch die aufgelösten IP-Adressen (A/AAAA), nicht nur den Hostnamen. Private, lokale und reservierte Netze, auch IPv6 und IPv4-gemappt, werden abgelehnt. Das schützt gegen DNS-Einträge, die auf interne Adressen zeigen.
+- Restrisiko: Zwischen Prüfung und Abruf löst `fetch` den Namen erneut auf (Rebinding mit sehr kurzer TTL). Vollständig verhindern lässt sich das nur mit einem Egress-Proxy bzw. Netzwerk-Regeln der Laufzeit.
+- Bietet die Laufzeit kein `Deno.resolveDns`, gilt nur die Namensprüfung.

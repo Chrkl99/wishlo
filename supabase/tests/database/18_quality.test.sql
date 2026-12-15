@@ -122,6 +122,7 @@ select is(
   (select row(s.views, s.watch_ms, s.completions, s.quick_skips)::text
    from pg_temp.stats('d0000000-0000-4000-8000-000000000007') s),
   '(1,800,0,1)', 'Anonymer Zähler: Aufruf, Sehdauer, schnell weggewischt');
+select public.set_analytics_consent(true);
 select lives_ok(
   $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000007', 28000, true, true) $$,
   'Aufruf mit Einwilligung');

@@ -24,6 +24,7 @@ import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/blocked_screen.dart';
 import '../../features/settings/presentation/delete_account_screen.dart';
 import '../../features/settings/presentation/moderation_screen.dart';
+import '../../features/settings/presentation/my_reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/upload/presentation/my_videos_screen.dart';
 import '../../features/wishlist/presentation/child_wishes_screen.dart';
@@ -124,6 +125,7 @@ GoRouter appRouter(Ref ref) {
             path: 'moderation',
             builder: (_, _) => const ModerationScreen(),
           ),
+          GoRoute(path: 'reports', builder: (_, _) => const MyReportsScreen()),
           GoRoute(
             path: 'delete-account',
             builder: (_, _) => const DeleteAccountScreen(),

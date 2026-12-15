@@ -5266,6 +5266,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline.'**
   String get moderationReported;
+
+  /// No description provided for @settingsMyReports.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Meldungen'**
+  String get settingsMyReports;
+
+  /// No description provided for @settingsMyReportsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand und Entscheidung zu deinen Meldungen'**
+  String get settingsMyReportsHint;
+
+  /// No description provided for @myReportsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Meldungen'**
+  String get myReportsTitle;
+
+  /// No description provided for @myReportsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast noch nichts gemeldet.'**
+  String get myReportsEmpty;
+
+  /// No description provided for @myReportsOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingegangen – wartet auf Prüfung'**
+  String get myReportsOpen;
+
+  /// No description provided for @myReportsInReview.
+  ///
+  /// In de, this message translates to:
+  /// **'In Prüfung – der Inhalt ist bis dahin offline'**
+  String get myReportsInReview;
+
+  /// No description provided for @myReportsResolved.
+  ///
+  /// In de, this message translates to:
+  /// **'Entschieden: Wir haben Maßnahmen ergriffen'**
+  String get myReportsResolved;
+
+  /// No description provided for @myReportsRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Entschieden: kein Verstoß festgestellt'**
+  String get myReportsRejected;
+
+  /// No description provided for @myReportsReceived.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeldet {when}'**
+  String myReportsReceived(String when);
+
+  /// No description provided for @myReportsDecided.
+  ///
+  /// In de, this message translates to:
+  /// **'Entschieden {when}'**
+  String myReportsDecided(String when);
+
+  /// No description provided for @myReportsDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Beschreibung: „{text}“'**
+  String myReportsDetails(String text);
 }
 
 class _AppLocalizationsDelegate

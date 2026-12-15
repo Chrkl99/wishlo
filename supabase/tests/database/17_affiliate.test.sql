@@ -45,6 +45,7 @@ create temp table resolved (name text primary key, j jsonb, click uuid default g
 grant all on resolved to authenticated, service_role;
 
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');  -- Anna
+select public.set_analytics_consent(true);  -- Einwilligung serverseitig
 insert into resolved (name, j) values
   ('mit_einwilligung', public.click_resolve('d0000000-0000-4000-8000-000000000001', null, pg_temp.pid('anna'))),
   ('ohne_einwilligung', public.click_resolve('d0000000-0000-4000-8000-000000000001')),

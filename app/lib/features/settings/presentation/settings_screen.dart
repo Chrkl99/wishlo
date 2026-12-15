@@ -90,6 +90,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(l10n.settingsModeration),
             onTap: () => context.push(AppRoutes.moderation),
           ),
+          ListTile(
+            key: const Key('open-my-reports'),
+            leading: const Icon(Icons.flag_outlined),
+            title: Text(l10n.settingsMyReports),
+            subtitle: Text(l10n.settingsMyReportsHint),
+            onTap: () => context.push(AppRoutes.myReports),
+          ),
           header(l10n.settingsAccountSection),
           ListTile(
             key: const Key('sign-out'),

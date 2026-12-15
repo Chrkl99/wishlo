@@ -21,6 +21,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const blocked = '/settings/blocked';
   static const moderation = '/settings/moderation';
+  static const myReports = '/settings/reports';
   static const deleteAccount = '/settings/delete-account';
   static const chats = '/chats';
   static String chat(String id) => '/chats/$id';

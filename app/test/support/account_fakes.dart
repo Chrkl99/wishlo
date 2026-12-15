@@ -7,7 +7,14 @@ class FakeAccountRepository implements AccountRepository {
     this.blockers = const [],
     this.needsReauth = false,
     List<ModerationNotice>? notices,
-  }) : notices = notices ?? [];
+    List<MyReport>? reports,
+  }) : notices = notices ?? [],
+       reports = reports ?? [];
+
+  final List<MyReport> reports;
+
+  @override
+  Future<List<MyReport>> myReports() async => List.of(reports);
 
   List<DeletionBlocker> blockers;
 

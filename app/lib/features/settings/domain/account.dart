@@ -94,3 +94,50 @@ class ModerationNotice {
   final AppealStatus? appealStatus;
   final String? appealNote;
 }
+
+/// Stand einer eigenen Meldung (DSA: Eingangsbestätigung, Bearbeitungsstatus,
+/// Entscheidung mit Zeitpunkt).
+enum ReportState { open, inReview, resolved, rejected }
+
+class MyReport {
+  const MyReport({
+    required this.id,
+    required this.targetType,
+    required this.reason,
+    required this.state,
+    required this.createdAt,
+    this.details,
+    this.targetText,
+    this.handledAt,
+  });
+
+  factory MyReport.fromJson(Map<String, dynamic> json) => MyReport(
+    id: json['id'] as String,
+    targetType: json['target_type'] as String,
+    reason: json['reason'] as String,
+    details: json['details'] as String?,
+    targetText: json['target_text'] as String?,
+    state: switch (json['status']) {
+      'in_review' => ReportState.inReview,
+      'resolved' => ReportState.resolved,
+      'rejected' => ReportState.rejected,
+      _ => ReportState.open,
+    },
+    createdAt: DateTime.parse(json['created_at'] as String),
+    handledAt: switch (json['handled_at']) {
+      final String s => DateTime.parse(s),
+      _ => null,
+    },
+  );
+
+  final String id;
+  final String targetType;
+
+  /// Code (z. B. `misleading`) oder bei alten Meldungen Freitext.
+  final String reason;
+  final String? details;
+  final String? targetText;
+  final ReportState state;
+  final DateTime createdAt;
+  final DateTime? handledAt;
+}

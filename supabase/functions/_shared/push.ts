@@ -34,6 +34,11 @@ const texts = {
     moderation: (reason: string) => `Wir haben einen Inhalt von dir eingeschränkt: ${reason}`,
     appeal: (reverted: boolean) =>
       reverted ? "Dein Widerspruch war erfolgreich" : "Dein Widerspruch wurde geprüft und abgelehnt",
+    reportTitle: "Deine Meldung wurde geprüft",
+    report: (resolved: boolean) =>
+      resolved
+        ? "Danke! Wir haben gegen den gemeldeten Inhalt Maßnahmen ergriffen."
+        : "Danke! Wir haben keinen Verstoß festgestellt – der Inhalt bleibt online.",
   },
   en: {
     newMessage: "New message",
@@ -56,6 +61,11 @@ const texts = {
     moderationTitle: "About your content",
     moderation: (reason: string) => `We restricted some of your content: ${reason}`,
     appeal: (reverted: boolean) => reverted ? "Your appeal was successful" : "Your appeal was reviewed and rejected",
+    reportTitle: "Your report was reviewed",
+    report: (resolved: boolean) =>
+      resolved
+        ? "Thank you! We took action on the reported content."
+        : "Thank you! We found no violation – the content stays online.",
   },
 };
 
@@ -96,6 +106,14 @@ export function renderPush(job: PushJob): PushMessage {
       title: t.moderationTitle,
       body: job.kind === "moderation" ? t.moderation(str(d.reason)) : t.appeal(d.reverted === true),
       data: { kind: job.kind, action_id: str(d.action_id), route: "/settings/moderation" },
+    };
+  }
+
+  if (job.kind === "report_decided") {
+    return {
+      title: t.reportTitle,
+      body: t.report(d.status === "resolved"),
+      data: { kind: job.kind, report_id: str(d.report_id), route: "/settings/reports" },
     };
   }
 

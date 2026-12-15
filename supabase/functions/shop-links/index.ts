@@ -3,13 +3,14 @@
 // Schnittstelle (ASIN). Ergebnisse landen in link_checks; begin_creator_upload
 // übernimmt sie von dort – Preise kommen nie aus der App.
 import { amazonFromEnv } from "../_shared/amazon.ts";
-import { fetchPage, TIMEOUT_MS } from "../_shared/fetch_page.ts";
+import { fetchPage, isSafeHost, TIMEOUT_MS } from "../_shared/fetch_page.ts";
 import { isPublicHost } from "../_shared/product_page.ts";
 import { corsHeaders, errorResponse, json, Rest } from "../_shared/rest.ts";
 import { parseCheckRequest } from "../_shared/shop_link.ts";
 import { checkLinks } from "./handler.ts";
 
 async function resolveRedirect(url: string): Promise<string | null> {
+  if (!(await isSafeHost(new URL(url).hostname))) return null;
   const res = await fetch(url, {
     method: "HEAD",
     redirect: "manual",

@@ -300,6 +300,24 @@ export const reviewVideo = (
   adminRpc<null>(c, s, "admin_review_video", { p_video_id: id, p_approve: approve, p_reason: reason, p_note: note });
 export const getRevenue = (c: ApiConfig, s: Session, days = 30) =>
   adminRpc<Revenue>(c, s, "admin_get_revenue", { p_days: days });
+/** DSA-Transparenzzahlen (Art. 15, 24) für einen Zeitraum (Standard: letzte 6 Monate). */
+export interface DsaStats {
+  from: string;
+  to: string;
+  reports: number;
+  open: number;
+  resolved: number;
+  rejected: number;
+  by_target: Record<string, number>;
+  by_reason: Record<string, number>;
+  median_hours: number | null;
+  auto_offline: number;
+  actions: Record<string, number>;
+  appeals: number;
+  appeals_reverted: number;
+  video_rejections: number;
+}
+export const getDsaStats = (c: ApiConfig, s: Session) => adminRpc<DsaStats>(c, s, "admin_get_dsa_stats", {});
 /** Amazon-Gesamtprovision eines Monats (aus dem PartnerNet-Bericht). month: YYYY-MM */
 export const setAmazonRevenue = (c: ApiConfig, s: Session, month: string, cents: number) =>
   adminRpc<null>(c, s, "admin_set_amazon_revenue", { p_month: `${month}-01`, p_commission_cents: cents });

@@ -3042,4 +3042,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moderationReported =>
       'Reported – under review. Several people reported this video; it\'s offline until reviewed.';
+
+  @override
+  String get settingsMyReports => 'My reports';
+
+  @override
+  String get settingsMyReportsHint => 'Status and decision of your reports';
+
+  @override
+  String get myReportsTitle => 'My reports';
+
+  @override
+  String get myReportsEmpty => 'You haven\'t reported anything yet.';
+
+  @override
+  String get myReportsOpen => 'Received – waiting for review';
+
+  @override
+  String get myReportsInReview =>
+      'Under review – the content is offline meanwhile';
+
+  @override
+  String get myReportsResolved => 'Decided: we took action';
+
+  @override
+  String get myReportsRejected => 'Decided: no violation found';
+
+  @override
+  String myReportsReceived(String when) {
+    return 'Reported $when';
+  }
+
+  @override
+  String myReportsDecided(String when) {
+    return 'Decided $when';
+  }
+
+  @override
+  String myReportsDetails(String text) {
+    return 'Your description: “$text”';
+  }
 }

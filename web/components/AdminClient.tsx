@@ -16,6 +16,7 @@ import {
   getKpis,
   getQueue,
   getReviewQueue,
+  getDsaStats,
   getRevenue,
   isAdmin,
   type Kpis,
@@ -24,6 +25,7 @@ import {
   type QueueItem,
   type QueueTarget,
   resolveItem,
+  type DsaStats,
   type Revenue,
   type ReviewVideo,
   reviewVideo,
@@ -38,11 +40,12 @@ import { formatDate } from "@/lib/format";
 import { type Locale, messages } from "@/lib/i18n";
 import { reportError } from "@/lib/sentry";
 import { ApplicationList, CreatorList } from "./admin/Creators";
+import { DsaPanel } from "./admin/DsaPanel";
 import { RevenuePanel } from "./admin/RevenuePanel";
 import { ReviewQueue } from "./admin/ReviewQueue";
 
-type Tab = "review" | "creators" | "open" | "closed" | "appeals" | "revenue";
-const TABS: Tab[] = ["review", "creators", "open", "closed", "appeals", "revenue"];
+type Tab = "review" | "creators" | "open" | "closed" | "appeals" | "revenue" | "dsa";
+const TABS: Tab[] = ["review", "creators", "open", "closed", "appeals", "revenue", "dsa"];
 
 interface Props {
   locale: Locale;
@@ -170,6 +173,7 @@ function Dashboard({
   const [applications, setApplications] = useState<CreatorApplication[] | null>(null);
   const [creators, setCreators] = useState<Creator[] | null>(null);
   const [revenue, setRevenue] = useState<Revenue | null>(null);
+  const [dsa, setDsa] = useState<DsaStats | null>(null);
   const [kpis, setKpis] = useState<Kpis | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -205,6 +209,9 @@ function Dashboard({
           break;
         case "revenue":
           setRevenue(await getRevenue(config, session));
+          break;
+        case "dsa":
+          setDsa(await getDsaStats(config, session));
           break;
         default: {
           const list = await getQueue(config, session, tab);
@@ -315,6 +322,7 @@ function Dashboard({
           }}
         />
       )}
+      {tab === "dsa" && dsa && <DsaPanel locale={locale} stats={dsa} />}
       {(tab === "open" || tab === "closed") && items && (
         <QueueList
           locale={locale}

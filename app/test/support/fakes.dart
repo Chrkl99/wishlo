@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wishlo/features/search/data/search_repository.dart';
 import 'package:wishlo/app.dart';
 import 'package:wishlo/core/analytics/analytics.dart';
+import 'package:wishlo/core/analytics/consent_sync.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/core/storage/preferences.dart';
 import 'package:wishlo/features/auth/data/auth_repository.dart';
@@ -40,7 +41,11 @@ import 'feed_fakes.dart';
 import 'group_fakes.dart';
 import 'prices_fakes.dart';
 import 'upload_fakes.dart';
+
 import 'wishlist_fakes.dart';
+
+/// Einwilligungs-Stände, die die App an den Server gemeldet hat.
+final consentSyncCalls = <bool>[];
 
 const testCategories = [
   'tech',
@@ -290,6 +295,7 @@ Future<void> pumpWishlo(
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
 
+  consentSyncCalls.clear();
   SharedPreferences.setMockInitialValues({
     if (!askConsent) 'analytics_consent': false,
     ...prefs,
@@ -301,6 +307,9 @@ Future<void> pumpWishlo(
       retry: (_, _) => null,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPrefs),
+        consentSyncProvider.overrideWithValue(
+          (g) async => consentSyncCalls.add(g),
+        ),
         authRepositoryProvider.overrideWithValue(
           auth ?? FakeAuthRepository(signedIn: true),
         ),

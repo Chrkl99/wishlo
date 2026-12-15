@@ -1779,5 +1779,37 @@
   "reportDetailsHint": "Beschreib kurz, was nicht stimmt",
   "reportVideoInfo": "Wir prüfen jede Meldung. Melden mehrere Personen ein Video, nehmen wir es bis zur Prüfung offline.",
   "reportSubmit": "Melden",
-  "moderationReported": "Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline."
+  "moderationReported": "Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline.",
+  "settingsMyReports": "Meine Meldungen",
+  "settingsMyReportsHint": "Stand und Entscheidung zu deinen Meldungen",
+  "myReportsTitle": "Meine Meldungen",
+  "myReportsEmpty": "Du hast noch nichts gemeldet.",
+  "myReportsOpen": "Eingegangen – wartet auf Prüfung",
+  "myReportsInReview": "In Prüfung – der Inhalt ist bis dahin offline",
+  "myReportsResolved": "Entschieden: Wir haben Maßnahmen ergriffen",
+  "myReportsRejected": "Entschieden: kein Verstoß festgestellt",
+  "myReportsReceived": "Gemeldet {when}",
+  "@myReportsReceived": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "myReportsDecided": "Entschieden {when}",
+  "@myReportsDecided": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "myReportsDetails": "Deine Beschreibung: „{text}“",
+  "@myReportsDetails": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

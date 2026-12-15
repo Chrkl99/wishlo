@@ -167,3 +167,13 @@ Keine neuen Schlüssel. Nach dem Deploy der Migration:
 - pg_cron-Job `video-stats` (stündlich, Minute 7) läuft direkt in der Datenbank, ohne Edge Function.
 - Gewichte in `app_settings` prüfen bzw. nach ersten Daten nachjustieren: `quality_weights`, `feed_weights.quality`, `quick_skip_ms`, `report_hide_threshold`.
 - `trust_auto_live_enabled` bleibt `false`, bis die automatische Freigabe gebaut ist.
+
+## Creator-Programm, Schritt 8: Sicherheit & Recht
+
+Keine neuen Schlüssel. Bitte prüfen bzw. erledigen:
+
+- **Rechtstexte** (Entwürfe, juristisch prüfen lassen): Datenschutzerklärung um Einwilligungs-Protokoll, Klick-Tracking ohne Personenbezug, anonyme Video-Zähler und Meldungen ergänzen; Nutzungsbedingungen um Melde- und Beschwerdeverfahren (DSA Art. 14, 16, 20).
+- **DSA-Kontaktstellen** (Art. 11/12): Kontaktstelle für Behörden und Nutzer im Impressum/in der App nennen.
+- **Transparenzbericht** (Art. 15/24): jährlich bzw. halbjährlich aus Admin → „Transparenz (DSA)“ erstellen.
+- **Supabase-Projekt:** In den API-Einstellungen nur `public` (und ggf. `graphql_public`) freigeben, nicht `app`. Datenbank-Passwort nicht teilen: direkter DB-Zugang umgeht die API.
+- **Egress:** Wenn möglich, ausgehende Verbindungen der Edge Functions auf öffentliche Adressen beschränken (Restrisiko DNS-Rebinding, siehe DECISIONS).

@@ -861,5 +861,16 @@
   "reportDetailsHint": "Briefly describe what's wrong",
   "reportVideoInfo": "We review every report. If several people report a video, we take it offline until it's reviewed.",
   "reportSubmit": "Report",
-  "moderationReported": "Reported – under review. Several people reported this video; it's offline until reviewed."
+  "moderationReported": "Reported – under review. Several people reported this video; it's offline until reviewed.",
+  "settingsMyReports": "My reports",
+  "settingsMyReportsHint": "Status and decision of your reports",
+  "myReportsTitle": "My reports",
+  "myReportsEmpty": "You haven't reported anything yet.",
+  "myReportsOpen": "Received – waiting for review",
+  "myReportsInReview": "Under review – the content is offline meanwhile",
+  "myReportsResolved": "Decided: we took action",
+  "myReportsRejected": "Decided: no violation found",
+  "myReportsReceived": "Reported {when}",
+  "myReportsDecided": "Decided {when}",
+  "myReportsDetails": "Your description: “{text}”"
 }
