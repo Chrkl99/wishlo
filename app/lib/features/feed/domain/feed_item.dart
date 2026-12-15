@@ -1,4 +1,7 @@
+import '../../upload/domain/shop_link.dart';
+
 /// Tabs oben im Feed.
+
 enum FeedTab {
   forYou('for_you'),
   friends('friends');
@@ -72,6 +75,13 @@ class FeedItem {
     this.friendProfileId,
     this.friendName,
     this.friendActivity,
+    this.priceMerchant,
+    this.priceFetchedAt,
+    this.priceIsToday = false,
+    this.priceBand,
+    this.kind = VideoKind.wishlo,
+    this.brand,
+    this.discountCode,
   });
 
   final String videoId;
@@ -100,6 +110,19 @@ class FeedItem {
   final String? friendProfileId;
   final String? friendName;
   final FriendActivity? friendActivity;
+
+  /// Shop mit dem niedrigsten aktuellen Preis der Links dieses Videos.
+  final String? priceMerchant;
+
+  /// Stand des Preises; null = kein aktueller Preis (nie ein alter).
+  final DateTime? priceFetchedAt;
+  final bool priceIsToday;
+
+  /// Preisband für den Budget-Filter (lt_25, r25_50, r50_100, gte_100).
+  final String? priceBand;
+  final VideoKind kind;
+  final String? brand;
+  final String? discountCode;
 
   factory FeedItem.fromJson(Map<String, dynamic> json) {
     final durationMs = json['duration_ms'] as int?;
@@ -134,6 +157,15 @@ class FeedItem {
       friendProfileId: json['friend_profile_id'] as String?,
       friendName: json['friend_name'] as String?,
       friendActivity: FriendActivity.fromDb(json['friend_activity'] as String?),
+      priceMerchant: json['price_merchant'] as String?,
+      priceFetchedAt: json['price_fetched_at'] == null
+          ? null
+          : DateTime.parse(json['price_fetched_at'] as String),
+      priceIsToday: json['price_is_today'] as bool? ?? false,
+      priceBand: json['price_band'] as String?,
+      kind: VideoKind.fromDb(json['kind'] as String?),
+      brand: json['brand'] as String?,
+      discountCode: json['discount_code'] as String?,
     );
   }
 
@@ -169,6 +201,13 @@ class FeedItem {
     friendProfileId: friendProfileId,
     friendName: friendName,
     friendActivity: friendActivity,
+    priceMerchant: priceMerchant,
+    priceFetchedAt: priceFetchedAt,
+    priceIsToday: priceIsToday,
+    priceBand: priceBand,
+    kind: kind,
+    brand: brand,
+    discountCode: discountCode,
   );
 
   /// Zustand nach dem Setzen einer Reaktion (wie im Backend: exklusiv).

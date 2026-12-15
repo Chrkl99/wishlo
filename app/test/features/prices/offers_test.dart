@@ -69,63 +69,61 @@ void main() {
     });
   });
 
-  group('Wo am günstigsten?', () {
-    testWidgets('listet nach Gesamtpreis, kennzeichnet Werbung, öffnet Link', (
+  group('Preise vergleichen', () {
+    testWidgets(
+      'listet nach Preis, ohne „am günstigsten“, kennzeichnet Werbung, öffnet Link',
+      (tester) async {
+        final prices = FakePricesRepository(
+          byProduct: {
+            'prod-v1': fresh([
+              offer('o-nord', 'Shop Nord', 12999, delivery: '1–2 Tage'),
+              offer('o-sued', 'Shop Süd', 12499, shipping: 495),
+            ], OffersStatus.refreshed),
+          },
+          links: {'o-sued': 'https://partner.example/c?id=sued'},
+        );
+        final links = FakeLinkOpener();
+        await pumpWishlo(
+          tester,
+          feed: FakeFeedRepository(forYou: [feedItem('v1')]),
+          prices: prices,
+          links: links,
+        );
+        await openOffers(tester);
+
+        expect(prices.loads, ['prod-v1']);
+        final sued = tester.getTopLeft(find.text('Shop Süd'));
+        final nord = tester.getTopLeft(find.text('Shop Nord'));
+        expect(sued.dy, lessThan(nord.dy));
+        expect(find.textContaining('günstigsten'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('offer-o-sued')),
+            matching: find.textContaining(RegExp(r'^124,99.€$')),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('zzgl. Versand'), findsOneWidget);
+        expect(find.text('zzgl. Versand · 1–2 Tage'), findsOneWidget);
+        expect(find.text('Anzeige'), findsOneWidget);
+        expect(find.textContaining('Affiliate-Links'), findsOneWidget);
+        expect(find.text('Preis von heute'), findsOneWidget);
+        expect(find.byKey(const Key('offers-stale')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('offer-o-sued')));
+        await tester.pumpAndSettle();
+        expect(prices.opened, ['o-sued']);
+        expect(
+          links.uris.single.toString(),
+          'https://partner.example/c?id=sued',
+        );
+      },
+    );
+
+    testWidgets('Preise von gestern: Hinweis und Stand mit Datum', (
       tester,
     ) async {
-      final prices = FakePricesRepository(
-        byProduct: {
-          'prod-v1': fresh([
-            offer('o-nord', 'Shop Nord', 12999, delivery: '1–2 Tage'),
-            offer('o-sued', 'Shop Süd', 12499, shipping: 495),
-          ], OffersStatus.refreshed),
-        },
-        links: {'o-sued': 'https://partner.example/c?id=sued'},
-      );
-      final links = FakeLinkOpener();
-      await pumpWishlo(
-        tester,
-        feed: FakeFeedRepository(forYou: [feedItem('v1')]),
-        prices: prices,
-        links: links,
-      );
-      await openOffers(tester);
-
-      expect(prices.loads, ['prod-v1']);
-      final sued = tester.getTopLeft(find.text('Shop Süd'));
-      final nord = tester.getTopLeft(find.text('Shop Nord'));
-      expect(sued.dy, lessThan(nord.dy));
-      expect(find.text('Am günstigsten'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('offer-o-sued')),
-          matching: find.textContaining(RegExp(r'^129,94.€$')),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining(RegExp(r'^124,99.€ · \+ 4,95.€ Versand$')),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining(
-          RegExp(r'^129,99.€ · Versandkostenfrei · 1–2 Tage$'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Anzeige'), findsOneWidget);
-      expect(find.textContaining('Affiliate-Links'), findsOneWidget);
-      expect(find.text('Preise gerade aktualisiert'), findsOneWidget);
-      expect(find.byKey(const Key('offers-stale')), findsNothing);
-
-      await tester.tap(find.byKey(const Key('offer-o-sued')));
-      await tester.pumpAndSettle();
-      expect(prices.opened, ['o-sued']);
-      expect(links.uris.single.toString(), 'https://partner.example/c?id=sued');
-    });
-
-    testWidgets('alte Preise: Hinweis und Stand', (tester) async {
-      final old = DateTime.now().subtract(const Duration(hours: 7));
+      final old = DateTime.now().subtract(const Duration(days: 1));
       await pumpWishlo(
         tester,
         feed: FakeFeedRepository(forYou: [feedItem('v1')]),
@@ -139,7 +137,10 @@ void main() {
       );
       await openOffers(tester);
       expect(find.byKey(const Key('offers-stale')), findsOneWidget);
-      expect(find.text('Stand: vor 7 Std.'), findsOneWidget);
+      expect(
+        find.text('Stand: ${old.day}.${old.month}.${old.year}'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Limit oder Quelle weg: letzter bekannter Stand', (
@@ -214,7 +215,10 @@ void main() {
       await tester.tap(find.byKey(const Key('offers-retry')));
       await tester.pumpAndSettle();
       expect(prices.loads, hasLength(2));
-      expect(find.text('Gerade keine aktuellen Angebote.'), findsOneWidget);
+      expect(
+        find.textContaining('Gerade keine aktuellen Preise'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('auch aus dem Wunschprofil erreichbar', (tester) async {

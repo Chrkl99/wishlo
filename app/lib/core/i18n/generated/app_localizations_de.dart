@@ -480,10 +480,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get feedPriceUnknown => 'Preise vergleichen';
+  String get feedPriceUnknown => 'Preis im Shop';
 
   @override
-  String get feedWhereCheapest => 'Wo am günstigsten?';
+  String get feedComparePrices => 'Preise vergleichen';
+
+  @override
+  String get wishComparePrices => 'Preise vergleichen';
+
+  @override
+  String get priceToday => 'Preis von heute';
+
+  @override
+  String get priceShippingExtra => 'zzgl. Versand';
 
   @override
   String get feedMute => 'Ton aus';
@@ -554,21 +563,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get offersTitle => 'Wo am günstigsten?';
+  String get offersTitle => 'Preise vergleichen';
 
   @override
-  String get offersEmpty => 'Gerade keine aktuellen Angebote.';
-
-  @override
-  String offersShipping(String price) {
-    return '+ $price Versand';
-  }
-
-  @override
-  String get offersFreeShipping => 'Versandkostenfrei';
-
-  @override
-  String get offersCheapest => 'Am günstigsten';
+  String get offersEmpty =>
+      'Gerade keine aktuellen Preise. Ausverkaufte oder nicht lesbare Shops zeigen wir ohne Preis.';
 
   @override
   String get offersAffiliateHint =>
@@ -1395,7 +1394,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offersStale =>
-      'Diese Preise sind älter als 6 Stunden und können sich geändert haben.';
+      'Diese Preise sind nicht von heute. Sie werden jede Nacht neu abgerufen.';
 
   @override
   String get offersLastKnown =>
@@ -1433,9 +1432,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
     return 'Stand: $dateString';
   }
-
-  @override
-  String get wishWhereCheapest => 'Wo am günstigsten?';
 
   @override
   String get shareMyList => 'Wunschliste teilen';
@@ -2269,7 +2265,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get chatCompare => 'Wo am günstigsten?';
+  String get chatCompare => 'Preise vergleichen';
 
   @override
   String get chatWatchVideo => 'Ansehen';

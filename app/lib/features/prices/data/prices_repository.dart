@@ -8,8 +8,7 @@ import '../domain/offer.dart';
 
 part 'prices_repository.g.dart';
 
-/// Preisvergleich: immer über das eigene Backend (Edge Function `offers`),
-/// nie direkt bei idealo.
+/// Preise der Shop-Links (täglich im Backend abgerufen; die App liest nur).
 abstract interface class PricesRepository {
   Future<OfferList> offers(String productId);
 
@@ -24,26 +23,14 @@ class SupabasePricesRepository implements PricesRepository {
 
   @override
   Future<OfferList> offers(String productId) => guard(() async {
-    try {
-      final res = await _client.functions.invoke(
-        'offers',
-        body: {'product_id': productId, 'country': 'DE'},
-      );
-      return OfferList.fromJson(res.data as Map<String, dynamic>);
-    } on FunctionException catch (e) {
-      // Function nicht erreichbar: wenigstens den gespeicherten Stand zeigen
-      if (e.status < 500) rethrow;
-      final rows = await _client.rpc<List<dynamic>>(
-        'get_offers',
-        params: {'p_product_id': productId, 'p_country': 'DE'},
-      );
-      return OfferList(
-        status: OffersStatus.error,
-        offers: [
-          for (final r in rows) Offer.fromJson(r as Map<String, dynamic>),
-        ],
-      );
-    }
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_offers',
+      params: {'p_product_id': productId, 'p_country': 'DE'},
+    );
+    return OfferList(
+      status: OffersStatus.fresh,
+      offers: [for (final r in rows) Offer.fromJson(r as Map<String, dynamic>)],
+    );
   });
 
   @override

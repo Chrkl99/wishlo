@@ -212,7 +212,7 @@ select ok(exists (select 1 from public.search_gifts('kaffee') where product_id =
   'nach Video-Tag');
 select is((select product_id from public.search_gifts('4000000000020')),
   'c0000000-0000-4000-8000-000000000002'::uuid, 'nach GTIN');
-select is((select price_from_cents from public.search_gifts('espresso')), 12994, 'mit günstigstem Preis');
+select is((select price_from_cents from public.search_gifts('espresso')), 12499, 'mit niedrigstem aktuellen Preis');
 select is((select video_count from public.search_gifts('Kinder-Fernglas')), 0, 'Video in Prüfung zählt nicht');
 select is((select count(*)::int from public.search_gifts('Frühstuck')), 1, 'ohne Umlaute');
 

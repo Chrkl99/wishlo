@@ -152,7 +152,7 @@ class _ProductBody extends ConsumerWidget {
               label: Text(
                 page.priceFromCents == null
                     ? l10n.feedPriceUnknown
-                    : l10n.feedWhereCheapest,
+                    : l10n.feedComparePrices,
               ),
             ),
           ],

@@ -46,13 +46,14 @@ select ok(
               where product_id = 'c0000000-0000-4000-8000-000000000003'),
   '"Hab ich schon" blendet das Produkt aus');
 select ok(
-  (select bool_and(price_from_cents is not null) from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)),
-  'Jedes Video hat einen "Preis ab"');
+  (select bool_and((price_from_cents is not null) = (kind = 'wishlo'))
+   from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)),
+  'Wishlo-Videos haben einen "Preis ab", gesponserte nie');
 select is(
   (select price_from_cents from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
    where product_id = 'c0000000-0000-4000-8000-000000000001'),
-  12994,
-  '"Preis ab" ist das günstigste Angebot inkl. Versand');
+  12499,
+  '"Preis ab" ist der niedrigste aktuelle Preis der Links (ohne Versand)');
 select is(
   (select count(*)::int from public.get_feed(pg_temp.pid('anna'), 'for_you', 3)),
   3,

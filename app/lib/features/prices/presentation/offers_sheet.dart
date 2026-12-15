@@ -8,6 +8,7 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/widgets/snack.dart';
 import '../data/prices_repository.dart';
 import '../domain/offer.dart';
+import '../domain/price_stand.dart';
 import 'prices_controller.dart';
 
 /// "Wo am günstigsten?": Angebote nach Gesamtpreis inkl. Versand, mit Stand
@@ -174,7 +175,7 @@ class _OfferListView extends StatelessWidget {
         ...notes,
         for (final (i, o) in list.offers.indexed) ...[
           if (i > 0) const Divider(height: 1),
-          _OfferTile(offer: o, cheapest: i == 0, onTap: () => onOpen(o)),
+          _OfferTile(offer: o, onTap: () => onOpen(o)),
         ],
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
@@ -189,14 +190,9 @@ class _OfferListView extends StatelessWidget {
   }
 }
 
-/// "Gerade aktualisiert" / "Stand: vor 3 Std." / "Stand: 12.12.2026".
-String _updatedLabel(AppLocalizations l10n, DateTime at, DateTime now) {
-  final diff = now.difference(at);
-  if (diff.inMinutes < 5) return l10n.offersUpdatedJustNow;
-  if (diff.inHours < 1) return l10n.offersUpdatedMinutes(diff.inMinutes);
-  if (diff.inHours < 24) return l10n.offersUpdatedHours(diff.inHours);
-  return l10n.offersUpdatedDate(at.toLocal());
-}
+/// "Preis von heute" / "Stand: 12.12.2026" (Preise werden täglich abgerufen).
+String _updatedLabel(AppLocalizations l10n, DateTime at, DateTime now) =>
+    priceStandLabel(l10n, isSameDay(at, now), at);
 
 class _Note extends StatelessWidget {
   const _Note({required this.icon, required this.text, super.key});
@@ -252,56 +248,26 @@ class _AdBadge extends StatelessWidget {
 }
 
 class _OfferTile extends StatelessWidget {
-  const _OfferTile({
-    required this.offer,
-    required this.cheapest,
-    required this.onTap,
-  });
+  const _OfferTile({required this.offer, required this.onTap});
 
   final Offer offer;
-  final bool cheapest;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final shipping = offer.shippingCents == 0
-        ? l10n.offersFreeShipping
-        : l10n.offersShipping(
-            formatCentsIn(
-              context,
-              offer.shippingCents,
-              currency: offer.currency,
-            ),
-          );
     return ListTile(
       key: Key('offer-${offer.id}'),
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
       title: Text(offer.merchant),
+      // Preise ohne Versand, so wie der Shop sie nennt
       subtitle: Text(
-        [
-          formatCentsIn(context, offer.priceCents, currency: offer.currency),
-          shipping,
-          ?offer.deliveryTime,
-        ].join(' · '),
+        [l10n.priceShippingExtra, ?offer.deliveryTime].join(' · '),
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            formatCentsIn(context, offer.totalCents, currency: offer.currency),
-            style: theme.textTheme.titleMedium,
-          ),
-          if (cheapest)
-            Text(
-              l10n.offersCheapest,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-        ],
+      trailing: Text(
+        formatCentsIn(context, offer.priceCents, currency: offer.currency),
+        style: theme.textTheme.titleMedium,
       ),
       onTap: onTap,
     );

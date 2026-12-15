@@ -474,10 +474,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get feedPriceUnknown => 'Compare prices';
+  String get feedPriceUnknown => 'Price in shop';
 
   @override
-  String get feedWhereCheapest => 'Where is it cheapest?';
+  String get feedComparePrices => 'Compare prices';
+
+  @override
+  String get wishComparePrices => 'Compare prices';
+
+  @override
+  String get priceToday => 'Price from today';
+
+  @override
+  String get priceShippingExtra => 'plus shipping';
 
   @override
   String get feedMute => 'Mute';
@@ -548,21 +557,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get offersTitle => 'Where is it cheapest?';
+  String get offersTitle => 'Compare prices';
 
   @override
-  String get offersEmpty => 'No current offers right now.';
-
-  @override
-  String offersShipping(String price) {
-    return '+ $price shipping';
-  }
-
-  @override
-  String get offersFreeShipping => 'Free shipping';
-
-  @override
-  String get offersCheapest => 'Cheapest';
+  String get offersEmpty =>
+      'No current prices right now. Sold-out or unreadable shops are shown without a price.';
 
   @override
   String get offersAffiliateHint =>
@@ -1382,7 +1381,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offersStale =>
-      'These prices are older than 6 hours and may have changed.';
+      'These prices are not from today. They are refreshed every night.';
 
   @override
   String get offersLastKnown =>
@@ -1420,9 +1419,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return 'As of $dateString';
   }
-
-  @override
-  String get wishWhereCheapest => 'Where is it cheapest?';
 
   @override
   String get shareMyList => 'Share wishlist';
@@ -2254,7 +2250,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatCompare => 'Where’s it cheapest?';
+  String get chatCompare => 'Compare prices';
 
   @override
   String get chatWatchVideo => 'Watch';

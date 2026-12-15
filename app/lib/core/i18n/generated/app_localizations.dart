@@ -968,14 +968,32 @@ abstract class AppLocalizations {
   /// No description provided for @feedPriceUnknown.
   ///
   /// In de, this message translates to:
-  /// **'Preise vergleichen'**
+  /// **'Preis im Shop'**
   String get feedPriceUnknown;
 
-  /// No description provided for @feedWhereCheapest.
+  /// No description provided for @feedComparePrices.
   ///
   /// In de, this message translates to:
-  /// **'Wo am günstigsten?'**
-  String get feedWhereCheapest;
+  /// **'Preise vergleichen'**
+  String get feedComparePrices;
+
+  /// No description provided for @wishComparePrices.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise vergleichen'**
+  String get wishComparePrices;
+
+  /// No description provided for @priceToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis von heute'**
+  String get priceToday;
+
+  /// No description provided for @priceShippingExtra.
+  ///
+  /// In de, this message translates to:
+  /// **'zzgl. Versand'**
+  String get priceShippingExtra;
 
   /// No description provided for @feedMute.
   ///
@@ -1106,32 +1124,14 @@ abstract class AppLocalizations {
   /// No description provided for @offersTitle.
   ///
   /// In de, this message translates to:
-  /// **'Wo am günstigsten?'**
+  /// **'Preise vergleichen'**
   String get offersTitle;
 
   /// No description provided for @offersEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Gerade keine aktuellen Angebote.'**
+  /// **'Gerade keine aktuellen Preise. Ausverkaufte oder nicht lesbare Shops zeigen wir ohne Preis.'**
   String get offersEmpty;
-
-  /// No description provided for @offersShipping.
-  ///
-  /// In de, this message translates to:
-  /// **'+ {price} Versand'**
-  String offersShipping(String price);
-
-  /// No description provided for @offersFreeShipping.
-  ///
-  /// In de, this message translates to:
-  /// **'Versandkostenfrei'**
-  String get offersFreeShipping;
-
-  /// No description provided for @offersCheapest.
-  ///
-  /// In de, this message translates to:
-  /// **'Am günstigsten'**
-  String get offersCheapest;
 
   /// No description provided for @offersAffiliateHint.
   ///
@@ -2540,7 +2540,7 @@ abstract class AppLocalizations {
   /// No description provided for @offersStale.
   ///
   /// In de, this message translates to:
-  /// **'Diese Preise sind älter als 6 Stunden und können sich geändert haben.'**
+  /// **'Diese Preise sind nicht von heute. Sie werden jede Nacht neu abgerufen.'**
   String get offersStale;
 
   /// No description provided for @offersLastKnown.
@@ -2590,12 +2590,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Stand: {date}'**
   String offersUpdatedDate(DateTime date);
-
-  /// No description provided for @wishWhereCheapest.
-  ///
-  /// In de, this message translates to:
-  /// **'Wo am günstigsten?'**
-  String get wishWhereCheapest;
 
   /// No description provided for @shareMyList.
   ///
@@ -3914,7 +3908,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatCompare.
   ///
   /// In de, this message translates to:
-  /// **'Wo am günstigsten?'**
+  /// **'Preise vergleichen'**
   String get chatCompare;
 
   /// No description provided for @chatWatchVideo.

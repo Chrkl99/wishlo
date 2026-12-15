@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/format/money.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../prices/domain/price_stand.dart';
 import '../../domain/feed_item.dart';
 import 'category_visual.dart';
 
-/// Karte unten im Video: Produkt, "Preis ab" und "Wo am günstigsten?".
+/// Karte unten im Video: Produkt, "Preis ab" mit Stand und "Preise vergleichen".
 class ProductCard extends StatelessWidget {
   const ProductCard({required this.item, required this.onCompare, super.key});
 
@@ -69,6 +70,16 @@ class ProductCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
+                    // Stand des Preises: nur bei aktuellem Preis
+                    if (price != null)
+                      Text(
+                        '${priceStandLabel(l10n, item.priceIsToday, item.priceFetchedAt)}'
+                        ' · ${l10n.priceShippingExtra}',
+                        key: Key('price-stand-${item.videoId}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall,
+                      ),
                   ],
                 ),
               ),
@@ -86,7 +97,7 @@ class ProductCard extends StatelessWidget {
                   ),
                   onPressed: onCompare,
                   child: Text(
-                    l10n.feedWhereCheapest,
+                    l10n.feedComparePrices,
                     textAlign: TextAlign.center,
                   ),
                 ),

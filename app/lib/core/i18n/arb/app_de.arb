@@ -222,8 +222,11 @@
       }
     }
   },
-  "feedPriceUnknown": "Preise vergleichen",
-  "feedWhereCheapest": "Wo am günstigsten?",
+  "feedPriceUnknown": "Preis im Shop",
+  "feedComparePrices": "Preise vergleichen",
+  "wishComparePrices": "Preise vergleichen",
+  "priceToday": "Preis von heute",
+  "priceShippingExtra": "zzgl. Versand",
   "feedMute": "Ton aus",
   "feedUnmute": "Ton an",
   "feedVideoUnavailable": "Video gerade nicht verfügbar",
@@ -262,18 +265,8 @@
       }
     }
   },
-  "offersTitle": "Wo am günstigsten?",
-  "offersEmpty": "Gerade keine aktuellen Angebote.",
-  "offersShipping": "+ {price} Versand",
-  "@offersShipping": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "offersFreeShipping": "Versandkostenfrei",
-  "offersCheapest": "Am günstigsten",
+  "offersTitle": "Preise vergleichen",
+  "offersEmpty": "Gerade keine aktuellen Preise. Ausverkaufte oder nicht lesbare Shops zeigen wir ohne Preis.",
   "offersAffiliateHint": "Affiliate-Links: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht.",
   "offersOpenFailed": "Der Link konnte nicht geöffnet werden.",
   "foldersTitle": "Speichern in …",
@@ -702,7 +695,7 @@
   },
   "friendsViewProfile": "Profil ansehen",
   "offersAdLabel": "Anzeige",
-  "offersStale": "Diese Preise sind älter als 6 Stunden und können sich geändert haben.",
+  "offersStale": "Diese Preise sind nicht von heute. Sie werden jede Nacht neu abgerufen.",
   "offersLastKnown": "Aktuelle Preise sind gerade nicht abrufbar. Du siehst den letzten bekannten Stand.",
   "offersUpdating": "Die Preise werden gerade aktualisiert. Schau gleich noch mal rein.",
   "offersUnavailable": "Gerade keine Preise abrufbar. Versuch es später noch einmal.",
@@ -733,7 +726,6 @@
       }
     }
   },
-  "wishWhereCheapest": "Wo am günstigsten?",
   "shareMyList": "Wunschliste teilen",
   "sharedListTitle": "Wünsche von {name}",
   "@sharedListTitle": {
@@ -1305,7 +1297,7 @@
       }
     }
   },
-  "chatCompare": "Wo am günstigsten?",
+  "chatCompare": "Preise vergleichen",
   "chatWatchVideo": "Ansehen",
   "chatVideoUnavailable": "Dieses Video ist nicht mehr verfügbar.",
   "chatMediaError": "Konnte nicht geladen werden",

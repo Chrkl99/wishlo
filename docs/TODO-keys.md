@@ -9,7 +9,7 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 | Apple Sign-In | Login | 2 | Apple-Developer-Konto, Capability „Sign in with Apple“, Service-ID + Key in Supabase Auth (`[auth.external.apple]`); danach `APPLE_SIGN_IN_ENABLED=true` in `app/.env` | offen (Button deaktiviert) |
 | Google Sign-In | Login | 2 | OAuth-Clients (iOS, Android, Web) in Google Cloud; Web-Client in Supabase Auth (`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID/_SECRET`, Provider in `config.jsonc` aktivieren); `GOOGLE_WEB_CLIENT_ID` + `GOOGLE_IOS_CLIENT_ID` in `app/.env`, iOS-URL-Scheme in `Info.plist` | offen (Button deaktiviert) |
 | Mux | Video-Upload, HLS, Thumbnails | 3 | Konto (Region EU), Access Token (ID + Secret), Webhook auf `…/functions/v1/mux-webhook` mit Secret `MUX_WEBHOOK_SECRET`. Dazu `MUX_TOKEN_ID`/`MUX_TOKEN_SECRET` in die Function-Secrets. Bis dahin läuft `create-upload` im Mock-Modus (keine Datei, Video wird sofort geprüft) und Seed-Videos spielen ein Testvideo (`MOCK_VIDEO_URL`) | offen (Upload, Schnitt per Clip und Webhook fertig; mit echtem Konto testen) |
-| idealo | Preisvergleich | 6 | `IDEALO_API_KEY`, `IDEALO_API_URL`, `IDEALO_PARTNER_ID` als Function-Secrets; bis dahin Mock-Angebote | offen |
+| ~~idealo~~ | – | – | entfällt seit Creator-Programm Schritt 4: Preise kommen aus den Shop-Links der Videos | – |
 | Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto (EU), Connect **Express** aktivieren (Land DE, Auszahlungsplan täglich), `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` als Function-Secrets. Webhook-Endpunkt `…/functions/v1/stripe-webhook` mit den Ereignissen `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `account.updated` (inkl. Connect-Konten). Functions mit `--no-verify-jwt` deployen (`stripe-webhook`, `payments`). Apple Pay: Domain der Web-Ansicht in Stripe verifizieren. **PayPal früh beantragen** | offen (Mock: Test-Checkout-Seite, Konten sofort geprüft) |
 | Firebase (FCM) | Push | 8 | Firebase-Projekt anlegen, Android-App (`app.wishlo`) und iOS-App registrieren, **APNs-Auth-Key** (.p8) in Firebase hochladen. Service-Account (Rolle „Firebase Cloud Messaging API Admin“) als JSON in das Function-Secret `FCM_SERVICE_ACCOUNT_JSON`. In `app/.env`: `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID`. iOS: Capability „Push Notifications“ und Background Mode „Remote notifications“ in Xcode | offen (Mock: Pushes werden nur protokolliert, die App registriert kein Gerät) |
 | Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key (`MODERATION_API_KEY`); neue Klasse hinter `ModerationProvider` in `_shared/moderation.ts` | offen (Stub: Wortliste + Format-Regeln) |
@@ -23,20 +23,12 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
   Provision, Kündigung, Steuern). Bei jeder inhaltlichen Änderung die Fassung in `app_settings`
   (`creator_guidelines_version`, `creator_terms_version`) hochsetzen.
 
-- **idealo-Schnittstelle abgleichen:** Endpunkt und Antwortformat in
-  `supabase/functions/_shared/price_source.ts` (`IdealoPriceSource`, `mapIdealoOffers`) sind Annahmen
-  (`GET {IDEALO_API_URL}/offers?gtin=…&country=DE`, Antwort `{ offers: [{ shopName, price, shippingCosts,
-  currency, deliveryTime, url, clickoutUrl }] }`). Mit der echten Doku anpassen; die Tests dort zeigen,
-  was erwartet wird. Außerdem festhalten: Abruflimits (danach `offer_refreshes_per_hour` und
-  `offers_cache_ttl_hours` in `app_settings` einstellen), Pflicht-Hinweise/Logo, Vergütungsmodell.
-- **Affiliate-Links:** Liefert idealo eigene Clickout-Links, ist nichts zu tun. Sonst
-  `AFFILIATE_URL_TEMPLATE` mit `{url}` setzen (z. B. Partnernetzwerk).
 - Werbekennzeichnung der Shop-Links („Anzeige“ + Affiliate-Hinweis) anwaltlich prüfen lassen.
 
 - Mux mit echtem Konto prüfen: Direct Upload (CORS-Origin, `passthrough` = Video-ID), Clip-Erzeugung
   über `input: mux://assets/<id>` mit `start_time`/`end_time` und das `:clip`-Suffix im Webhook.
 - Produkt per Link: manche Shops blockieren Server-Abrufe oder liefern ohne JavaScript kaum Daten.
-  Langfristig besser über idealo (Meilenstein 6) oder Partner-Feeds anreichern.
+  Langfristig besser über Händler-Feeds des Affiliate-Netzwerks anreichern (Schritt 6).
 
 - Eigene Domain für geteilte Links festlegen (`SHARE_BASE_URL`, Platzhalter `wishlo.app`) und die
   Web-Ansicht `web/` dort hosten (z. B. Vercel mit Region Frankfurt). Dort `NEXT_PUBLIC_SUPABASE_URL` und
@@ -111,3 +103,21 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 - Viele Shops blockieren Bots oder liefern Preise nur per JavaScript – solche Links bekommen den
   Hinweis „nicht lesbar“. Für bessere Abdeckung später ggf. Händler-Feeds des Affiliate-Netzwerks
   (Schritt 6) nutzen.
+
+## Creator-Programm, Schritt 4: täglicher Preisabruf
+
+- **Zeitplan aktivieren (Supabase Cron):** Die Migration legt den Job `price-refresh` an
+  (nachts 1–5 Uhr UTC alle 15 Minuten). Er ruft die Edge Function über `pg_net` auf und braucht:
+  1. Erweiterung **pg_net** aktivieren (Dashboard → Database → Extensions).
+  2. Im **Vault** zwei Secrets anlegen: `project_url` (z. B. `https://<ref>.supabase.co`) und
+     `cron_secret` (gleicher Wert wie das Function-Secret `CRON_SECRET`).
+  3. `supabase functions deploy price-refresh --no-verify-jwt`.
+  Ohne pg_net/Vault schreibt der Job nur einen Hinweis ins Datenbank-Log und ruft nichts auf.
+- **Kontrolle:** `select * from public.price_fetch_log order by started_at desc limit 50;` (nur Admins);
+  Einstellungen in `app_settings`: `price_max_age_hours` (36), `price_refresh_batch` (60),
+  `price_fetch_log_days` (30).
+- **Bot-Erkennung:** Manche Shops sperren Server-Abrufe. Häufen sich Fehler bei einem Shop,
+  zeigt das Protokoll das; dann Händler-Feed über das Affiliate-Netzwerk prüfen (Schritt 6).
+- **Amazon:** ohne Zugang (siehe Schritt 3) werden Amazon-Preise beim täglichen Abruf ausgeblendet.
+- **Rechtlich prüfen lassen:** Angabe „Preis von heute / Stand: Datum“ und „zzgl. Versand“
+  (Preisangabenverordnung: Preise inkl. MwSt. wie vom Shop angegeben; Versandkosten nicht bekannt).

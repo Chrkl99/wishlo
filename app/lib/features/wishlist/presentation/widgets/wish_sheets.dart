@@ -189,7 +189,7 @@ class _OffersButton extends StatelessWidget {
       productTitle: wish.title,
     ),
     icon: const Icon(Icons.storefront_outlined),
-    label: Text(AppLocalizations.of(context).wishWhereCheapest),
+    label: Text(AppLocalizations.of(context).wishComparePrices),
   );
 }
 

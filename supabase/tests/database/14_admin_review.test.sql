@@ -61,7 +61,7 @@ select is((select j -> 0 ->> 'id' from q), 'd0000000-0000-4000-8000-000000000004
 select is(jsonb_array_length((select j -> 0 -> 'reports' from q)), 3, 'Meldungen werden mitgeliefert');
 select is((select j -> 1 -> 'creator' ->> 'display_name' from q), 'Eva schenkt', 'Creator-Name aus der Bewerbung');
 select ok((select jsonb_array_length(j -> 1 -> 'links') >= 1 from q), 'Shop-Links mit Preisen werden mitgeliefert');
-select is((select j -> 1 -> 'links' -> 0 ->> 'price_cents' from q), '2298', 'Preis inkl. Versand in Cent');
+select is((select j -> 1 -> 'links' -> 0 ->> 'price_cents' from q), '1999', 'Preis aus dem Shop-Link in Cent');
 
 -- ---------------------------------------------------------------------------
 -- Ablehnen

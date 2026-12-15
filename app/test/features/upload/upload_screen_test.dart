@@ -225,14 +225,14 @@ void main() {
       await enter(tester, const Key('link-0'), brokenLink);
       await tapVisible(tester, const Key('links-check'));
       await reveal(tester, const Key('links-none-readable'));
-    expect(find.byKey(const Key('links-none-readable')), findsOneWidget);
+      expect(find.byKey(const Key('links-none-readable')), findsOneWidget);
       expect(nextButton(tester).onPressed, isNull);
 
       uploads.failCheck = const AppFailure.notAllowed();
       await enter(tester, const Key('link-0'), shopLink);
       await tapVisible(tester, const Key('links-check'));
       await reveal(tester, const Key('links-check-error'));
-    expect(find.byKey(const Key('links-check-error')), findsOneWidget);
+      expect(find.byKey(const Key('links-check-error')), findsOneWidget);
     },
   );
 

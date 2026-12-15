@@ -476,3 +476,30 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
   bestehende Werbe-Videos wurden zu `kind = 'sponsored'`. Videoart und Produkt sind nach dem Upload
   fest; geänderte Marke/Rabattcode bei Live-Videos lösen eine neue Prüfung aus.
 - Preisspanne und Werbe-Frage sind aus dem Upload entfernt (Preisband berechnet Schritt 4 automatisch).
+
+## Creator-Programm, Schritt 4: Preise (15. Dezember 2026)
+
+- **idealo entfällt.** Der Zwischenspeicher `offers` (Tabelle), `offer_fetches`, `offer_refresh_requests`,
+  `request_offer_refresh`, `store_offers` und die Edge Function `offers` sind entfernt. `public.offers` ist
+  jetzt eine **Sicht** auf die aktuellen Preise der Shop-Links (Live-Wishlo-Videos), mit denselben
+  Spalten wie früher. Dadurch lesen Wunschliste, Gruppen-Zielbetrag, Chat-Karten, Suche, Produktseite und
+  Web-Ansicht ohne Umbau die neuen Preise. Die App liest die Angebotsliste direkt per `get_offers`.
+- **Täglicher Abruf:** `price-refresh` (Edge Function) holt per `price_refresh_claim` fällige Adressen
+  (heute noch nicht versucht, jede Adresse nur einmal, auch wenn mehrere Videos sie nutzen), lädt sie
+  mit Timeout (6 s je Seite, 3 Weiterleitungen), je Shop nacheinander mit 1,5 s Pause, höchstens
+  4 Shops parallel und Zeitbudget je Lauf (Rest wird freigegeben). Jedes Ergebnis landet in
+  `price_fetch_log`.
+- **Nie ein alter Preis:** Bei Fehler oder „nicht lieferbar“ wird der Preis gelöscht. Zusätzlich gilt
+  ein Preis nur, wenn er höchstens `price_max_age_hours` (36 h) alt ist – fällt der Abruf aus, verschwinden
+  Preise nach anderthalb Tagen von selbst. Anzeige: „Preis von heute“ oder „Stand: Datum“.
+- **Preise ohne Versand** (Shops nennen Versand selten maschinenlesbar); die App zeigt „zzgl. Versand“.
+  „Preis ab“ ist dadurch der Artikelpreis, nicht mehr der Gesamtpreis.
+- **Preisband** (`videos.price_band`: unter 25 / 25–50 / 50–100 / über 100 €) aus dem niedrigsten
+  aktuellen Preis der Links, per Trigger aktuell gehalten; `get_feed(p_budget => …)` filtert danach (UI in
+  Schritt 5). Die Feed-Gewichtung nutzt das Preisband statt der früher getaggten Preisspanne.
+- **Feed-Preis je Video:** `get_feed` liefert den niedrigsten aktuellen Preis der eigenen Links des Videos
+  (mit Shop und Stand), gesponserte Videos nie einen Preis; dazu Videoart, Marke, Rabattcode für das
+  Overlay in Schritt 5. `get_video_prices(video)` liefert alle Links mit Preis und Stand.
+- **Wortlaut:** „Wo am günstigsten?“/„Am günstigsten“ ersetzt durch „Preise vergleichen“; keine
+  Hervorhebung des niedrigsten Preises mehr.
+- Seed: Die Beispielpreise sind jetzt Shop-Links der Seed-Videos; die Werbe-Videos sind gesponsert.

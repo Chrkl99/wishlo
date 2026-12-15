@@ -61,16 +61,16 @@ select is((select status from carla_view where product_id = 'c0000000-0000-4000-
   'Carla sieht ihre eigene Reservierung');
 select is((select status from carla_view where product_id = 'c0000000-0000-4000-8000-000000000001'), 'free',
   'Die Espressomaschine ist frei');
-select is((select price_from_cents from carla_view where product_id = 'c0000000-0000-4000-8000-000000000001'), 12994,
-  'Preis ab = günstigstes Angebot inkl. Versand');
+select is((select price_from_cents from carla_view where product_id = 'c0000000-0000-4000-8000-000000000001'), 12499,
+  'Preis ab = niedrigster aktueller Preis der Links (ohne Versand)');
 select is((public.get_profile_overview(pg_temp.pid('anna')) ->> 'views_30d'), null,
   'Besucher sehen den Aufrufzähler nicht');
 
 -- Filter
 select is((select count(*)::int from public.get_wishlist_items(pg_temp.default_list('anna'), p_category => 'books')), 1,
   'Filter Kategorie');
-select is((select count(*)::int from public.get_wishlist_items(pg_temp.default_list('anna'), p_price_range => 'r50_100')), 1,
-  'Filter Preisspanne (E-Reader 99,99 €)');
+select is((select count(*)::int from public.get_wishlist_items(pg_temp.default_list('anna'), p_price_range => 'r100_250')), 1,
+  'Filter Preisspanne (Espressomaschine 124,99 €)');
 select is((select count(*)::int from public.get_wishlist_items(pg_temp.default_list('anna'), p_occasion => 'christmas')), 2,
   'Anlass "egal" passt zu jedem Filter');
 
