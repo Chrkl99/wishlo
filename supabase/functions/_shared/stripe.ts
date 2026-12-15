@@ -32,6 +32,8 @@ export interface StripeApi {
     destination: string;
     groupId: string;
     idempotencyKey: string;
+    /** Standard: { group_id } */
+    metadata?: Record<string, string>;
   }): Promise<{ id: string }>;
   createExpressAccount(input: { email: string | null; country: string; accountId: string }): Promise<{ id: string }>;
   /** Link zur Identitätsprüfung (KYC) bei Stripe; null, wenn nichts zu tun ist. */
@@ -52,8 +54,9 @@ export function formEncode(params: Record<string, unknown>, prefix = ""): string
     const key = prefix ? `${prefix}[${k}]` : k;
     if (Array.isArray(v)) {
       v.forEach((item, i) => {
-        if (item !== null && typeof item === "object") out.push(...formEncode(item as Record<string, unknown>, `${key}[${i}]`));
-        else out.push(`${encodeURIComponent(`${key}[${i}]`)}=${encodeURIComponent(String(item))}`);
+        if (item !== null && typeof item === "object") {
+          out.push(...formEncode(item as Record<string, unknown>, `${key}[${i}]`));
+        } else out.push(`${encodeURIComponent(`${key}[${i}]`)}=${encodeURIComponent(String(item))}`);
       });
     } else if (typeof v === "object") {
       out.push(...formEncode(v as Record<string, unknown>, key));
@@ -113,7 +116,11 @@ export class HttpStripe implements StripeApi {
   }
 
   createCheckoutSession(input: CheckoutInput) {
-    return this.post<{ id: string; url: string }>("/checkout/sessions", checkoutParams(input), `checkout-${input.paymentId}`);
+    return this.post<{ id: string; url: string }>(
+      "/checkout/sessions",
+      checkoutParams(input),
+      `checkout-${input.paymentId}`,
+    );
   }
 
   async createRefund(input: { paymentIntent: string; amountCents: number; idempotencyKey: string }) {
@@ -122,11 +129,15 @@ export class HttpStripe implements StripeApi {
       { payment_intent: input.paymentIntent, amount: input.amountCents },
       input.idempotencyKey,
     );
-    const status = r.status === "succeeded" ? "succeeded" : r.status === "failed" || r.status === "canceled" ? "failed" : "pending";
+    const status = r.status === "succeeded"
+      ? "succeeded"
+      : r.status === "failed" || r.status === "canceled"
+      ? "failed"
+      : "pending";
     return { id: r.id, status } as const;
   }
 
-  createTransfer(input: { amountCents: number; currency: string; destination: string; groupId: string; idempotencyKey: string }) {
+  createTransfer(input: Parameters<StripeApi["createTransfer"]>[0]) {
     return this.post<{ id: string }>(
       "/transfers",
       {
@@ -134,7 +145,7 @@ export class HttpStripe implements StripeApi {
         currency: input.currency.toLowerCase(),
         destination: input.destination,
         transfer_group: input.groupId,
-        metadata: { group_id: input.groupId },
+        metadata: input.metadata ?? { group_id: input.groupId },
       },
       input.idempotencyKey,
     );
@@ -173,7 +184,10 @@ export class HttpStripe implements StripeApi {
  */
 export class MockStripe implements StripeApi {
   readonly mode = "mock" as const;
-  constructor(private readonly webBase: string, private readonly newId = () => crypto.randomUUID().replaceAll("-", "")) {}
+  constructor(
+    private readonly webBase: string,
+    private readonly newId = () => crypto.randomUUID().replaceAll("-", ""),
+  ) {}
 
   createCheckoutSession(input: CheckoutInput) {
     const id = `cs_mock_${this.newId()}`;

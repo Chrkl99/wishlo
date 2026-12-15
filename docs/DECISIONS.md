@@ -530,3 +530,35 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
 - **Budget-Filter:** €-Knopf oben im Feed, Mehrfachauswahl der vier Preisbänder, gilt für beide Tabs.
   Bei aktivem Filter fallen Videos ohne aktuellen Preis (auch gesponserte) heraus; leerer Feed zeigt
   „Filter zurücksetzen“.
+
+## Creator-Programm, Schritt 6: Affiliate-Links, Klick-Tracking, Creator-Provision (15. Dezember 2026)
+
+- **Jeder Shop-Klick über die Edge Function `shop-click`:** Die App schickt Video bzw. Link (und das
+  aktive Profil nur mit Tracking-Einwilligung). `click_resolve` läuft als Nutzer (prüft Sichtbarkeit,
+  wählt den Link wie in Schritt 5), die Function baut das Ziel, `click_record` speichert als Service
+  (user/Konto, Profil, Video, Link, Art, Netzwerk, Ziel). Ohne Einwilligung: Klick ohne Profil (Konto
+  bleibt für den Missbrauchsschutz `clicks_per_hour`). `open_offer` und `open_shop_link` sind
+  geschlossen; auch der Preisvergleich der Wunschliste läuft über `shop-click`.
+- **Ziel:** Wishlo-Video → fremde Partner-Parameter entfernen, Provisionslink des Netzwerks mit der
+  **Klick-ID als SubID**; Amazon → eigener Partner-Tag (keine SubID möglich); gesponsert → Link des
+  Creators **unverändert**, nur gezählt.
+- **Netzwerk austauschbar** (`AffiliateNetwork` in `_shared/affiliate.ts`: `wrap` + `transactions`):
+  Skimlinks (Link + Abgleich), Sovrn (nur Link), Mock (lokal), keins. Auswahl per `AFFILIATE_NETWORK`.
+- **Täglicher Abgleich** (`affiliate-sync`): letzte 90 Tage, idempotent je (Netzwerk, Transaktions-ID).
+  SubID → Klick → Video → Creator. Creator-Anteil = `creators.commission_bp` (Standard 70 %) der
+  **Netto-Provision**, beim ersten Eintrag festgehalten; Storno → 0; gesponserte Videos und Wishlos
+  eigene Videos → kein Anteil. Bestätigter Kauf mit Profil am Klick → Reaktion „Hab ich schon“
+  (Wunsch wandert wie bei „Ich hab's gekauft“). Ausgezahlte Transaktionen ändert ein späterer
+  Abgleich nicht mehr (spätere Stornos nach Auszahlung: manuell, selten).
+- **Auszahlung** (`creator-payouts`, monatlich am 2.): nur bestätigt **und** Rückgabefrist
+  (`affiliate_return_days`, 30 Tage ab Kauf) vorbei, ab 25 €, nur EUR, nur mit verifiziertem
+  Stripe-Express-Konto (dasselbe wie für Geschenkgruppen). Fehlgeschlagene Überweisung gibt die
+  Beträge für den nächsten Monat frei. Ohne Stripe-Schlüssel wird nie etwas als ausgezahlt markiert.
+- **Creator-Dashboard** (App: Profil → „Einnahmen“): Klicks, Käufe, offen (unbestätigt), bestätigt,
+  auszahlbar, ausgezahlt – gesamt und je Video; Regeln, Auszahlungskonto, Hinweise zu Amazon (keine
+  Zuordnung möglich) und gesponserten Videos (nur Klicks).
+- **Admin-Einnahmen** (Web): echte Zahlen (Klicks nach Art, Käufe, Provision, Creator-Anteil, offene
+  Auszahlungen, Amazon-Gesamtumsatz, letzter Abgleich) und Eingabe des Amazon-Monatsumsatzes.
+- Alle neuen Tabellen (`clicks`, `affiliate_transactions`, `creator_payouts`, `amazon_revenue`,
+  `affiliate_sync_log`) sind ohne Client-Zugriff; Creator sehen nur eigene Summen über
+  `get_creator_earnings`.

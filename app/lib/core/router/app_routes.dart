@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const addChild = '/profile/children/new';
   static const myVideos = '/profile/videos';
   static const creatorApply = '/profile/creator/apply';
+  static const creatorEarnings = '/profile/creator/earnings';
   static String child(String id) => '/profile/children/$id';
   static String person(String id) => '/u/$id';
   static const search = '/search';

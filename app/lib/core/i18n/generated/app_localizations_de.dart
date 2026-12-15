@@ -2937,4 +2937,104 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get feedBudgetReset => 'Filter zurücksetzen';
+
+  @override
+  String get creatorEarningsButton => 'Einnahmen';
+
+  @override
+  String get earningsTitle => 'Deine Einnahmen';
+
+  @override
+  String earningsShare(String percent) {
+    return 'Du bekommst $percent % der Provision, die Wishlo für Käufe über deine Videos erhält.';
+  }
+
+  @override
+  String get earningsClicks => 'Klicks';
+
+  @override
+  String get earningsPurchases => 'Käufe';
+
+  @override
+  String get earningsOpen => 'Offen';
+
+  @override
+  String get earningsOpenHint => 'Vom Shop noch nicht bestätigt';
+
+  @override
+  String get earningsConfirmed => 'Bestätigt';
+
+  @override
+  String get earningsPayable => 'Auszahlbar';
+
+  @override
+  String get earningsPaid => 'Ausgezahlt';
+
+  @override
+  String earningsRules(int days, String min) {
+    return 'Ausgezahlt wird nur bestätigte Provision nach Ablauf der Rückgabefrist ($days Tage), einmal im Monat ab $min.';
+  }
+
+  @override
+  String get earningsAmazonNote =>
+      'Amazon: Käufe über Amazon-Links können wir keinem Video zuordnen, weil Amazon keine Kennung je Klick erlaubt. Sie erscheinen hier deshalb nicht und werden nicht an Creator ausgezahlt.';
+
+  @override
+  String get earningsSponsoredNote =>
+      'Gesponserte Videos: Wir zählen nur die Klicks. Deine Vergütung läuft über deinen Deal mit der Marke.';
+
+  @override
+  String get earningsVideos => 'Je Video';
+
+  @override
+  String earningsVideoStats(int clicks, int purchases) {
+    return '$clicks Klicks · $purchases Käufe';
+  }
+
+  @override
+  String earningsVideoMoney(String open, String confirmed) {
+    return 'offen $open · bestätigt $confirmed';
+  }
+
+  @override
+  String get earningsSponsoredTag => 'Gesponsert';
+
+  @override
+  String get earningsNoVideos => 'Noch keine Videos.';
+
+  @override
+  String get earningsPayouts => 'Auszahlungen';
+
+  @override
+  String get earningsPayoutPaid => 'überwiesen';
+
+  @override
+  String get earningsPayoutPending => 'in Bearbeitung';
+
+  @override
+  String get earningsPayoutFailed =>
+      'fehlgeschlagen – neuer Versuch im nächsten Monat';
+
+  @override
+  String get earningsAccountTitle => 'Auszahlungskonto';
+
+  @override
+  String get earningsAccountMissing =>
+      'Damit wir dir Geld überweisen können, richte einmalig dein Auszahlungskonto bei unserem Zahlungsdienstleister Stripe ein.';
+
+  @override
+  String get earningsAccountPending => 'Stripe prüft noch deine Angaben.';
+
+  @override
+  String get earningsAccountRestricted =>
+      'Stripe braucht noch Angaben von dir.';
+
+  @override
+  String get earningsAccountVerified => 'Auszahlungskonto ist eingerichtet.';
+
+  @override
+  String get earningsAccountSetup => 'Konto einrichten';
+
+  @override
+  String get earningsAccountContinue => 'Angaben vervollständigen';
 }

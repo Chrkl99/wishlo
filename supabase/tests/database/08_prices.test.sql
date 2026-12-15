@@ -2,7 +2,7 @@
 -- nie alter Preis, Preisband, Angebotsliste, Klicks, Rechte
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(40);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
 begin
@@ -158,20 +158,14 @@ select is(pg_temp.band('d0000000-0000-4000-8000-000000000001'), null, 'Ohne aktu
 select is(public.price_refresh_release(array['https://example.com/a1']), 1, 'Nicht geschaffte Links freigeben');
 
 -- ---------------------------------------------------------------------------
--- Klick auf ein Angebot: Link + anonymer Zähler (auch aus der Web-Ansicht)
+-- Klick auf ein Angebot: läuft seit Schritt 6 nur noch über die Edge Function
 -- ---------------------------------------------------------------------------
-select pg_temp.as_service();
-select public.price_refresh_store('https://example.com/a2', 'ok', 11999, 'EUR', 'in_stock');
 select pg_temp.as_anon();
-select is(public.open_offer(pg_temp.link_id('https://example.com/a2'), 'web'),
-  'https://example.com/a2', 'Gast bekommt den Shop-Link');
-select throws_ok($$ select public.open_offer(gen_random_uuid()) $$, 'WL404', null, 'Unbekanntes Angebot: WL404');
+select throws_ok($$ select public.open_offer(pg_temp.link_id('https://example.com/a2'), 'web') $$,
+  '42501', null, 'Alter Klickweg ist geschlossen');
 select throws_ok($$ select * from public.get_offers('c0000000-0000-4000-8000-000000000001') $$,
   '42501', null, 'Anonym gibt es keine Angebotsliste');
 select pg_temp.logout();
-select is((select sum(clicks)::int from public.offer_clicks
-           where product_id = 'c0000000-0000-4000-8000-000000000001'), 1,
-  'Klick gezählt, ohne Konto oder Profil');
 
 -- Geteilte Liste nennt den Shop mit dem niedrigsten aktuellen Preis
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');

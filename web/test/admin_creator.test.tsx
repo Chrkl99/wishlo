@@ -7,6 +7,7 @@ import {
   bpToPercent,
   type CreatorApplication,
   decideApplication,
+  euroToCents,
   getReviewQueue,
   percentToBp,
   playbackUrl,
@@ -256,7 +257,45 @@ describe("Admin: Ansichten", () => {
       />,
     );
     expect(html).toContain("1.234");
-    expect(html).toContain("kommt mit Schritt 6");
+    expect(html).toContain("Klick-Tracking ist noch nicht aktiv");
     expect(html).toContain("Letzte 30 Tage");
+  });
+
+  it("zeigt Käufe, Provisionen, Amazon und den letzten Abgleich", () => {
+    const html = renderToStaticMarkup(
+      <RevenuePanel
+        locale="de"
+        revenue={{
+          days: 30,
+          tracking_ready: true,
+          clicks: 120,
+          clicks_wishlo: 100,
+          clicks_sponsored: 20,
+          clicks_amazon: 7,
+          purchases: 4,
+          commission_cents: 4200,
+          creator_share_cents: 2940,
+          open_payouts_cents: 2100,
+          amazon_cents: 4321,
+          last_sync: { network: "skimlinks", at: "2026-12-15T04:17:00Z", stored: 12, error: null },
+        }}
+        onSaveAmazon={async () => {}}
+      />,
+    );
+    expect(html).toContain("29,40");
+    expect(html).toContain("43,21");
+    expect(html).toContain("Wishlo 100 · gesponsert 20 · davon Amazon 7");
+    expect(html).toContain("Letzter Abgleich (skimlinks)");
+    expect(html).toContain("Amazon-Umsatz eintragen");
+    expect(html).not.toContain("noch nicht aktiv");
+  });
+
+  it("Euro-Eingabe in Cent", () => {
+    expect(euroToCents("123,45")).toBe(12345);
+    expect(euroToCents("12 €")).toBe(1200);
+    expect(euroToCents("1.5")).toBe(150);
+    expect(euroToCents("-3")).toBeNull();
+    expect(euroToCents("12,345")).toBeNull();
+    expect(euroToCents("")).toBeNull();
   });
 });

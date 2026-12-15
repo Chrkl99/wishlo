@@ -28,6 +28,7 @@ import {
   type ReviewVideo,
   reviewVideo,
   type Session,
+  setAmazonRevenue,
   setCommission,
   SESSION_KEY,
   sessionValid,
@@ -299,7 +300,21 @@ function Dashboard({
           }}
         />
       )}
-      {tab === "revenue" && revenue && <RevenuePanel locale={locale} revenue={revenue} />}
+      {tab === "revenue" && revenue && (
+        <RevenuePanel
+          locale={locale}
+          revenue={revenue}
+          onSaveAmazon={async (month, cents) => {
+            try {
+              await setAmazonRevenue(config, session, month, cents);
+              setNotice(t.revenue.amazonSaved);
+              await load();
+            } catch (e) {
+              fail(e);
+            }
+          }}
+        />
+      )}
       {(tab === "open" || tab === "closed") && items && (
         <QueueList
           locale={locale}

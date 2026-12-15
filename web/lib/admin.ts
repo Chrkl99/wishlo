@@ -259,6 +259,11 @@ export interface Revenue {
   creator_share_cents: number | null;
   open_payouts_cents: number | null;
   amazon_cents: number | null;
+  clicks_wishlo?: number;
+  clicks_sponsored?: number;
+  clicks_amazon?: number;
+  amazon_months?: { month: string; commission_cents: number }[];
+  last_sync?: { network: string; at: string; stored: number; error: string | null } | null;
 }
 
 export const getApplications = (c: ApiConfig, s: Session, status: ApplicationStatus | null = "pending") =>
@@ -292,6 +297,16 @@ export const reviewVideo = (
   adminRpc<null>(c, s, "admin_review_video", { p_video_id: id, p_approve: approve, p_reason: reason, p_note: note });
 export const getRevenue = (c: ApiConfig, s: Session, days = 30) =>
   adminRpc<Revenue>(c, s, "admin_get_revenue", { p_days: days });
+/** Amazon-Gesamtprovision eines Monats (aus dem PartnerNet-Bericht). month: YYYY-MM */
+export const setAmazonRevenue = (c: ApiConfig, s: Session, month: string, cents: number) =>
+  adminRpc<null>(c, s, "admin_set_amazon_revenue", { p_month: `${month}-01`, p_commission_cents: cents });
+
+/** Euro-Betrag („12,34“, „12.34“, „12“) → Cent; null bei ungültiger Eingabe. */
+export function euroToCents(input: string): number | null {
+  const t = input.trim().replace(/\s|€/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  return Math.round(Number(t) * 100);
+}
 
 /** Prozent (z. B. „70“ oder „72,5“) → Basispunkte; null bei ungültiger Eingabe. */
 export function percentToBp(input: string): number | null {

@@ -5044,6 +5044,180 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Filter zurücksetzen'**
   String get feedBudgetReset;
+
+  /// No description provided for @creatorEarningsButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Einnahmen'**
+  String get creatorEarningsButton;
+
+  /// No description provided for @earningsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Einnahmen'**
+  String get earningsTitle;
+
+  /// No description provided for @earningsShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bekommst {percent} % der Provision, die Wishlo für Käufe über deine Videos erhält.'**
+  String earningsShare(String percent);
+
+  /// No description provided for @earningsClicks.
+  ///
+  /// In de, this message translates to:
+  /// **'Klicks'**
+  String get earningsClicks;
+
+  /// No description provided for @earningsPurchases.
+  ///
+  /// In de, this message translates to:
+  /// **'Käufe'**
+  String get earningsPurchases;
+
+  /// No description provided for @earningsOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get earningsOpen;
+
+  /// No description provided for @earningsOpenHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Shop noch nicht bestätigt'**
+  String get earningsOpenHint;
+
+  /// No description provided for @earningsConfirmed.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigt'**
+  String get earningsConfirmed;
+
+  /// No description provided for @earningsPayable.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlbar'**
+  String get earningsPayable;
+
+  /// No description provided for @earningsPaid.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgezahlt'**
+  String get earningsPaid;
+
+  /// No description provided for @earningsRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgezahlt wird nur bestätigte Provision nach Ablauf der Rückgabefrist ({days} Tage), einmal im Monat ab {min}.'**
+  String earningsRules(int days, String min);
+
+  /// No description provided for @earningsAmazonNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Amazon: Käufe über Amazon-Links können wir keinem Video zuordnen, weil Amazon keine Kennung je Klick erlaubt. Sie erscheinen hier deshalb nicht und werden nicht an Creator ausgezahlt.'**
+  String get earningsAmazonNote;
+
+  /// No description provided for @earningsSponsoredNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesponserte Videos: Wir zählen nur die Klicks. Deine Vergütung läuft über deinen Deal mit der Marke.'**
+  String get earningsSponsoredNote;
+
+  /// No description provided for @earningsVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Je Video'**
+  String get earningsVideos;
+
+  /// No description provided for @earningsVideoStats.
+  ///
+  /// In de, this message translates to:
+  /// **'{clicks} Klicks · {purchases} Käufe'**
+  String earningsVideoStats(int clicks, int purchases);
+
+  /// No description provided for @earningsVideoMoney.
+  ///
+  /// In de, this message translates to:
+  /// **'offen {open} · bestätigt {confirmed}'**
+  String earningsVideoMoney(String open, String confirmed);
+
+  /// No description provided for @earningsSponsoredTag.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesponsert'**
+  String get earningsSponsoredTag;
+
+  /// No description provided for @earningsNoVideos.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Videos.'**
+  String get earningsNoVideos;
+
+  /// No description provided for @earningsPayouts.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlungen'**
+  String get earningsPayouts;
+
+  /// No description provided for @earningsPayoutPaid.
+  ///
+  /// In de, this message translates to:
+  /// **'überwiesen'**
+  String get earningsPayoutPaid;
+
+  /// No description provided for @earningsPayoutPending.
+  ///
+  /// In de, this message translates to:
+  /// **'in Bearbeitung'**
+  String get earningsPayoutPending;
+
+  /// No description provided for @earningsPayoutFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'fehlgeschlagen – neuer Versuch im nächsten Monat'**
+  String get earningsPayoutFailed;
+
+  /// No description provided for @earningsAccountTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlungskonto'**
+  String get earningsAccountTitle;
+
+  /// No description provided for @earningsAccountMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit wir dir Geld überweisen können, richte einmalig dein Auszahlungskonto bei unserem Zahlungsdienstleister Stripe ein.'**
+  String get earningsAccountMissing;
+
+  /// No description provided for @earningsAccountPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Stripe prüft noch deine Angaben.'**
+  String get earningsAccountPending;
+
+  /// No description provided for @earningsAccountRestricted.
+  ///
+  /// In de, this message translates to:
+  /// **'Stripe braucht noch Angaben von dir.'**
+  String get earningsAccountRestricted;
+
+  /// No description provided for @earningsAccountVerified.
+  ///
+  /// In de, this message translates to:
+  /// **'Auszahlungskonto ist eingerichtet.'**
+  String get earningsAccountVerified;
+
+  /// No description provided for @earningsAccountSetup.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto einrichten'**
+  String get earningsAccountSetup;
+
+  /// No description provided for @earningsAccountContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben vervollständigen'**
+  String get earningsAccountContinue;
 }
 
 class _AppLocalizationsDelegate

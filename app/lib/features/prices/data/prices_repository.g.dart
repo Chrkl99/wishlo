@@ -53,7 +53,7 @@ final class PricesRepositoryProvider
   }
 }
 
-String _$pricesRepositoryHash() => r'79337856097a8037841c3c3d9e14126568798e0c';
+String _$pricesRepositoryHash() => r'51a94deeab14e5cc6025be0fafcd4b637862d8e7';
 
 @ProviderFor(linkOpener)
 final linkOpenerProvider = LinkOpenerProvider._();

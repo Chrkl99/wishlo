@@ -45,9 +45,27 @@ class CreatorCard extends ConsumerWidget {
                         if (percent != null) l10n.creatorCommission(percent),
                       ].join(' · '),
                 key: Key(status.isAdmin ? 'creator-admin' : 'creator-accepted'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall,
               ),
             ),
+            // Creator: Einnahmen (das Wishlo-Team sieht sie im Web-Admin)
+            if (!status.isAdmin)
+              TextButton.icon(
+                key: const Key('creator-earnings'),
+                // Zeile bleibt so flach wie vorher
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+                onPressed: () => context.push(AppRoutes.creatorEarnings),
+                icon: const Icon(Icons.euro, size: 16),
+                label: Text(l10n.creatorEarningsButton),
+              ),
           ],
         ),
       );

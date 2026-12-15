@@ -1705,5 +1705,71 @@
   "budget50to100": "50–100 €",
   "budgetOver100": "über 100 €",
   "feedBudgetEmpty": "Keine Videos in diesem Budget.",
-  "feedBudgetReset": "Filter zurücksetzen"
+  "feedBudgetReset": "Filter zurücksetzen",
+  "creatorEarningsButton": "Einnahmen",
+  "earningsTitle": "Deine Einnahmen",
+  "earningsShare": "Du bekommst {percent} % der Provision, die Wishlo für Käufe über deine Videos erhält.",
+  "@earningsShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsClicks": "Klicks",
+  "earningsPurchases": "Käufe",
+  "earningsOpen": "Offen",
+  "earningsOpenHint": "Vom Shop noch nicht bestätigt",
+  "earningsConfirmed": "Bestätigt",
+  "earningsPayable": "Auszahlbar",
+  "earningsPaid": "Ausgezahlt",
+  "earningsRules": "Ausgezahlt wird nur bestätigte Provision nach Ablauf der Rückgabefrist ({days} Tage), einmal im Monat ab {min}.",
+  "@earningsRules": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsAmazonNote": "Amazon: Käufe über Amazon-Links können wir keinem Video zuordnen, weil Amazon keine Kennung je Klick erlaubt. Sie erscheinen hier deshalb nicht und werden nicht an Creator ausgezahlt.",
+  "earningsSponsoredNote": "Gesponserte Videos: Wir zählen nur die Klicks. Deine Vergütung läuft über deinen Deal mit der Marke.",
+  "earningsVideos": "Je Video",
+  "earningsVideoStats": "{clicks} Klicks · {purchases} Käufe",
+  "@earningsVideoStats": {
+    "placeholders": {
+      "clicks": {
+        "type": "int"
+      },
+      "purchases": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsVideoMoney": "offen {open} · bestätigt {confirmed}",
+  "@earningsVideoMoney": {
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "confirmed": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsSponsoredTag": "Gesponsert",
+  "earningsNoVideos": "Noch keine Videos.",
+  "earningsPayouts": "Auszahlungen",
+  "earningsPayoutPaid": "überwiesen",
+  "earningsPayoutPending": "in Bearbeitung",
+  "earningsPayoutFailed": "fehlgeschlagen – neuer Versuch im nächsten Monat",
+  "earningsAccountTitle": "Auszahlungskonto",
+  "earningsAccountMissing": "Damit wir dir Geld überweisen können, richte einmalig dein Auszahlungskonto bei unserem Zahlungsdienstleister Stripe ein.",
+  "earningsAccountPending": "Stripe prüft noch deine Angaben.",
+  "earningsAccountRestricted": "Stripe braucht noch Angaben von dir.",
+  "earningsAccountVerified": "Auszahlungskonto ist eingerichtet.",
+  "earningsAccountSetup": "Konto einrichten",
+  "earningsAccountContinue": "Angaben vervollständigen"
 }

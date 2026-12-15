@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../domain/creator_earnings.dart';
 import '../domain/creator_status.dart';
 
 part 'creator_repository.g.dart';
@@ -11,6 +12,9 @@ part 'creator_repository.g.dart';
 abstract interface class CreatorRepository {
   Future<CreatorStatus> myStatus();
   Future<void> apply(CreatorApplication application);
+
+  /// Klicks, Käufe und Provision je Video und gesamt (nur eigene).
+  Future<CreatorEarnings> earnings();
 }
 
 class SupabaseCreatorRepository implements CreatorRepository {
@@ -40,6 +44,12 @@ class SupabaseCreatorRepository implements CreatorRepository {
       },
     ),
   );
+
+  @override
+  Future<CreatorEarnings> earnings() => guard(() async {
+    final res = await _client.rpc<Map<String, dynamic>>('get_creator_earnings');
+    return CreatorEarnings.fromJson(res);
+  });
 }
 
 @Riverpod(keepAlive: true)

@@ -104,7 +104,7 @@ select is(jsonb_array_length(public.admin_get_review_queue()), 0, 'Warteschlange
 -- ---------------------------------------------------------------------------
 select is(jsonb_array_length(public.admin_list_creators()), 1, 'ein Creator (Eva)');
 select is(public.admin_list_creators() -> 0 ->> 'live_videos', pg_temp.live_count('eva'), 'Evas Live-Videos');
-select is(public.admin_get_revenue() ->> 'tracking_ready', 'false', 'Einnahmen: Zahlen kommen mit Schritt 6');
+select is(public.admin_get_revenue() ->> 'tracking_ready', 'true', 'Einnahmen: Tracking aktiv');
 select is(public.admin_get_kpis() ->> 'creator_applications_open', '1', 'Kennzahl offene Bewerbungen');
 
 -- Der Creator sieht den Ablehnungsgrund an seinem Video

@@ -2918,4 +2918,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedBudgetReset => 'Reset filter';
+
+  @override
+  String get creatorEarningsButton => 'Earnings';
+
+  @override
+  String get earningsTitle => 'Your earnings';
+
+  @override
+  String earningsShare(String percent) {
+    return 'You get $percent% of the commission Wishlo earns on purchases through your videos.';
+  }
+
+  @override
+  String get earningsClicks => 'Clicks';
+
+  @override
+  String get earningsPurchases => 'Purchases';
+
+  @override
+  String get earningsOpen => 'Open';
+
+  @override
+  String get earningsOpenHint => 'Not yet confirmed by the shop';
+
+  @override
+  String get earningsConfirmed => 'Confirmed';
+
+  @override
+  String get earningsPayable => 'Payable';
+
+  @override
+  String get earningsPaid => 'Paid out';
+
+  @override
+  String earningsRules(int days, String min) {
+    return 'Only confirmed commission is paid out, after the return period ($days days), once a month from $min.';
+  }
+
+  @override
+  String get earningsAmazonNote =>
+      'Amazon: we can\'t match purchases via Amazon links to a video because Amazon doesn\'t allow an ID per click. They don\'t show up here and aren\'t paid out to creators.';
+
+  @override
+  String get earningsSponsoredNote =>
+      'Sponsored videos: we only count clicks. You\'re paid through your deal with the brand.';
+
+  @override
+  String get earningsVideos => 'Per video';
+
+  @override
+  String earningsVideoStats(int clicks, int purchases) {
+    return '$clicks clicks · $purchases purchases';
+  }
+
+  @override
+  String earningsVideoMoney(String open, String confirmed) {
+    return 'open $open · confirmed $confirmed';
+  }
+
+  @override
+  String get earningsSponsoredTag => 'Sponsored';
+
+  @override
+  String get earningsNoVideos => 'No videos yet.';
+
+  @override
+  String get earningsPayouts => 'Payouts';
+
+  @override
+  String get earningsPayoutPaid => 'transferred';
+
+  @override
+  String get earningsPayoutPending => 'processing';
+
+  @override
+  String get earningsPayoutFailed => 'failed – we\'ll retry next month';
+
+  @override
+  String get earningsAccountTitle => 'Payout account';
+
+  @override
+  String get earningsAccountMissing =>
+      'To transfer money to you, set up your payout account once with our payment provider Stripe.';
+
+  @override
+  String get earningsAccountPending => 'Stripe is still checking your details.';
+
+  @override
+  String get earningsAccountRestricted => 'Stripe needs more details from you.';
+
+  @override
+  String get earningsAccountVerified => 'Your payout account is set up.';
+
+  @override
+  String get earningsAccountSetup => 'Set up account';
+
+  @override
+  String get earningsAccountContinue => 'Complete details';
 }

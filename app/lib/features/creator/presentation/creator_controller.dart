@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/creator_repository.dart';
+import '../domain/creator_earnings.dart';
 import '../domain/creator_status.dart';
 
 part 'creator_controller.g.dart';
@@ -33,3 +34,8 @@ class CreatorStatusController extends _$CreatorStatusController {
 @Riverpod(keepAlive: true)
 bool canUpload(Ref ref) =>
     ref.watch(creatorStatusControllerProvider).value?.canUpload ?? false;
+
+/// Einnahmen-Dashboard des Creators.
+@riverpod
+Future<CreatorEarnings> creatorEarnings(Ref ref) =>
+    ref.watch(creatorRepositoryProvider).earnings();

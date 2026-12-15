@@ -106,3 +106,47 @@ final class CanUploadProvider extends $FunctionalProvider<bool, bool, bool>
 }
 
 String _$canUploadHash() => r'5bb9ff610d2b94b1d96b518cc1246caf639aa783';
+
+/// Einnahmen-Dashboard des Creators.
+
+@ProviderFor(creatorEarnings)
+final creatorEarningsProvider = CreatorEarningsProvider._();
+
+/// Einnahmen-Dashboard des Creators.
+
+final class CreatorEarningsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CreatorEarnings>,
+          CreatorEarnings,
+          FutureOr<CreatorEarnings>
+        >
+    with $FutureModifier<CreatorEarnings>, $FutureProvider<CreatorEarnings> {
+  /// Einnahmen-Dashboard des Creators.
+  CreatorEarningsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'creatorEarningsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$creatorEarningsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CreatorEarnings> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CreatorEarnings> create(Ref ref) {
+    return creatorEarnings(ref);
+  }
+}
+
+String _$creatorEarningsHash() => r'8b44079f394b1c0c56e25b097de2b5a15078797d';

@@ -12,6 +12,8 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 | ~~idealo~~ | – | – | entfällt seit Creator-Programm Schritt 4: Preise kommen aus den Shop-Links der Videos | – |
 | Stripe Connect | Geldtopf, Auszahlung | 7 | Plattform-Konto (EU), Connect **Express** aktivieren (Land DE, Auszahlungsplan täglich), `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` als Function-Secrets. Webhook-Endpunkt `…/functions/v1/stripe-webhook` mit den Ereignissen `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `account.updated` (inkl. Connect-Konten). Functions mit `--no-verify-jwt` deployen (`stripe-webhook`, `payments`). Apple Pay: Domain der Web-Ansicht in Stripe verifizieren. **PayPal früh beantragen** | offen (Mock: Test-Checkout-Seite, Konten sofort geprüft) |
 | Firebase (FCM) | Push | 8 | Firebase-Projekt anlegen, Android-App (`app.wishlo`) und iOS-App registrieren, **APNs-Auth-Key** (.p8) in Firebase hochladen. Service-Account (Rolle „Firebase Cloud Messaging API Admin“) als JSON in das Function-Secret `FCM_SERVICE_ACCOUNT_JSON`. In `app/.env`: `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_IOS_BUNDLE_ID`. iOS: Capability „Push Notifications“ und Background Mode „Remote notifications“ in Xcode | offen (Mock: Pushes werden nur protokolliert, die App registriert kein Gerät) |
+| Skimlinks (oder Sovrn) | Provisionslinks, Käufe je Klick | Creator-Programm 6 | Publisher-Konto, Secrets `AFFILIATE_NETWORK`, `SKIMLINKS_*` (Details unten) | offen (ohne Netzwerk: Klicks gezählt, keine Provision; lokal Mock) |
+| Amazon PartnerNet | Amazon-Provision | Creator-Programm 6 | `AMAZON_PARTNER_TAG`, Monatsumsatz im Web-Admin eintragen | offen |
 | Moderations-Dienst (z. B. Hive) | Video-Prüfung | 4 | Anbieter wählen, API-Key (`MODERATION_API_KEY`); neue Klasse hinter `ModerationProvider` in `_shared/moderation.ts` | offen (Stub: Wortliste + Format-Regeln) |
 | PostHog | Analytics | 9 | Projekt in der EU-Cloud anlegen. Projekt-Key in `app/.env` (`POSTHOG_KEY`, `POSTHOG_HOST=https://eu.i.posthog.com`) und in der Web-Ansicht (`POSTHOG_KEY`, `POSTHOG_HOST`, nur serverseitig). Dashboards für die MVP-Kennzahlen aus den Events in `docs/DECISIONS.md` (M9) anlegen | offen (Mock: Events nur im Debug-Log) |
 | Sentry | Absturzberichte | 9 | Organisation in der EU-Region (de.sentry.io), drei Projekte (Flutter, Deno, Next.js). DSNs: `SENTRY_DSN` in `app/.env`, `SENTRY_DSN` als Function-Secret, `NEXT_PUBLIC_SENTRY_DSN` im Web; jeweils `SENTRY_ENVIRONMENT` (staging/production) | offen (Mock: Fehler nur im Log) |
@@ -121,3 +123,39 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 - **Amazon:** ohne Zugang (siehe Schritt 3) werden Amazon-Preise beim täglichen Abruf ausgeblendet.
 - **Rechtlich prüfen lassen:** Angabe „Preis von heute / Stand: Datum“ und „zzgl. Versand“
   (Preisangabenverordnung: Preise inkl. MwSt. wie vom Shop angegeben; Versandkosten nicht bekannt).
+
+## Creator-Programm, Schritt 6: Affiliate, Klick-Tracking, Creator-Provision
+
+- **Affiliate-Netzwerk (Skimlinks empfohlen):** Publisher-Konto beantragen (Wishlo-App + Web-Domain
+  angeben). Dann als Function-Secrets: `AFFILIATE_NETWORK=skimlinks`, `SKIMLINKS_SITE_ID`
+  (Link-Umwandlung), für den Abgleich `SKIMLINKS_PUBLISHER_ID`, `SKIMLINKS_CLIENT_ID`,
+  `SKIMLINKS_CLIENT_SECRET` (Reporting-API). **Beim Einrichten prüfen:** Die Feldzuordnung des
+  Commission-Reports (`parseSkimlinksCommission` in `_shared/affiliate.ts`: `commission_id`,
+  `click_details.custom_id`, `transaction_details.status`/`payment_status`,
+  `basket.publisher_amount`) ist nach der öffentlichen Doku gebaut und noch nicht gegen echte Daten
+  getestet – einen echten Bericht ansehen und ggf. anpassen. Wichtig: `publisher_amount` muss die
+  **Netto**-Provision für Wishlo sein (nach Anteil des Netzwerks).
+- **Alternative Sovrn:** `AFFILIATE_NETWORK=sovrn`, `SOVRN_API_KEY`. Nur die Link-Umwandlung ist
+  gebaut; der Abgleich meldet „reporting not implemented“ (eigene Klasse in `_shared/affiliate.ts`).
+- **Ohne Netzwerk** (Standard): Links gehen bereinigt (ohne fremde Partner-Parameter) raus, Klicks
+  werden gezählt, es entstehen keine Provisionen.
+- **Amazon PartnerNet:** `AMAZON_PARTNER_TAG` (z. B. `wishlo-21`) setzen – Amazon-Links bekommen
+  dann den Tag. Amazon erlaubt keine Kennung je Klick: Umsatz monatlich im Web-Admin unter
+  „Einnahmen“ als Gesamtsumme eintragen (keine Creator-Zuordnung, wird im Creator-Dashboard so
+  erklärt). PartnerNet-Teilnahmebedingungen zur Nutzung in Apps prüfen.
+- **Zeitpläne** (wie Schritt 4, pg_net + Vault nötig):
+  `supabase functions deploy shop-click affiliate-sync creator-payouts`, davon `affiliate-sync` und
+  `creator-payouts` mit `--no-verify-jwt` (Aufruf mit `CRON_SECRET`). Abgleich täglich 04:17 UTC,
+  Auszahlung am 2. jedes Monats 07:41 UTC.
+- **Auszahlung an Creator: Stripe Connect Express** – dasselbe Auszahlungskonto wie für
+  Geschenkgruppen (Creator richtet es im Dashboard ein). Wishlo überweist per Transfer vom
+  Plattform-Guthaben; das Guthaben muss also die Provisionen der Netzwerke enthalten (Netzwerk zahlt an
+  Wishlo aus → auf das Stripe-Konto der Plattform einzahlen bzw. „Top-up“). Ohne
+  `STRIPE_SECRET_KEY` überweist `creator-payouts` nichts (Sicherung).
+- **Steuer/Recht (mit Steuerberatung klären):** Gutschriften an Creator (Umsatzsteuer, ggf.
+  Reverse-Charge, Kleinunternehmer), DAC7-Meldepflicht als Plattform, Vertragsgrundlage
+  (Creator-Bedingungen: 70 % der Netto-Provision, Rückgabefrist, Mindestbetrag 25 €, Ausschluss
+  Amazon), Kennzeichnung „Anzeige · Provisionslink“.
+- **Einstellungen** in `app_settings`: `affiliate_return_days` (30), `creator_payout_min_cents`
+  (2500), `clicks_per_hour` (120).
+- **Lokal testen:** `AFFILIATE_NETWORK=mock`, `ALLOW_MOCK_AFFILIATE=1`, `ALLOW_MOCK_PAYOUTS=1`.
