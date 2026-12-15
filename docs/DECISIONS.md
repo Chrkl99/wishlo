@@ -429,3 +429,25 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
   Hinweis. Richtlinien und Bedingungen sind **Entwürfe** in den ARB-Dateien (siehe `TODO-keys.md`).
 - **Datenexport** enthält Bewerbungen und Creator-Eintrag (`export_my_data` ruft die alte Fassung
   `app.export_my_data_v1` auf und ergänzt).
+
+## Creator-Programm, Schritt 2: Admin-Bereich (15. Dezember 2026)
+
+- **Web-Admin** (`/admin`, wie bisher nur `accounts.is_admin`) hat jetzt die Tabs **Video-Prüfung**, **Creator**,
+  Meldungen, Erledigt, Widersprüche und **Einnahmen**. Kennzahlen um offene Bewerbungen und Creator ergänzt
+  (`admin_get_kpis` erweitert die alte Fassung `app.admin_get_kpis_v1`).
+- **Video-Prüfung** (`admin_get_review_queue`): alle Videos mit Status `review` – neu hochgeladen, nach
+  Änderung oder nach 3 Meldungen offline. Gemeldete zuerst. Abspielen per HLS (Safari nativ, sonst hls.js,
+  nur in der Admin-Seite geladen). Dazu Creator (Anzeigename, freigegebene Videos, Verstöße), Produkt,
+  Meldungen, automatische Prüfungen und **Shop-Links mit ausgelesenen Preisen**
+  (`app.video_review_links`; bis Schritt 3 Produkt-Link + gespeicherte Angebote, danach die Shop-Links am Video).
+- **Entscheidung** (`admin_review_video`): Freigeben → `live` (offene Meldungen werden abgewiesen, Zähler
+  `creators.approved_videos` für spätere Vertrauensstufen). Ablehnen → `removed` mit
+  `review_reason` (zu dunkel / Produkt nicht erkennbar / Link passt nicht / Kennzeichnung fehlt / Sonstiges)
+  und optionalem Hinweis (`moderation_reason`, bei „Sonstiges“ Pflicht); offene Meldungen gelten als erledigt.
+  Jede Entscheidung landet in `moderation_events` (Anbieter `admin`). Ablehnen bei der Prüfung ist **keine
+  Verwarnung** (das bleibt den Meldungen vorbehalten).
+- **Meldungen-Tab** zeigt nur noch gemeldete Inhalte; reine Prüf-Videos stehen unter „Video-Prüfung“.
+- **Creator-Tab:** offene Bewerbungen annehmen (Anteil vorbelegt mit 70 %, änderbar) oder mit Grund
+  ablehnen; Liste der Creator mit änderbarem Provisionsanteil.
+- **Einnahmen** (`admin_get_revenue`): Grundgerüst. Bis Schritt 6 gibt es nur die bisherigen Shop-Klicks;
+  Käufe, Provisionen, Creator-Anteile, offene Auszahlungen und Amazon gesamt folgen mit dem Affiliate-Tracking.

@@ -57,6 +57,8 @@ export interface Kpis {
   open_reports: number;
   videos_in_review: number;
   open_appeals: number;
+  creator_applications_open: number;
+  creators: number;
 }
 
 export interface ResolveResult {
@@ -163,4 +165,154 @@ export const SESSION_KEY = "wishlo.admin.session";
 
 export function sessionValid(session: Session | null, nowSeconds = Date.now() / 1000): session is Session {
   return !!session && session.expiresAt - 30 > nowSeconds;
+}
+
+// ---------------------------------------------------------------------------
+// Creator-Programm: Bewerbungen, Creator, Video-Prüfung, Einnahmen
+// ---------------------------------------------------------------------------
+
+export type ApplicationStatus = "pending" | "accepted" | "rejected";
+
+export interface CreatorApplication {
+  id: string;
+  profile_id: string;
+  handle: string | null;
+  profile_name: string;
+  display_name: string;
+  social_url: string;
+  follower_count: number;
+  description: string;
+  guidelines_version: string;
+  terms_version: string;
+  status: ApplicationStatus;
+  reject_reason: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface Creator {
+  profile_id: string;
+  display_name: string;
+  name: string;
+  handle: string | null;
+  commission_bp: number;
+  approved_at: string;
+  approved_videos: number;
+  live_videos: number;
+  in_review: number;
+  social_url: string | null;
+}
+
+export type RejectReason = "too_dark" | "product_unclear" | "link_mismatch" | "missing_label" | "other";
+export const REJECT_REASONS: RejectReason[] = ["too_dark", "product_unclear", "link_mismatch", "missing_label", "other"];
+
+export interface ReviewLink {
+  position: number;
+  url: string;
+  merchant: string | null;
+  title: string | null;
+  image_url: string | null;
+  price_cents: number | null;
+  currency: string | null;
+  availability: string | null;
+  fetched_at: string | null;
+  fetch_status: string;
+}
+
+export interface ReviewVideo {
+  id: string;
+  created_at: string;
+  published_at: string | null;
+  creator: {
+    profile_id: string;
+    name: string;
+    handle: string | null;
+    display_name: string | null;
+    commission_bp: number | null;
+    approved_videos: number | null;
+    strikes: number;
+  };
+  caption: string | null;
+  overlay_text: string | null;
+  duration_ms: number | null;
+  playback_id: string | null;
+  thumbnail_url: string | null;
+  is_ad: boolean;
+  moderation_reason: string | null;
+  product: { id: string; title: string; brand: string | null; image_url: string | null; gtin: string | null } | null;
+  links: ReviewLink[];
+  reports: { reason: string; created_at: string }[];
+  auto_checks: { provider: string; verdict: string; reasons: string[]; created_at: string }[];
+}
+
+export interface Revenue {
+  days: number;
+  tracking_ready: boolean;
+  clicks: number;
+  purchases: number | null;
+  commission_cents: number | null;
+  creator_share_cents: number | null;
+  open_payouts_cents: number | null;
+  amazon_cents: number | null;
+}
+
+export const getApplications = (c: ApiConfig, s: Session, status: ApplicationStatus | null = "pending") =>
+  adminRpc<CreatorApplication[]>(c, s, "admin_list_creator_applications", { p_status: status });
+export const decideApplication = (
+  c: ApiConfig,
+  s: Session,
+  id: string,
+  accept: boolean,
+  reason: string | null,
+  commissionBp: number | null = null,
+) =>
+  adminRpc<null>(c, s, "admin_decide_creator_application", {
+    p_application_id: id,
+    p_accept: accept,
+    p_reason: reason,
+    p_commission_bp: commissionBp,
+  });
+export const getCreators = (c: ApiConfig, s: Session) => adminRpc<Creator[]>(c, s, "admin_list_creators");
+export const setCommission = (c: ApiConfig, s: Session, profileId: string, bp: number) =>
+  adminRpc<null>(c, s, "admin_set_creator_commission", { p_profile_id: profileId, p_commission_bp: bp });
+export const getReviewQueue = (c: ApiConfig, s: Session) => adminRpc<ReviewVideo[]>(c, s, "admin_get_review_queue");
+export const reviewVideo = (
+  c: ApiConfig,
+  s: Session,
+  id: string,
+  approve: boolean,
+  reason: RejectReason | null = null,
+  note: string | null = null,
+) =>
+  adminRpc<null>(c, s, "admin_review_video", { p_video_id: id, p_approve: approve, p_reason: reason, p_note: note });
+export const getRevenue = (c: ApiConfig, s: Session, days = 30) =>
+  adminRpc<Revenue>(c, s, "admin_get_revenue", { p_days: days });
+
+/** Prozent (z. B. „70“ oder „72,5“) → Basispunkte; null bei ungültiger Eingabe. */
+export function percentToBp(input: string): number | null {
+  const v = Number(input.trim().replace(",", "."));
+  if (!Number.isFinite(v) || v < 0 || v > 100) return null;
+  return Math.round(v * 100);
+}
+
+export const bpToPercent = (bp: number, locale: string) =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(bp / 100);
+
+/** HLS-Adresse eines Videos (Mux); Seed-/Mock-Videos spielen ein Testvideo. */
+export function playbackUrl(
+  playbackId: string | null,
+  env: { muxBase?: string; mockUrl?: string } = {},
+): string | null {
+  if (!playbackId) return null;
+  if (playbackId.startsWith("mock-")) {
+    return env.mockUrl || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+  }
+  const base = (env.muxBase || "https://stream.mux.com").replace(/\/+$/, "");
+  return `${base}/${encodeURIComponent(playbackId)}.m3u8`;
+}
+
+/** Ablehnen: Grund Pflicht, bei „Sonstiges“ zusätzlich Freitext (wie admin_review_video). */
+export function rejectValid(reason: RejectReason | null, note: string): boolean {
+  if (!reason) return false;
+  return reason !== "other" || note.trim().length >= 3;
 }
