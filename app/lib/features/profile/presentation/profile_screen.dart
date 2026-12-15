@@ -6,6 +6,7 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/wishlo_theme.dart';
 import '../../../core/widgets/profile_avatar.dart';
+import '../../creator/presentation/creator_card.dart';
 import '../../upload/presentation/my_videos_screen.dart';
 import '../../wishlist/presentation/widgets/profile_tabs.dart';
 import '../../wishlist/presentation/widgets/wish_sheets.dart';
@@ -121,6 +122,8 @@ class ProfileScreen extends ConsumerWidget {
                         label: Text(l10n.shareMyList),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    const CreatorCard(),
                     const Divider(height: 24),
                     _ChildrenSection(children: profiles.children),
                     const SizedBox(height: 8),

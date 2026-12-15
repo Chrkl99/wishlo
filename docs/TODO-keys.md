@@ -18,6 +18,11 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 
 ## Zu prüfen
 
+- **Creator-Richtlinien und Nutzungsbedingungen** (`creatorGuidelinesText`, `creatorTermsText` in
+  `app/lib/core/i18n/arb/app_*.arb`) sind Entwürfe: anwaltlich prüfen lassen (Lizenz für App und Werbung,
+  Provision, Kündigung, Steuern). Bei jeder inhaltlichen Änderung die Fassung in `app_settings`
+  (`creator_guidelines_version`, `creator_terms_version`) hochsetzen.
+
 - **idealo-Schnittstelle abgleichen:** Endpunkt und Antwortformat in
   `supabase/functions/_shared/price_source.ts` (`IdealoPriceSource`, `mapIdealoOffers`) sind Annahmen
   (`GET {IDEALO_API_URL}/offers?gtin=…&country=DE`, Antwort `{ offers: [{ shopName, price, shippingCosts,

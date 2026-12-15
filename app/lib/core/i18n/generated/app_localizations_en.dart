@@ -2645,4 +2645,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedFriendEmpty(String name) {
     return '$name hasn’t liked anything yet.';
   }
+
+  @override
+  String get creatorCardTitle => 'Wishlo creator';
+
+  @override
+  String get creatorApplyButton => 'Apply as a creator';
+
+  @override
+  String get creatorStatusPending =>
+      'We\'re reviewing your application and will get back to you soon.';
+
+  @override
+  String creatorAppliedOn(String date) {
+    return 'Applied on $date';
+  }
+
+  @override
+  String get creatorStatusAccepted =>
+      'You\'re a Wishlo creator and can upload videos.';
+
+  @override
+  String creatorCommission(String percent) {
+    return 'Your commission share: $percent %';
+  }
+
+  @override
+  String get creatorStatusRejected =>
+      'Unfortunately, your application was declined.';
+
+  @override
+  String creatorRejectReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get creatorApplyAgain => 'Apply again';
+
+  @override
+  String get creatorAdminBadge =>
+      'Wishlo team: your videos go live without review.';
+
+  @override
+  String get creatorApplyTitle => 'Apply as a creator';
+
+  @override
+  String get creatorApplyIntro =>
+      'Tell us briefly who you are. We review every application personally.';
+
+  @override
+  String get creatorFieldDisplayName => 'Display name';
+
+  @override
+  String get creatorFieldDisplayNameHint => 'How you appear on your videos';
+
+  @override
+  String get creatorFieldSocial => 'Instagram or TikTok profile';
+
+  @override
+  String get creatorFieldSocialHint => 'instagram.com/yourname';
+
+  @override
+  String get creatorFieldFollowers => 'Followers';
+
+  @override
+  String get creatorFieldDescription => 'Short description';
+
+  @override
+  String get creatorFieldDescriptionHint =>
+      'What kind of gift ideas do you show, and for whom?';
+
+  @override
+  String get creatorErrorDisplayName => 'Please use 2 to 50 characters.';
+
+  @override
+  String get creatorErrorSocial =>
+      'Please enter a link to your Instagram or TikTok profile.';
+
+  @override
+  String get creatorErrorFollowers => 'Please enter a whole number.';
+
+  @override
+  String get creatorErrorDescription => 'Please use 10 to 500 characters.';
+
+  @override
+  String get creatorAcceptGuidelines => 'I accept the creator guidelines.';
+
+  @override
+  String get creatorAcceptTerms =>
+      'I accept the creator terms, including the licence for Wishlo to use my videos in the app and for advertising.';
+
+  @override
+  String get creatorReadGuidelines => 'Read guidelines';
+
+  @override
+  String get creatorReadTerms => 'Read terms';
+
+  @override
+  String get creatorConsentRequired => 'Please agree to both.';
+
+  @override
+  String get creatorSubmit => 'Send application';
+
+  @override
+  String get creatorSubmitted => 'Thanks! We\'ve received your application.';
+
+  @override
+  String get creatorAlreadyPending =>
+      'You\'ve already applied. We\'re reviewing it.';
+
+  @override
+  String get creatorGuidelinesTitle => 'Creator guidelines';
+
+  @override
+  String get creatorGuidelinesText =>
+      '• Show real products you would recommend yourself.\n• Portrait format, 10 to 60 seconds, well lit, the product is clearly visible.\n• Shop links lead exactly to the product shown.\n• Always upload paid partnerships as “Sponsored”. Wishlo labels them as ads.\n• Don\'t put prices in the video – Wishlo shows current prices itself.\n• Only use music, images and brands you have the rights to.\n• No violence, no hate, no dangerous products, no children without their parents\' consent.\n• Every video is reviewed before it goes live. Violations can lead to videos being removed or the partnership ending.';
+
+  @override
+  String get creatorTermsTitle => 'Creator terms';
+
+  @override
+  String get creatorTermsText =>
+      '1. Licence: You grant Wishlo the non-exclusive, royalty-free, worldwide right to show your uploaded videos in the app, adapt them technically (e.g. format, thumbnail) and use them to advertise Wishlo, including on social media and in ads. If you delete a video, its use in the app ends; advertising already running may continue until it ends.\n2. Rights: You confirm that you hold all rights to your videos and that people shown have agreed.\n3. Commission: You receive your agreed share (70 % by default) of the commission Wishlo earns from purchases made through your videos once the shop has confirmed the purchase. Payouts are monthly from €25. Amazon purchases cannot be attributed to a video and are not shared.\n4. Taxes: You are responsible for paying tax on your earnings.\n5. Review: Wishlo reviews every video and may reject or remove videos and end the partnership with 14 days\' notice, or immediately in case of violations.';
+
+  @override
+  String get uploadCreatorsOnly =>
+      'On Wishlo, only creators upload videos. Apply now – we review every application personally.';
+
+  @override
+  String get uploadCreatorPending =>
+      'Your creator application is still being reviewed. After that, you can upload videos here.';
 }

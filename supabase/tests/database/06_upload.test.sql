@@ -25,8 +25,10 @@ create function pg_temp.pid(p_handle text) returns uuid language sql security de
 $$;
 
 -- ---------------------------------------------------------------------------
--- Upload beginnen
+-- Upload beginnen (Anna ist für diese Tests angenommene Creatorin)
 -- ---------------------------------------------------------------------------
+insert into public.creators (profile_id, display_name, commission_bp)
+values (pg_temp.pid('anna'), 'Anna', 7000);
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');  -- Anna
 
 create temp table up1 as

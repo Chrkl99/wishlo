@@ -94,6 +94,12 @@ Future<void> openProfile(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Kopf etwas hochschieben, damit die erste Reihe Wünsche sichtbar ist.
+Future<void> scrollToWishes(WidgetTester tester) async {
+  await tester.drag(find.byType(NestedScrollView), const Offset(0, -200));
+  await tester.pumpAndSettle();
+}
+
 Future<void> openCarla(WidgetTester tester) async {
   await openProfile(tester);
   await tester.tap(find.byKey(const Key('open-friends')));
@@ -131,6 +137,8 @@ void main() {
   ) async {
     await pumpWishlo(tester, wishes: repo());
     await openProfile(tester);
+    expect(find.byKey(const Key('profile-views')), findsOneWidget);
+    await scrollToWishes(tester);
 
     expect(find.text('Espressomaschine'), findsOneWidget);
     expect(find.byKey(const Key('wish-status-i-a1')), findsNothing);
@@ -155,6 +163,7 @@ void main() {
     final wishes = repo();
     await pumpWishlo(tester, wishes: wishes);
     await openProfile(tester);
+    await scrollToWishes(tester);
 
     await tapVisible(tester, find.byKey(const Key('wish-i-a1')));
     expect(find.byKey(const Key('wish-edit-status')), findsNothing);
@@ -174,6 +183,7 @@ void main() {
     final wishes = repo();
     await pumpWishlo(tester, wishes: wishes);
     await openProfile(tester);
+    await scrollToWishes(tester);
 
     await tapVisible(tester, find.byKey(const Key('wish-i-a2')));
     await tapVisible(tester, find.byKey(const Key('wish-remove')));

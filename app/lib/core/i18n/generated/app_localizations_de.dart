@@ -2661,4 +2661,134 @@ class AppLocalizationsDe extends AppLocalizations {
   String feedFriendEmpty(String name) {
     return '$name hat noch nichts gelikt.';
   }
+
+  @override
+  String get creatorCardTitle => 'Wishlo-Creator';
+
+  @override
+  String get creatorApplyButton => 'Als Creator bewerben';
+
+  @override
+  String get creatorStatusPending =>
+      'Deine Bewerbung wird geprüft. Wir melden uns bald.';
+
+  @override
+  String creatorAppliedOn(String date) {
+    return 'Beworben am $date';
+  }
+
+  @override
+  String get creatorStatusAccepted =>
+      'Du bist Wishlo-Creator und kannst Videos hochladen.';
+
+  @override
+  String creatorCommission(String percent) {
+    return 'Dein Provisionsanteil: $percent %';
+  }
+
+  @override
+  String get creatorStatusRejected => 'Deine Bewerbung wurde leider abgelehnt.';
+
+  @override
+  String creatorRejectReason(String reason) {
+    return 'Grund: $reason';
+  }
+
+  @override
+  String get creatorApplyAgain => 'Erneut bewerben';
+
+  @override
+  String get creatorAdminBadge =>
+      'Wishlo-Team: Deine Videos gehen ohne Prüfung live.';
+
+  @override
+  String get creatorApplyTitle => 'Als Creator bewerben';
+
+  @override
+  String get creatorApplyIntro =>
+      'Erzähl uns kurz, wer du bist. Wir prüfen jede Bewerbung persönlich.';
+
+  @override
+  String get creatorFieldDisplayName => 'Anzeigename';
+
+  @override
+  String get creatorFieldDisplayNameHint => 'So erscheinst du an deinen Videos';
+
+  @override
+  String get creatorFieldSocial => 'Instagram- oder TikTok-Profil';
+
+  @override
+  String get creatorFieldSocialHint => 'instagram.com/deinname';
+
+  @override
+  String get creatorFieldFollowers => 'Follower';
+
+  @override
+  String get creatorFieldDescription => 'Kurze Beschreibung';
+
+  @override
+  String get creatorFieldDescriptionHint =>
+      'Welche Geschenkideen zeigst du, und für wen?';
+
+  @override
+  String get creatorErrorDisplayName => 'Bitte 2 bis 50 Zeichen.';
+
+  @override
+  String get creatorErrorSocial =>
+      'Bitte einen Link zu deinem Instagram- oder TikTok-Profil.';
+
+  @override
+  String get creatorErrorFollowers => 'Bitte eine ganze Zahl eingeben.';
+
+  @override
+  String get creatorErrorDescription => 'Bitte 10 bis 500 Zeichen.';
+
+  @override
+  String get creatorAcceptGuidelines =>
+      'Ich akzeptiere die Creator-Richtlinien.';
+
+  @override
+  String get creatorAcceptTerms =>
+      'Ich akzeptiere die Nutzungsbedingungen für Creator, einschließlich der Lizenz für Wishlo, meine Videos in der App und für Werbung zu nutzen.';
+
+  @override
+  String get creatorReadGuidelines => 'Richtlinien lesen';
+
+  @override
+  String get creatorReadTerms => 'Bedingungen lesen';
+
+  @override
+  String get creatorConsentRequired => 'Bitte stimme beiden Punkten zu.';
+
+  @override
+  String get creatorSubmit => 'Bewerbung absenden';
+
+  @override
+  String get creatorSubmitted => 'Danke! Deine Bewerbung ist eingegangen.';
+
+  @override
+  String get creatorAlreadyPending =>
+      'Du hast dich schon beworben. Wir prüfen gerade.';
+
+  @override
+  String get creatorGuidelinesTitle => 'Creator-Richtlinien';
+
+  @override
+  String get creatorGuidelinesText =>
+      '• Zeig echte Produkte, die du selbst empfehlen würdest.\n• Hochformat, 10 bis 60 Sekunden, gut beleuchtet, das Produkt ist klar zu erkennen.\n• Shop-Links führen genau zum gezeigten Produkt.\n• Bezahlte Kooperationen lädst du immer als „Gesponsert“ hoch. Wishlo kennzeichnet sie als Werbung.\n• Keine Preise ins Video schreiben – Wishlo zeigt aktuelle Preise selbst an.\n• Musik, Bilder und Marken nur, wenn du die Rechte daran hast.\n• Keine Gewalt, kein Hass, keine gefährlichen Produkte, keine Kinder ohne Einwilligung der Eltern.\n• Jedes Video wird vor der Veröffentlichung geprüft. Verstöße können zur Löschung von Videos oder zum Ende der Zusammenarbeit führen.';
+
+  @override
+  String get creatorTermsTitle => 'Nutzungsbedingungen für Creator';
+
+  @override
+  String get creatorTermsText =>
+      '1. Lizenz: Du räumst Wishlo das einfache, unentgeltliche, räumlich unbeschränkte Recht ein, deine hochgeladenen Videos in der App zu zeigen, technisch anzupassen (z. B. Format, Vorschaubild) und für Werbung für Wishlo zu nutzen, auch in sozialen Medien und Anzeigen. Löschst du ein Video, endet die Nutzung in der App; bereits laufende Werbung darf bis zu ihrem Ende weiterlaufen.\n2. Rechte: Du versicherst, dass du alle Rechte an deinen Videos hast und dass gezeigte Personen einverstanden sind.\n3. Provision: Du erhältst deinen vereinbarten Anteil (Standard 70 %) an der Provision, die Wishlo für Käufe über deine Videos erhält, sobald der Shop den Kauf bestätigt hat. Ausgezahlt wird monatlich ab 25 €. Käufe bei Amazon lassen sich keinem Video zuordnen und werden nicht beteiligt.\n4. Steuern: Für die Versteuerung deiner Einnahmen bist du selbst verantwortlich.\n5. Prüfung: Wishlo prüft jedes Video und darf Videos ablehnen oder entfernen sowie die Zusammenarbeit mit einer Frist von 14 Tagen, bei Verstößen sofort, beenden.';
+
+  @override
+  String get uploadCreatorsOnly =>
+      'Videos laden bei Wishlo nur Creator hoch. Bewirb dich – wir prüfen jede Bewerbung persönlich.';
+
+  @override
+  String get uploadCreatorPending =>
+      'Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen.';
 }

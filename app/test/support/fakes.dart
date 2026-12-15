@@ -13,6 +13,7 @@ import 'package:wishlo/core/storage/preferences.dart';
 import 'package:wishlo/features/auth/data/auth_repository.dart';
 import 'package:wishlo/features/chat/data/chat_media_picker.dart';
 import 'package:wishlo/features/chat/data/chat_repository.dart';
+import 'package:wishlo/features/creator/data/creator_repository.dart';
 import 'package:wishlo/features/feed/data/comments_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
@@ -34,6 +35,7 @@ import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 import 'account_fakes.dart';
 import 'search_fakes.dart';
 import 'chat_fakes.dart';
+import 'creator_fakes.dart';
 import 'feed_fakes.dart';
 import 'group_fakes.dart';
 import 'prices_fakes.dart';
@@ -275,6 +277,7 @@ Future<void> pumpWishlo(
   FakeExportSharer? exporter,
   MockAnalytics? analytics,
   FakeSearchRepository? search,
+  FakeCreatorRepository? creator,
   Locale locale = const Locale('de'),
   Map<String, Object> prefs = const {},
 
@@ -347,6 +350,9 @@ Future<void> pumpWishlo(
         analyticsSinkProvider.overrideWithValue(analytics ?? MockAnalytics()),
         searchRepositoryProvider.overrideWithValue(
           search ?? FakeSearchRepository(),
+        ),
+        creatorRepositoryProvider.overrideWithValue(
+          creator ?? FakeCreatorRepository(),
         ),
       ],
       child: const WishloApp(),

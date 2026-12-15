@@ -326,3 +326,22 @@ on conflict do nothing;
 update public.accounts set is_admin = true where id = 'a0000000-0000-4000-8000-0000000000ad';
 update public.profiles set visibility = 'friends', onboarded_at = now()
 where account_id = 'a0000000-0000-4000-8000-0000000000ad';
+
+-- ---------------------------------------------------------------------------
+-- Creator-Programm: Eva ist angenommene Creatorin, David hat sich beworben
+-- (offen, für die Admin-Warteschlange). Anna und Carla sind normale Nutzerinnen.
+-- ---------------------------------------------------------------------------
+insert into public.creator_applications (id, profile_id, display_name, social_url, follower_count, description,
+                                         guidelines_version, terms_version, status, decided_at)
+select 'ca000000-0000-4000-8000-000000000001', id, 'Eva schenkt', 'https://www.instagram.com/eva.schenkt',
+       12400, 'Ich zeige jede Woche Geschenkideen unter 50 € für Familie und Freunde.',
+       '2026-12-15', '2026-12-15', 'accepted', now()
+from public.profiles where handle = 'eva';
+insert into public.creators (profile_id, display_name, commission_bp, application_id)
+select id, 'Eva schenkt', 7000, 'ca000000-0000-4000-8000-000000000001' from public.profiles where handle = 'eva';
+
+insert into public.creator_applications (id, profile_id, display_name, social_url, follower_count, description,
+                                         guidelines_version, terms_version)
+select 'ca000000-0000-4000-8000-000000000002', id, 'Davids Gadgets', 'https://www.tiktok.com/@davidsgadgets',
+       3100, 'Technik-Gadgets und Outdoor-Kram, ehrlich getestet.', '2026-12-15', '2026-12-15'
+from public.profiles where handle = 'david';

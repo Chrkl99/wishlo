@@ -11,6 +11,8 @@ import 'package:wishlo/features/auth/data/auth_repository.dart';
 import 'package:wishlo/features/chat/data/chat_media_picker.dart';
 import 'package:wishlo/features/chat/data/chat_repository.dart';
 import 'package:wishlo/features/chat/domain/chat.dart';
+import 'package:wishlo/features/creator/data/creator_repository.dart';
+import 'package:wishlo/features/creator/domain/creator_status.dart';
 import 'package:wishlo/features/feed/data/comments_repository.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/domain/comment.dart';
@@ -33,6 +35,7 @@ import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
 import '../test/support/account_fakes.dart';
 import '../test/support/chat_fakes.dart';
+import '../test/support/creator_fakes.dart';
 import '../test/support/feed_fakes.dart';
 import '../test/support/group_fakes.dart';
 import '../test/support/prices_fakes.dart';
@@ -89,6 +92,10 @@ Future<void> main() async {
         chatRepositoryProvider.overrideWithValue(_chats()),
         chatMediaPickerProvider.overrideWithValue(FakeChatMediaPicker()),
         accountRepositoryProvider.overrideWithValue(FakeAccountRepository()),
+        // Demo: noch kein Creator; die Bewerbung wird sofort angenommen
+        creatorRepositoryProvider.overrideWithValue(
+          FakeCreatorRepository(status: CreatorStatus.none, autoAccept: true),
+        ),
         exportSharerProvider.overrideWithValue(FakeExportSharer().call),
         analyticsSinkProvider.overrideWithValue(MockAnalytics()),
         searchRepositoryProvider.overrideWithValue(

@@ -403,3 +403,29 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Zufriedenheit:** Nach „Hab ich" fragt ein kleines Sheet „Bist du zufrieden?" (Zufrieden / Geht so /
   Nicht zufrieden / Überspringen), später auf der Produktseite änderbar. Die eigene Bewertung sehen Freunde
   unter „Hab ich schon". Auf der Produktseite erscheint nur ein anonymer Anteil, und erst ab 3 Bewertungen.
+
+## Creator-Programm, Schritt 1: Bewerbung (15. Dezember 2026)
+
+Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt, `products` bleibt intern
+(entsteht aus Shop-Links), idealo entfällt (Schritt 4), Upload nur für Creator und das Wishlo-Team.
+
+- **Bewerbung nur per RPC** (`apply_as_creator`): Hauptprofil mit abgeschlossenem Onboarding, eine offene
+  Bewerbung je Profil (Unique-Index), Pflicht-Zustimmung zu Richtlinien und Nutzungsbedingungen. Gespeichert
+  wird, **welche Fassung** zugestimmt wurde (`creator_guidelines_version`, `creator_terms_version` in
+  `app_settings`) und wann. Nach Ablehnung ist eine neue Bewerbung möglich; die alte bleibt als Verlauf.
+- **Social-Link:** nur Instagram- oder TikTok-Profile (`app.normalize_social_url`, ergänzt `https://`);
+  die App prüft mit derselben Regel vor dem Absenden.
+- **Status** über `get_my_creator_status()`: none / pending / accepted / rejected (+ Grund), `can_upload`,
+  `is_admin`, Provisionsanteil.
+- **Creator-Tabelle `creators`** mit eigenem Anteil in Basispunkten (Standard `creator_default_commission_bp`
+  = 7000). Vorbereitet für später: `trust_level`, `approved_videos`.
+- **Upload-Sperre im Backend:** Trigger `videos_creator_only` lässt Videos mit Nutzer-Login nur für Creator
+  und Admin-Konten zu (`app.can_upload`) – auch wenn jemand die App umgeht. Bestehende Videos bleiben.
+- **Admin-Funktionen** (`admin_list_creator_applications`, `admin_decide_creator_application`,
+  `admin_set_creator_commission`) gibt es schon; die Oberfläche kommt in Schritt 2 (Web-Admin).
+  Ablehnen nur mit Grund, Entscheidungen sind endgültig.
+- **App:** Kasten im Profil (bewerben / wird geprüft / abgelehnt mit Grund + erneut bewerben / Creator mit
+  Anteil / Wishlo-Team). Der Tab „Teilen“ erscheint nur bei `can_upload`; ein direkter Aufruf zeigt einen
+  Hinweis. Richtlinien und Bedingungen sind **Entwürfe** in den ARB-Dateien (siehe `TODO-keys.md`).
+- **Datenexport** enthält Bewerbungen und Creator-Eintrag (`export_my_data` ruft die alte Fassung
+  `app.export_my_data_v1` auf und ergänzt).

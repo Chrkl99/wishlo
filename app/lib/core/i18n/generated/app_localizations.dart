@@ -4582,6 +4582,228 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{name} hat noch nichts gelikt.'**
   String feedFriendEmpty(String name);
+
+  /// No description provided for @creatorCardTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wishlo-Creator'**
+  String get creatorCardTitle;
+
+  /// No description provided for @creatorApplyButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Creator bewerben'**
+  String get creatorApplyButton;
+
+  /// No description provided for @creatorStatusPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Bewerbung wird geprüft. Wir melden uns bald.'**
+  String get creatorStatusPending;
+
+  /// No description provided for @creatorAppliedOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Beworben am {date}'**
+  String creatorAppliedOn(String date);
+
+  /// No description provided for @creatorStatusAccepted.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist Wishlo-Creator und kannst Videos hochladen.'**
+  String get creatorStatusAccepted;
+
+  /// No description provided for @creatorCommission.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Provisionsanteil: {percent} %'**
+  String creatorCommission(String percent);
+
+  /// No description provided for @creatorStatusRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Bewerbung wurde leider abgelehnt.'**
+  String get creatorStatusRejected;
+
+  /// No description provided for @creatorRejectReason.
+  ///
+  /// In de, this message translates to:
+  /// **'Grund: {reason}'**
+  String creatorRejectReason(String reason);
+
+  /// No description provided for @creatorApplyAgain.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut bewerben'**
+  String get creatorApplyAgain;
+
+  /// No description provided for @creatorAdminBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Wishlo-Team: Deine Videos gehen ohne Prüfung live.'**
+  String get creatorAdminBadge;
+
+  /// No description provided for @creatorApplyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Creator bewerben'**
+  String get creatorApplyTitle;
+
+  /// No description provided for @creatorApplyIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Erzähl uns kurz, wer du bist. Wir prüfen jede Bewerbung persönlich.'**
+  String get creatorApplyIntro;
+
+  /// No description provided for @creatorFieldDisplayName.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeigename'**
+  String get creatorFieldDisplayName;
+
+  /// No description provided for @creatorFieldDisplayNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So erscheinst du an deinen Videos'**
+  String get creatorFieldDisplayNameHint;
+
+  /// No description provided for @creatorFieldSocial.
+  ///
+  /// In de, this message translates to:
+  /// **'Instagram- oder TikTok-Profil'**
+  String get creatorFieldSocial;
+
+  /// No description provided for @creatorFieldSocialHint.
+  ///
+  /// In de, this message translates to:
+  /// **'instagram.com/deinname'**
+  String get creatorFieldSocialHint;
+
+  /// No description provided for @creatorFieldFollowers.
+  ///
+  /// In de, this message translates to:
+  /// **'Follower'**
+  String get creatorFieldFollowers;
+
+  /// No description provided for @creatorFieldDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Kurze Beschreibung'**
+  String get creatorFieldDescription;
+
+  /// No description provided for @creatorFieldDescriptionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche Geschenkideen zeigst du, und für wen?'**
+  String get creatorFieldDescriptionHint;
+
+  /// No description provided for @creatorErrorDisplayName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte 2 bis 50 Zeichen.'**
+  String get creatorErrorDisplayName;
+
+  /// No description provided for @creatorErrorSocial.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Link zu deinem Instagram- oder TikTok-Profil.'**
+  String get creatorErrorSocial;
+
+  /// No description provided for @creatorErrorFollowers.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl eingeben.'**
+  String get creatorErrorFollowers;
+
+  /// No description provided for @creatorErrorDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte 10 bis 500 Zeichen.'**
+  String get creatorErrorDescription;
+
+  /// No description provided for @creatorAcceptGuidelines.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich akzeptiere die Creator-Richtlinien.'**
+  String get creatorAcceptGuidelines;
+
+  /// No description provided for @creatorAcceptTerms.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich akzeptiere die Nutzungsbedingungen für Creator, einschließlich der Lizenz für Wishlo, meine Videos in der App und für Werbung zu nutzen.'**
+  String get creatorAcceptTerms;
+
+  /// No description provided for @creatorReadGuidelines.
+  ///
+  /// In de, this message translates to:
+  /// **'Richtlinien lesen'**
+  String get creatorReadGuidelines;
+
+  /// No description provided for @creatorReadTerms.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedingungen lesen'**
+  String get creatorReadTerms;
+
+  /// No description provided for @creatorConsentRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte stimme beiden Punkten zu.'**
+  String get creatorConsentRequired;
+
+  /// No description provided for @creatorSubmit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewerbung absenden'**
+  String get creatorSubmit;
+
+  /// No description provided for @creatorSubmitted.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Deine Bewerbung ist eingegangen.'**
+  String get creatorSubmitted;
+
+  /// No description provided for @creatorAlreadyPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast dich schon beworben. Wir prüfen gerade.'**
+  String get creatorAlreadyPending;
+
+  /// No description provided for @creatorGuidelinesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Creator-Richtlinien'**
+  String get creatorGuidelinesTitle;
+
+  /// No description provided for @creatorGuidelinesText.
+  ///
+  /// In de, this message translates to:
+  /// **'• Zeig echte Produkte, die du selbst empfehlen würdest.\n• Hochformat, 10 bis 60 Sekunden, gut beleuchtet, das Produkt ist klar zu erkennen.\n• Shop-Links führen genau zum gezeigten Produkt.\n• Bezahlte Kooperationen lädst du immer als „Gesponsert“ hoch. Wishlo kennzeichnet sie als Werbung.\n• Keine Preise ins Video schreiben – Wishlo zeigt aktuelle Preise selbst an.\n• Musik, Bilder und Marken nur, wenn du die Rechte daran hast.\n• Keine Gewalt, kein Hass, keine gefährlichen Produkte, keine Kinder ohne Einwilligung der Eltern.\n• Jedes Video wird vor der Veröffentlichung geprüft. Verstöße können zur Löschung von Videos oder zum Ende der Zusammenarbeit führen.'**
+  String get creatorGuidelinesText;
+
+  /// No description provided for @creatorTermsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzungsbedingungen für Creator'**
+  String get creatorTermsTitle;
+
+  /// No description provided for @creatorTermsText.
+  ///
+  /// In de, this message translates to:
+  /// **'1. Lizenz: Du räumst Wishlo das einfache, unentgeltliche, räumlich unbeschränkte Recht ein, deine hochgeladenen Videos in der App zu zeigen, technisch anzupassen (z. B. Format, Vorschaubild) und für Werbung für Wishlo zu nutzen, auch in sozialen Medien und Anzeigen. Löschst du ein Video, endet die Nutzung in der App; bereits laufende Werbung darf bis zu ihrem Ende weiterlaufen.\n2. Rechte: Du versicherst, dass du alle Rechte an deinen Videos hast und dass gezeigte Personen einverstanden sind.\n3. Provision: Du erhältst deinen vereinbarten Anteil (Standard 70 %) an der Provision, die Wishlo für Käufe über deine Videos erhält, sobald der Shop den Kauf bestätigt hat. Ausgezahlt wird monatlich ab 25 €. Käufe bei Amazon lassen sich keinem Video zuordnen und werden nicht beteiligt.\n4. Steuern: Für die Versteuerung deiner Einnahmen bist du selbst verantwortlich.\n5. Prüfung: Wishlo prüft jedes Video und darf Videos ablehnen oder entfernen sowie die Zusammenarbeit mit einer Frist von 14 Tagen, bei Verstößen sofort, beenden.'**
+  String get creatorTermsText;
+
+  /// No description provided for @uploadCreatorsOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Videos laden bei Wishlo nur Creator hoch. Bewirb dich – wir prüfen jede Bewerbung persönlich.'**
+  String get uploadCreatorsOnly;
+
+  /// No description provided for @uploadCreatorPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen.'**
+  String get uploadCreatorPending;
 }
 
 class _AppLocalizationsDelegate

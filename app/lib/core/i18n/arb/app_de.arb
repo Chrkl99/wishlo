@@ -1563,5 +1563,63 @@
         "type": "String"
       }
     }
-  }
+  },
+  "creatorCardTitle": "Wishlo-Creator",
+  "creatorApplyButton": "Als Creator bewerben",
+  "creatorStatusPending": "Deine Bewerbung wird geprüft. Wir melden uns bald.",
+  "creatorAppliedOn": "Beworben am {date}",
+  "@creatorAppliedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorStatusAccepted": "Du bist Wishlo-Creator und kannst Videos hochladen.",
+  "creatorCommission": "Dein Provisionsanteil: {percent} %",
+  "@creatorCommission": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorStatusRejected": "Deine Bewerbung wurde leider abgelehnt.",
+  "creatorRejectReason": "Grund: {reason}",
+  "@creatorRejectReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorApplyAgain": "Erneut bewerben",
+  "creatorAdminBadge": "Wishlo-Team: Deine Videos gehen ohne Prüfung live.",
+  "creatorApplyTitle": "Als Creator bewerben",
+  "creatorApplyIntro": "Erzähl uns kurz, wer du bist. Wir prüfen jede Bewerbung persönlich.",
+  "creatorFieldDisplayName": "Anzeigename",
+  "creatorFieldDisplayNameHint": "So erscheinst du an deinen Videos",
+  "creatorFieldSocial": "Instagram- oder TikTok-Profil",
+  "creatorFieldSocialHint": "instagram.com/deinname",
+  "creatorFieldFollowers": "Follower",
+  "creatorFieldDescription": "Kurze Beschreibung",
+  "creatorFieldDescriptionHint": "Welche Geschenkideen zeigst du, und für wen?",
+  "creatorErrorDisplayName": "Bitte 2 bis 50 Zeichen.",
+  "creatorErrorSocial": "Bitte einen Link zu deinem Instagram- oder TikTok-Profil.",
+  "creatorErrorFollowers": "Bitte eine ganze Zahl eingeben.",
+  "creatorErrorDescription": "Bitte 10 bis 500 Zeichen.",
+  "creatorAcceptGuidelines": "Ich akzeptiere die Creator-Richtlinien.",
+  "creatorAcceptTerms": "Ich akzeptiere die Nutzungsbedingungen für Creator, einschließlich der Lizenz für Wishlo, meine Videos in der App und für Werbung zu nutzen.",
+  "creatorReadGuidelines": "Richtlinien lesen",
+  "creatorReadTerms": "Bedingungen lesen",
+  "creatorConsentRequired": "Bitte stimme beiden Punkten zu.",
+  "creatorSubmit": "Bewerbung absenden",
+  "creatorSubmitted": "Danke! Deine Bewerbung ist eingegangen.",
+  "creatorAlreadyPending": "Du hast dich schon beworben. Wir prüfen gerade.",
+  "creatorGuidelinesTitle": "Creator-Richtlinien",
+  "creatorGuidelinesText": "• Zeig echte Produkte, die du selbst empfehlen würdest.\n• Hochformat, 10 bis 60 Sekunden, gut beleuchtet, das Produkt ist klar zu erkennen.\n• Shop-Links führen genau zum gezeigten Produkt.\n• Bezahlte Kooperationen lädst du immer als „Gesponsert“ hoch. Wishlo kennzeichnet sie als Werbung.\n• Keine Preise ins Video schreiben – Wishlo zeigt aktuelle Preise selbst an.\n• Musik, Bilder und Marken nur, wenn du die Rechte daran hast.\n• Keine Gewalt, kein Hass, keine gefährlichen Produkte, keine Kinder ohne Einwilligung der Eltern.\n• Jedes Video wird vor der Veröffentlichung geprüft. Verstöße können zur Löschung von Videos oder zum Ende der Zusammenarbeit führen.",
+  "creatorTermsTitle": "Nutzungsbedingungen für Creator",
+  "creatorTermsText": "1. Lizenz: Du räumst Wishlo das einfache, unentgeltliche, räumlich unbeschränkte Recht ein, deine hochgeladenen Videos in der App zu zeigen, technisch anzupassen (z. B. Format, Vorschaubild) und für Werbung für Wishlo zu nutzen, auch in sozialen Medien und Anzeigen. Löschst du ein Video, endet die Nutzung in der App; bereits laufende Werbung darf bis zu ihrem Ende weiterlaufen.\n2. Rechte: Du versicherst, dass du alle Rechte an deinen Videos hast und dass gezeigte Personen einverstanden sind.\n3. Provision: Du erhältst deinen vereinbarten Anteil (Standard 70 %) an der Provision, die Wishlo für Käufe über deine Videos erhält, sobald der Shop den Kauf bestätigt hat. Ausgezahlt wird monatlich ab 25 €. Käufe bei Amazon lassen sich keinem Video zuordnen und werden nicht beteiligt.\n4. Steuern: Für die Versteuerung deiner Einnahmen bist du selbst verantwortlich.\n5. Prüfung: Wishlo prüft jedes Video und darf Videos ablehnen oder entfernen sowie die Zusammenarbeit mit einer Frist von 14 Tagen, bei Verstößen sofort, beenden.",
+  "uploadCreatorsOnly": "Videos laden bei Wishlo nur Creator hoch. Bewirb dich – wir prüfen jede Bewerbung persönlich.",
+  "uploadCreatorPending": "Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen."
 }

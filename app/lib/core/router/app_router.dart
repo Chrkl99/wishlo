@@ -12,6 +12,7 @@ import '../../features/feed/presentation/feed_screen.dart';
 import '../../features/gift_group/presentation/group_screen.dart';
 import '../../features/gift_group/presentation/groups_screen.dart';
 import '../../features/gift_group/presentation/join_group_screen.dart';
+import '../../features/creator/presentation/creator_apply_screen.dart';
 import '../../features/kids/presentation/create_child_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
@@ -199,6 +200,10 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'videos',
                     builder: (_, _) => const MyVideosScreen(),
+                  ),
+                  GoRoute(
+                    path: 'creator/apply',
+                    builder: (_, _) => const CreatorApplyScreen(),
                   ),
                   GoRoute(
                     path: 'children/:id',

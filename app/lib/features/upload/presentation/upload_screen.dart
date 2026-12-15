@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../creator/domain/creator_status.dart';
+import '../../creator/presentation/creator_controller.dart';
 import '../../profile/domain/profile.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import 'steps/details_step.dart';
@@ -42,6 +46,29 @@ class UploadScreen extends ConsumerWidget {
             onPressed: () => ref.read(activeProfileIdProvider.notifier).reset(),
             child: Text(l10n.uploadSwitchToMain),
           ),
+        ),
+      );
+    }
+
+    // Nur Creator und das Wishlo-Team (falls jemand per Link hierher kommt)
+    final creator = ref.watch(creatorStatusControllerProvider).value;
+    if (creator == null || !creator.canUpload) {
+      final pending = creator?.state == CreatorApplicationState.pending;
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.uploadTitle)),
+        body: EmptyState(
+          key: const Key('upload-creators-only'),
+          icon: Icons.videocam_off_outlined,
+          message: pending
+              ? l10n.uploadCreatorPending
+              : l10n.uploadCreatorsOnly,
+          action: creator != null && creator.canApply
+              ? FilledButton(
+                  key: const Key('upload-apply-creator'),
+                  onPressed: () => context.push(AppRoutes.creatorApply),
+                  child: Text(l10n.creatorApplyButton),
+                )
+              : null,
         ),
       );
     }
