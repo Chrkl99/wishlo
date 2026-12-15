@@ -34,7 +34,13 @@ export function ReviewQueue({
                 {v.creator.approved_videos != null && (
                   <span className="pill">{t.approvedVideos(v.creator.approved_videos)}</span>
                 )}
-                {v.is_ad && <span className="pill warn">{t.ad}</span>}
+                {v.kind === "sponsored" ? (
+                  <span className="pill warn">{t.sponsored(v.brand ?? "")}</span>
+                ) : v.is_ad ? (
+                  <span className="pill warn">{t.ad}</span>
+                ) : (
+                  v.kind === "wishlo" && <span className="pill">{t.kindWishlo}</span>
+                )}
                 {v.reports.length > 0 && <span className="pill warn">{t.reported(v.reports.length)}</span>}
                 {v.published_at && v.reports.length === 0 && <span className="pill">{t.edited}</span>}
                 {v.duration_ms != null && <span className="hint">{t.duration(Math.round(v.duration_ms / 1000))}</span>}
@@ -42,6 +48,11 @@ export function ReviewQueue({
               </div>
               {v.caption && <p className="admin-text">{v.caption}</p>}
               {v.overlay_text && <p className="hint">„{v.overlay_text}“</p>}
+              {v.kind === "sponsored" && v.discount_code && (
+                <p className="hint">
+                  {t.discountCode}: <code>{v.discount_code}</code>
+                </p>
+              )}
               {v.product && (
                 <p className="hint">
                   {t.product}: {v.product.title}

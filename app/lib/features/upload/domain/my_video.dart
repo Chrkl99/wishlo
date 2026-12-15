@@ -1,3 +1,5 @@
+import 'shop_link.dart';
+
 /// Status eines eigenen Videos (setzt nur das Backend).
 enum VideoStatus {
   processing,
@@ -22,6 +24,9 @@ class MyVideo {
     this.moderationReason,
     this.isAd = false,
     this.duration,
+    this.kind = VideoKind.wishlo,
+    this.brand,
+    this.reviewReason,
   });
 
   final String id;
@@ -33,6 +38,12 @@ class MyVideo {
   final String? moderationReason;
   final bool isAd;
   final Duration? duration;
+  final VideoKind kind;
+  final String? brand;
+
+  /// Grund der Ablehnung durch das Wishlo-Team (too_dark, product_unclear,
+  /// link_mismatch, missing_label, other); Freitext steht in [moderationReason].
+  final String? reviewReason;
 
   factory MyVideo.fromJson(Map<String, dynamic> json) {
     final ms = json['duration_ms'] as int?;
@@ -47,6 +58,9 @@ class MyVideo {
       moderationReason: json['moderation_reason'] as String?,
       isAd: json['is_ad'] as bool? ?? false,
       duration: ms == null ? null : Duration(milliseconds: ms),
+      kind: VideoKind.fromDb(json['kind'] as String?),
+      brand: json['brand'] as String?,
+      reviewReason: json['review_reason'] as String?,
     );
   }
 }

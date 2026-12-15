@@ -8,12 +8,12 @@ import '../data/upload_repository.dart';
 import '../domain/my_video.dart';
 import '../domain/tagging.dart';
 import '../domain/upload_draft.dart';
-import '../domain/upload_product.dart';
+import '../domain/shop_link.dart';
 
 part 'upload_controller.g.dart';
 
 /// Schritte des Upload-Ablaufs.
-enum UploadStep { source, edit, product, details, publish }
+enum UploadStep { source, edit, links, details, publish }
 
 enum PublishPhase { idle, uploading, done, failed }
 
@@ -27,6 +27,8 @@ class UploadState {
     this.started,
     this.result,
     this.error,
+    this.checking = false,
+    this.checkError,
   });
 
   final UploadDraft draft;
@@ -43,10 +45,16 @@ class UploadState {
   final VideoStatus? result;
   final Object? error;
 
+  /// Links werden gerade ausgelesen.
+  final bool checking;
+
+  /// Fehler der Link-Prüfung selbst (Netz, Limit, keine Rechte).
+  final Object? checkError;
+
   bool canLeave(UploadStep s) => switch (s) {
     UploadStep.source => draft.hasValidSource,
     UploadStep.edit => draft.hasValidEdit,
-    UploadStep.product => draft.hasProduct,
+    UploadStep.links => draft.hasValidLinks,
     UploadStep.details => draft.hasValidDetails,
     UploadStep.publish => false,
   };
@@ -61,6 +69,8 @@ class UploadState {
     UploadStart? started,
     VideoStatus? result,
     Object? error,
+    bool? checking,
+    Object? checkError,
   }) => UploadState(
     draft: draft ?? this.draft,
     step: step ?? this.step,
@@ -70,6 +80,8 @@ class UploadState {
     started: started ?? this.started,
     result: result ?? this.result,
     error: error,
+    checking: checking ?? this.checking,
+    checkError: checkError,
   );
 }
 
@@ -98,12 +110,69 @@ class UploadController extends _$UploadController {
   void setCover(Duration at) => _draft((d) => d.withCover(at));
   void setCaption(String v) => _draft((d) => d.copyWith(caption: v));
   void setOverlay(String v) => _draft((d) => d.copyWith(overlayText: v));
-  void selectProduct(UploadProduct p) => _draft((d) => d.withProduct(p));
+  void setKind(VideoKind k) => _draft((d) => d.withKind(k));
+  void setBrand(String v) => _draft((d) => d.copyWith(brand: v));
+  void setDiscountCode(String v) => _draft((d) => d.copyWith(discountCode: v));
+
+  void setLink(int index, String v) => _draft((d) {
+    final links = [...d.links];
+    if (index < 0 || index >= links.length) return d;
+    links[index] = v;
+    return d.copyWith(links: links);
+  });
+
+  void addLink() => _draft((d) {
+    final k = d.kind ?? VideoKind.wishlo;
+    if (d.links.length >= maxLinks(k)) return d;
+    return d.copyWith(links: [...d.links, '']);
+  });
+
+  void removeLink(int index) => _draft((d) {
+    if (d.links.length <= 1 || index < 0 || index >= d.links.length) return d;
+    return d.copyWith(links: [...d.links]..removeAt(index));
+  });
+
+  /// Links vom Backend auslesen lassen. Ergebnisse pro Link (auch Fehler
+  /// einzelner Links) zeigt der Schritt sofort an.
+  Future<void> checkLinks() async {
+    final draft = state.draft;
+    final kind = draft.kind;
+    final urls = draft.cleanLinks;
+    if (kind == null || urls.isEmpty || state.checking) return;
+    // Offensichtlich kaputte Links prüft schon die App
+    final valid = urls.where(looksLikeUrl).toList();
+    final invalid = {
+      for (final u in urls.where((u) => !looksLikeUrl(u)))
+        u: ShopLinkCheck(
+          inputUrl: u,
+          status: LinkCheckStatus.failed,
+          error: LinkError.invalidUrl,
+        ),
+    };
+    state = state.copyWith(checking: true);
+    try {
+      final results = valid.isEmpty
+          ? const <ShopLinkCheck>[]
+          : await ref.read(uploadRepositoryProvider).checkLinks(kind, valid);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        checking: false,
+        draft: state.draft.copyWith(
+          checks: {
+            ...state.draft.checks,
+            ...invalid,
+            for (final c in results) c.inputUrl: c,
+          },
+        ),
+      );
+    } catch (e) {
+      if (ref.mounted) state = state.copyWith(checking: false, checkError: e);
+    }
+  }
+
   void setCategory(String? slug) =>
       _draft((d) => d.copyWith(categorySlug: slug));
-  void setPriceRange(PriceRange? r) => _draft((d) => d.copyWith(priceRange: r));
   void setTags(String text) => _draft((d) => d.copyWith(tags: parseTags(text)));
-  void setAd(bool v) => _draft((d) => d.copyWith(isAd: v));
 
   void toggleOccasion(Occasion o) =>
       _draft((d) => d.copyWith(occasions: _toggle(d.occasions, o)));
@@ -184,12 +253,4 @@ class MyVideos extends _$MyVideos {
       state = AsyncData(list.where((v) => v.id != videoId).toList());
     }
   }
-}
-
-/// Produktsuche im Katalog (Titel, Marke, EAN). Unter 2 Zeichen keine Suche.
-@riverpod
-Future<List<UploadProduct>> productSearch(Ref ref, String query) async {
-  final q = query.trim();
-  if (q.length < 2) return const [];
-  return ref.watch(uploadRepositoryProvider).searchProducts(q);
 }

@@ -1,9 +1,8 @@
-import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/upload/data/media_picker.dart';
 import 'package:wishlo/features/upload/data/upload_repository.dart';
 import 'package:wishlo/features/upload/domain/my_video.dart';
 import 'package:wishlo/features/upload/domain/upload_draft.dart';
-import 'package:wishlo/features/upload/domain/upload_product.dart';
+import 'package:wishlo/features/upload/domain/shop_link.dart';
 
 const portraitVideo = PickedVideo(
   path: '/tmp/clip.mp4',
@@ -19,14 +18,36 @@ const landscapeVideo = PickedVideo(
   height: 1080,
 );
 
-const kopfhoerer = UploadProduct(
-  id: 'prod-1',
-  title: 'Kabellose Kopfhörer',
-  brand: 'Klangwerk',
-  gtin: '4000000000068',
-  categorySlug: 'tech',
-  priceFromCents: 7999,
-);
+const shopLink = 'https://shop.example/kopfhoerer';
+const shopLink2 = 'https://zweiter.example/p/1';
+const brokenLink = 'https://kaputt.example/x';
+const brandLink = 'https://marke.example/eva?code=EVA10';
+
+/// Was die Edge Function `shop-links` für bekannte Links liefert.
+const linkResults = {
+  shopLink: ShopLinkCheck(
+    inputUrl: shopLink,
+    status: LinkCheckStatus.ok,
+    merchant: 'shop.example',
+    title: 'Kabellose Kopfhörer',
+    priceCents: 7999,
+    currency: 'EUR',
+  ),
+  shopLink2: ShopLinkCheck(
+    inputUrl: shopLink2,
+    status: LinkCheckStatus.ok,
+    merchant: 'zweiter.example',
+    title: 'Kabellose Kopfhörer',
+    priceCents: 7499,
+    currency: 'EUR',
+  ),
+  brandLink: ShopLinkCheck(
+    inputUrl: brandLink,
+    status: LinkCheckStatus.ok,
+    merchant: 'marke.example',
+    title: 'Klangwerk Kopfhörer',
+  ),
+};
 
 class FakeMediaPicker implements MediaPicker {
   FakeMediaPicker([this.next = portraitVideo]);
@@ -44,13 +65,15 @@ class FakeMediaPicker implements MediaPicker {
 class FakeUploadRepository implements UploadRepository {
   FakeUploadRepository({
     List<MyVideo>? videos,
-    this.catalog = const [kopfhoerer],
     this.uploadUrl,
-    this.mockStatus = VideoStatus.live,
+    this.mockStatus = VideoStatus.review,
+    this.acceptAnyLink = false,
   }) : videos = [...?videos];
 
   final List<MyVideo> videos;
-  final List<UploadProduct> catalog;
+
+  /// Demo: unbekannte Links gelten als lesbar (Beispielpreis je Shop).
+  final bool acceptAnyLink;
 
   /// null = Mock-Modus (kein Datei-Upload).
   String? uploadUrl;
@@ -61,8 +84,8 @@ class FakeUploadRepository implements UploadRepository {
   final deleted = <String>[];
   Object? failStart;
   Object? failSend;
-  Object? failLink;
-  UploadProduct? linkResult;
+  Object? failCheck;
+  final checked = <List<String>>[];
 
   @override
   Future<UploadStart> start(UploadDraft draft) async {
@@ -75,7 +98,8 @@ class FakeUploadRepository implements UploadRepository {
         id: 'v-new-${started.length}',
         status: status,
         createdAt: DateTime.now(),
-        productTitle: draft.product!.title,
+        productTitle: draft.checkFor(draft.cleanLinks.first)?.title ?? '',
+        kind: draft.kind!,
         caption: draft.caption,
       ),
     );
@@ -113,23 +137,39 @@ class FakeUploadRepository implements UploadRepository {
   }
 
   @override
-  Future<List<UploadProduct>> searchProducts(String query) async {
-    final q = query.toLowerCase();
-    return catalog
-        .where(
-          (p) =>
-              p.gtin == query ||
-              p.title.toLowerCase().contains(q) ||
-              (p.brand?.toLowerCase().contains(q) ?? false),
-        )
-        .toList();
-  }
-
-  @override
-  Future<UploadProduct> productFromLink(String url) async {
-    if (failLink != null) throw failLink!;
-    final result = linkResult;
-    if (result == null) throw const AppFailure.invalidInput('unreadable_page');
-    return result;
+  Future<List<ShopLinkCheck>> checkLinks(
+    VideoKind kind,
+    List<String> urls,
+  ) async {
+    if (failCheck != null) throw failCheck!;
+    checked.add(urls);
+    return [
+      for (final u in urls)
+        switch (linkResults[u]) {
+          final ShopLinkCheck c when kind == VideoKind.wishlo => c,
+          final ShopLinkCheck c => ShopLinkCheck(
+            inputUrl: c.inputUrl,
+            status: c.status,
+            merchant: c.merchant,
+            title: c.title,
+          ),
+          null when acceptAnyLink => ShopLinkCheck(
+            inputUrl: u,
+            status: LinkCheckStatus.ok,
+            merchant: Uri.parse(u).host.replaceFirst('www.', ''),
+            title: 'Produkt von ${Uri.parse(u).host.replaceFirst('www.', '')}',
+            priceCents: kind == VideoKind.wishlo
+                ? 1999 + (u.length % 40) * 100
+                : null,
+            currency: kind == VideoKind.wishlo ? 'EUR' : null,
+          ),
+          null => ShopLinkCheck(
+            inputUrl: u,
+            status: LinkCheckStatus.failed,
+            merchant: Uri.parse(u).host,
+            error: LinkError.unreadablePage,
+          ),
+        },
+    ];
   }
 }

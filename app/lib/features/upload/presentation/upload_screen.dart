@@ -11,7 +11,7 @@ import '../../profile/domain/profile.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import 'steps/details_step.dart';
 import 'steps/edit_step.dart';
-import 'steps/product_step.dart';
+import 'steps/links_step.dart';
 import 'steps/publish_step.dart';
 import 'steps/source_step.dart';
 import 'upload_controller.dart';
@@ -23,7 +23,7 @@ class UploadScreen extends ConsumerWidget {
   String _stepLabel(AppLocalizations l10n, UploadStep s) => switch (s) {
     UploadStep.source => l10n.uploadStepSource,
     UploadStep.edit => l10n.uploadStepEdit,
-    UploadStep.product => l10n.uploadStepProduct,
+    UploadStep.links => l10n.uploadStepLinks,
     UploadStep.details => l10n.uploadStepDetails,
     UploadStep.publish => l10n.uploadStepPublish,
   };
@@ -118,7 +118,7 @@ class UploadScreen extends ConsumerWidget {
             child: switch (step) {
               UploadStep.source => const SourceStep(),
               UploadStep.edit => const EditStep(),
-              UploadStep.product => const ProductStep(),
+              UploadStep.links => const LinksStep(),
               UploadStep.details => const DetailsStep(),
               UploadStep.publish => const PublishStep(),
             },

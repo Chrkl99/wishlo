@@ -30,7 +30,6 @@ import 'package:wishlo/features/settings/data/account_repository.dart';
 import 'package:wishlo/features/settings/data/export_sharer.dart';
 import 'package:wishlo/features/upload/data/media_picker.dart';
 import 'package:wishlo/features/upload/data/upload_repository.dart';
-import 'package:wishlo/features/upload/domain/upload_product.dart';
 import 'package:wishlo/features/wishlist/data/wishlist_repository.dart';
 
 import '../test/support/account_fakes.dart';
@@ -69,18 +68,8 @@ Future<void> main() async {
         ),
         feedVideoFactoryProvider.overrideWithValue(DemoVideoHandle.new),
         uploadRepositoryProvider.overrideWithValue(
-          FakeUploadRepository(
-            catalog: [
-              for (final p in catalog)
-                UploadProduct(
-                  id: p.id,
-                  title: p.title,
-                  brand: p.brand,
-                  categorySlug: p.category,
-                  priceFromCents: p.price,
-                ),
-            ],
-          ),
+          // Demo: jeder https-Link wird als lesbar mit Beispielpreis behandelt
+          FakeUploadRepository(acceptAnyLink: true),
         ),
         mediaPickerProvider.overrideWithValue(FakeMediaPicker()),
         wishlistRepositoryProvider.overrideWithValue(world.wishes),

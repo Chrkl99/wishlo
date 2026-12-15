@@ -1385,12 +1385,6 @@ abstract class AppLocalizations {
   /// **'Schnitt'**
   String get uploadStepEdit;
 
-  /// No description provided for @uploadStepProduct.
-  ///
-  /// In de, this message translates to:
-  /// **'Produkt'**
-  String get uploadStepProduct;
-
   /// No description provided for @uploadStepDetails.
   ///
   /// In de, this message translates to:
@@ -1436,7 +1430,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadSourceIntro.
   ///
   /// In de, this message translates to:
-  /// **'Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.'**
+  /// **'Zeig eine Geschenkidee in einem kurzen Video: 10 bis 60 Sekunden, Hochformat, mindestens 720p.'**
   String get uploadSourceIntro;
 
   /// No description provided for @uploadRecord.
@@ -1460,7 +1454,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadSourceTooShort.
   ///
   /// In de, this message translates to:
-  /// **'Das Video ist zu kurz.'**
+  /// **'Das Video ist kürzer als 10 Sekunden.'**
   String get uploadSourceTooShort;
 
   /// No description provided for @uploadSourceTooLong.
@@ -1480,6 +1474,234 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Anderes Video'**
   String get uploadSourceChange;
+
+  /// No description provided for @uploadStepLinks.
+  ///
+  /// In de, this message translates to:
+  /// **'Links'**
+  String get uploadStepLinks;
+
+  /// No description provided for @uploadSourceLowResolution.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Auflösung ist zu gering. Bitte nimm mindestens in 720p auf.'**
+  String get uploadSourceLowResolution;
+
+  /// No description provided for @uploadKindTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was für ein Video ist das?'**
+  String get uploadKindTitle;
+
+  /// No description provided for @uploadKindWishlo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wishlo-Video'**
+  String get uploadKindWishlo;
+
+  /// No description provided for @uploadKindWishloHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Marken-Deal. 1–3 Shop-Links, wir zeigen den aktuellen Preis.'**
+  String get uploadKindWishloHint;
+
+  /// No description provided for @uploadKindSponsored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesponsert'**
+  String get uploadKindSponsored;
+
+  /// No description provided for @uploadKindSponsoredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Marken-Deal. Dein Link bleibt unverändert, Label „Werbung“, kein Preisvergleich.'**
+  String get uploadKindSponsoredHint;
+
+  /// No description provided for @uploadBrandLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Marke'**
+  String get uploadBrandLabel;
+
+  /// No description provided for @uploadLinksTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Shop-Links'**
+  String get uploadLinksTitle;
+
+  /// No description provided for @uploadLinksHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Preis musst du nicht eingeben – wir lesen ihn aus dem Link.'**
+  String get uploadLinksHint;
+
+  /// No description provided for @uploadSponsoredLinkTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Link zur Marke'**
+  String get uploadSponsoredLinkTitle;
+
+  /// No description provided for @uploadSponsoredLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir übernehmen den Link genau so, wie du ihn eingibst.'**
+  String get uploadSponsoredLinkHint;
+
+  /// No description provided for @uploadLinkFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Link'**
+  String get uploadLinkFirst;
+
+  /// No description provided for @uploadSponsoredLinkLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Link zur Marke'**
+  String get uploadSponsoredLinkLabel;
+
+  /// No description provided for @uploadLinkMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiterer Shop {number} (optional)'**
+  String uploadLinkMore(int number);
+
+  /// No description provided for @uploadLinkRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Link entfernen'**
+  String get uploadLinkRemove;
+
+  /// No description provided for @uploadLinkAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiteren Shop hinzufügen'**
+  String get uploadLinkAdd;
+
+  /// No description provided for @uploadDiscountCodeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Rabattcode (optional)'**
+  String get uploadDiscountCodeLabel;
+
+  /// No description provided for @uploadSponsoredLabelNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video wird automatisch als „Werbung“ gekennzeichnet.'**
+  String get uploadSponsoredLabelNote;
+
+  /// No description provided for @uploadLinksCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Links prüfen'**
+  String get uploadLinksCheck;
+
+  /// No description provided for @uploadLinksNoneReadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens ein Link muss lesbar sein und einen Preis haben.'**
+  String get uploadLinksNoneReadable;
+
+  /// No description provided for @uploadLinkFound.
+  ///
+  /// In de, this message translates to:
+  /// **'{title} · {price} bei {shop}'**
+  String uploadLinkFound(String title, String price, String shop);
+
+  /// No description provided for @uploadLinkRecognized.
+  ///
+  /// In de, this message translates to:
+  /// **'Erkannt: {title}'**
+  String uploadLinkRecognized(String title);
+
+  /// No description provided for @uploadLinkUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade nicht lieferbar – wir zeigen dafür keinen Preis.'**
+  String get uploadLinkUnavailable;
+
+  /// No description provided for @uploadLinkInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib einen vollständigen Link ein (https://…).'**
+  String get uploadLinkInvalid;
+
+  /// No description provided for @uploadLinkNoPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Seite haben wir keinen Preis gefunden. Versuch den direkten Link zum Produkt.'**
+  String get uploadLinkNoPrice;
+
+  /// No description provided for @uploadLinkAmazonNotReady.
+  ///
+  /// In de, this message translates to:
+  /// **'Amazon-Preise sind noch nicht freigeschaltet. Nimm vorerst einen anderen Shop.'**
+  String get uploadLinkAmazonNotReady;
+
+  /// No description provided for @uploadLinkAmazonUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Amazon-Artikel finden wir nicht.'**
+  String get uploadLinkAmazonUnknown;
+
+  /// No description provided for @uploadLinkTimeout.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Shop hat zu lange gebraucht. Versuch es gleich noch einmal.'**
+  String get uploadLinkTimeout;
+
+  /// No description provided for @uploadLinkUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Seite konnte nicht gelesen werden. Versuch es mit dem direkten Link zum Produkt.'**
+  String get uploadLinkUnreadable;
+
+  /// No description provided for @uploadLinkSponsoredUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Vorschau möglich – der Link wird trotzdem unverändert übernommen.'**
+  String get uploadLinkSponsoredUnreadable;
+
+  /// No description provided for @uploadSummarySponsored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesponsert · {brand}'**
+  String uploadSummarySponsored(String brand);
+
+  /// No description provided for @uploadSummaryCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Rabattcode: {code}'**
+  String uploadSummaryCode(String code);
+
+  /// No description provided for @reviewReasonTooDark.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Das Video ist zu dunkel.'**
+  String get reviewReasonTooDark;
+
+  /// No description provided for @reviewReasonProductUnclear.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Das Produkt ist nicht gut zu erkennen.'**
+  String get reviewReasonProductUnclear;
+
+  /// No description provided for @reviewReasonLinkMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Der Link passt nicht zum Produkt im Video.'**
+  String get reviewReasonLinkMismatch;
+
+  /// No description provided for @reviewReasonMissingLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Die Werbe-Kennzeichnung fehlt.'**
+  String get reviewReasonMissingLabel;
+
+  /// No description provided for @reviewReasonOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt'**
+  String get reviewReasonOther;
 
   /// No description provided for @uploadTrimTitle.
   ///
@@ -1529,102 +1751,6 @@ abstract class AppLocalizations {
   /// **'Beschreibung'**
   String get uploadCaptionLabel;
 
-  /// No description provided for @uploadProductTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Welches Produkt zeigst du?'**
-  String get uploadProductTitle;
-
-  /// No description provided for @uploadModeSearch.
-  ///
-  /// In de, this message translates to:
-  /// **'Suche'**
-  String get uploadModeSearch;
-
-  /// No description provided for @uploadModeLink.
-  ///
-  /// In de, this message translates to:
-  /// **'Link'**
-  String get uploadModeLink;
-
-  /// No description provided for @uploadModeEan.
-  ///
-  /// In de, this message translates to:
-  /// **'EAN'**
-  String get uploadModeEan;
-
-  /// No description provided for @uploadProductSearchHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Name, Marke oder EAN'**
-  String get uploadProductSearchHint;
-
-  /// No description provided for @uploadProductNoResults.
-  ///
-  /// In de, this message translates to:
-  /// **'Nichts gefunden. Füge stattdessen einen Link zum Produkt ein.'**
-  String get uploadProductNoResults;
-
-  /// No description provided for @uploadProductLinkLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Link zum Produkt'**
-  String get uploadProductLinkLabel;
-
-  /// No description provided for @uploadProductLinkButton.
-  ///
-  /// In de, this message translates to:
-  /// **'Übernehmen'**
-  String get uploadProductLinkButton;
-
-  /// No description provided for @uploadProductLinkFailed.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Seite konnte nicht gelesen werden. Versuch es mit einem anderen Link.'**
-  String get uploadProductLinkFailed;
-
-  /// No description provided for @uploadProductLinkInvalid.
-  ///
-  /// In de, this message translates to:
-  /// **'Bitte gib einen vollständigen Link ein (https://…).'**
-  String get uploadProductLinkInvalid;
-
-  /// No description provided for @uploadProductEanLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'EAN (Nummer unter dem Barcode)'**
-  String get uploadProductEanLabel;
-
-  /// No description provided for @uploadProductEanButton.
-  ///
-  /// In de, this message translates to:
-  /// **'Suchen'**
-  String get uploadProductEanButton;
-
-  /// No description provided for @uploadProductEanInvalid.
-  ///
-  /// In de, this message translates to:
-  /// **'Diese EAN ist ungültig.'**
-  String get uploadProductEanInvalid;
-
-  /// No description provided for @uploadProductEanNotFound.
-  ///
-  /// In de, this message translates to:
-  /// **'Kein Produkt mit dieser EAN. Füge stattdessen einen Link ein.'**
-  String get uploadProductEanNotFound;
-
-  /// No description provided for @uploadProductSelected.
-  ///
-  /// In de, this message translates to:
-  /// **'Verknüpftes Produkt'**
-  String get uploadProductSelected;
-
-  /// No description provided for @uploadProductChange.
-  ///
-  /// In de, this message translates to:
-  /// **'Ändern'**
-  String get uploadProductChange;
-
   /// No description provided for @uploadCategoryLabel.
   ///
   /// In de, this message translates to:
@@ -1648,12 +1774,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nur wählen, wenn das Geschenk für Kinder gedacht ist.'**
   String get uploadAgeGroupsHint;
-
-  /// No description provided for @uploadPriceRangeLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Preisspanne'**
-  String get uploadPriceRangeLabel;
 
   /// No description provided for @uploadTagsLabel.
   ///
@@ -1739,30 +1859,6 @@ abstract class AppLocalizations {
   /// **'ab 250 €'**
   String get priceRangeFrom250;
 
-  /// No description provided for @uploadAdQuestion.
-  ///
-  /// In de, this message translates to:
-  /// **'Bezahlte Partnerschaft?'**
-  String get uploadAdQuestion;
-
-  /// No description provided for @uploadAdHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Wenn du für das Video bezahlt wirst oder das Produkt geschenkt bekommen hast, zeigen wir das Label „Werbung“.'**
-  String get uploadAdHint;
-
-  /// No description provided for @uploadAdYes.
-  ///
-  /// In de, this message translates to:
-  /// **'Ja, Werbung'**
-  String get uploadAdYes;
-
-  /// No description provided for @uploadAdNo.
-  ///
-  /// In de, this message translates to:
-  /// **'Nein'**
-  String get uploadAdNo;
-
   /// No description provided for @uploadSummaryTitle.
   ///
   /// In de, this message translates to:
@@ -1772,7 +1868,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadSummaryHint.
   ///
   /// In de, this message translates to:
-  /// **'Nach dem Hochladen prüfen wir das Video automatisch. Erst dann erscheint es im Feed.'**
+  /// **'Nach dem Hochladen prüft das Wishlo-Team dein Video. Erst danach erscheint es im Feed.'**
   String get uploadSummaryHint;
 
   /// No description provided for @uploadPublish.
@@ -1802,7 +1898,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadResultReview.
   ///
   /// In de, this message translates to:
-  /// **'Danke! Dein Video wird noch geprüft, bevor es im Feed erscheint.'**
+  /// **'Danke! Dein Video wartet auf Prüfung und erscheint danach im Feed.'**
   String get uploadResultReview;
 
   /// No description provided for @uploadResultProcessing.
@@ -1874,7 +1970,7 @@ abstract class AppLocalizations {
   /// No description provided for @videoStatusReview.
   ///
   /// In de, this message translates to:
-  /// **'In Prüfung'**
+  /// **'Wartet auf Prüfung'**
   String get videoStatusReview;
 
   /// No description provided for @videoStatusLive.

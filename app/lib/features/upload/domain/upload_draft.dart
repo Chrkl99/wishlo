@@ -1,6 +1,6 @@
 import '../../profile/domain/age_group.dart';
+import 'shop_link.dart';
 import 'tagging.dart';
-import 'upload_product.dart';
 
 /// Ausgewähltes Quellvideo (Aufnahme oder Galerie) mit den Eckdaten, die die
 /// App vor dem Hochladen prüft.
@@ -23,20 +23,28 @@ class PickedVideo {
 }
 
 /// Warum ein Quellvideo nicht genommen werden kann.
-enum SourceProblem { landscape, tooShort, tooLong }
+enum SourceProblem { landscape, lowResolution, tooShort, tooLong }
 
 /// Regeln für die Länge (Spiegel der Werte im Backend, das verbindlich prüft).
 abstract final class UploadLimits {
-  static const minClip = Duration(seconds: 1);
+  static const minClip = Duration(seconds: 10);
+
+  /// Mindestens 720p (kürzere Seite).
+  static const minShortSide = 720;
   static const maxClip = Duration(seconds: 60);
   static const maxSource = Duration(minutes: 10);
   static const captionMax = 300;
   static const overlayMax = 80;
   static const tagsMax = 10;
+  static const brandMax = 80;
+  static const discountCodeMax = 40;
 }
 
 SourceProblem? checkSource(PickedVideo video) {
   if (!video.isPortrait) return SourceProblem.landscape;
+  if (video.width < UploadLimits.minShortSide) {
+    return SourceProblem.lowResolution;
+  }
   if (video.duration < UploadLimits.minClip) return SourceProblem.tooShort;
   if (video.duration > UploadLimits.maxSource) return SourceProblem.tooLong;
   return null;
@@ -52,13 +60,15 @@ class UploadDraft {
     this.cover = Duration.zero,
     this.caption = '',
     this.overlayText = '',
-    this.product,
+    this.kind,
+    this.links = const [''],
+    this.checks = const {},
+    this.brand = '',
+    this.discountCode = '',
     this.categorySlug,
     this.occasions = const {},
     this.ageGroups = const {},
-    this.priceRange,
     this.tags = const [],
-    this.isAd,
   });
 
   final PickedVideo? source;
@@ -69,15 +79,21 @@ class UploadDraft {
   final Duration cover;
   final String caption;
   final String overlayText;
-  final UploadProduct? product;
+
+  /// Videoart – muss gewählt sein (null = offen).
+  final VideoKind? kind;
+
+  /// Eingegebene Shop-Links (Position 1 = Link des Creators).
+  final List<String> links;
+
+  /// Ergebnisse der Link-Prüfung, nach eingegebenem Link.
+  final Map<String, ShopLinkCheck> checks;
+  final String brand;
+  final String discountCode;
   final String? categorySlug;
   final Set<Occasion> occasions;
   final Set<AgeGroup> ageGroups;
-  final PriceRange? priceRange;
   final List<String> tags;
-
-  /// "Bezahlte Partnerschaft?" – muss beantwortet sein (null = offen).
-  final bool? isAd;
 
   Duration get clipLength => trimEnd - trimStart;
 
@@ -98,7 +114,7 @@ class UploadDraft {
     );
   }
 
-  /// Schnittmarken setzen. Hält den Ausschnitt zwischen 1 und 60 s, bewegt
+  /// Schnittmarken setzen. Hält den Ausschnitt zwischen 10 und 60 s, bewegt
   /// dabei die Marke, die der Nutzer nicht gezogen hat, und das Cover mit.
   UploadDraft withTrim(Duration start, Duration end) {
     final total = source?.duration ?? Duration.zero;
@@ -128,13 +144,44 @@ class UploadDraft {
   UploadDraft withCover(Duration at) =>
       copyWith(cover: _clamp(at, trimStart, trimEnd));
 
-  /// Produkt wählen; Kategorie und Preisspanne werden vorgeschlagen, wenn noch
-  /// nichts gesetzt ist.
-  UploadDraft withProduct(UploadProduct p) => copyWith(
-    product: p,
-    categorySlug: categorySlug ?? p.categorySlug,
-    priceRange: priceRange ?? PriceRange.forCents(p.priceFromCents),
+  /// Videoart wählen. Gesponsert hat genau einen Link.
+  UploadDraft withKind(VideoKind k) => copyWith(
+    kind: k,
+    links: k == VideoKind.sponsored
+        ? [links.isEmpty ? '' : links.first]
+        : links,
   );
+
+  /// Links ohne Leerzeichen am Rand, ohne leere und doppelte (wie im Backend).
+  List<String> get cleanLinks {
+    final seen = <String>{};
+    return [
+      for (final l in links)
+        if (l.trim().isNotEmpty && seen.add(l.trim())) l.trim(),
+    ];
+  }
+
+  /// Prüfergebnis zu einem eingegebenen Link (null = noch nicht geprüft).
+  ShopLinkCheck? checkFor(String link) => checks[link.trim()];
+
+  /// Alle Links geprüft (nach der letzten Änderung).
+  bool get linksChecked =>
+      cleanLinks.isNotEmpty && cleanLinks.every(checks.containsKey);
+
+  bool get hasValidLinks {
+    final k = kind;
+    final l = cleanLinks;
+    if (k == null || l.isEmpty || l.length > maxLinks(k)) return false;
+    if (!l.every(looksLikeUrl) || !linksChecked) return false;
+    return switch (k) {
+      // mindestens ein lesbarer Link mit Preis
+      VideoKind.wishlo => l.any((u) => checks[u]!.isOk),
+      VideoKind.sponsored =>
+        brand.trim().isNotEmpty &&
+            brand.trim().length <= UploadLimits.brandMax &&
+            discountCode.trim().length <= UploadLimits.discountCodeMax,
+    };
+  }
 
   bool get hasValidSource => source != null && checkSource(source!) == null;
   bool get hasValidEdit =>
@@ -143,19 +190,20 @@ class UploadDraft {
       clipLength <= UploadLimits.maxClip &&
       caption.length <= UploadLimits.captionMax &&
       overlayText.length <= UploadLimits.overlayMax;
-  bool get hasProduct => product != null;
   bool get hasValidDetails =>
-      categorySlug != null &&
-      tags.length <= UploadLimits.tagsMax &&
-      isAd != null;
-  bool get isComplete => hasValidEdit && hasProduct && hasValidDetails;
+      categorySlug != null && tags.length <= UploadLimits.tagsMax;
+  bool get isComplete => hasValidEdit && hasValidLinks && hasValidDetails;
 
   /// Anfrage an die Edge Function `create-upload`.
   Map<String, Object?> toRequest() {
     final s = source!;
     String? text(String v) => v.trim().isEmpty ? null : v.trim();
+    final sponsored = kind == VideoKind.sponsored;
     return {
-      'productId': product!.id,
+      'kind': kind!.dbValue,
+      'links': cleanLinks,
+      'brand': sponsored ? text(brand) : null,
+      'discountCode': sponsored ? text(discountCode) : null,
       'sourceMs': s.duration.inMilliseconds,
       'trimStartMs': trimStart.inMilliseconds,
       'trimEndMs': trimEnd.inMilliseconds,
@@ -171,9 +219,7 @@ class UploadDraft {
         for (final g in AgeGroup.values)
           if (ageGroups.contains(g)) g.dbValue,
       ],
-      'priceRange': priceRange?.dbValue,
       'tags': tags,
-      'isAd': isAd ?? false,
       'width': s.width,
       'height': s.height,
     };
@@ -188,13 +234,15 @@ class UploadDraft {
     Duration? cover,
     String? caption,
     String? overlayText,
-    UploadProduct? product,
+    VideoKind? kind,
+    List<String>? links,
+    Map<String, ShopLinkCheck>? checks,
+    String? brand,
+    String? discountCode,
     Object? categorySlug = _keep,
     Set<Occasion>? occasions,
     Set<AgeGroup>? ageGroups,
-    Object? priceRange = _keep,
     List<String>? tags,
-    bool? isAd,
   }) => UploadDraft(
     source: source ?? this.source,
     trimStart: trimStart ?? this.trimStart,
@@ -202,17 +250,17 @@ class UploadDraft {
     cover: cover ?? this.cover,
     caption: caption ?? this.caption,
     overlayText: overlayText ?? this.overlayText,
-    product: product ?? this.product,
+    kind: kind ?? this.kind,
+    links: links ?? this.links,
+    checks: checks ?? this.checks,
+    brand: brand ?? this.brand,
+    discountCode: discountCode ?? this.discountCode,
     categorySlug: identical(categorySlug, _keep)
         ? this.categorySlug
         : categorySlug as String?,
     occasions: occasions ?? this.occasions,
     ageGroups: ageGroups ?? this.ageGroups,
-    priceRange: identical(priceRange, _keep)
-        ? this.priceRange
-        : priceRange as PriceRange?,
     tags: tags ?? this.tags,
-    isAd: isAd ?? this.isAd,
   );
 }
 

@@ -725,9 +725,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadStepEdit => 'Schnitt';
 
   @override
-  String get uploadStepProduct => 'Produkt';
-
-  @override
   String get uploadStepDetails => 'Details';
 
   @override
@@ -753,7 +750,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uploadSourceIntro =>
-      'Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.';
+      'Zeig eine Geschenkidee in einem kurzen Video: 10 bis 60 Sekunden, Hochformat, mindestens 720p.';
 
   @override
   String get uploadRecord => 'Aufnehmen';
@@ -766,7 +763,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Video ist im Querformat. Bitte nimm es im Hochformat auf.';
 
   @override
-  String get uploadSourceTooShort => 'Das Video ist zu kurz.';
+  String get uploadSourceTooShort => 'Das Video ist kürzer als 10 Sekunden.';
 
   @override
   String get uploadSourceTooLong =>
@@ -779,6 +776,148 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uploadSourceChange => 'Anderes Video';
+
+  @override
+  String get uploadStepLinks => 'Links';
+
+  @override
+  String get uploadSourceLowResolution =>
+      'Die Auflösung ist zu gering. Bitte nimm mindestens in 720p auf.';
+
+  @override
+  String get uploadKindTitle => 'Was für ein Video ist das?';
+
+  @override
+  String get uploadKindWishlo => 'Wishlo-Video';
+
+  @override
+  String get uploadKindWishloHint =>
+      'Ohne Marken-Deal. 1–3 Shop-Links, wir zeigen den aktuellen Preis.';
+
+  @override
+  String get uploadKindSponsored => 'Gesponsert';
+
+  @override
+  String get uploadKindSponsoredHint =>
+      'Mit Marken-Deal. Dein Link bleibt unverändert, Label „Werbung“, kein Preisvergleich.';
+
+  @override
+  String get uploadBrandLabel => 'Marke';
+
+  @override
+  String get uploadLinksTitle => 'Shop-Links';
+
+  @override
+  String get uploadLinksHint =>
+      'Den Preis musst du nicht eingeben – wir lesen ihn aus dem Link.';
+
+  @override
+  String get uploadSponsoredLinkTitle => 'Dein Link zur Marke';
+
+  @override
+  String get uploadSponsoredLinkHint =>
+      'Wir übernehmen den Link genau so, wie du ihn eingibst.';
+
+  @override
+  String get uploadLinkFirst => 'Dein Link';
+
+  @override
+  String get uploadSponsoredLinkLabel => 'Link zur Marke';
+
+  @override
+  String uploadLinkMore(int number) {
+    return 'Weiterer Shop $number (optional)';
+  }
+
+  @override
+  String get uploadLinkRemove => 'Link entfernen';
+
+  @override
+  String get uploadLinkAdd => 'Weiteren Shop hinzufügen';
+
+  @override
+  String get uploadDiscountCodeLabel => 'Rabattcode (optional)';
+
+  @override
+  String get uploadSponsoredLabelNote =>
+      'Das Video wird automatisch als „Werbung“ gekennzeichnet.';
+
+  @override
+  String get uploadLinksCheck => 'Links prüfen';
+
+  @override
+  String get uploadLinksNoneReadable =>
+      'Mindestens ein Link muss lesbar sein und einen Preis haben.';
+
+  @override
+  String uploadLinkFound(String title, String price, String shop) {
+    return '$title · $price bei $shop';
+  }
+
+  @override
+  String uploadLinkRecognized(String title) {
+    return 'Erkannt: $title';
+  }
+
+  @override
+  String get uploadLinkUnavailable =>
+      'Gerade nicht lieferbar – wir zeigen dafür keinen Preis.';
+
+  @override
+  String get uploadLinkInvalid =>
+      'Bitte gib einen vollständigen Link ein (https://…).';
+
+  @override
+  String get uploadLinkNoPrice =>
+      'Auf der Seite haben wir keinen Preis gefunden. Versuch den direkten Link zum Produkt.';
+
+  @override
+  String get uploadLinkAmazonNotReady =>
+      'Amazon-Preise sind noch nicht freigeschaltet. Nimm vorerst einen anderen Shop.';
+
+  @override
+  String get uploadLinkAmazonUnknown =>
+      'Diesen Amazon-Artikel finden wir nicht.';
+
+  @override
+  String get uploadLinkTimeout =>
+      'Der Shop hat zu lange gebraucht. Versuch es gleich noch einmal.';
+
+  @override
+  String get uploadLinkUnreadable =>
+      'Die Seite konnte nicht gelesen werden. Versuch es mit dem direkten Link zum Produkt.';
+
+  @override
+  String get uploadLinkSponsoredUnreadable =>
+      'Keine Vorschau möglich – der Link wird trotzdem unverändert übernommen.';
+
+  @override
+  String uploadSummarySponsored(String brand) {
+    return 'Gesponsert · $brand';
+  }
+
+  @override
+  String uploadSummaryCode(String code) {
+    return 'Rabattcode: $code';
+  }
+
+  @override
+  String get reviewReasonTooDark => 'Abgelehnt: Das Video ist zu dunkel.';
+
+  @override
+  String get reviewReasonProductUnclear =>
+      'Abgelehnt: Das Produkt ist nicht gut zu erkennen.';
+
+  @override
+  String get reviewReasonLinkMismatch =>
+      'Abgelehnt: Der Link passt nicht zum Produkt im Video.';
+
+  @override
+  String get reviewReasonMissingLabel =>
+      'Abgelehnt: Die Werbe-Kennzeichnung fehlt.';
+
+  @override
+  String get reviewReasonOther => 'Abgelehnt';
 
   @override
   String get uploadTrimTitle => 'Ausschnitt';
@@ -809,58 +948,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uploadCaptionLabel => 'Beschreibung';
 
   @override
-  String get uploadProductTitle => 'Welches Produkt zeigst du?';
-
-  @override
-  String get uploadModeSearch => 'Suche';
-
-  @override
-  String get uploadModeLink => 'Link';
-
-  @override
-  String get uploadModeEan => 'EAN';
-
-  @override
-  String get uploadProductSearchHint => 'Name, Marke oder EAN';
-
-  @override
-  String get uploadProductNoResults =>
-      'Nichts gefunden. Füge stattdessen einen Link zum Produkt ein.';
-
-  @override
-  String get uploadProductLinkLabel => 'Link zum Produkt';
-
-  @override
-  String get uploadProductLinkButton => 'Übernehmen';
-
-  @override
-  String get uploadProductLinkFailed =>
-      'Die Seite konnte nicht gelesen werden. Versuch es mit einem anderen Link.';
-
-  @override
-  String get uploadProductLinkInvalid =>
-      'Bitte gib einen vollständigen Link ein (https://…).';
-
-  @override
-  String get uploadProductEanLabel => 'EAN (Nummer unter dem Barcode)';
-
-  @override
-  String get uploadProductEanButton => 'Suchen';
-
-  @override
-  String get uploadProductEanInvalid => 'Diese EAN ist ungültig.';
-
-  @override
-  String get uploadProductEanNotFound =>
-      'Kein Produkt mit dieser EAN. Füge stattdessen einen Link ein.';
-
-  @override
-  String get uploadProductSelected => 'Verknüpftes Produkt';
-
-  @override
-  String get uploadProductChange => 'Ändern';
-
-  @override
   String get uploadCategoryLabel => 'Kategorie';
 
   @override
@@ -872,9 +959,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get uploadAgeGroupsHint =>
       'Nur wählen, wenn das Geschenk für Kinder gedacht ist.';
-
-  @override
-  String get uploadPriceRangeLabel => 'Preisspanne';
 
   @override
   String get uploadTagsLabel => 'Tags';
@@ -921,24 +1005,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get priceRangeFrom250 => 'ab 250 €';
 
   @override
-  String get uploadAdQuestion => 'Bezahlte Partnerschaft?';
-
-  @override
-  String get uploadAdHint =>
-      'Wenn du für das Video bezahlt wirst oder das Produkt geschenkt bekommen hast, zeigen wir das Label „Werbung“.';
-
-  @override
-  String get uploadAdYes => 'Ja, Werbung';
-
-  @override
-  String get uploadAdNo => 'Nein';
-
-  @override
   String get uploadSummaryTitle => 'Alles bereit';
 
   @override
   String get uploadSummaryHint =>
-      'Nach dem Hochladen prüfen wir das Video automatisch. Erst dann erscheint es im Feed.';
+      'Nach dem Hochladen prüft das Wishlo-Team dein Video. Erst danach erscheint es im Feed.';
 
   @override
   String get uploadPublish => 'Veröffentlichen';
@@ -956,7 +1027,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uploadResultReview =>
-      'Danke! Dein Video wird noch geprüft, bevor es im Feed erscheint.';
+      'Danke! Dein Video wartet auf Prüfung und erscheint danach im Feed.';
 
   @override
   String get uploadResultProcessing =>
@@ -994,7 +1065,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get videoStatusProcessing => 'Wird verarbeitet';
 
   @override
-  String get videoStatusReview => 'In Prüfung';
+  String get videoStatusReview => 'Wartet auf Prüfung';
 
   @override
   String get videoStatusLive => 'Live';

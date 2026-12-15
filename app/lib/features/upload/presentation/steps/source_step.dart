@@ -78,6 +78,8 @@ class SourceStep extends ConsumerWidget {
                     ? l10n.uploadSourceInfo(formatClock(source.duration))
                     : switch (problem) {
                         SourceProblem.landscape => l10n.uploadSourceLandscape,
+                        SourceProblem.lowResolution =>
+                          l10n.uploadSourceLowResolution,
                         SourceProblem.tooShort => l10n.uploadSourceTooShort,
                         SourceProblem.tooLong => l10n.uploadSourceTooLong,
                       },

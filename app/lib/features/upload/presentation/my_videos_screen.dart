@@ -9,7 +9,9 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/snack.dart';
+import '../../../core/theme/wishlo_theme.dart';
 import '../domain/my_video.dart';
+import '../domain/shop_link.dart';
 import 'upload_controller.dart';
 import 'upload_labels.dart';
 
@@ -143,6 +145,14 @@ class _VideoRow extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _StatusChip(status: video.status),
+              if (video.kind == VideoKind.sponsored)
+                Text(
+                  l10n.feedAdLabel,
+                  key: Key('my-video-ad-${video.id}'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: WishloTheme.of(context).adLabel,
+                  ),
+                ),
               Text(relativeTime(l10n, video.createdAt)),
             ],
           ),

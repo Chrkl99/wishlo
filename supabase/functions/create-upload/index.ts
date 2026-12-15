@@ -1,4 +1,4 @@
-// Upload beginnen: prüft alles in der Datenbank (begin_video_upload, mit dem
+// Upload beginnen: prüft alles in der Datenbank (begin_creator_upload, mit dem
 // JWT des Nutzers), legt das Video an und holt bei Mux eine Upload-Adresse.
 // Ohne Mux-Schlüssel (lokal/Tests): Mock – das Video gilt sofort als
 // verarbeitet und läuft durch die Moderation wie ein echtes.
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   if (!params) return json(400, { code: "22023", hint: "body" });
 
   try {
-    const videoId = await Rest.asUser(authorization).rpc<string>("begin_video_upload", params);
+    const videoId = await Rest.asUser(authorization).rpc<string>("begin_creator_upload", params);
     const db = Rest.service();
     const mux = muxFromEnv();
 
@@ -38,8 +38,7 @@ Deno.serve(async (req) => {
     // Mock: so tun, als wäre die Datei bei Mux angekommen und verarbeitet.
     const clipMs = (params.p_trim_end_ms ?? params.p_source_ms) - (params.p_trim_start_ms ?? 0);
     const outcome = await onAssetReady({
-      loadVideo: async (id) =>
-        (await db.select<VideoRow>("videos", `id=eq.${id}&select=${VIDEO_COLUMNS}`))[0] ?? null,
+      loadVideo: async (id) => (await db.select<VideoRow>("videos", `id=eq.${id}&select=${VIDEO_COLUMNS}`))[0] ?? null,
       updateVideo: (id, fields) => db.patch("videos", `id=eq.${id}`, fields),
       applyModeration: (id, provider, verdict: Verdict, reasons) =>
         db.rpc<string>("apply_moderation", {

@@ -176,6 +176,23 @@ describe("Admin: Ansichten", () => {
     );
   });
 
+  it("Videoart: gesponsert mit Marke und Rabattcode, sonst Wishlo-Video", () => {
+    const sponsored = renderToStaticMarkup(
+      <ReviewQueue
+        locale="de"
+        videos={[video({ kind: "sponsored", brand: "Klangwerk", discount_code: "EVA10", is_ad: true })]}
+        onDecide={async () => undefined}
+      />,
+    );
+    expect(sponsored).toContain("Gesponsert · Klangwerk");
+    expect(sponsored).toContain("<code>EVA10</code>");
+    const wishlo = renderToStaticMarkup(
+      <ReviewQueue locale="de" videos={[video({ kind: "wishlo" })]} onDecide={async () => undefined} />,
+    );
+    expect(wishlo).toContain("Wishlo-Video");
+    expect(wishlo).not.toContain("Rabattcode");
+  });
+
   it("Link-Tabelle: nicht verfügbar statt Preis", () => {
     const html = renderToStaticMarkup(
       <LinkTable

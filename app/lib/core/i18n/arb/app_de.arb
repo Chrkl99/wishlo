@@ -365,7 +365,6 @@
   "uploadTitle": "Geschenkidee teilen",
   "uploadStepSource": "Video",
   "uploadStepEdit": "Schnitt",
-  "uploadStepProduct": "Produkt",
   "uploadStepDetails": "Details",
   "uploadStepPublish": "Fertig",
   "uploadStepOf": "Schritt {current} von {total}",
@@ -383,11 +382,11 @@
   "uploadBack": "Zurück",
   "uploadKidsBlocked": "Mit einem Kinderprofil kann man keine Videos hochladen. Wechsle dafür zu deinem eigenen Profil.",
   "uploadSwitchToMain": "Zu meinem Profil wechseln",
-  "uploadSourceIntro": "Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.",
+  "uploadSourceIntro": "Zeig eine Geschenkidee in einem kurzen Video: 10 bis 60 Sekunden, Hochformat, mindestens 720p.",
   "uploadRecord": "Aufnehmen",
   "uploadFromGallery": "Aus der Galerie",
   "uploadSourceLandscape": "Das Video ist im Querformat. Bitte nimm es im Hochformat auf.",
-  "uploadSourceTooShort": "Das Video ist zu kurz.",
+  "uploadSourceTooShort": "Das Video ist kürzer als 10 Sekunden.",
   "uploadSourceTooLong": "Das Video ist länger als 10 Minuten. Bitte wähle ein kürzeres.",
   "uploadSourceInfo": "{length} · Hochformat",
   "@uploadSourceInfo": {
@@ -398,6 +397,85 @@
     }
   },
   "uploadSourceChange": "Anderes Video",
+  "uploadStepLinks": "Links",
+  "uploadSourceLowResolution": "Die Auflösung ist zu gering. Bitte nimm mindestens in 720p auf.",
+  "uploadKindTitle": "Was für ein Video ist das?",
+  "uploadKindWishlo": "Wishlo-Video",
+  "uploadKindWishloHint": "Ohne Marken-Deal. 1–3 Shop-Links, wir zeigen den aktuellen Preis.",
+  "uploadKindSponsored": "Gesponsert",
+  "uploadKindSponsoredHint": "Mit Marken-Deal. Dein Link bleibt unverändert, Label „Werbung“, kein Preisvergleich.",
+  "uploadBrandLabel": "Marke",
+  "uploadLinksTitle": "Shop-Links",
+  "uploadLinksHint": "Den Preis musst du nicht eingeben – wir lesen ihn aus dem Link.",
+  "uploadSponsoredLinkTitle": "Dein Link zur Marke",
+  "uploadSponsoredLinkHint": "Wir übernehmen den Link genau so, wie du ihn eingibst.",
+  "uploadLinkFirst": "Dein Link",
+  "uploadSponsoredLinkLabel": "Link zur Marke",
+  "uploadLinkMore": "Weiterer Shop {number} (optional)",
+  "@uploadLinkMore": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadLinkRemove": "Link entfernen",
+  "uploadLinkAdd": "Weiteren Shop hinzufügen",
+  "uploadDiscountCodeLabel": "Rabattcode (optional)",
+  "uploadSponsoredLabelNote": "Das Video wird automatisch als „Werbung“ gekennzeichnet.",
+  "uploadLinksCheck": "Links prüfen",
+  "uploadLinksNoneReadable": "Mindestens ein Link muss lesbar sein und einen Preis haben.",
+  "uploadLinkFound": "{title} · {price} bei {shop}",
+  "@uploadLinkFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadLinkRecognized": "Erkannt: {title}",
+  "@uploadLinkRecognized": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadLinkUnavailable": "Gerade nicht lieferbar – wir zeigen dafür keinen Preis.",
+  "uploadLinkInvalid": "Bitte gib einen vollständigen Link ein (https://…).",
+  "uploadLinkNoPrice": "Auf der Seite haben wir keinen Preis gefunden. Versuch den direkten Link zum Produkt.",
+  "uploadLinkAmazonNotReady": "Amazon-Preise sind noch nicht freigeschaltet. Nimm vorerst einen anderen Shop.",
+  "uploadLinkAmazonUnknown": "Diesen Amazon-Artikel finden wir nicht.",
+  "uploadLinkTimeout": "Der Shop hat zu lange gebraucht. Versuch es gleich noch einmal.",
+  "uploadLinkUnreadable": "Die Seite konnte nicht gelesen werden. Versuch es mit dem direkten Link zum Produkt.",
+  "uploadLinkSponsoredUnreadable": "Keine Vorschau möglich – der Link wird trotzdem unverändert übernommen.",
+  "uploadSummarySponsored": "Gesponsert · {brand}",
+  "@uploadSummarySponsored": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadSummaryCode": "Rabattcode: {code}",
+  "@uploadSummaryCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewReasonTooDark": "Abgelehnt: Das Video ist zu dunkel.",
+  "reviewReasonProductUnclear": "Abgelehnt: Das Produkt ist nicht gut zu erkennen.",
+  "reviewReasonLinkMismatch": "Abgelehnt: Der Link passt nicht zum Produkt im Video.",
+  "reviewReasonMissingLabel": "Abgelehnt: Die Werbe-Kennzeichnung fehlt.",
+  "reviewReasonOther": "Abgelehnt",
   "uploadTrimTitle": "Ausschnitt",
   "uploadTrimHint": "Höchstens 60 Sekunden. Gekürzt wird nach dem Hochladen, dein Original bleibt unverändert.",
   "uploadClipLength": "Länge {length}",
@@ -413,27 +491,10 @@
   "uploadOverlayLabel": "Text im Video",
   "uploadOverlayHint": "z. B. „Perfekt für Kaffeefans“",
   "uploadCaptionLabel": "Beschreibung",
-  "uploadProductTitle": "Welches Produkt zeigst du?",
-  "uploadModeSearch": "Suche",
-  "uploadModeLink": "Link",
-  "uploadModeEan": "EAN",
-  "uploadProductSearchHint": "Name, Marke oder EAN",
-  "uploadProductNoResults": "Nichts gefunden. Füge stattdessen einen Link zum Produkt ein.",
-  "uploadProductLinkLabel": "Link zum Produkt",
-  "uploadProductLinkButton": "Übernehmen",
-  "uploadProductLinkFailed": "Die Seite konnte nicht gelesen werden. Versuch es mit einem anderen Link.",
-  "uploadProductLinkInvalid": "Bitte gib einen vollständigen Link ein (https://…).",
-  "uploadProductEanLabel": "EAN (Nummer unter dem Barcode)",
-  "uploadProductEanButton": "Suchen",
-  "uploadProductEanInvalid": "Diese EAN ist ungültig.",
-  "uploadProductEanNotFound": "Kein Produkt mit dieser EAN. Füge stattdessen einen Link ein.",
-  "uploadProductSelected": "Verknüpftes Produkt",
-  "uploadProductChange": "Ändern",
   "uploadCategoryLabel": "Kategorie",
   "uploadOccasionsLabel": "Anlass",
   "uploadAgeGroupsLabel": "Passend für Kinder",
   "uploadAgeGroupsHint": "Nur wählen, wenn das Geschenk für Kinder gedacht ist.",
-  "uploadPriceRangeLabel": "Preisspanne",
   "uploadTagsLabel": "Tags",
   "uploadTagsHint": "#kaffee #küche",
   "uploadTagsCount": "{count} von 10 Tags",
@@ -455,12 +516,8 @@
   "priceRange50to100": "50–100 €",
   "priceRange100to250": "100–250 €",
   "priceRangeFrom250": "ab 250 €",
-  "uploadAdQuestion": "Bezahlte Partnerschaft?",
-  "uploadAdHint": "Wenn du für das Video bezahlt wirst oder das Produkt geschenkt bekommen hast, zeigen wir das Label „Werbung“.",
-  "uploadAdYes": "Ja, Werbung",
-  "uploadAdNo": "Nein",
   "uploadSummaryTitle": "Alles bereit",
-  "uploadSummaryHint": "Nach dem Hochladen prüfen wir das Video automatisch. Erst dann erscheint es im Feed.",
+  "uploadSummaryHint": "Nach dem Hochladen prüft das Wishlo-Team dein Video. Erst danach erscheint es im Feed.",
   "uploadPublish": "Veröffentlichen",
   "uploadUploading": "Wird hochgeladen … {percent} %",
   "@uploadUploading": {
@@ -472,7 +529,7 @@
   },
   "uploadRetry": "Erneut versuchen",
   "uploadResultLive": "Dein Video ist live!",
-  "uploadResultReview": "Danke! Dein Video wird noch geprüft, bevor es im Feed erscheint.",
+  "uploadResultReview": "Danke! Dein Video wartet auf Prüfung und erscheint danach im Feed.",
   "uploadResultProcessing": "Hochgeladen. Dein Video wird jetzt verarbeitet und danach geprüft.",
   "uploadToMyVideos": "Zu meinen Videos",
   "uploadAnother": "Noch ein Video",
@@ -484,7 +541,7 @@
   "myVideosDeleteBody": "Das Video verschwindet aus dem Feed. Das lässt sich nicht rückgängig machen.",
   "myVideosDeleted": "Video gelöscht",
   "videoStatusProcessing": "Wird verarbeitet",
-  "videoStatusReview": "In Prüfung",
+  "videoStatusReview": "Wartet auf Prüfung",
   "videoStatusLive": "Live",
   "videoStatusRemoved": "Entfernt",
   "moderationEdited": "Nach deiner Änderung prüfen wir das Video erneut.",

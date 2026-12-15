@@ -8,12 +8,12 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/my_video.dart';
 import '../domain/upload_draft.dart';
-import '../domain/upload_product.dart';
+import '../domain/shop_link.dart';
 
 part 'upload_repository.g.dart';
 
-/// Upload, eigene Videos und Produktsuche. Ob ein Upload erlaubt ist (kein
-/// Kinderprofil, Tageslimit, Längen) entscheidet das Backend.
+/// Upload, Shop-Link-Prüfung und eigene Videos. Ob ein Upload erlaubt ist
+/// (nur Creator, Tageslimit, Länge, Auflösung, Links) entscheidet das Backend.
 abstract interface class UploadRepository {
   Future<UploadStart> start(UploadDraft draft);
 
@@ -27,10 +27,9 @@ abstract interface class UploadRepository {
   Future<List<MyVideo>> myVideos(String mainProfileId);
   Future<void> delete(String videoId);
 
-  Future<List<UploadProduct>> searchProducts(String query);
-
-  /// Produkt aus einer Shop-Seite (Titel, Bild, EAN) – legt es bei Bedarf an.
-  Future<UploadProduct> productFromLink(String url);
+  /// Links auslesen lassen (Name, Bild, Preis, Verfügbarkeit). Das Ergebnis
+  /// speichert das Backend; der Upload übernimmt es von dort.
+  Future<List<ShopLinkCheck>> checkLinks(VideoKind kind, List<String> urls);
 }
 
 @Riverpod(keepAlive: true)
@@ -44,7 +43,7 @@ class SupabaseUploadRepository implements UploadRepository {
 
   static const _videoColumns =
       'id, status, created_at, caption, thumbnail_url, moderation_reason, '
-      'is_ad, duration_ms, products(title)';
+      'is_ad, duration_ms, kind, brand, review_reason, products(title)';
 
   @override
   Future<UploadStart> start(UploadDraft draft) => guard(() async {
@@ -110,24 +109,16 @@ class SupabaseUploadRepository implements UploadRepository {
   });
 
   @override
-  Future<List<UploadProduct>> searchProducts(String query) => guard(() async {
-    final rows = await _client.rpc<List<dynamic>>(
-      'search_products',
-      params: {'p_query': query},
-    );
-    return rows
-        .cast<Map<String, dynamic>>()
-        .map(UploadProduct.fromJson)
-        .toList();
-  });
-
-  @override
-  Future<UploadProduct> productFromLink(String url) => guard(() async {
-    final res = await _client.functions.invoke(
-      'product-from-link',
-      body: {'url': url},
-    );
-    final data = res.data as Map<String, dynamic>;
-    return UploadProduct.fromJson(data['product'] as Map<String, dynamic>);
-  });
+  Future<List<ShopLinkCheck>> checkLinks(VideoKind kind, List<String> urls) =>
+      guard(() async {
+        final res = await _client.functions.invoke(
+          'shop-links',
+          body: {'kind': kind.dbValue, 'urls': urls},
+        );
+        final data = res.data as Map<String, dynamic>;
+        return (data['checks'] as List<dynamic>)
+            .cast<Map<String, dynamic>>()
+            .map(ShopLinkCheck.fromJson)
+            .toList();
+      });
 }

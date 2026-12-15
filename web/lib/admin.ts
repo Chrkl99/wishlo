@@ -217,6 +217,7 @@ export interface ReviewLink {
   availability: string | null;
   fetched_at: string | null;
   fetch_status: string;
+  asin?: string | null;
 }
 
 export interface ReviewVideo {
@@ -240,6 +241,10 @@ export interface ReviewVideo {
   is_ad: boolean;
   moderation_reason: string | null;
   product: { id: string; title: string; brand: string | null; image_url: string | null; gtin: string | null } | null;
+  /** Seit Schritt 3: Videoart, bei gesponserten Videos Marke und Rabattcode. */
+  kind?: "wishlo" | "sponsored";
+  brand?: string | null;
+  discount_code?: string | null;
   links: ReviewLink[];
   reports: { reason: string; created_at: string }[];
   auto_checks: { provider: string; verdict: string; reasons: string[]; created_at: string }[];

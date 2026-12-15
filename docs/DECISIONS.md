@@ -451,3 +451,28 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
   ablehnen; Liste der Creator mit änderbarem Provisionsanteil.
 - **Einnahmen** (`admin_get_revenue`): Grundgerüst. Bis Schritt 6 gibt es nur die bisherigen Shop-Klicks;
   Käufe, Provisionen, Creator-Anteile, offene Auszahlungen und Amazon gesamt folgen mit dem Affiliate-Tracking.
+
+## Creator-Programm, Schritt 3: Upload mit Videoart und Shop-Links (15. Dezember 2026)
+
+- **Kein Katalog mehr beim Upload.** Der Produktschritt (Suche/Link/EAN) ist ersetzt durch „Videoart
+  und Links“. Das interne Produkt entsteht aus dem ersten lesbaren Link (wiedergefunden über EAN,
+  sonst über den bereinigten Link). Bei gesponserten Videos ohne lesbaren Link trägt das Produkt den
+  Markennamen.
+- **Zwei Schritte im Backend:** `shop-links` (Edge Function) liest die Links aus und speichert das
+  Ergebnis in `link_checks` (nur Service-Rolle). `begin_creator_upload` übernimmt nur Prüfungen
+  derselben Person aus den letzten 24 Stunden – Preise kommen nie aus der App.
+- **Wishlo-Video:** 1–3 Links, mindestens einer muss mit Preis lesbar sein; nicht lesbare zusätzliche
+  Links bleiben mit Status gespeichert (Schritt 4 versucht sie täglich neu). Partner-/Tracking-
+  Parameter werden entfernt (eigene Provisionslinks kommen in Schritt 6).
+- **Gesponsert:** Marke Pflicht, genau ein Link, der exakt wie eingegeben gespeichert wird; Rabattcode
+  optional; `is_ad` folgt automatisch der Videoart; kein Preis wird gespeichert.
+- **Amazon:** ASIN aus dem Link (Kurzlinks über die Weiterleitung), Preis nur über `AmazonSource`.
+- **Technische Prüfung** in App und Datenbank: Hochformat, kürzere Seite ≥ 720 px, Ausschnitt 10–60 s
+  (Werte in `app_settings`: `upload_min_clip_ms`, `upload_min_short_side_px`).
+- **Prüfung:** Die automatische Moderation setzt Creator-Videos nur noch auf „wartet auf Prüfung“;
+  live schaltet das Wishlo-Team im Admin-Bereich. Videos von Admin-Konten gehen nach der
+  automatischen Prüfung direkt live.
+- **Abwärtskompatibel:** `begin_video_upload` bleibt als interne Funktion (für die App gesperrt);
+  bestehende Werbe-Videos wurden zu `kind = 'sponsored'`. Videoart und Produkt sind nach dem Upload
+  fest; geänderte Marke/Rabattcode bei Live-Videos lösen eine neue Prüfung aus.
+- Preisspanne und Werbe-Frage sind aus dem Upload entfernt (Preisband berechnet Schritt 4 automatisch).

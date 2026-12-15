@@ -1,6 +1,10 @@
 -- Creator-Programm Schritt 1: Bewerbung, Status, Admin-Entscheidung, Upload nur für Creator
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Seit Schritt 3 ist begin_video_upload intern (App nutzt begin_creator_upload).
+-- Die allgemeinen Upload-Regeln werden hier weiter direkt getestet.
+grant execute on function public.begin_video_upload(uuid, integer, integer, integer, integer, text, text, text,
+  public.occasion[], public.age_group[], public.price_range, text[], boolean) to authenticated;
 select plan(35);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$

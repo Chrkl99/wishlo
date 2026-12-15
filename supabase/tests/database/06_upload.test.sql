@@ -1,6 +1,10 @@
 -- Meilenstein 4: Upload, Moderation, Produktsuche
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Seit Schritt 3 ist begin_video_upload intern (App nutzt begin_creator_upload).
+-- Die allgemeinen Upload-Regeln werden hier weiter direkt getestet.
+grant execute on function public.begin_video_upload(uuid, integer, integer, integer, integer, text, text, text,
+  public.occasion[], public.age_group[], public.price_range, text[], boolean) to authenticated;
 select plan(38);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
@@ -155,10 +159,10 @@ select throws_ok(
 select pg_temp.logout();
 select is(
   public.apply_moderation((select id from up1), 'rules', 'ok')::text,
-  'live', 'Unauffällig -> live');
+  'review', 'Unauffällig -> wartet trotzdem auf Prüfung (Creator-Video)');
 select ok(
-  (select published_at is not null and moderation_reason is null from public.videos where id = (select id from up1)),
-  'Live-Video hat ein Veröffentlichungsdatum');
+  (select published_at is null and moderation_reason is null from public.videos where id = (select id from up1)),
+  'Wartendes Video hat noch kein Veröffentlichungsdatum');
 select is(
   public.apply_moderation((select id from up2), 'rules', 'review', array['blocked_term'])::text,
   'review', 'Auffällig -> Prüfung');

@@ -96,3 +96,18 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
   Moderations- und Einspruchsverfahren nach DSA, Impressum/Kontakt für Meldungen.
 - Für Kontolöschung über Apple-Login: Apple verlangt das Widerrufen des Tokens (`/auth/revoke`), sobald
   Apple Sign-In aktiv ist – dann in `delete-account` ergänzen.
+
+## Creator-Programm, Schritt 3: Upload mit Shop-Links
+
+- **Amazon-Preise:** Für Wishlo-Videos mit Amazon-Links braucht `shop-links` einen Zugang zur
+  offiziellen Amazon-Schnittstelle (Product Advertising API 5.0 bzw. deren Nachfolger – vor dem
+  Einrichten prüfen, welche Schnittstelle Amazon für neue Partner aktuell anbietet und welche
+  Mindestumsätze dafür gelten). Benötigt: Partner-Tag, Access-Key, Secret-Key als Function-Secrets
+  (`AMAZON_PARTNER_TAG`, `AMAZON_ACCESS_KEY`, `AMAZON_SECRET_KEY`). Die Anbindung selbst ist noch ein
+  Platzhalter (`_shared/amazon.ts`, Schnittstelle `AmazonSource`) – bis dahin erhalten Amazon-Links den
+  Hinweis „Amazon-Preise sind noch nicht freigeschaltet“. Amazon-Seiten werden nie direkt gelesen.
+- **`ALLOW_MOCK_PRICES=1`** nur lokal setzen (feste Beispielpreise für Amazon), nie in Produktion.
+- Deploy: `supabase functions deploy shop-links` (mit JWT-Prüfung, nur Creator und Admin dürfen prüfen).
+- Viele Shops blockieren Bots oder liefern Preise nur per JavaScript – solche Links bekommen den
+  Hinweis „nicht lesbar“. Für bessere Abdeckung später ggf. Händler-Feeds des Affiliate-Netzwerks
+  (Schritt 6) nutzen.
