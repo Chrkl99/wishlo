@@ -42,6 +42,12 @@ export function ReviewQueue({
                   v.kind === "wishlo" && <span className="pill">{t.kindWishlo}</span>
                 )}
                 {v.reports.length > 0 && <span className="pill warn">{t.reported(v.reports.length)}</span>}
+                {v.creator_trust && (
+                  <span className={v.creator_trust.problem_videos > 0 ? "pill warn" : "pill"} data-trust>
+                    {t.trust(v.creator_trust.approved_videos, v.creator_trust.problem_videos)}
+                    {v.creator_trust.eligible ? ` · ${t.trustEligible}` : ""}
+                  </span>
+                )}
                 {v.published_at && v.reports.length === 0 && <span className="pill">{t.edited}</span>}
                 {v.duration_ms != null && <span className="hint">{t.duration(Math.round(v.duration_ms / 1000))}</span>}
                 <span className="hint">{formatDate(v.created_at, locale)}</span>
@@ -63,11 +69,18 @@ export function ReviewQueue({
               <h3 className="admin-sub">{t.links}</h3>
               <LinkTable locale={locale} links={v.links} />
               {v.reports.length > 0 && (
-                <ul className="admin-reasons">
-                  {v.reports.map((r, i) => (
-                    <li key={i}>„{r.reason}“</li>
-                  ))}
-                </ul>
+                <>
+                  <h3 className="admin-sub">{t.reportsTitle}</h3>
+                  <ul className="admin-reasons" data-reports>
+                    {v.reports.map((r, i) => (
+                      <li key={i}>
+                        {t.reportReasons[r.reason] ?? `„${r.reason}“`}
+                        {r.details ? ` – „${r.details}“` : ""}
+                        <span className="hint"> · {formatDate(r.created_at, locale)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
               {v.auto_checks.length > 0 && (
                 <details>

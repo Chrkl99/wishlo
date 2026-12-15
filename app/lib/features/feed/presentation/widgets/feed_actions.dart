@@ -251,8 +251,8 @@ class FeedActions {
   }
 
   Future<void> report(FeedItem item) async {
-    final reason = await askReportReason(context);
-    if (reason == null || !context.mounted) return;
+    final report = await askVideoReport(context);
+    if (report == null || !context.mounted) return;
     final l10n = _l10n;
     await _run(() async {
       final me = await ref.read(myProfilesControllerProvider.future);
@@ -262,7 +262,8 @@ class FeedActions {
             reporterProfileId: me.main.id,
             target: ReportTarget.video,
             targetId: item.videoId,
-            reason: reason,
+            reason: report.reason,
+            details: report.details,
           );
       _controller.removeItem(item.videoId);
     }, success: l10n.reportThanks);

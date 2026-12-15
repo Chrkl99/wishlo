@@ -207,7 +207,8 @@ class FeedController extends _$FeedController {
   void setCommentCount(String videoId, int count) =>
       _replace(videoId, (i) => i.copyWith(commentCount: count));
 
-  /// Signale fürs Ranking; Fehler sind hier egal.
+  /// Signale fürs Ranking (Sehdauer, zu Ende gesehen, schnell weggewischt);
+  /// Fehler sind hier egal.
   void recordView(String videoId, Duration watched, {required bool completed}) {
     if (!ref.mounted || watched < const Duration(milliseconds: 300)) return;
     unawaited(
@@ -217,6 +218,9 @@ class FeedController extends _$FeedController {
             videoId: videoId,
             watchMs: watched.inMilliseconds,
             completed: completed,
+            // Persönliche Sehhistorie nur mit Einwilligung; anonyme Zähler je
+            // Video (Qualitätswert fürs Ranking) immer.
+            personal: ref.read(analyticsConsentProvider) ?? false,
           )
           .catchError((_) {}),
     );

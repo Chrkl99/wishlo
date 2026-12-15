@@ -48,6 +48,10 @@ String? moderationLabel(AppLocalizations l10n, MyVideo video) {
       video.status == VideoStatus.processing) {
     return null;
   }
+  // Nach mehreren Meldungen offline, Prüfung läuft
+  if (video.status == VideoStatus.review && video.reviewReason == 'reported') {
+    return l10n.moderationReported;
+  }
   // Entscheidung des Wishlo-Teams (mit Grund) hat Vorrang
   if (video.status == VideoStatus.removed && video.reviewReason != null) {
     final note = video.moderationReason?.trim();

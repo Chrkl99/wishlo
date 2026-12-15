@@ -246,7 +246,10 @@ export interface ReviewVideo {
   brand?: string | null;
   discount_code?: string | null;
   links: ReviewLink[];
-  reports: { reason: string; created_at: string }[];
+  reports: { reason: string; details?: string | null; created_at: string }[];
+  /** Seit Schritt 7: Prüfgrund ("reported" = nach Meldungen offline) und Vertrauens-Kennzahlen. */
+  review_reason?: string | null;
+  creator_trust?: { approved_videos: number; problem_videos: number; eligible: boolean; enabled: boolean } | null;
   auto_checks: { provider: string; verdict: string; reasons: string[]; created_at: string }[];
 }
 

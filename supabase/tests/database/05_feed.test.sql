@@ -78,10 +78,10 @@ create temp table before_view as
   select score from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
   where video_id = 'd0000000-0000-4000-8000-000000000014';
 select lives_ok(
-  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 12000, false) $$,
+  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 12000, false, true) $$,
   'Aufruf wird gespeichert');
 select lives_ok(
-  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 5000, true) $$,
+  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 5000, true, true) $$,
   'Zweiter Aufruf addiert die Verweildauer');
 select is(
   (select row(watch_ms, view_count, completed)::text from public.video_views

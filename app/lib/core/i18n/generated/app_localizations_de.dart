@@ -3037,4 +3037,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get earningsAccountContinue => 'Angaben vervollständigen';
+
+  @override
+  String get reportReasonMisleading => 'Preis, Link oder Produkt stimmt nicht';
+
+  @override
+  String get reportReasonUndisclosedAd => 'Werbung nicht gekennzeichnet';
+
+  @override
+  String get reportDetailsOptional => 'Was genau? (optional)';
+
+  @override
+  String get reportDetailsRequired => 'Was genau?';
+
+  @override
+  String get reportDetailsHint => 'Beschreib kurz, was nicht stimmt';
+
+  @override
+  String get reportVideoInfo =>
+      'Wir prüfen jede Meldung. Melden mehrere Personen ein Video, nehmen wir es bis zur Prüfung offline.';
+
+  @override
+  String get reportSubmit => 'Melden';
+
+  @override
+  String get moderationReported =>
+      'Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline.';
 }

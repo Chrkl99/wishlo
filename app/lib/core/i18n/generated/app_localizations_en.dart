@@ -3016,4 +3016,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earningsAccountContinue => 'Complete details';
+
+  @override
+  String get reportReasonMisleading => 'Price, link or product is wrong';
+
+  @override
+  String get reportReasonUndisclosedAd => 'Undisclosed advertising';
+
+  @override
+  String get reportDetailsOptional => 'What exactly? (optional)';
+
+  @override
+  String get reportDetailsRequired => 'What exactly?';
+
+  @override
+  String get reportDetailsHint => 'Briefly describe what\'s wrong';
+
+  @override
+  String get reportVideoInfo =>
+      'We review every report. If several people report a video, we take it offline until it\'s reviewed.';
+
+  @override
+  String get reportSubmit => 'Report';
+
+  @override
+  String get moderationReported =>
+      'Reported – under review. Several people reported this video; it\'s offline until reviewed.';
 }

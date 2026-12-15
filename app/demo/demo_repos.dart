@@ -453,6 +453,7 @@ class DemoFeedRepository implements FeedRepository {
     required String videoId,
     required int watchMs,
     required bool completed,
+    bool personal = false,
   }) async {}
 
   @override
@@ -512,6 +513,7 @@ class DemoFeedRepository implements FeedRepository {
     required ReportTarget target,
     required String targetId,
     required ReportReason reason,
+    String? details,
   }) async {}
 }
 

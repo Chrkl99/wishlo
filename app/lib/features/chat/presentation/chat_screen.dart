@@ -287,7 +287,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
       final reason = await askReportReason(context);
       if (reason == null || !mounted) return;
       await _run(
-        () => _ctrl.reportMessage(m, reason.name),
+        () => _ctrl.reportMessage(m, reason.dbValue),
         success: l10n.chatReportThanks,
       );
     }
@@ -339,7 +339,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
         final reason = await askReportReason(context);
         if (reason == null || !mounted) return;
         await _run(
-          () => _ctrl.reportProfile(partner.id, reason.name),
+          () => _ctrl.reportProfile(partner.id, reason.dbValue),
           success: l10n.chatReportThanks,
         );
       case 'leave':

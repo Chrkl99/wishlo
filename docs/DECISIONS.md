@@ -562,3 +562,30 @@ Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt
 - Alle neuen Tabellen (`clicks`, `affiliate_transactions`, `creator_payouts`, `amazon_revenue`,
   `affiliate_sync_log`) sind ohne Client-Zugriff; Creator sehen nur eigene Summen über
   `get_creator_earnings`.
+
+## Creator-Programm, Schritt 7: Qualitätskontrolle (15. Dezember 2026)
+
+**Melden.** Videos haben zwei zusätzliche Gründe: „Preis, Link oder Produkt stimmt nicht“ (`misleading`) und „Werbung nicht gekennzeichnet“ (`undisclosed_ad`). Dazu kommt optionaler Freitext (`reports.details`, max. 500 Zeichen), der bei „Etwas anderes“ Pflicht ist. Kommentare, Nachrichten und Profile behalten das kurze Ein-Tipp-Menü.
+- Ab `report_hide_threshold` (3) Meldungen verschiedener Profile geht ein Live-Video zurück in die Prüfung. Es bekommt `review_reason = 'reported'`, die Meldungen stehen auf `in_review`, und das Moderationsprotokoll erhält einen Eintrag (`provider = 'reports'`, Gründe).
+- Der Creator sieht „Gemeldet – wird geprüft“.
+- Die Admin-Prüfung zeigt die Gründe lesbar, mit Freitext und Zeitpunkt.
+- Freigeben weist die Meldungen ab; Ablehnen erledigt sie.
+
+**Verhaltensdaten.** `record_view` zählt jeden Aufruf anonym in `video_stats`: Aufrufe, Sehdauer, zu Ende gesehen und schnell weggewischt (nicht zu Ende und unter `quick_skip_ms` = 2 s). Aufrufe unter 300 ms meldet die App gar nicht, das ist Durchscrollen.
+- Die persönliche Sehhistorie (`video_views`) für „schon gesehen“ und Vorlieben wird nur mit Analyse-Einwilligung geschrieben (`p_personal`).
+- Likes, Merken, Teilen, Klicks und Meldungen zählt `app.refresh_video_stats()` stündlich per pg_cron (`video-stats`).
+
+**Qualitätswert.** Pro Video gibt es Raten mit Bayes-Glättung: Abschluss, Wegwischen, Likes und Klicks je Aufruf. Bei wenigen Aufrufen (`quality_prior_views` = 20) liegen sie nahe am angenommenen Durchschnitt.
+- Gewichtet nach `quality_weights`, minus 0,5 pro offener Meldung, begrenzt auf −3 … 3. Ohne Daten ist der Wert 0.
+- Der Wert fließt mit `feed_weights.quality` (1,0) in `get_feed` ein.
+- Alle Gewichte stehen in `app_settings` und lassen sich ohne Deploy anpassen.
+
+**Vorbereitet, nicht gebaut:**
+- **Vertrauensstufen:** `app.creator_trust(profile)` liefert freigegebene Videos, Problemvideos und `eligible`.
+  - Ein Problemvideo ist eins, das wegen Meldungen offline ging oder nach Veröffentlichung abgelehnt wurde.
+  - `eligible` gilt ab `trust_auto_live_after` = 10 Freigaben ohne Problemvideo.
+  - Die Admin-Prüfung zeigt die Kennzahl an.
+  - Einstellungen: `trust_auto_live_enabled` (false) und `trust_spot_check_percent` (10).
+  - Zum Aktivieren muss `begin_creator_upload` bzw. der Mux-Webhook bei `eligible` und eingeschaltet direkt `live` setzen und dabei per Zufall `trust_spot_check_percent` % trotzdem in `review` schicken. Ein Problemvideo setzt die Stufe automatisch zurück, weil `eligible` dann false ist.
+- **KI-Prüfung:** Die Schnittstelle besteht schon (Moderations-Stub aus M4, `moderation_events` mit `provider`). Ein Anbieter schreibt dort `verdict` (`ok`/`review`/`reject`) mit Gründen. Bei `review`/`reject` bleibt das Video in der Admin-Prüfung, die die Ergebnisse unter „Automatische Prüfungen“ zeigt.
+- **Verwarnungen:** `moderation_actions`/`strikes` aus M9 gibt es für Konten. Geplant ist, dass Ablehnungen mit `missing_label`/`link_mismatch` und abgewiesene Meldungen in eine Creator-Verwarnung münden. Ab X Verwarnungen sinkt die Vertrauensstufe und es folgt ein Hinweis bzw. eine Sperre. Noch nicht verdrahtet.

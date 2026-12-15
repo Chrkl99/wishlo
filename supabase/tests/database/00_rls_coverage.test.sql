@@ -25,7 +25,7 @@ select is(
       -- bewusst nur fürs Backend (Service-Rolle)
       and t.tablename not in ('moderation_events', 'product_link_requests', 'wishlist_views',
                               'offer_fetches', 'offer_refresh_requests', 'offer_clicks', 'stripe_events', 'push_outbox', 'media_cleanup',
-                              'clicks', 'affiliate_transactions', 'creator_payouts', 'amazon_revenue',
+                              'clicks', 'affiliate_transactions', 'creator_payouts', 'amazon_revenue', 'video_stats',
                               'affiliate_sync_log')
     order by 1
   ),

@@ -5218,6 +5218,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Angaben vervollständigen'**
   String get earningsAccountContinue;
+
+  /// No description provided for @reportReasonMisleading.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis, Link oder Produkt stimmt nicht'**
+  String get reportReasonMisleading;
+
+  /// No description provided for @reportReasonUndisclosedAd.
+  ///
+  /// In de, this message translates to:
+  /// **'Werbung nicht gekennzeichnet'**
+  String get reportReasonUndisclosedAd;
+
+  /// No description provided for @reportDetailsOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Was genau? (optional)'**
+  String get reportDetailsOptional;
+
+  /// No description provided for @reportDetailsRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Was genau?'**
+  String get reportDetailsRequired;
+
+  /// No description provided for @reportDetailsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreib kurz, was nicht stimmt'**
+  String get reportDetailsHint;
+
+  /// No description provided for @reportVideoInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir prüfen jede Meldung. Melden mehrere Personen ein Video, nehmen wir es bis zur Prüfung offline.'**
+  String get reportVideoInfo;
+
+  /// No description provided for @reportSubmit.
+  ///
+  /// In de, this message translates to:
+  /// **'Melden'**
+  String get reportSubmit;
+
+  /// No description provided for @moderationReported.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline.'**
+  String get moderationReported;
 }
 
 class _AppLocalizationsDelegate

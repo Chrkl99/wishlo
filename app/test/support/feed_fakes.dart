@@ -92,7 +92,9 @@ class FakeFeedRepository implements FeedRepository {
   final reactions = <(String productId, Reaction reaction, bool on)>[];
   final saves = <(String videoId, bool on, String? folderId)>[];
   final views = <(String videoId, int ms)>[];
+  final personalViews = <bool>[];
   final reports = <(ReportTarget, String)>[];
+  final reportReasons = <(ReportReason, String?)>[];
   final earmarkList =
       <(String productId, String? forProfileId, String? label)>[];
   final folderList = <SaveFolder>[];
@@ -161,7 +163,11 @@ class FakeFeedRepository implements FeedRepository {
     required String videoId,
     required int watchMs,
     required bool completed,
-  }) async => views.add((videoId, watchMs));
+    bool personal = false,
+  }) async {
+    views.add((videoId, watchMs));
+    personalViews.add(personal);
+  }
 
   @override
   Future<void> recordShare({
@@ -197,7 +203,11 @@ class FakeFeedRepository implements FeedRepository {
     required ReportTarget target,
     required String targetId,
     required ReportReason reason,
-  }) async => reports.add((target, targetId));
+    String? details,
+  }) async {
+    reports.add((target, targetId));
+    reportReasons.add((reason, details));
+  }
 }
 
 class FakeCommentsRepository implements CommentsRepository {

@@ -44,6 +44,7 @@ abstract interface class FeedRepository {
     required String videoId,
     required int watchMs,
     required bool completed,
+    bool personal = false,
   });
 
   Future<void> recordShare({
@@ -72,6 +73,7 @@ abstract interface class FeedRepository {
     required ReportTarget target,
     required String targetId,
     required ReportReason reason,
+    String? details,
   });
 }
 
@@ -188,6 +190,7 @@ class SupabaseFeedRepository implements FeedRepository {
     required String videoId,
     required int watchMs,
     required bool completed,
+    bool personal = false,
   }) => guard(
     () => _client.rpc<void>(
       'record_view',
@@ -196,6 +199,7 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_video_id': videoId,
         'p_watch_ms': watchMs,
         'p_completed': completed,
+        'p_personal': personal,
       },
     ),
   );
@@ -263,14 +267,17 @@ class SupabaseFeedRepository implements FeedRepository {
     required ReportTarget target,
     required String targetId,
     required ReportReason reason,
+    String? details,
   }) async {
+    final text = details?.trim();
     try {
       await guard(
         () => _client.from('reports').insert({
           'reporter_profile_id': reporterProfileId,
           'target_type': target.dbValue,
           'target_id': targetId,
-          'reason': reason.name,
+          'reason': reason.dbValue,
+          if (text != null && text.isNotEmpty) 'details': text,
         }),
       );
     } on ConflictFailure {

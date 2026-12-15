@@ -1771,5 +1771,13 @@
   "earningsAccountRestricted": "Stripe braucht noch Angaben von dir.",
   "earningsAccountVerified": "Auszahlungskonto ist eingerichtet.",
   "earningsAccountSetup": "Konto einrichten",
-  "earningsAccountContinue": "Angaben vervollständigen"
+  "earningsAccountContinue": "Angaben vervollständigen",
+  "reportReasonMisleading": "Preis, Link oder Produkt stimmt nicht",
+  "reportReasonUndisclosedAd": "Werbung nicht gekennzeichnet",
+  "reportDetailsOptional": "Was genau? (optional)",
+  "reportDetailsRequired": "Was genau?",
+  "reportDetailsHint": "Beschreib kurz, was nicht stimmt",
+  "reportVideoInfo": "Wir prüfen jede Meldung. Melden mehrere Personen ein Video, nehmen wir es bis zur Prüfung offline.",
+  "reportSubmit": "Melden",
+  "moderationReported": "Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline."
 }

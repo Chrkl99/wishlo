@@ -143,11 +143,52 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-report')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('report-spam')));
+    // Absenden erst nach Auswahl eines Grundes
+    final submit = find.byKey(const Key('report-submit'));
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.tap(find.byKey(const Key('report-misleading')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('report-details')),
+      'Preis stimmt nicht',
+    );
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
     await tester.pumpAndSettle();
 
     expect(repo.reports.single, (ReportTarget.video, 'v1'));
+    expect(repo.reportReasons.single, (
+      ReportReason.misleading,
+      'Preis stimmt nicht',
+    ));
     expect(find.text('Siebträger'), findsNothing);
+  });
+
+  testWidgets('Video melden: "Etwas anderes" braucht eine Beschreibung', (
+    tester,
+  ) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo);
+
+    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-report')));
+    await tester.pumpAndSettle();
+    final other = find.byKey(const Key('report-other'));
+    await tester.ensureVisible(other);
+    await tester.tap(other);
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const Key('report-submit'));
+    await tester.ensureVisible(submit);
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.enterText(
+      find.byKey(const Key('report-details')),
+      'Ton fehlt',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(repo.reportReasons.single, (ReportReason.other, 'Ton fehlt'));
   });
 
   testWidgets('Tab Freunde zeigt, wer sich was wünscht', (tester) async {

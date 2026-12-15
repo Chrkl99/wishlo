@@ -277,6 +277,19 @@ void main() {
       moderationLabel(l10n, rejected('other', 'Ton fehlt')),
       'Abgelehnt – Ton fehlt',
     );
+    expect(
+      moderationLabel(
+        l10n,
+        MyVideo(
+          id: 'v',
+          status: VideoStatus.review,
+          createdAt: DateTime(2026),
+          productTitle: 'x',
+          reviewReason: 'reported',
+        ),
+      ),
+      startsWith('Gemeldet – wird geprüft'),
+    );
     expect(formatClock(s(65)), '1:05');
   });
 

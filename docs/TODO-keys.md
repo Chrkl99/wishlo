@@ -159,3 +159,11 @@ sondern in `app/.env` bzw. `supabase/functions/.env` (Vorlagen: `.env.example`).
 - **Einstellungen** in `app_settings`: `affiliate_return_days` (30), `creator_payout_min_cents`
   (2500), `clicks_per_hour` (120).
 - **Lokal testen:** `AFFILIATE_NETWORK=mock`, `ALLOW_MOCK_AFFILIATE=1`, `ALLOW_MOCK_PAYOUTS=1`.
+
+## Creator-Programm, Schritt 7: Qualitätskontrolle
+
+Keine neuen Schlüssel. Nach dem Deploy der Migration:
+
+- pg_cron-Job `video-stats` (stündlich, Minute 7) läuft direkt in der Datenbank, ohne Edge Function.
+- Gewichte in `app_settings` prüfen bzw. nach ersten Daten nachjustieren: `quality_weights`, `feed_weights.quality`, `quick_skip_ms`, `report_hide_threshold`.
+- `trust_auto_live_enabled` bleibt `false`, bis die automatische Freigabe gebaut ist.

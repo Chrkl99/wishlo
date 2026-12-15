@@ -853,5 +853,13 @@
   "earningsAccountRestricted": "Stripe needs more details from you.",
   "earningsAccountVerified": "Your payout account is set up.",
   "earningsAccountSetup": "Set up account",
-  "earningsAccountContinue": "Complete details"
+  "earningsAccountContinue": "Complete details",
+  "reportReasonMisleading": "Price, link or product is wrong",
+  "reportReasonUndisclosedAd": "Undisclosed advertising",
+  "reportDetailsOptional": "What exactly? (optional)",
+  "reportDetailsRequired": "What exactly?",
+  "reportDetailsHint": "Briefly describe what's wrong",
+  "reportVideoInfo": "We review every report. If several people report a video, we take it offline until it's reviewed.",
+  "reportSubmit": "Report",
+  "moderationReported": "Reported – under review. Several people reported this video; it's offline until reviewed."
 }

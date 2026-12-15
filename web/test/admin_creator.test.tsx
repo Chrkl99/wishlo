@@ -177,6 +177,38 @@ describe("Admin: Ansichten", () => {
     );
   });
 
+  it("Meldungen: lesbarer Grund, Freitext und Vertrauens-Kennzahlen", () => {
+    const html = renderToStaticMarkup(
+      <ReviewQueue
+        locale="de"
+        videos={[
+          video({
+            review_reason: "reported",
+            reports: [
+              { reason: "misleading", details: "Preis stimmt nicht", created_at: "2026-12-15T09:00:00Z" },
+              { reason: "undisclosed_ad", details: null, created_at: "2026-12-15T10:00:00Z" },
+            ],
+            creator_trust: { approved_videos: 4, problem_videos: 1, eligible: false, enabled: false },
+          }),
+        ]}
+        onDecide={async () => undefined}
+      />,
+    );
+    expect(html).toContain("2 Meldungen – offline");
+    expect(html).toContain("Preis, Link oder Produkt stimmt nicht – „Preis stimmt nicht“");
+    expect(html).toContain("Werbung nicht gekennzeichnet");
+    expect(html).toContain("Vertrauen: 4 freigegeben, 1 Problemvideo");
+    expect(html).not.toContain("direktes Live-Schalten");
+    const trusted = renderToStaticMarkup(
+      <ReviewQueue
+        locale="en"
+        videos={[video({ creator_trust: { approved_videos: 12, problem_videos: 0, eligible: true, enabled: false } })]}
+        onDecide={async () => undefined}
+      />,
+    );
+    expect(trusted).toContain("Trust: 12 approved, 0 problem videos · meets criteria for direct publishing");
+  });
+
   it("Videoart: gesponsert mit Marke und Rabattcode, sonst Wishlo-Video", () => {
     const sponsored = renderToStaticMarkup(
       <ReviewQueue

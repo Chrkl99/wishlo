@@ -250,4 +250,21 @@ enum ReportTarget {
   final String dbValue;
 }
 
-enum ReportReason { spam, offensive, inappropriate, dangerous, other }
+enum ReportReason {
+  // nur bei Videos (Qualitätskontrolle)
+  misleading('misleading', videoOnly: true),
+  undisclosedAd('undisclosed_ad', videoOnly: true),
+  // überall
+  spam('spam'),
+  offensive('offensive'),
+  inappropriate('inappropriate'),
+  dangerous('dangerous'),
+  other('other');
+
+  const ReportReason(this.dbValue, {this.videoOnly = false});
+  final String dbValue;
+  final bool videoOnly;
+}
+
+/// Meldung eines Videos: Grund und optionale Beschreibung (max. 500 Zeichen).
+typedef VideoReport = ({ReportReason reason, String? details});
