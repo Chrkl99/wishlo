@@ -653,10 +653,7 @@ Das abgestimmte App-Design hat Vorrang; die Creator-Funktionen sind so eingeordn
 - ＋ oben links im Feed nur für Creator und das Wishlo-Team; Creator-Bereich (Bewerbung, Einnahmen) und „Meine Meldungen“ hinter dem Zahnrad (`/settings/creator/…`).
 - Budget-Filter oben im Feed neben „Für dich | Freunde“.
 
-Offen im Backend (der UI-Stand lief bisher nur in der Demo):
-
-- Reaktion `wish` getrennt vom Like (`reaction_type` kennt nur `like`, `owned`, `not_interested`), inkl. der neuen Ausschlussregeln.
-- `get_feed`: `wished`, `friend_reason`, Freundes-Modi und Foto-Beiträge (`images`); `create-upload` für Foto-Beiträge.
+Das Backend dazu ist nachgezogen (siehe „Backend für den UI-Stand“ unten).
 
 ## Design-Überarbeitung (Dezember 2026)
 
@@ -666,3 +663,18 @@ Ziel: hochwertig, ruhig, übersichtlich – ohne Effekthascherei und ohne bunte 
 - **Farben** (`core/theme/app_colors.dart`): Tinte `#141413` als Primärfarbe, warmer Hintergrund `#F7F6F3`, weiße Karten mit Haarlinie, ein Akzent (Korall `#E2553E`) nur für Herz, Badges und Hinweise. Feed dunkel in neutralem Anthrazit. Kindermodus weiter mit eigenem Rahmen (Petrol).
 - **Komponenten** (`core/theme/app_theme.dart`): explizite ColorSchemes statt Seed-Farbe, flache AppBar, Karten Radius 16, Buttons Radius 12, gefüllte Eingabefelder ohne Rahmen, Bottom-Sheets mit Griff, schwebende Snackbar.
 - **Feed:** Seitenleiste mit freien Symbolen (Schatten statt schwarzer Kreise), Produktzeile als Glasfläche, Kategorie-Platzhalter mit gedämpften Tönen.
+
+## Backend für den UI-Stand (Dezember 2026)
+
+Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt über Postgres-Funktionen, RLS und Edge Functions (Migrationen `20261221000100` bis `…0600`, pgTAP `20`–`23`).
+
+- **Wunsch getrennt vom Like:** Reaktion `wish` füllt die Standard-Wunschliste (vorher tat das das Like). Regeln: Like steht für sich (nur „nicht mein Ding“ nimmt es zurück); Wunsch und „hab ich schon“ schließen sich aus; „nicht mein Ding“ nimmt Like und Wunsch zurück, „hab ich schon“ bleibt. Bestand: jedes bisherige Like wurde zusätzlich ein Wunsch. Wünsche sind wie Likes für Freunde sichtbar.
+- **Zufriedenheit:** 1–5 Sterne (`'1'…'5'`) und ein kurzer Satz (≤ 280 Zeichen, nicht für Kinderprofile). Alte Werte happy/okay/unhappy werden als 5/3/1 gespeichert und weiter angenommen. Produktseite: Sterne-Verteilung anonym ab 3 Bewertungen, Bewertungen mit Namen nur von Profilen, die man ohnehin sehen darf (Freunde zuerst).
+- **Feed:** `wished`, Foto-Beiträge (`media_type`, `image_urls`), Tab „Freunde“ mit `friend_reason` und `p_friend_mode` (`wishes` = Wünsche aus allen sichtbaren Listen, `might_like` = Likes + Vorschläge mit Grund). Je Video zählt die wichtigste Aktivität: Wunsch vor Like vor eigenem Video vor Vorschlag.
+- **Vorschläge** (`app.suggestions_for`, `get_gift_suggestions`): Produkte mit Live-Video, die zu sichtbaren Likes, Wünschen, „hab ich“ (nicht unzufrieden) und Interessen passen; „nicht mein Ding“ bleibt privat und fließt nicht ein.
+- **Gemeinsame Listen:** `event_date` und Partner (nur befreundete Hauptprofile, höchstens 5, nur per Funktion). Partner gehören zur Empfängerseite: Sie sehen weder Reservierungen noch Geschenkgruppen auf der Liste (`app.can_read_reservation`, `app.is_recipient_side`). Die Liste erscheint auch beim Partner.
+- **Eigene Einträge ohne Link** (Wunsch oder „hab ich“): interne Produkte mit `custom_profile_id`, nur lesbar für wer das Profil sehen darf, nur in Listen dieses Profils, verschwinden mit dem letzten Eintrag. Der Betrag ist die Schätzung des Wünschenden (`custom_price_cents`), kein Shop-Preis, ohne Preisvergleich – die Regel „Preise nie von Hand“ gilt für Shop-Produkte.
+- **Folgen** über `set_follow` (nur sichtbare Hauptprofile). Profilkopf mit Freunden, Followern, „folge ich“ und Mitpflegenden.
+- **Profile ohne App (Kontakte):** Profiltyp `contact`, wie Kinderprofile nie öffentlich, kein Handle, nur für Pfleger sichtbar. Mitpflegen per Link `/m/<token>` (nur Hash gespeichert, 14 Tage, einmal einlösbar; gilt auch für Kinderprofile). Bei Kontolöschung gehen Kontakte wie Kinder an einen weiteren Pfleger.
+- **Anlässe:** eigene Anlässe (jährlich oder einmalig, privat). `get_occasions` liefert dazu Geburtstage von Freunden und gepflegten Profilen sowie Listen mit Datum von Freunden.
+- **Foto-Beiträge:** `create-upload` mit `mediaType: photos` → `begin_photo_upload` (dieselben Regeln wie Videos außer Länge/Auflösung), die App lädt 1–10 Bilder nach `post-images/<id>/<n>.jpg` (Speicher-Policy: nur eigener, offener Beitrag, höchstens angekündigte Anzahl), danach `{ action: "finish" }`: Bilder zählen, URLs übernehmen (`complete_photo_upload`, nur Service-Rolle), automatische Prüfung wie bei Videos. Gelöschte Beiträge räumen ihre Bilder über `media_cleanup` auf.

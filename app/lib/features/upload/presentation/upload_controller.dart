@@ -232,16 +232,21 @@ class UploadController extends _$UploadController {
         if (ref.mounted) state = state.copyWith(progress: p);
       }
 
+      VideoStatus? status = started.status;
       if (url != null) {
-        draft.isPhotoPost
-            ? await repo.sendImages(url, draft.images, onProgress: progress)
-            : await repo.sendFile(url, draft.source!, onProgress: progress);
+        if (draft.isPhotoPost) {
+          status =
+              await repo.sendImages(url, draft.images, onProgress: progress) ??
+              status;
+        } else {
+          await repo.sendFile(url, draft.source!, onProgress: progress);
+        }
       }
       if (!ref.mounted) return;
       state = state.copyWith(
         phase: PublishPhase.done,
         progress: 1,
-        result: started.status ?? VideoStatus.processing,
+        result: status ?? VideoStatus.processing,
       );
       ref.read(analyticsProvider).capture(AnalyticsEvent.uploadPublished);
       ref.invalidate(myVideosProvider);

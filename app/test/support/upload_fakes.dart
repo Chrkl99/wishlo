@@ -144,7 +144,7 @@ class FakeUploadRepository implements UploadRepository {
   }
 
   @override
-  Future<void> sendImages(
+  Future<VideoStatus?> sendImages(
     String uploadUrl,
     List<PickedImage> images, {
     required void Function(double progress) onProgress,
@@ -153,6 +153,7 @@ class FakeUploadRepository implements UploadRepository {
       sentImages.add(images[i].path);
       onProgress((i + 1) / images.length);
     }
+    return null;
   }
 
   @override

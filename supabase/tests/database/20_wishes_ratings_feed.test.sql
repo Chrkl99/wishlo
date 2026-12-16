@@ -100,7 +100,7 @@ select is((select wished from public.get_feed(pg_temp.pid('anna'), 'for_you', 30
 select is((select liked from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
            where video_id = 'd0000000-0000-4000-8000-000000000002'), true, 'liked unabhängig davon');
 select pg_temp.logout();
-update public.videos set media_type = 'photos', image_urls = array['https://img.example/1.jpg', 'https://img.example/2.jpg']
+update public.videos set media_type = 'photos', image_count = 2, image_urls = array['https://img.example/1.jpg', 'https://img.example/2.jpg']
 where id = 'd0000000-0000-4000-8000-000000000007';
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');
 select is((select image_urls from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
@@ -111,7 +111,7 @@ select throws_ok($$ update public.videos set image_urls = array['https://evil.ex
                     where id = 'd0000000-0000-4000-8000-000000000007' $$,
   '42501', null, 'Bilder setzt nur das Backend');
 select pg_temp.logout();
-select throws_ok($$ update public.videos set media_type = 'photos', image_urls = '{}', status = 'live'
+select throws_ok($$ update public.videos set media_type = 'photos', image_count = 1, image_urls = '{}', status = 'live'
                     where id = 'd0000000-0000-4000-8000-000000000008' $$,
   '23514', null, 'Live-Foto-Beitrag braucht Bilder');
 

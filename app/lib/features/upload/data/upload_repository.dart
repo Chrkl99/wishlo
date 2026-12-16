@@ -24,8 +24,9 @@ abstract interface class UploadRepository {
     required void Function(double progress) onProgress,
   });
 
-  /// Lädt die Fotos eines Foto-Beitrags hoch (Fortschritt 0..1).
-  Future<void> sendImages(
+  /// Lädt die Fotos eines Foto-Beitrags hoch (Fortschritt 0..1) und schließt
+  /// ihn ab; liefert den Status nach der automatischen Prüfung.
+  Future<VideoStatus?> sendImages(
     String uploadUrl,
     List<PickedImage> images, {
     required void Function(double progress) onProgress,
@@ -92,15 +93,43 @@ class SupabaseUploadRepository implements UploadRepository {
     }
   });
 
-  // TODO(backend): Speicherort und Ablauf für Foto-Beiträge festlegen
-  // (z. B. Supabase Storage, je Bild eine signierte Upload-URL).
+  /// Foto-Beitrag: [uploadUrl] ist der Ordner im Speicher
+  /// (`post-images/<video-id>`). Danach prüft `create-upload` die Bilder und
+  /// liefert den Status nach der automatischen Prüfung.
   @override
-  Future<void> sendImages(
+  Future<VideoStatus?> sendImages(
     String uploadUrl,
     List<PickedImage> images, {
     required void Function(double progress) onProgress,
   }) => guard(() async {
-    throw AppFailure.unexpected('photo posts not supported by backend yet');
+    final slash = uploadUrl.indexOf('/');
+    final bucket = uploadUrl.substring(0, slash);
+    final videoId = uploadUrl.substring(slash + 1);
+    for (final (i, image) in images.indexed) {
+      final ext = image.path.split('.').last.toLowerCase();
+      final type = switch (ext) {
+        'png' => 'image/png',
+        'webp' => 'image/webp',
+        'heic' => 'image/heic',
+        _ => 'image/jpeg',
+      };
+      await _client.storage
+          .from(bucket)
+          .uploadBinary(
+            '$videoId/${i + 1}.${ext == 'jpeg' ? 'jpg' : ext}',
+            await File(image.path).readAsBytes(),
+            fileOptions: FileOptions(contentType: type, upsert: true),
+          );
+      onProgress((i + 1) / images.length * 0.95);
+    }
+    final res = await _client.functions.invoke(
+      'create-upload',
+      body: {'action': 'finish', 'videoId': videoId},
+    );
+    onProgress(1);
+    return VideoStatus.fromDb(
+      (res.data as Map<String, dynamic>)['status'] as String?,
+    );
   });
 
   @override

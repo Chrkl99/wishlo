@@ -251,7 +251,6 @@ class UploadDraft {
       ],
       'tags': tags,
     };
-    // TODO(backend): Foto-Beiträge in `create-upload` annehmen.
     if (isPhotoPost) {
       return {...common, 'mediaType': 'photos', 'imageCount': images.length};
     }

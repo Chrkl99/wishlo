@@ -177,3 +177,9 @@ Keine neuen Schlüssel. Bitte prüfen bzw. erledigen:
 - **Transparenzbericht** (Art. 15/24): jährlich bzw. halbjährlich aus Admin → „Transparenz (DSA)“ erstellen.
 - **Supabase-Projekt:** In den API-Einstellungen nur `public` (und ggf. `graphql_public`) freigeben, nicht `app`. Datenbank-Passwort nicht teilen: direkter DB-Zugang umgeht die API.
 - **Egress:** Wenn möglich, ausgehende Verbindungen der Edge Functions auf öffentliche Adressen beschränken (Restrisiko DNS-Rebinding, siehe DECISIONS).
+
+## Backend für den UI-Stand
+
+- **Speicher `post-images`** (Foto-Beiträge) legt die Migration an: öffentlich lesbar, max. 10 MB je Bild. In der Cloud prüfen, dass der Bucket existiert und öffentlich ist.
+- **Teilen-Link `/m/<token>`** (Profil mitpflegen): wie `/l/` und `/g/` als App-Link (Universal Links / App Links) für die Web-Domain eintragen, damit er direkt in der App öffnet.
+- **Rechtlich prüfen lassen:** Bewertungen mit Namen und Satz auf der Produktseite (nur für Freunde bzw. bei öffentlichen Profilen sichtbar) im Datenschutztext erwähnen.
