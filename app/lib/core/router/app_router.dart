@@ -31,6 +31,7 @@ import '../../features/wishlist/presentation/child_wishes_screen.dart';
 import '../../features/wishlist/presentation/person_profile_screen.dart';
 import '../../features/wishlist/presentation/shared_list_screen.dart';
 import '../../features/upload/presentation/upload_screen.dart';
+import '../../features/profile/presentation/manage_invite_screen.dart';
 import 'app_gate.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
@@ -105,6 +106,11 @@ GoRouter appRouter(Ref ref) {
         path: '/g/:token',
         builder: (_, state) =>
             JoinGroupScreen(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
+        path: '/m/:token',
+        builder: (_, state) =>
+            ManageInviteScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
         path: '/groups/:id',

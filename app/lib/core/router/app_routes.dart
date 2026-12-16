@@ -36,7 +36,13 @@ abstract final class AppRoutes {
   static String sharedList(String token) => '/l/$token';
   static bool isSharedList(String location) => location.startsWith('/l/');
 
+  /// Einladung, ein Kinder- oder Kontaktprofil mitzupflegen.
+  static String manageInvite(String token) => '/m/$token';
+  static bool isManageInvite(String location) => location.startsWith('/m/');
+
   /// Links, die vor Anmeldung/Onboarding gemerkt und danach geöffnet werden.
   static bool isPendingLink(String location) =>
-      isSharedList(location) || isGroupInvite(location);
+      isSharedList(location) ||
+      isGroupInvite(location) ||
+      isManageInvite(location);
 }

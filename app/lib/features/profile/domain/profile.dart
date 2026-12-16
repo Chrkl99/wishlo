@@ -198,3 +198,7 @@ class Address {
     'country': country,
   };
 }
+
+/// Link zum Mitpflegen eines Profils (Kind oder Kontakt), gleicher Pfad wie im Web.
+String manageInviteLink(String baseUrl, String token) =>
+    '${baseUrl.replaceFirst(RegExp(r'/+$'), '')}/m/$token';

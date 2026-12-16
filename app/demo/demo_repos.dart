@@ -197,7 +197,10 @@ class DemoProfileRepository implements ProfileRepository {
 
   @override
   Future<String> contactInviteLink(String profileId) async =>
-      'https://wishlo.app/mitpflegen/$profileId';
+      'https://wishlo.app/m/$profileId';
+
+  @override
+  Future<String> acceptManageInvite(String token) async => token;
 }
 
 class DemoFriendsRepository implements FriendsRepository {

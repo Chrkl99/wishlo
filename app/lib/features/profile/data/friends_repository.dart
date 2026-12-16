@@ -34,9 +34,14 @@ class SupabaseFriendsRepository implements FriendsRepository {
 
   final SupabaseClient _client;
 
-  // Anlässe (inkl. jährlich/einmalig): Backend folgt nach Freigabe der Demo.
   @override
-  Future<List<PersonOccasion>> occasions(String myProfileId) async => const [];
+  Future<List<PersonOccasion>> occasions(String myProfileId) => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('get_occasions');
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        PersonOccasion.fromJson(r),
+    ];
+  });
 
   @override
   Future<void> addOccasion({
@@ -46,10 +51,25 @@ class SupabaseFriendsRepository implements FriendsRepository {
     String? profileId,
     bool yearly = true,
     int? year,
-  }) async {}
+  }) => guard(
+    () => _client.rpc<String>(
+      'add_occasion',
+      params: {
+        'p_name': name.trim(),
+        'p_title': title.trim(),
+        'p_day': date.day,
+        'p_month': date.month,
+        'p_profile_id': profileId,
+        'p_yearly': yearly,
+        'p_year': year,
+      },
+    ),
+  );
 
+  /// Nur selbst eingetragene Anlässe lassen sich löschen.
   @override
-  Future<void> removeOccasion(String id) async {}
+  Future<void> removeOccasion(String id) =>
+      guard(() => _client.from('occasions').delete().eq('id', id));
 
   static const _person = 'id, name, handle, avatar_url, avatar_preset';
 

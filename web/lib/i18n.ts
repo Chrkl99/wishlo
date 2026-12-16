@@ -82,6 +82,11 @@ const de = {
     cancel: "Abbrechen",
     done: "Erledigt. Du wirst weitergeleitet …",
   },
+  manage: {
+    title: "Profil mitpflegen",
+    body: "Du wurdest eingeladen, ein Profil in Wishlo mitzupflegen. Öffne den Link in der App, um die Einladung anzunehmen.",
+    open: "In der App öffnen",
+  },
   connect: {
     doneTitle: "Angaben gespeichert",
     doneBody: "Stripe prüft jetzt deine Angaben. Du kannst zurück in die App.",
@@ -347,6 +352,11 @@ const en: Messages = {
     processing: "Direct debit (pending)",
     cancel: "Cancel",
     done: "Done. Redirecting …",
+  },
+  manage: {
+    title: "Help manage a profile",
+    body: "You've been invited to help manage a profile on Wishlo. Open the link in the app to accept.",
+    open: "Open in the app",
   },
   connect: {
     doneTitle: "Details saved",

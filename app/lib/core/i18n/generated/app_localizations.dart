@@ -6238,6 +6238,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wo am günstigsten?'**
   String get feedWhereCheapest;
+
+  /// No description provided for @manageInviteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil mitpflegen'**
+  String get manageInviteTitle;
+
+  /// No description provided for @manageInviteText.
+  ///
+  /// In de, this message translates to:
+  /// **'Du wurdest eingeladen, ein Profil mitzupflegen. Danach siehst du seine Wünsche und kannst sie mit bearbeiten.'**
+  String get manageInviteText;
+
+  /// No description provided for @manageInviteAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitpflegen'**
+  String get manageInviteAccept;
 }
 
 class _AppLocalizationsDelegate

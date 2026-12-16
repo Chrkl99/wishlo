@@ -2282,5 +2282,8 @@
       }
     }
   },
-  "feedWhereCheapest": "Wo am günstigsten?"
+  "feedWhereCheapest": "Wo am günstigsten?",
+  "manageInviteTitle": "Profil mitpflegen",
+  "manageInviteText": "Du wurdest eingeladen, ein Profil mitzupflegen. Danach siehst du seine Wünsche und kannst sie mit bearbeiten.",
+  "manageInviteAccept": "Mitpflegen"
 }

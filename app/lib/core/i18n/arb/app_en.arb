@@ -1023,5 +1023,8 @@
   "myReportsDecided": "Decided {when}",
   "myReportsDetails": "Your description: “{text}”",
   "feedCodeShort": "Code {code}",
-  "feedWhereCheapest": "Where is it cheapest?"
+  "feedWhereCheapest": "Where is it cheapest?",
+  "manageInviteTitle": "Help manage a profile",
+  "manageInviteText": "You've been invited to help manage a profile. You'll see its wishes and can edit them too.",
+  "manageInviteAccept": "Help manage"
 }

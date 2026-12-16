@@ -3671,4 +3671,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedWhereCheapest => 'Where is it cheapest?';
+
+  @override
+  String get manageInviteTitle => 'Help manage a profile';
+
+  @override
+  String get manageInviteText =>
+      'You\'ve been invited to help manage a profile. You\'ll see its wishes and can edit them too.';
+
+  @override
+  String get manageInviteAccept => 'Help manage';
 }

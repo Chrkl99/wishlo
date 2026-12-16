@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/birthday.dart';
+import '../../../core/config/env.dart';
 import '../domain/profile.dart';
 
 part 'profile_repository.g.dart';
@@ -39,19 +40,41 @@ abstract interface class ProfileRepository {
 
   /// Link, mit dem andere das Profil mitpflegen können.
   Future<String> contactInviteLink(String profileId);
+
+  /// Einladung zum Mitpflegen annehmen; liefert die Profil-ID.
+  Future<String> acceptManageInvite(String token);
 }
 
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client);
 
-  // Profile ohne App: Backend folgt nach Freigabe der Demo.
   @override
-  Future<Profile> createContact({required String name}) =>
-      throw const AppFailure.notConfigured();
+  Future<Profile> createContact({required String name}) => guard(() async {
+    final row = await _client.rpc<Map<String, dynamic>>(
+      'create_contact_profile',
+      params: {'p_name': name.trim()},
+    );
+    return Profile.fromJson(row);
+  });
 
+  /// Einmal einlösbarer Link (14 Tage gültig), mit dem andere mitpflegen.
   @override
-  Future<String> contactInviteLink(String profileId) =>
-      throw const AppFailure.notConfigured();
+  Future<String> contactInviteLink(String profileId) => guard(() async {
+    final token = await _client.rpc<String>(
+      'create_profile_invite',
+      params: {'p_profile_id': profileId},
+    );
+    return manageInviteLink(MediaEnv.shareBaseUrl, token);
+  });
+
+  /// Link aus [contactInviteLink] einlösen; liefert das Profil.
+  @override
+  Future<String> acceptManageInvite(String token) => guard(
+    () => _client.rpc<String>(
+      'accept_profile_invite',
+      params: {'p_token': token},
+    ),
+  );
 
   final SupabaseClient _client;
 
@@ -63,19 +86,25 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<MyProfiles> fetchMyProfiles() => guard(() async {
+    // Alle Profile, die ich pflege (auch mitgepflegte Kinder und Kontakte)
+    final managed = await _client
+        .from('profile_managers')
+        .select('profile_id')
+        .eq('account_id', _uid);
     final rows = await _client
         .from('profiles')
         .select(Profile.columns)
-        .eq('account_id', _uid)
+        .inFilter('id', [for (final r in managed) r['profile_id'] as String])
         .order('created_at');
     final profiles = rows.map(Profile.fromJson).toList();
     final main = profiles.firstWhere(
-      (p) => p.type == ProfileType.main,
+      (p) => p.type == ProfileType.main && p.accountId == _uid,
       orElse: () => throw const AppFailure.notFound(),
     );
     return MyProfiles(
       main: main,
       children: profiles.where((p) => p.isChild).toList(),
+      contacts: profiles.where((p) => p.isContact).toList(),
     );
   });
 

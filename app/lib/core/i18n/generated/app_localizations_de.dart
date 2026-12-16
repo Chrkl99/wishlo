@@ -3697,4 +3697,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get feedWhereCheapest => 'Wo am günstigsten?';
+
+  @override
+  String get manageInviteTitle => 'Profil mitpflegen';
+
+  @override
+  String get manageInviteText =>
+      'Du wurdest eingeladen, ein Profil mitzupflegen. Danach siehst du seine Wünsche und kannst sie mit bearbeiten.';
+
+  @override
+  String get manageInviteAccept => 'Mitpflegen';
 }

@@ -230,7 +230,10 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<String> contactInviteLink(String profileId) async =>
-      'https://wishlo.test/i/$profileId';
+      'https://wishlo.test/m/$profileId';
+
+  @override
+  Future<String> acceptManageInvite(String token) async => token;
 }
 
 class FakeFriendsRepository implements FriendsRepository {
