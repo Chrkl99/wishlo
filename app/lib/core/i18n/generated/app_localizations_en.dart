@@ -3927,4 +3927,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String contactTraitsBanner(String name) {
     return 'Fill in $name\'s profile sheet – Discover then shows matching ideas, and each idea shows whether it fits.';
   }
+
+  @override
+  String giftFeedbackFromGroup(String name) {
+    return 'Group gift, organised by $name';
+  }
 }

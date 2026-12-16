@@ -907,6 +907,18 @@ class DemoSearchRepository extends FakeSearchRepository {
         giverName: 'Carla',
       ),
     );
+    // Gruppe für Ben, 2 Wochen nach seinem Geburtstag
+    feedback.add(
+      const GiftFeedbackRequest(
+        id: 'fb-ben-1',
+        productId: 'prod-12',
+        productTitle: 'Holzeisenbahn Starterset',
+        recipientProfileId: benId,
+        recipientName: 'Ben',
+        giverName: 'David',
+        fromGroup: true,
+      ),
+    );
   }
 
   final DemoWorld world;

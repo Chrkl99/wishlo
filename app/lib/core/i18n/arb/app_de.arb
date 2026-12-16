@@ -2479,5 +2479,13 @@
         "type": "String"
       }
     }
+  },
+  "giftFeedbackFromGroup": "Gemeinsames Geschenk, organisiert von {name}",
+  "@giftFeedbackFromGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

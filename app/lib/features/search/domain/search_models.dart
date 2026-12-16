@@ -501,6 +501,7 @@ class GiftFeedbackRequest {
     this.productImageUrl,
     this.isMe = false,
     this.giverName,
+    this.fromGroup = false,
   });
 
   factory GiftFeedbackRequest.fromJson(Map<String, dynamic> j) =>
@@ -513,6 +514,7 @@ class GiftFeedbackRequest {
         recipientName: j['recipient_name'] as String,
         isMe: j['is_me'] as bool? ?? false,
         giverName: j['giver_name'] as String?,
+        fromGroup: j['from_group'] as bool? ?? false,
       );
 
   final String id;
@@ -525,4 +527,7 @@ class GiftFeedbackRequest {
   /// Ich selbst bin beschenkt worden (sonst: Profil ohne App, das ich pflege).
   final bool isMe;
   final String? giverName;
+
+  /// Gemeinsames Geschenk einer Gruppe ([giverName] = Organisator).
+  final bool fromGroup;
 }

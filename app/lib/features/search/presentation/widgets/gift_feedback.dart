@@ -48,9 +48,16 @@ Future<void> answerGiftFeedback(
 
 /// Offene Rückfragen für ein Profil (eigenes oder Profil ohne App).
 class GiftFeedbackCards extends ConsumerWidget {
-  const GiftFeedbackCards({required this.profileId, super.key});
+  const GiftFeedbackCards({
+    required this.profileId,
+    this.alsoFor = const {},
+    super.key,
+  });
 
   final String profileId;
+
+  /// Weitere Profile, z. B. die eigenen Kinder im eigenen Profil.
+  final Set<String> alsoFor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,7 +67,9 @@ class GiftFeedbackCards extends ConsumerWidget {
       for (final r
           in ref.watch(giftFeedbackRequestsProvider).value ??
               const <GiftFeedbackRequest>[])
-        if (r.recipientProfileId == profileId) r,
+        if (r.recipientProfileId == profileId ||
+            alsoFor.contains(r.recipientProfileId))
+          r,
     ];
     if (open.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -91,9 +100,11 @@ class GiftFeedbackCards extends ConsumerWidget {
                                     ),
                               style: theme.textTheme.titleSmall,
                             ),
-                            if (r.isMe && r.giverName != null)
+                            if (r.giverName != null)
                               Text(
-                                l10n.giftFeedbackFrom(r.giverName!),
+                                r.fromGroup
+                                    ? l10n.giftFeedbackFromGroup(r.giverName!)
+                                    : l10n.giftFeedbackFrom(r.giverName!),
                                 style: theme.textTheme.bodySmall,
                               ),
                           ],

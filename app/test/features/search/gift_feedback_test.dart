@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/router/app_routes.dart';
+import 'package:wishlo/features/profile/domain/profile.dart';
 import 'package:wishlo/features/search/domain/search_models.dart';
 
 import '../../support/fakes.dart';
@@ -86,5 +87,37 @@ void main() {
 
     expect(search.answers.single.$2, Satisfaction.five);
     expect(find.text('Wie gefällt dir Rucksack?'), findsNothing);
+  });
+
+  testWidgets('Gruppengeschenk fürs Kind: Eltern werden gefragt', (
+    tester,
+  ) async {
+    final search = FakeSearchRepository();
+    search.feedback.add(
+      const GiftFeedbackRequest(
+        id: 'fb2',
+        productId: 'prod-5',
+        productTitle: 'Fernglas',
+        recipientProfileId: 'p-ben',
+        recipientName: 'Ben',
+        giverName: 'David',
+        fromGroup: true,
+      ),
+    );
+    await pumpWishlo(
+      tester,
+      search: search,
+      profiles: FakeProfileRepository(
+        MyProfiles(main: mainProfile(), children: [childProfile()]),
+      ),
+    );
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Wie kam Fernglas bei Ben an?'), findsOneWidget);
+    expect(
+      find.text('Gemeinsames Geschenk, organisiert von David'),
+      findsOneWidget,
+    );
   });
 }

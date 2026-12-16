@@ -3953,4 +3953,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String contactTraitsBanner(String name) {
     return 'Füll den Steckbrief für $name aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.';
   }
+
+  @override
+  String giftFeedbackFromGroup(String name) {
+    return 'Gemeinsames Geschenk, organisiert von $name';
+  }
 }

@@ -700,4 +700,8 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
 - **Fließt in Empfehlungen ein:**
   - Die Antwort ist eine normale „Hab ich schon“-Bewertung und zählt anonym bei „x % der Besitzer sind zufrieden“.
   - Beim Steckbrief zählen jetzt auch Profile ohne App als „Leute wie Mama“. 4–5 Sterne zählen wie ein Wunsch, 1–2 Sterne sprechen dagegen („Leuten mit gleichem Steckbrief hat es nicht gefallen“ → „Passt eher nicht“). Auch hier gilt: erst ab 2 Personen.
-- **Noch nicht automatisch:** Eine Rückfrage nach abgeschlossenen Geschenkgruppen. Bisher entsteht sie nur über „Verschenkt“ bei einer Idee.
+- **Nach Geschenkgruppen:** Bei der Auszahlung entsteht automatisch eine Rückfrage (Trigger auf `gift_groups`). Fällig ist sie 2 Wochen nach dem späteren von zwei Zeitpunkten (`app.group_feedback_due`, Tage in `app_settings.gift_feedback_delay_days`):
+  - der Auszahlung,
+  - dem Anlass: das Datum der Liste des Wunsches, sonst der nächste Geburtstag innerhalb von 120 Tagen nach Gruppenstart.
+- **Vorher ist sie für den Beschenkten unsichtbar** (RLS und Funktion), damit er nicht vorab erfährt, was er bekommt. Nur der Organisator sieht, dass nachgefragt wird.
+- Bei Kindern antworten die Eltern, nur mit Sternen und ohne Kommentar. Der Text lautet „Gemeinsames Geschenk, organisiert von David“.

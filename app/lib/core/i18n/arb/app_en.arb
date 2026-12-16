@@ -1091,5 +1091,6 @@
   "giftFeedbackNotReceived": "Not received",
   "giftFeedbackThanks": "Thanks! This goes into recommendations.",
   "contactWishesTab": "Wishes",
-  "contactTraitsBanner": "Fill in {name}'s profile sheet – Discover then shows matching ideas, and each idea shows whether it fits."
+  "contactTraitsBanner": "Fill in {name}'s profile sheet – Discover then shows matching ideas, and each idea shows whether it fits.",
+  "giftFeedbackFromGroup": "Group gift, organised by {name}"
 }

@@ -6646,6 +6646,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Füll den Steckbrief für {name} aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.'**
   String contactTraitsBanner(String name);
+
+  /// No description provided for @giftFeedbackFromGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeinsames Geschenk, organisiert von {name}'**
+  String giftFeedbackFromGroup(String name);
 }
 
 class _AppLocalizationsDelegate

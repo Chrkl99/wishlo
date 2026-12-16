@@ -103,7 +103,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         onFriends: () => context.push(AppRoutes.friends),
                       ),
                     // Geschenk bekommen? "Wie gefällt es dir?"
-                    GiftFeedbackCards(profileId: me.id),
+                    GiftFeedbackCards(
+                      profileId: me.id,
+                      alsoFor: {
+                        for (final c
+                            in ref
+                                    .watch(myProfilesControllerProvider)
+                                    .value
+                                    ?.children ??
+                                const <Profile>[])
+                          c.id,
+                      },
+                    ),
                     // "Für mich | Freunde" direkt unter den Zählern
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
