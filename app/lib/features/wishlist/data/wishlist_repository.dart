@@ -100,12 +100,14 @@ class SupabaseWishlistRepository implements WishlistRepository {
     return ProfileOverview.fromJson(data);
   });
 
-  // Backend folgt nach Freigabe der Demo.
   @override
-  Future<void> addCustomOwned(
-    String profileId, {
-    required String title,
-  }) async {}
+  Future<void> addCustomOwned(String profileId, {required String title}) =>
+      guard(
+        () => _client.rpc<String>(
+          'add_custom_owned',
+          params: {'p_profile_id': profileId, 'p_title': title},
+        ),
+      );
 
   @override
   Future<void> addCustomWish(
@@ -113,10 +115,25 @@ class SupabaseWishlistRepository implements WishlistRepository {
     required String title,
     String? note,
     int? priceCents,
-  }) async {}
+  }) => guard(
+    () => _client.rpc<String>(
+      'add_custom_wish',
+      params: {
+        'p_wishlist_id': listId,
+        'p_title': title,
+        'p_note': note,
+        'p_price_cents': priceCents,
+      },
+    ),
+  );
 
   @override
-  Future<void> setFollow(String profileId, {required bool on}) async {}
+  Future<void> setFollow(String profileId, {required bool on}) => guard(
+    () => _client.rpc<void>(
+      'set_follow',
+      params: {'p_profile_id': profileId, 'p_on': on},
+    ),
+  );
 
   @override
   Future<List<Wishlist>> lists(String profileId) => guard(() async {
@@ -227,7 +244,6 @@ class SupabaseWishlistRepository implements WishlistRepository {
     DateTime? eventDate,
     List<ListPartner> partners = const [],
   }) => guard(
-    // TODO(backend): eventDate und partners (gemeinsame Liste) speichern.
     () => _client.rpc<String>(
       'create_wishlist',
       params: {
@@ -235,9 +251,17 @@ class SupabaseWishlistRepository implements WishlistRepository {
         'p_title': title,
         'p_occasion': occasion?.dbValue,
         'p_budget_cents': budgetCents,
+        'p_event_date': _date(eventDate),
+        'p_partner_ids': [for (final p in partners) p.profileId],
       },
     ),
   );
+
+  static String? _date(DateTime? d) => d == null
+      ? null
+      : '${d.year.toString().padLeft(4, '0')}-'
+            '${d.month.toString().padLeft(2, '0')}-'
+            '${d.day.toString().padLeft(2, '0')}';
 
   @override
   Future<void> updateList(
@@ -247,17 +271,19 @@ class SupabaseWishlistRepository implements WishlistRepository {
     int? budgetCents,
     DateTime? eventDate,
     List<ListPartner> partners = const [],
-  }) => guard(() async {
-    // TODO(backend): eventDate und partners speichern.
-    await _client
-        .from('wishlists')
-        .update({
-          'title': title,
-          'occasion': occasion?.dbValue,
-          'budget_cents': budgetCents,
-        })
-        .eq('id', listId);
-  });
+  }) => guard(
+    () => _client.rpc<void>(
+      'update_wishlist',
+      params: {
+        'p_wishlist_id': listId,
+        'p_title': title,
+        'p_occasion': occasion?.dbValue,
+        'p_budget_cents': budgetCents,
+        'p_event_date': _date(eventDate),
+        'p_partner_ids': [for (final p in partners) p.profileId],
+      },
+    ),
+  );
 
   @override
   Future<void> deleteList(String listId) => guard(() async {

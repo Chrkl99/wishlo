@@ -275,6 +275,17 @@ class Wishlist {
     shareExpiresAt: json['share_expires_at'] == null
         ? null
         : DateTime.parse(json['share_expires_at'] as String),
+    eventDate: json['event_date'] == null
+        ? null
+        : DateTime.parse(json['event_date'] as String),
+    partners: [
+      for (final p in (json['partners'] as List<dynamic>? ?? const []))
+        ListPartner(
+          profileId: (p as Map<String, dynamic>)['profile_id'] as String,
+          name: p['name'] as String? ?? '',
+          avatarPreset: p['avatar_preset'] as String?,
+        ),
+    ],
   );
 }
 
