@@ -5117,18 +5117,6 @@ abstract class AppLocalizations {
   /// **'Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.'**
   String get wishGiveHint;
 
-  /// No description provided for @contactSuggestHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Aus dem, was {name} schon hat, und deinen Ideen für {name}.'**
-  String contactSuggestHint(String name);
-
-  /// No description provided for @contactSuggestEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch keine Vorschläge. Trag ein, was {name} schon hat, oder merk dir Ideen für {name} – daraus entstehen Vorschläge.'**
-  String contactSuggestEmpty(String name);
-
   /// No description provided for @listDatePick.
   ///
   /// In de, this message translates to:
@@ -6256,6 +6244,324 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mitpflegen'**
   String get manageInviteAccept;
+
+  /// No description provided for @fitNeedsTraits.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} gibt es noch keinen Steckbrief.'**
+  String fitNeedsTraits(String name);
+
+  /// No description provided for @fitNoMatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Leute wie {name} wünschen sich das bisher nicht.'**
+  String fitNoMatch(String name);
+
+  /// No description provided for @fitReasonSimilarPeople.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person mit gleichem Steckbrief wünscht sich das} other{{count} Leute mit gleichem Steckbrief wünschen sich das}}'**
+  String fitReasonSimilarPeople(int count);
+
+  /// No description provided for @fitHintTraits.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt aus dem Steckbrief: was sich Leute mit den gleichen Eigenschaften wünschen. {name} erfährt davon nichts.'**
+  String fitHintTraits(String name);
+
+  /// No description provided for @traitsFill.
+  ///
+  /// In de, this message translates to:
+  /// **'Steckbrief ausfüllen'**
+  String get traitsFill;
+
+  /// No description provided for @traitsEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Steckbrief bearbeiten'**
+  String get traitsEdit;
+
+  /// No description provided for @traitsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Steckbrief von {name}'**
+  String traitsTitle(String name);
+
+  /// No description provided for @traitsTitleOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Steckbrief'**
+  String get traitsTitleOwn;
+
+  /// No description provided for @traitsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat kein Wishlo und kann nichts liken. Beschreib {name} kurz – in Entdecken siehst du dann, was sich Leute mit den gleichen Eigenschaften wünschen.'**
+  String traitsIntro(String name);
+
+  /// No description provided for @traitsIntroOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Freiwillig. Deine Antworten sieht niemand; sie helfen nur anonym dabei, Leuten ohne App passende Ideen vorzuschlagen.'**
+  String get traitsIntroOwn;
+
+  /// No description provided for @traitsUpTo.
+  ///
+  /// In de, this message translates to:
+  /// **'bis zu {count}'**
+  String traitsUpTo(int count);
+
+  /// No description provided for @traitsSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Steckbrief gespeichert'**
+  String get traitsSaved;
+
+  /// No description provided for @traitsMinHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens {count} Antworten, damit es Vorschläge gibt.'**
+  String traitsMinHint(int count);
+
+  /// No description provided for @traitQAge.
+  ///
+  /// In de, this message translates to:
+  /// **'Alter'**
+  String get traitQAge;
+
+  /// No description provided for @traitQLeisure.
+  ///
+  /// In de, this message translates to:
+  /// **'Freizeit am liebsten'**
+  String get traitQLeisure;
+
+  /// No description provided for @traitQStyle.
+  ///
+  /// In de, this message translates to:
+  /// **'Stil'**
+  String get traitQStyle;
+
+  /// No description provided for @traitQSocial.
+  ///
+  /// In de, this message translates to:
+  /// **'Eher …'**
+  String get traitQSocial;
+
+  /// No description provided for @traitQGift.
+  ///
+  /// In de, this message translates to:
+  /// **'Freut sich am meisten über'**
+  String get traitQGift;
+
+  /// No description provided for @traitQTopic.
+  ///
+  /// In de, this message translates to:
+  /// **'Interessen'**
+  String get traitQTopic;
+
+  /// No description provided for @traitAge18_29.
+  ///
+  /// In de, this message translates to:
+  /// **'18–29'**
+  String get traitAge18_29;
+
+  /// No description provided for @traitAge30_49.
+  ///
+  /// In de, this message translates to:
+  /// **'30–49'**
+  String get traitAge30_49;
+
+  /// No description provided for @traitAge50_64.
+  ///
+  /// In de, this message translates to:
+  /// **'50–64'**
+  String get traitAge50_64;
+
+  /// No description provided for @traitAge65Plus.
+  ///
+  /// In de, this message translates to:
+  /// **'65+'**
+  String get traitAge65Plus;
+
+  /// No description provided for @traitLeisureCozy.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemütlich zu Hause'**
+  String get traitLeisureCozy;
+
+  /// No description provided for @traitLeisureActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Sportlich & draußen'**
+  String get traitLeisureActive;
+
+  /// No description provided for @traitLeisureTravel.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterwegs & reisen'**
+  String get traitLeisureTravel;
+
+  /// No description provided for @traitLeisureCreative.
+  ///
+  /// In de, this message translates to:
+  /// **'Kreativ & handwerklich'**
+  String get traitLeisureCreative;
+
+  /// No description provided for @traitStylePractical.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlicht & praktisch'**
+  String get traitStylePractical;
+
+  /// No description provided for @traitStyleClassic.
+  ///
+  /// In de, this message translates to:
+  /// **'Klassisch'**
+  String get traitStyleClassic;
+
+  /// No description provided for @traitStyleModern.
+  ///
+  /// In de, this message translates to:
+  /// **'Modern'**
+  String get traitStyleModern;
+
+  /// No description provided for @traitStyleQuirky.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgefallen'**
+  String get traitStyleQuirky;
+
+  /// No description provided for @traitSocialQuiet.
+  ///
+  /// In de, this message translates to:
+  /// **'Ruhig'**
+  String get traitSocialQuiet;
+
+  /// No description provided for @traitSocialOutgoing.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesellig'**
+  String get traitSocialOutgoing;
+
+  /// No description provided for @traitGiftExperience.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlebnisse'**
+  String get traitGiftExperience;
+
+  /// No description provided for @traitGiftUseful.
+  ///
+  /// In de, this message translates to:
+  /// **'Nützliches'**
+  String get traitGiftUseful;
+
+  /// No description provided for @traitGiftPersonal.
+  ///
+  /// In de, this message translates to:
+  /// **'Persönliches'**
+  String get traitGiftPersonal;
+
+  /// No description provided for @traitGiftTreat.
+  ///
+  /// In de, this message translates to:
+  /// **'Genuss'**
+  String get traitGiftTreat;
+
+  /// No description provided for @traitTopicCooking.
+  ///
+  /// In de, this message translates to:
+  /// **'Kochen & Backen'**
+  String get traitTopicCooking;
+
+  /// No description provided for @traitTopicGarden.
+  ///
+  /// In de, this message translates to:
+  /// **'Garten & Pflanzen'**
+  String get traitTopicGarden;
+
+  /// No description provided for @traitTopicTech.
+  ///
+  /// In de, this message translates to:
+  /// **'Technik'**
+  String get traitTopicTech;
+
+  /// No description provided for @traitTopicBooks.
+  ///
+  /// In de, this message translates to:
+  /// **'Bücher'**
+  String get traitTopicBooks;
+
+  /// No description provided for @traitTopicSport.
+  ///
+  /// In de, this message translates to:
+  /// **'Sport'**
+  String get traitTopicSport;
+
+  /// No description provided for @traitTopicBeauty.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflege & Wellness'**
+  String get traitTopicBeauty;
+
+  /// No description provided for @traitTopicMusic.
+  ///
+  /// In de, this message translates to:
+  /// **'Musik'**
+  String get traitTopicMusic;
+
+  /// No description provided for @traitTopicHome.
+  ///
+  /// In de, this message translates to:
+  /// **'Wohnen & Deko'**
+  String get traitTopicHome;
+
+  /// No description provided for @contactTabTraits.
+  ///
+  /// In de, this message translates to:
+  /// **'Steckbrief'**
+  String get contactTabTraits;
+
+  /// No description provided for @contactTraitsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Steckbrief. Füll ihn aus – dann zeigt dir Entdecken Ideen, die sich Leute wie {name} wünschen.'**
+  String contactTraitsEmpty(String name);
+
+  /// No description provided for @contactDiscoverIdeas.
+  ///
+  /// In de, this message translates to:
+  /// **'Ideen für {name} entdecken'**
+  String contactDiscoverIdeas(String name);
+
+  /// No description provided for @contactDiscoverHint.
+  ///
+  /// In de, this message translates to:
+  /// **'In Entdecken wischst du durch das, was sich Leute mit dem gleichen Steckbrief wünschen.'**
+  String get contactDiscoverHint;
+
+  /// No description provided for @feedPickContacts.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne App'**
+  String get feedPickContacts;
+
+  /// No description provided for @feedContactNoTraits.
+  ///
+  /// In de, this message translates to:
+  /// **'Füll zuerst den Steckbrief für {name} aus, dann siehst du hier passende Ideen.'**
+  String feedContactNoTraits(String name);
+
+  /// No description provided for @feedContactEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ideen für {name}. Sobald sich Leute mit dem gleichen Steckbrief etwas wünschen, erscheint es hier.'**
+  String feedContactEmpty(String name);
+
+  /// No description provided for @feedContactSuggested.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünschen sich Leute wie {name}'**
+  String feedContactSuggested(String name);
 }
 
 class _AppLocalizationsDelegate

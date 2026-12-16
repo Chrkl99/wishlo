@@ -201,6 +201,15 @@ class DemoProfileRepository implements ProfileRepository {
 
   @override
   Future<String> acceptManageInvite(String token) async => token;
+
+  @override
+  Future<Set<String>> fetchTraits(String profileId) async => {
+    ...?world.traits[profileId],
+  };
+
+  @override
+  Future<void> saveTraits(String profileId, Set<String> t) async =>
+      world.traits[profileId] = {...t};
 }
 
 class DemoFriendsRepository implements FriendsRepository {
@@ -586,6 +595,8 @@ class DemoFeedRepository implements FeedRepository {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     final source = world.isKid(profileId)
         ? _kids
+        : tab == FeedTab.friends && (friendId?.startsWith('c-') ?? false)
+        ? _contactItems(friendId!)
         : tab == FeedTab.friends
         ? _friendItems()
         : _ranked(profileId);
@@ -621,7 +632,10 @@ class DemoFeedRepository implements FeedRepository {
   /// welche Videos er selbst gedreht hat – abwechselnd gemischt.
   List<FeedItem> _friendItems() {
     final perFriend = <List<FeedItem>>[];
-    for (final f in people.where((p) => p.relation == FriendRelation.friend)) {
+    for (final person in people.where(
+      (p) => p.relation == FriendRelation.friend,
+    )) {
+      final f = (id: person.id, name: person.name);
       final wished = [
         for (final w in world.wishes.itemsByList[world.listOf(f.id)] ?? [])
           w.productId,
@@ -654,6 +668,27 @@ class DemoFeedRepository implements FeedRepository {
     return _mix(perFriend);
   }
 
+  /// Entdecken mit einem Profil ohne App: seine Wünsche und was sich Leute
+  /// mit gleichem Steckbrief wünschen. Keine Likes (es kann nicht liken).
+  List<FeedItem> _contactItems(String contactId) {
+    final f = (id: contactId, name: nameOf(contactId));
+    return _mix([
+      [
+        for (final w in world.wishes.itemsByList[world.listOf(contactId)] ?? [])
+          ?_friendItem(f, w.productId, FriendActivity.wished),
+      ],
+      [
+        for (final (p, fit) in suggestionsFor(world, contactId))
+          ?_friendItem(
+            f,
+            p.id,
+            FriendActivity.suggested,
+            reason: fit.reasons.firstOrNull,
+          ),
+      ],
+    ]);
+  }
+
   /// Abwechselnd aus mehreren Listen.
   static List<FeedItem> _mix(List<List<FeedItem>> lists) => [
     for (var i = 0; lists.any((l) => i < l.length); i++)
@@ -668,7 +703,7 @@ class DemoFeedRepository implements FeedRepository {
       r.firstOrNull;
 
   FeedItem? _friendItem(
-    DemoPerson f,
+    ({String id, String name}) f,
     String productId,
     FriendActivity a, {
     FitReason? reason,

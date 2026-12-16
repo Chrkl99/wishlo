@@ -2997,16 +2997,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like.';
 
   @override
-  String contactSuggestHint(String name) {
-    return 'Based on what $name already has and your ideas for $name.';
-  }
-
-  @override
-  String contactSuggestEmpty(String name) {
-    return 'No suggestions yet. Add what $name already has or save ideas for $name – suggestions come from that.';
-  }
-
-  @override
   String get listDatePick => 'Date (optional)';
 
   @override
@@ -3681,4 +3671,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manageInviteAccept => 'Help manage';
+
+  @override
+  String fitNeedsTraits(String name) {
+    return 'There\'s no profile sheet for $name yet.';
+  }
+
+  @override
+  String fitNoMatch(String name) {
+    return 'People like $name haven\'t wished for this so far.';
+  }
+
+  @override
+  String fitReasonSimilarPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people with the same profile sheet wish for this',
+      one: '1 person with the same profile sheet wishes for this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fitHintTraits(String name) {
+    return 'Estimated from the profile sheet: what people with the same traits wish for. $name won\'t find out.';
+  }
+
+  @override
+  String get traitsFill => 'Fill in profile sheet';
+
+  @override
+  String get traitsEdit => 'Edit profile sheet';
+
+  @override
+  String traitsTitle(String name) {
+    return '$name\'s profile sheet';
+  }
+
+  @override
+  String get traitsTitleOwn => 'My profile sheet';
+
+  @override
+  String traitsIntro(String name) {
+    return '$name doesn\'t use Wishlo and can\'t like anything. Describe $name briefly – Discover then shows what people with the same traits wish for.';
+  }
+
+  @override
+  String get traitsIntroOwn =>
+      'Optional. Nobody sees your answers; they only help, anonymously, to suggest ideas for people without the app.';
+
+  @override
+  String traitsUpTo(int count) {
+    return 'up to $count';
+  }
+
+  @override
+  String get traitsSaved => 'Profile sheet saved';
+
+  @override
+  String traitsMinHint(int count) {
+    return 'At least $count answers are needed for suggestions.';
+  }
+
+  @override
+  String get traitQAge => 'Age';
+
+  @override
+  String get traitQLeisure => 'Favourite way to spend free time';
+
+  @override
+  String get traitQStyle => 'Style';
+
+  @override
+  String get traitQSocial => 'More …';
+
+  @override
+  String get traitQGift => 'Happiest about';
+
+  @override
+  String get traitQTopic => 'Interests';
+
+  @override
+  String get traitAge18_29 => '18–29';
+
+  @override
+  String get traitAge30_49 => '30–49';
+
+  @override
+  String get traitAge50_64 => '50–64';
+
+  @override
+  String get traitAge65Plus => '65+';
+
+  @override
+  String get traitLeisureCozy => 'Cosy at home';
+
+  @override
+  String get traitLeisureActive => 'Active & outdoors';
+
+  @override
+  String get traitLeisureTravel => 'Out & travelling';
+
+  @override
+  String get traitLeisureCreative => 'Creative & crafty';
+
+  @override
+  String get traitStylePractical => 'Simple & practical';
+
+  @override
+  String get traitStyleClassic => 'Classic';
+
+  @override
+  String get traitStyleModern => 'Modern';
+
+  @override
+  String get traitStyleQuirky => 'Unusual';
+
+  @override
+  String get traitSocialQuiet => 'Quiet';
+
+  @override
+  String get traitSocialOutgoing => 'Sociable';
+
+  @override
+  String get traitGiftExperience => 'Experiences';
+
+  @override
+  String get traitGiftUseful => 'Useful things';
+
+  @override
+  String get traitGiftPersonal => 'Personal things';
+
+  @override
+  String get traitGiftTreat => 'Treats';
+
+  @override
+  String get traitTopicCooking => 'Cooking & baking';
+
+  @override
+  String get traitTopicGarden => 'Garden & plants';
+
+  @override
+  String get traitTopicTech => 'Tech';
+
+  @override
+  String get traitTopicBooks => 'Books';
+
+  @override
+  String get traitTopicSport => 'Sport';
+
+  @override
+  String get traitTopicBeauty => 'Beauty & wellness';
+
+  @override
+  String get traitTopicMusic => 'Music';
+
+  @override
+  String get traitTopicHome => 'Home & decor';
+
+  @override
+  String get contactTabTraits => 'Profile sheet';
+
+  @override
+  String contactTraitsEmpty(String name) {
+    return 'No profile sheet yet. Fill it in – Discover then shows ideas that people like $name wish for.';
+  }
+
+  @override
+  String contactDiscoverIdeas(String name) {
+    return 'Discover ideas for $name';
+  }
+
+  @override
+  String get contactDiscoverHint =>
+      'In Discover you swipe through what people with the same profile sheet wish for.';
+
+  @override
+  String get feedPickContacts => 'Without the app';
+
+  @override
+  String feedContactNoTraits(String name) {
+    return 'Fill in $name\'s profile sheet first, then you\'ll see matching ideas here.';
+  }
+
+  @override
+  String feedContactEmpty(String name) {
+    return 'No ideas for $name yet. As soon as people with the same profile sheet wish for something, it shows up here.';
+  }
+
+  @override
+  String feedContactSuggested(String name) {
+    return 'People like $name wish for this';
+  }
 }

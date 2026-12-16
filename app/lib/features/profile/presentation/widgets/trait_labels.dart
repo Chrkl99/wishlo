@@ -1,0 +1,41 @@
+import '../../../../core/i18n/generated/app_localizations.dart';
+
+String traitQuestionLabel(AppLocalizations l10n, String id) => switch (id) {
+  'age' => l10n.traitQAge,
+  'leisure' => l10n.traitQLeisure,
+  'style' => l10n.traitQStyle,
+  'social' => l10n.traitQSocial,
+  'gift' => l10n.traitQGift,
+  'topic' => l10n.traitQTopic,
+  _ => id,
+};
+
+String traitLabel(AppLocalizations l10n, String key) => switch (key) {
+  'age:18_29' => l10n.traitAge18_29,
+  'age:30_49' => l10n.traitAge30_49,
+  'age:50_64' => l10n.traitAge50_64,
+  'age:65_plus' => l10n.traitAge65Plus,
+  'leisure:cozy' => l10n.traitLeisureCozy,
+  'leisure:active' => l10n.traitLeisureActive,
+  'leisure:travel' => l10n.traitLeisureTravel,
+  'leisure:creative' => l10n.traitLeisureCreative,
+  'style:practical' => l10n.traitStylePractical,
+  'style:classic' => l10n.traitStyleClassic,
+  'style:modern' => l10n.traitStyleModern,
+  'style:quirky' => l10n.traitStyleQuirky,
+  'social:quiet' => l10n.traitSocialQuiet,
+  'social:outgoing' => l10n.traitSocialOutgoing,
+  'gift:experience' => l10n.traitGiftExperience,
+  'gift:useful' => l10n.traitGiftUseful,
+  'gift:personal' => l10n.traitGiftPersonal,
+  'gift:treat' => l10n.traitGiftTreat,
+  'topic:cooking' => l10n.traitTopicCooking,
+  'topic:garden' => l10n.traitTopicGarden,
+  'topic:tech' => l10n.traitTopicTech,
+  'topic:books' => l10n.traitTopicBooks,
+  'topic:sport' => l10n.traitTopicSport,
+  'topic:beauty' => l10n.traitTopicBeauty,
+  'topic:music' => l10n.traitTopicMusic,
+  'topic:home' => l10n.traitTopicHome,
+  _ => key,
+};

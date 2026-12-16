@@ -234,6 +234,17 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<String> acceptManageInvite(String token) async => token;
+
+  final traits = <String, Set<String>>{};
+
+  @override
+  Future<Set<String>> fetchTraits(String profileId) async => {
+    ...?traits[profileId],
+  };
+
+  @override
+  Future<void> saveTraits(String profileId, Set<String> t) async =>
+      traits[profileId] = {...t};
 }
 
 class FakeFriendsRepository implements FriendsRepository {

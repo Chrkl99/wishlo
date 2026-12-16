@@ -43,6 +43,10 @@ abstract interface class ProfileRepository {
 
   /// Einladung zum Mitpflegen annehmen; liefert die Profil-ID.
   Future<String> acceptManageInvite(String token);
+
+  /// Steckbrief (Antwortschlüssel "frage:antwort", siehe [traitQuestions]).
+  Future<Set<String>> fetchTraits(String profileId);
+  Future<void> saveTraits(String profileId, Set<String> traits);
 }
 
 class SupabaseProfileRepository implements ProfileRepository {
@@ -77,6 +81,23 @@ class SupabaseProfileRepository implements ProfileRepository {
   );
 
   final SupabaseClient _client;
+
+  @override
+  Future<Set<String>> fetchTraits(String profileId) => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_profile_traits',
+      params: {'p_profile_id': profileId},
+    );
+    return {for (final t in rows) t as String};
+  });
+
+  @override
+  Future<void> saveTraits(String profileId, Set<String> traits) => guard(
+    () => _client.rpc<dynamic>(
+      'set_profile_traits',
+      params: {'p_profile_id': profileId, 'p_traits': traits.toList()},
+    ),
+  );
 
   String get _uid {
     final id = _client.auth.currentUser?.id;

@@ -365,3 +365,15 @@ insert into public.creator_applications (id, profile_id, display_name, social_ur
 select 'ca000000-0000-4000-8000-000000000002', id, 'Davids Gadgets', 'https://www.tiktok.com/@davidsgadgets',
        3100, 'Technik-Gadgets und Outdoor-Kram, ehrlich getestet.', '2026-12-15', '2026-12-15'
 from public.profiles where handle = 'david';
+
+-- ---------------------------------------------------------------------------
+-- Steckbriefe (für Vorschläge an Profile ohne App)
+-- ---------------------------------------------------------------------------
+insert into public.profile_traits (profile_id, trait)
+select p.id, t from public.profiles p,
+  unnest(array['age:30_49', 'leisure:cozy', 'style:classic', 'social:quiet', 'gift:useful', 'topic:cooking']) t
+where p.handle in ('carla', 'david')
+union all
+select p.id, t from public.profiles p,
+  unnest(array['age:30_49', 'leisure:active', 'style:modern', 'social:outgoing', 'gift:experience']) t
+where p.handle = 'eva';

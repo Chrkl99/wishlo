@@ -15,7 +15,7 @@ import '../../search/presentation/earmarks_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/wishlist_repository.dart';
 import '../domain/wish.dart';
-import 'widgets/contact_suggestions_view.dart';
+import 'widgets/contact_traits_view.dart';
 import 'widgets/profile_tabs.dart';
 import 'widgets/wishlist_pane.dart';
 import 'wishlist_controller.dart';
@@ -117,10 +117,10 @@ class PersonProfileScreen extends ConsumerWidget {
                 TabBar(
                   tabs: contact
                       ? [
-                          // Kein "Gefällt Mama": man liked nur für sich selbst
+                          // Keine Vorschlagsliste: Steckbrief, Ideen in Entdecken
                           Tab(
-                            key: const Key('tab-contact-suggest'),
-                            text: l10n.feedFriendMaySuit(p.name),
+                            key: const Key('tab-contact-traits'),
+                            text: l10n.contactTabTraits,
                           ),
                           Tab(
                             key: const Key('tab-contact-owned'),
@@ -140,7 +140,7 @@ class PersonProfileScreen extends ConsumerWidget {
           body: TabBarView(
             children: [
               if (contact)
-                ContactSuggestionsView(profileId: p.id, name: p.name)
+                ContactTraitsView(profileId: p.id, name: p.name)
               else
                 WishlistPane(
                   profileId: p.id,

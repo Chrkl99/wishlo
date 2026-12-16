@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure_message.dart';
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../data/profile_repository.dart';
 import '../domain/birthday.dart';
@@ -315,7 +316,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         loading: () => const LinearProgressIndicator(),
                         error: (_, _) => Text(l10n.errorGeneric),
                       ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
+                  // Freiwillig: fließt anonym in Vorschläge für Profile ohne App
+                  ListTile(
+                    key: const Key('edit-traits'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.assignment_outlined),
+                    title: Text(l10n.traitsTitleOwn),
+                    subtitle: Text(l10n.traitsIntroOwn),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.traits(_original.id)),
+                  ),
+                  const SizedBox(height: 8),
                   ExpansionTile(
                     tilePadding: EdgeInsets.zero,
                     title: Text(l10n.editSizes),

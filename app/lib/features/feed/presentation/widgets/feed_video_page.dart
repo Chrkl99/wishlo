@@ -17,6 +17,7 @@ import 'feed_actions.dart';
 import 'product_card.dart';
 import 'video_text_overlay.dart';
 import '../../../search/presentation/widgets/search_widgets.dart';
+import '../../../profile/presentation/my_profiles_controller.dart';
 
 /// Eine Seite im Feed: Video im Vollbild, rechts die Leiste fürs Video,
 /// unten Creator, Text, Produktkarte und die Geschenk-Knöpfe.
@@ -87,6 +88,14 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
     final actions = widget.actions;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final friendIsContact =
+        item.friendProfileId != null &&
+        (ref
+                .watch(myProfilesControllerProvider)
+                .value
+                ?.byId(item.friendProfileId)
+                ?.isContact ??
+            false);
     final onVideo = theme.textTheme.apply(
       bodyColor: Colors.white,
       displayColor: Colors.white,
@@ -230,12 +239,18 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                                   FriendActivity.liked => l10n.feedFriendLiked(
                                     item.friendName!,
                                   ),
+                                  // Profil ohne App kann nichts liken
+                                  FriendActivity.wished when friendIsContact =>
+                                    l10n.feedFriendWished(item.friendName!),
                                   // Schlicht: "Carla gefällt das"
                                   FriendActivity.wished => l10n.feedFriendLiked(
                                     item.friendName!,
                                   ),
                                   FriendActivity.created =>
                                     l10n.feedFriendCreated(item.friendName!),
+                                  FriendActivity.suggested
+                                      when friendIsContact =>
+                                    l10n.feedContactSuggested(item.friendName!),
                                   FriendActivity.suggested =>
                                     l10n.feedFriendMaySuit(item.friendName!),
                                 }),

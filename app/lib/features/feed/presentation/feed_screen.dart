@@ -13,7 +13,9 @@ import '../../../core/widgets/empty_state.dart';
 import '../../profile/domain/profile.dart';
 import '../../../core/widgets/profile_avatar.dart';
 import '../../profile/domain/friend.dart';
+import '../../profile/domain/traits.dart';
 import '../../profile/presentation/friends_controller.dart';
+import '../../profile/presentation/traits_controller.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../domain/feed_item.dart';
 import '../domain/price_band.dart';
@@ -36,8 +38,23 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   /// und was ihm gefallen könnte, steht direkt am Video.
   String? _friendId;
 
+  /// Aus einem Profil ohne App: "Ideen für Mama entdecken".
+  void _applyFocus(String? id) {
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _tab = FeedTab.friends;
+        _friendId = id;
+      });
+      ref.read(feedFocusProvider.notifier).clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(feedFocusProvider, (_, next) => _applyFocus(next));
+    if (ref.read(feedFocusProvider) case final id?) _applyFocus(id);
     final profile = ref.watch(activeProfileProvider);
     // Nur abspielen, wenn dieser Bereich der App sichtbar ist
     final visible = TickerMode.valuesOf(context).enabled;
@@ -181,8 +198,14 @@ class _FeedTabBody extends ConsumerWidget {
       friendId: friendId,
     );
     final feed = ref.watch(provider);
+    final contact = friendId == null
+        ? null
+        : ref.watch(myProfilesControllerProvider).value?.byId(friendId);
+    final isContact = contact?.isContact ?? false;
     final friendName = friendId == null
         ? null
+        : isContact
+        ? contact!.name
         : ref
               .watch(friendsControllerProvider)
               .value
@@ -190,6 +213,11 @@ class _FeedTabBody extends ConsumerWidget {
               .where((f) => f.profileId == friendId)
               .firstOrNull
               ?.name;
+    final contactTraits = isContact
+        ? ref.watch(profileTraitsProvider(friendId!)).value
+        : null;
+    final needsTraits =
+        contactTraits != null && contactTraits.length < minTraits;
     final budget = ref.watch(feedBudgetProvider);
     return switch (feed) {
       AsyncData(:final value) when value.items.isEmpty && budget.isNotEmpty =>
@@ -200,6 +228,19 @@ class _FeedTabBody extends ConsumerWidget {
             key: const Key('budget-reset'),
             onPressed: () => ref.read(feedBudgetProvider.notifier).clear(),
             child: Text(l10n.feedBudgetReset),
+          ),
+        ),
+      AsyncData(:final value) when value.items.isEmpty && isContact =>
+        EmptyState(
+          key: const Key('feed-contact-empty'),
+          icon: Icons.assignment_outlined,
+          message: needsTraits
+              ? l10n.feedContactNoTraits(friendName!)
+              : l10n.feedContactEmpty(friendName!),
+          action: FilledButton.tonal(
+            key: const Key('feed-contact-traits'),
+            onPressed: () => context.push(AppRoutes.traits(friendId!)),
+            child: Text(needsTraits ? l10n.traitsFill : l10n.traitsEdit),
           ),
         ),
       AsyncData(:final value) when value.items.isEmpty => EmptyState(
@@ -251,8 +292,24 @@ class _FriendStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final friends = ref.watch(friendsControllerProvider).value?.friends ?? [];
-    if (friends.isEmpty) return const SizedBox.shrink();
-    final current = friends.where((f) => f.profileId == selected).firstOrNull;
+    // Profile ohne App, die ich pflege: auswählbar, Ideen aus dem Steckbrief
+    final contacts = [
+      for (final c
+          in ref.watch(myProfilesControllerProvider).value?.contacts ??
+              const <Profile>[])
+        FriendSummary(
+          profileId: c.id,
+          name: c.name,
+          avatarUrl: c.avatarUrl,
+          avatarPreset: c.avatarPreset,
+          relation: FriendRelation.none,
+        ),
+    ];
+    if (friends.isEmpty && contacts.isEmpty) return const SizedBox.shrink();
+    final current = [
+      ...friends,
+      ...contacts,
+    ].where((f) => f.profileId == selected).firstOrNull;
     return Padding(
       key: const Key('friend-strip'),
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
@@ -279,7 +336,12 @@ class _FriendStrip extends ConsumerWidget {
           labelStyle: const TextStyle(color: Colors.white),
           side: const BorderSide(color: Colors.white24),
           onPressed: () async {
-            final picked = await _pickFriend(context, friends, selected);
+            final picked = await _pickFriend(
+              context,
+              friends,
+              contacts,
+              selected,
+            );
             if (picked != null) onSelected(picked.isEmpty ? null : picked);
           },
         ),
@@ -292,18 +354,25 @@ class _FriendStrip extends ConsumerWidget {
 Future<String?> _pickFriend(
   BuildContext context,
   List<FriendSummary> friends,
+  List<FriendSummary> contacts,
   String? selected,
 ) => showModalBottomSheet<String>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
-  builder: (context) => _FriendPicker(friends: friends, selected: selected),
+  builder: (context) =>
+      _FriendPicker(friends: friends, contacts: contacts, selected: selected),
 );
 
 class _FriendPicker extends StatefulWidget {
-  const _FriendPicker({required this.friends, required this.selected});
+  const _FriendPicker({
+    required this.friends,
+    required this.contacts,
+    required this.selected,
+  });
 
   final List<FriendSummary> friends;
+  final List<FriendSummary> contacts;
   final String? selected;
 
   @override
@@ -317,13 +386,30 @@ class _FriendPickerState extends State<_FriendPicker> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final q = _query.trim().toLowerCase().replaceFirst('@', '');
+    bool matches(FriendSummary f) =>
+        q.isEmpty ||
+        f.name.toLowerCase().contains(q) ||
+        (f.handle ?? '').toLowerCase().contains(q);
     final shown = [
       for (final f in widget.friends)
-        if (q.isEmpty ||
-            f.name.toLowerCase().contains(q) ||
-            (f.handle ?? '').toLowerCase().contains(q))
-          f,
+        if (matches(f)) f,
     ];
+    final shownContacts = [
+      for (final f in widget.contacts)
+        if (matches(f)) f,
+    ];
+    Widget tile(FriendSummary f) => ListTile(
+      key: Key('friend-${f.profileId}'),
+      leading: ProfileAvatar(
+        name: f.name,
+        avatarUrl: f.avatarUrl,
+        avatarPreset: f.avatarPreset,
+      ),
+      title: Text(f.name),
+      subtitle: f.handle == null ? null : Text('@${f.handle}'),
+      trailing: f.profileId == widget.selected ? const Icon(Icons.check) : null,
+      onTap: () => Navigator.of(context).pop(f.profileId),
+    );
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -366,22 +452,18 @@ class _FriendPickerState extends State<_FriendPicker> {
                           : null,
                       onTap: () => Navigator.of(context).pop(''),
                     ),
-                  for (final f in shown)
-                    ListTile(
-                      key: Key('friend-${f.profileId}'),
-                      leading: ProfileAvatar(
-                        name: f.name,
-                        avatarUrl: f.avatarUrl,
-                        avatarPreset: f.avatarPreset,
+                  for (final f in shown) tile(f),
+                  if (shownContacts.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Text(
+                        l10n.feedPickContacts,
+                        style: Theme.of(context).textTheme.labelMedium,
                       ),
-                      title: Text(f.name),
-                      subtitle: f.handle == null ? null : Text('@${f.handle}'),
-                      trailing: f.profileId == widget.selected
-                          ? const Icon(Icons.check)
-                          : null,
-                      onTap: () => Navigator.of(context).pop(f.profileId),
                     ),
-                  if (shown.isEmpty)
+                    for (final f in shownContacts) tile(f),
+                  ],
+                  if (shown.isEmpty && shownContacts.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(24),
                       child: Text(l10n.feedFriendNone),

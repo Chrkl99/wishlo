@@ -15,6 +15,7 @@ abstract final class AppRoutes {
   static const creatorEarnings = '/settings/creator/earnings';
   static String child(String id) => '/profile/children/$id';
   static String person(String id) => '/u/$id';
+  static String traits(String profileId) => '/traits/$profileId';
   static const search = '/search';
   static String product(String id) => '/product/$id';
   static const earmarks = '/earmarks';

@@ -1885,22 +1885,6 @@
   "feedLikedBurst": "Gefällt mir",
   "settingsEditProfileHint": "Name, Bild, Bio und Geburtstag",
   "wishGiveHint": "Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.",
-  "contactSuggestHint": "Aus dem, was {name} schon hat, und deinen Ideen für {name}.",
-  "@contactSuggestHint": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "contactSuggestEmpty": "Noch keine Vorschläge. Trag ein, was {name} schon hat, oder merk dir Ideen für {name} – daraus entstehen Vorschläge.",
-  "@contactSuggestEmpty": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "listDatePick": "Datum (optional)",
   "listDateClear": "Datum entfernen",
   "listDateHint": "Mit Datum erscheint der Anlass bei deinen Freunden, z. B. eure Hochzeit.",
@@ -2285,5 +2269,149 @@
   "feedWhereCheapest": "Wo am günstigsten?",
   "manageInviteTitle": "Profil mitpflegen",
   "manageInviteText": "Du wurdest eingeladen, ein Profil mitzupflegen. Danach siehst du seine Wünsche und kannst sie mit bearbeiten.",
-  "manageInviteAccept": "Mitpflegen"
+  "manageInviteAccept": "Mitpflegen",
+  "fitNeedsTraits": "Für {name} gibt es noch keinen Steckbrief.",
+  "@fitNeedsTraits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitNoMatch": "Leute wie {name} wünschen sich das bisher nicht.",
+  "@fitNoMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonSimilarPeople": "{count, plural, =1{1 Person mit gleichem Steckbrief wünscht sich das} other{{count} Leute mit gleichem Steckbrief wünschen sich das}}",
+  "@fitReasonSimilarPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fitHintTraits": "Geschätzt aus dem Steckbrief: was sich Leute mit den gleichen Eigenschaften wünschen. {name} erfährt davon nichts.",
+  "@fitHintTraits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsFill": "Steckbrief ausfüllen",
+  "traitsEdit": "Steckbrief bearbeiten",
+  "traitsTitle": "Steckbrief von {name}",
+  "@traitsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsTitleOwn": "Mein Steckbrief",
+  "traitsIntro": "{name} hat kein Wishlo und kann nichts liken. Beschreib {name} kurz – in Entdecken siehst du dann, was sich Leute mit den gleichen Eigenschaften wünschen.",
+  "@traitsIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsIntroOwn": "Freiwillig. Deine Antworten sieht niemand; sie helfen nur anonym dabei, Leuten ohne App passende Ideen vorzuschlagen.",
+  "traitsUpTo": "bis zu {count}",
+  "@traitsUpTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "traitsSaved": "Steckbrief gespeichert",
+  "traitsMinHint": "Mindestens {count} Antworten, damit es Vorschläge gibt.",
+  "@traitsMinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "traitQAge": "Alter",
+  "traitQLeisure": "Freizeit am liebsten",
+  "traitQStyle": "Stil",
+  "traitQSocial": "Eher …",
+  "traitQGift": "Freut sich am meisten über",
+  "traitQTopic": "Interessen",
+  "traitAge18_29": "18–29",
+  "traitAge30_49": "30–49",
+  "traitAge50_64": "50–64",
+  "traitAge65Plus": "65+",
+  "traitLeisureCozy": "Gemütlich zu Hause",
+  "traitLeisureActive": "Sportlich & draußen",
+  "traitLeisureTravel": "Unterwegs & reisen",
+  "traitLeisureCreative": "Kreativ & handwerklich",
+  "traitStylePractical": "Schlicht & praktisch",
+  "traitStyleClassic": "Klassisch",
+  "traitStyleModern": "Modern",
+  "traitStyleQuirky": "Ausgefallen",
+  "traitSocialQuiet": "Ruhig",
+  "traitSocialOutgoing": "Gesellig",
+  "traitGiftExperience": "Erlebnisse",
+  "traitGiftUseful": "Nützliches",
+  "traitGiftPersonal": "Persönliches",
+  "traitGiftTreat": "Genuss",
+  "traitTopicCooking": "Kochen & Backen",
+  "traitTopicGarden": "Garten & Pflanzen",
+  "traitTopicTech": "Technik",
+  "traitTopicBooks": "Bücher",
+  "traitTopicSport": "Sport",
+  "traitTopicBeauty": "Pflege & Wellness",
+  "traitTopicMusic": "Musik",
+  "traitTopicHome": "Wohnen & Deko",
+  "contactTabTraits": "Steckbrief",
+  "contactTraitsEmpty": "Noch kein Steckbrief. Füll ihn aus – dann zeigt dir Entdecken Ideen, die sich Leute wie {name} wünschen.",
+  "@contactTraitsEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDiscoverIdeas": "Ideen für {name} entdecken",
+  "@contactDiscoverIdeas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDiscoverHint": "In Entdecken wischst du durch das, was sich Leute mit dem gleichen Steckbrief wünschen.",
+  "feedPickContacts": "Ohne App",
+  "feedContactNoTraits": "Füll zuerst den Steckbrief für {name} aus, dann siehst du hier passende Ideen.",
+  "@feedContactNoTraits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedContactEmpty": "Noch keine Ideen für {name}. Sobald sich Leute mit dem gleichen Steckbrief etwas wünschen, erscheint es hier.",
+  "@feedContactEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedContactSuggested": "Wünschen sich Leute wie {name}",
+  "@feedContactSuggested": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

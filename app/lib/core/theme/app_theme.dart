@@ -277,7 +277,13 @@ abstract final class AppTheme {
         selectedColor: s.primary,
         secondarySelectedColor: s.primary,
         checkmarkColor: s.onPrimary,
-        labelStyle: text.labelLarge?.copyWith(color: s.onSurface),
+        // Ausgewählt: heller Text auf dunklem Grund (sonst unlesbar)
+        labelStyle: text.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (st) =>
+                st.contains(WidgetState.selected) ? s.onPrimary : s.onSurface,
+          ),
+        ),
         secondaryLabelStyle: text.labelLarge?.copyWith(color: s.onPrimary),
         side: BorderSide(color: s.outlineVariant),
         shape: const StadiumBorder(),

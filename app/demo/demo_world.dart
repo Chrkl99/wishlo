@@ -1,5 +1,6 @@
 // Beispieldaten für die Demo-Version (ohne Backend). Nur für die Vorschau im
 // Browser gedacht; die echte App nutzt Supabase.
+import 'package:wishlo/features/profile/domain/traits.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/profile/domain/age_group.dart';
 import 'package:wishlo/features/profile/domain/birthday.dart';
@@ -271,6 +272,47 @@ class DemoWorld {
     'c-oma': {'home', 'outdoor'},
     for (final p in people) p.id: {...p.interests},
   };
+
+  /// Steckbriefe der Profile ohne App (Oma & Opa schon ausgefüllt).
+  final traits = <String, Set<String>>{
+    'c-oma': {
+      'age:65_plus',
+      'leisure:cozy',
+      'style:classic',
+      'social:quiet',
+      'gift:useful',
+      'topic:garden',
+      'topic:cooking',
+    },
+  };
+
+  /// Wie viele (simulierte) Leute mit gleichem Steckbrief sich [p] wünschen.
+  int traitPeople(DemoProduct p, String forId) {
+    final t = traits[forId] ?? const <String>{};
+    if (t.length < minTraits) return 0;
+    final hits = t.where(
+      (k) => traitCategories[k]?.contains(p.category) ?? false,
+    );
+    return hits.length < 2 ? 0 : hits.length + 1;
+  }
+
+  GiftFit traitFit(DemoProduct p, String forId) {
+    final name = nameOf(forId);
+    if (wants(forId, p.id)) {
+      return GiftFit(verdict: FitVerdict.wished, name: name);
+    }
+    if ((traits[forId]?.length ?? 0) < minTraits) {
+      return GiftFit(verdict: FitVerdict.needsTraits, name: name);
+    }
+    final n = traitPeople(p, forId);
+    return n == 0
+        ? GiftFit(verdict: FitVerdict.noMatch, name: name)
+        : GiftFit(
+            verdict: FitVerdict.good,
+            name: name,
+            reasons: [FitReason(code: 'similar_people', count: n)],
+          );
+  }
 
   late final wishes = FakeWishlistRepository(
     overviews: {
@@ -658,7 +700,8 @@ class DemoWorld {
       return GiftFit(verdict: FitVerdict.owned, name: name);
     }
     final contact = forId.startsWith('c-');
-    if (!contact && wants(forId, productId)) {
+    if (contact) return traitFit(p, forId);
+    if (wants(forId, productId)) {
       return GiftFit(verdict: FitVerdict.wished, name: name);
     }
     var score = 0;
@@ -733,6 +776,20 @@ List<FriendSummary> friendSummaries() => [
 /// Ideen für jemanden: nicht gewünscht, nicht vorhanden, aber passend zu
 /// Likes, Wünschen und zufriedenen "Hab ich schon". Beste zuerst.
 List<(DemoProduct, GiftFit)> suggestionsFor(DemoWorld w, String forId) {
+  if (forId.startsWith('c-')) {
+    final out =
+        <(DemoProduct, GiftFit)>[
+          for (final p in catalog)
+            if (!w.wants(forId, p.id) && !w.owns(forId, p.id))
+              if (w.traitFit(p, forId) case final f
+                  when f.verdict == FitVerdict.good)
+                (p, f),
+        ]..sort(
+          (a, b) =>
+              b.$2.reasons.first.count!.compareTo(a.$2.reasons.first.count!),
+        );
+    return out.take(8).toList();
+  }
   const rank = {FitVerdict.good: 0, FitVerdict.maybe: 1};
   final out = <(DemoProduct, GiftFit)>[
     for (final p in catalog)
@@ -802,3 +859,31 @@ List<ProductReview> sampleReviews(DemoProduct p) {
       ProductReview(name: name, rating: rating, comment: comment),
   ];
 }
+
+/// Demo statt echter Nutzerdaten: was sich Leute mit dieser Antwort
+/// typischerweise wünschen (Kategorien). Im Backend kommt das aus den
+/// Wünschen echter Profile mit gleichem Steckbrief.
+const traitCategories = <String, List<String>>{
+  'leisure:cozy': ['home', 'books', 'kitchen'],
+  'leisure:active': ['outdoor', 'sports'],
+  'leisure:travel': ['outdoor', 'tech'],
+  'leisure:creative': ['home', 'games'],
+  'style:practical': ['kitchen', 'tech'],
+  'style:classic': ['books', 'home'],
+  'style:modern': ['tech', 'music'],
+  'style:quirky': ['games', 'music'],
+  'social:quiet': ['books', 'home'],
+  'social:outgoing': ['games', 'music'],
+  'gift:experience': ['outdoor', 'music'],
+  'gift:useful': ['kitchen', 'tech'],
+  'gift:personal': ['home', 'books'],
+  'gift:treat': ['kitchen'],
+  'topic:cooking': ['kitchen'],
+  'topic:garden': ['home', 'outdoor'],
+  'topic:tech': ['tech'],
+  'topic:books': ['books'],
+  'topic:sport': ['sports', 'outdoor'],
+  'topic:beauty': ['home'],
+  'topic:music': ['music'],
+  'topic:home': ['home'],
+};

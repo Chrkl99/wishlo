@@ -678,3 +678,13 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
 - **Profile ohne App (Kontakte):** Profiltyp `contact`, wie Kinderprofile nie öffentlich, kein Handle, nur für Pfleger sichtbar. Mitpflegen per Link `/m/<token>` (nur Hash gespeichert, 14 Tage, einmal einlösbar; gilt auch für Kinderprofile). Bei Kontolöschung gehen Kontakte wie Kinder an einen weiteren Pfleger.
 - **Anlässe:** eigene Anlässe (jährlich oder einmalig, privat). `get_occasions` liefert dazu Geburtstage von Freunden und gepflegten Profilen sowie Listen mit Datum von Freunden.
 - **Foto-Beiträge:** `create-upload` mit `mediaType: photos` → `begin_photo_upload` (dieselben Regeln wie Videos außer Länge/Auflösung), die App lädt 1–10 Bilder nach `post-images/<id>/<n>.jpg` (Speicher-Policy: nur eigener, offener Beitrag, höchstens angekündigte Anzahl), danach `{ action: "finish" }`: Bilder zählen, URLs übernehmen (`complete_photo_upload`, nur Service-Rolle), automatische Prüfung wie bei Videos. Gelöschte Beiträge räumen ihre Bilder über `media_cleanup` auf.
+
+## Steckbrief für Profile ohne App (Dezember 2026)
+
+- **Keine Vorschlagsliste mehr im Profil ohne App.** Der Tab „Könnte Mama gefallen“ ist durch „Steckbrief“ ersetzt. Ideen sieht man nur beim Wischen in Entdecken (Tab „Freunde“, Person „Mama“ unter „Ohne App“ oder über „Ideen für Mama entdecken“).
+- **Fragebogen statt Likes:** Alter, Freizeit, Stil, ruhig/gesellig, was am meisten freut (je eine Antwort) und bis zu 3 Interessen. Die festen Schlüssel stehen in `app.is_trait_key` und `profile/domain/traits.dart`. Gespeichert wird nur über `set_profile_traits`, lesen dürfen nur die Pfleger (RLS).
+- **Vorschläge:** was sich Hauptprofile mit mindestens 3 gleichen Antworten wünschen (Reaktion `wish`), gewichtet nach Übereinstimmung. Anonym: ein Produkt erscheint erst, wenn mindestens 2 solche Personen es sich wünschen. Die Werte stehen in `app_settings.trait_match` (`min_traits`, `min_shared`, `min_peers`).
+- **Einschätzung beim Vormerken:** Bei Profilen ohne App nie aus Likes. `get_gift_fit` liefert `needs_traits` (mit Knopf zum Fragebogen), `good` („3 Leute mit gleichem Steckbrief wünschen sich das“) oder `no_match`. Profile mit App wie bisher (`app.gift_fit_from_likes`).
+- **Eigenes Profil:** Den Steckbrief kann man unter „Profil bearbeiten“ freiwillig ausfüllen. Nur dann zählt man für Vorschläge an andere; die Antworten sieht niemand.
+- **Demo:** simuliert die „Leute mit gleichem Steckbrief“ über eine feste Zuordnung Antwort → Kategorien (`traitCategories` in `demo_world.dart`).
+- **Nebenbei behoben:** Ausgewählte Chips (z. B. Interessen) hatten dunklen Text auf dunklem Grund.

@@ -357,10 +357,22 @@ enum FitVerdict {
   good,
   maybe,
   unlikely,
-  unknown;
+  unknown,
 
-  static FitVerdict fromDb(String? v) =>
-      values.firstWhere((e) => e.name == v, orElse: () => unknown);
+  /// Profil ohne App ohne (ausreichenden) Steckbrief.
+  needsTraits,
+
+  /// Profil ohne App: Leute mit gleichem Steckbrief wünschen es sich nicht.
+  noMatch;
+
+  /// Aus dem Steckbrief statt aus Likes (Profile ohne App).
+  bool get fromTraits => this == needsTraits || this == noMatch;
+
+  static FitVerdict fromDb(String? v) => switch (v) {
+    'needs_traits' => needsTraits,
+    'no_match' => noMatch,
+    _ => values.firstWhere((e) => e.name == v, orElse: () => unknown),
+  };
 }
 
 class FitReason {

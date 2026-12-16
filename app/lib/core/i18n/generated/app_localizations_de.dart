@@ -3017,16 +3017,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.';
 
   @override
-  String contactSuggestHint(String name) {
-    return 'Aus dem, was $name schon hat, und deinen Ideen für $name.';
-  }
-
-  @override
-  String contactSuggestEmpty(String name) {
-    return 'Noch keine Vorschläge. Trag ein, was $name schon hat, oder merk dir Ideen für $name – daraus entstehen Vorschläge.';
-  }
-
-  @override
   String get listDatePick => 'Datum (optional)';
 
   @override
@@ -3707,4 +3697,197 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get manageInviteAccept => 'Mitpflegen';
+
+  @override
+  String fitNeedsTraits(String name) {
+    return 'Für $name gibt es noch keinen Steckbrief.';
+  }
+
+  @override
+  String fitNoMatch(String name) {
+    return 'Leute wie $name wünschen sich das bisher nicht.';
+  }
+
+  @override
+  String fitReasonSimilarPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Leute mit gleichem Steckbrief wünschen sich das',
+      one: '1 Person mit gleichem Steckbrief wünscht sich das',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fitHintTraits(String name) {
+    return 'Geschätzt aus dem Steckbrief: was sich Leute mit den gleichen Eigenschaften wünschen. $name erfährt davon nichts.';
+  }
+
+  @override
+  String get traitsFill => 'Steckbrief ausfüllen';
+
+  @override
+  String get traitsEdit => 'Steckbrief bearbeiten';
+
+  @override
+  String traitsTitle(String name) {
+    return 'Steckbrief von $name';
+  }
+
+  @override
+  String get traitsTitleOwn => 'Mein Steckbrief';
+
+  @override
+  String traitsIntro(String name) {
+    return '$name hat kein Wishlo und kann nichts liken. Beschreib $name kurz – in Entdecken siehst du dann, was sich Leute mit den gleichen Eigenschaften wünschen.';
+  }
+
+  @override
+  String get traitsIntroOwn =>
+      'Freiwillig. Deine Antworten sieht niemand; sie helfen nur anonym dabei, Leuten ohne App passende Ideen vorzuschlagen.';
+
+  @override
+  String traitsUpTo(int count) {
+    return 'bis zu $count';
+  }
+
+  @override
+  String get traitsSaved => 'Steckbrief gespeichert';
+
+  @override
+  String traitsMinHint(int count) {
+    return 'Mindestens $count Antworten, damit es Vorschläge gibt.';
+  }
+
+  @override
+  String get traitQAge => 'Alter';
+
+  @override
+  String get traitQLeisure => 'Freizeit am liebsten';
+
+  @override
+  String get traitQStyle => 'Stil';
+
+  @override
+  String get traitQSocial => 'Eher …';
+
+  @override
+  String get traitQGift => 'Freut sich am meisten über';
+
+  @override
+  String get traitQTopic => 'Interessen';
+
+  @override
+  String get traitAge18_29 => '18–29';
+
+  @override
+  String get traitAge30_49 => '30–49';
+
+  @override
+  String get traitAge50_64 => '50–64';
+
+  @override
+  String get traitAge65Plus => '65+';
+
+  @override
+  String get traitLeisureCozy => 'Gemütlich zu Hause';
+
+  @override
+  String get traitLeisureActive => 'Sportlich & draußen';
+
+  @override
+  String get traitLeisureTravel => 'Unterwegs & reisen';
+
+  @override
+  String get traitLeisureCreative => 'Kreativ & handwerklich';
+
+  @override
+  String get traitStylePractical => 'Schlicht & praktisch';
+
+  @override
+  String get traitStyleClassic => 'Klassisch';
+
+  @override
+  String get traitStyleModern => 'Modern';
+
+  @override
+  String get traitStyleQuirky => 'Ausgefallen';
+
+  @override
+  String get traitSocialQuiet => 'Ruhig';
+
+  @override
+  String get traitSocialOutgoing => 'Gesellig';
+
+  @override
+  String get traitGiftExperience => 'Erlebnisse';
+
+  @override
+  String get traitGiftUseful => 'Nützliches';
+
+  @override
+  String get traitGiftPersonal => 'Persönliches';
+
+  @override
+  String get traitGiftTreat => 'Genuss';
+
+  @override
+  String get traitTopicCooking => 'Kochen & Backen';
+
+  @override
+  String get traitTopicGarden => 'Garten & Pflanzen';
+
+  @override
+  String get traitTopicTech => 'Technik';
+
+  @override
+  String get traitTopicBooks => 'Bücher';
+
+  @override
+  String get traitTopicSport => 'Sport';
+
+  @override
+  String get traitTopicBeauty => 'Pflege & Wellness';
+
+  @override
+  String get traitTopicMusic => 'Musik';
+
+  @override
+  String get traitTopicHome => 'Wohnen & Deko';
+
+  @override
+  String get contactTabTraits => 'Steckbrief';
+
+  @override
+  String contactTraitsEmpty(String name) {
+    return 'Noch kein Steckbrief. Füll ihn aus – dann zeigt dir Entdecken Ideen, die sich Leute wie $name wünschen.';
+  }
+
+  @override
+  String contactDiscoverIdeas(String name) {
+    return 'Ideen für $name entdecken';
+  }
+
+  @override
+  String get contactDiscoverHint =>
+      'In Entdecken wischst du durch das, was sich Leute mit dem gleichen Steckbrief wünschen.';
+
+  @override
+  String get feedPickContacts => 'Ohne App';
+
+  @override
+  String feedContactNoTraits(String name) {
+    return 'Füll zuerst den Steckbrief für $name aus, dann siehst du hier passende Ideen.';
+  }
+
+  @override
+  String feedContactEmpty(String name) {
+    return 'Noch keine Ideen für $name. Sobald sich Leute mit dem gleichen Steckbrief etwas wünschen, erscheint es hier.';
+  }
+
+  @override
+  String feedContactSuggested(String name) {
+    return 'Wünschen sich Leute wie $name';
+  }
 }

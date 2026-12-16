@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/router/app_routes.dart';
 
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/profile_avatar.dart';
@@ -116,6 +119,16 @@ class PersonHitTile extends StatelessWidget {
       color: scheme.outline,
       text: l10n.fitUnknown(fit.name),
     ),
+    FitVerdict.needsTraits => (
+      icon: Icons.assignment_outlined,
+      color: scheme.outline,
+      text: l10n.fitNeedsTraits(fit.name),
+    ),
+    FitVerdict.noMatch => (
+      icon: Icons.people_outline,
+      color: scheme.outline,
+      text: l10n.fitNoMatch(fit.name),
+    ),
   };
 }
 
@@ -132,6 +145,7 @@ String? fitReasonText(AppLocalizations l10n, FitReason r) => switch (r.code) {
   'bad_experience' when r.category != null => l10n.fitReasonBadExperience(
     categoryLabel(l10n, r.category!),
   ),
+  'similar_people' => l10n.fitReasonSimilarPeople(r.count ?? 2),
   'owners_happy' => l10n.fitReasonOwnersHappy(r.percent ?? 0),
   'owners_unhappy' => l10n.fitReasonOwnersUnhappy(r.percent ?? 0),
   _ => null,
@@ -186,9 +200,22 @@ class GiftFitCard extends ConsumerWidget {
                       padding: const EdgeInsets.only(left: 36, top: 4),
                       child: Text('· $r', style: theme.textTheme.bodySmall),
                     ),
+                  if (value.verdict == FitVerdict.needsTraits)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 28, top: 4),
+                      child: TextButton.icon(
+                        key: const Key('fit-fill-traits'),
+                        onPressed: () =>
+                            context.push(AppRoutes.traits(forProfileId)),
+                        icon: const Icon(Icons.edit_note),
+                        label: Text(l10n.traitsFill),
+                      ),
+                    ),
                   const SizedBox(height: 8),
                   Text(
-                    l10n.fitHint(value.name),
+                    _fromTraits(value)
+                        ? l10n.fitHintTraits(value.name)
+                        : l10n.fitHint(value.name),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.outline,
                     ),
@@ -448,3 +475,8 @@ class ProductReviewTile extends StatelessWidget {
     );
   }
 }
+
+/// Einschätzung aus dem Steckbrief (Profil ohne App) statt aus Likes.
+bool _fromTraits(GiftFit fit) =>
+    fit.verdict.fromTraits ||
+    fit.reasons.any((r) => r.code == 'similar_people');
