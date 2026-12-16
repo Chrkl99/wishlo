@@ -488,3 +488,41 @@ class GiftSuggestion {
   final FitVerdict verdict;
   final List<FitReason> reasons;
 }
+
+/// Nach dem Verschenken: "Hat es gefallen?" – an den Beschenkten (mit App)
+/// oder an die Pfleger eines Profils ohne App.
+class GiftFeedbackRequest {
+  const GiftFeedbackRequest({
+    required this.id,
+    required this.productId,
+    required this.productTitle,
+    required this.recipientProfileId,
+    required this.recipientName,
+    this.productImageUrl,
+    this.isMe = false,
+    this.giverName,
+  });
+
+  factory GiftFeedbackRequest.fromJson(Map<String, dynamic> j) =>
+      GiftFeedbackRequest(
+        id: j['id'] as String,
+        productId: j['product_id'] as String,
+        productTitle: j['product_title'] as String,
+        productImageUrl: j['product_image_url'] as String?,
+        recipientProfileId: j['recipient_profile_id'] as String,
+        recipientName: j['recipient_name'] as String,
+        isMe: j['is_me'] as bool? ?? false,
+        giverName: j['giver_name'] as String?,
+      );
+
+  final String id;
+  final String productId;
+  final String productTitle;
+  final String? productImageUrl;
+  final String recipientProfileId;
+  final String recipientName;
+
+  /// Ich selbst bin beschenkt worden (sonst: Profil ohne App, das ich pflege).
+  final bool isMe;
+  final String? giverName;
+}

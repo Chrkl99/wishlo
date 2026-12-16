@@ -3890,4 +3890,67 @@ class AppLocalizationsDe extends AppLocalizations {
   String feedContactSuggested(String name) {
     return 'Wünschen sich Leute wie $name';
   }
+
+  @override
+  String fitReasonSimilarPeopleUnhappy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Leuten mit gleichem Steckbrief hat es nicht gefallen',
+      one: '1 Person mit gleichem Steckbrief hat es nicht gefallen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedContactOnList(String name) {
+    return 'Steht auf ${name}s Liste';
+  }
+
+  @override
+  String get ideaGiven => 'Verschenkt';
+
+  @override
+  String get ideaStartGroup => 'Gruppe starten';
+
+  @override
+  String ideaGivenAsk(String name) {
+    return '$name wird gefragt, wie es gefällt.';
+  }
+
+  @override
+  String giftFeedbackTitleMe(String product) {
+    return 'Wie gefällt dir $product?';
+  }
+
+  @override
+  String giftFeedbackFrom(String name) {
+    return 'Geschenk von $name';
+  }
+
+  @override
+  String giftFeedbackTitleFor(String product, String name) {
+    return 'Wie kam $product bei $name an?';
+  }
+
+  @override
+  String get giftFeedbackHint =>
+      'Deine Antwort hilft anderen beim Schenken – anonym.';
+
+  @override
+  String get giftFeedbackRate => 'Bewerten';
+
+  @override
+  String get giftFeedbackNotReceived => 'Nicht bekommen';
+
+  @override
+  String get giftFeedbackThanks => 'Danke! Das fließt in Empfehlungen ein.';
+
+  @override
+  String get contactWishesTab => 'Wünsche';
+
+  @override
+  String contactTraitsBanner(String name) {
+    return 'Füll den Steckbrief für $name aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.';
+  }
 }

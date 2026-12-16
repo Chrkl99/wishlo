@@ -688,3 +688,16 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
 - **Eigenes Profil:** Den Steckbrief kann man unter „Profil bearbeiten“ freiwillig ausfüllen. Nur dann zählt man für Vorschläge an andere; die Antworten sieht niemand.
 - **Demo:** simuliert die „Leute mit gleichem Steckbrief“ über eine feste Zuordnung Antwort → Kategorien (`traitCategories` in `demo_world.dart`).
 - **Nebenbei behoben:** Ausgewählte Chips (z. B. Interessen) hatten dunklen Text auf dunklem Grund.
+
+## Profil ohne App: Wünsche, Abgleich bei Ideen, „Hat es gefallen?“ (Dezember 2026)
+
+- **Profil ohne App:** Tabs „Wünsche“ (Pfleger tragen ein) und „Hat Mama schon“. Der Steckbrief steht nicht mehr dauerhaft im Profil: Fehlt er, erscheint ein Hinweis. Ist er ausgefüllt, gibt es nur „Ideen für Mama entdecken“. Bearbeiten geht über das Symbol oben rechts.
+- **Entdecken:** Einträge auf Mamas Liste heißen „Steht auf Mamas Liste“, nicht „Mama wünscht sich das“, weil die Pfleger sie eingetragen haben.
+- **Abgleich bei jeder Idee:** Unter jeder Idee steht das Urteil mit dem wichtigsten Grund (aus `get_gift_fit`), z. B. „Passt eher nicht zu Mama · 2 Leuten mit gleichem Steckbrief hat es nicht gefallen“.
+- **Verschenkt → Rückfrage:** Im Menü einer Idee gibt es „Verschenkt“ (`mark_gift_given`). Die Idee verschwindet, und es entsteht eine Rückfrage (`gift_feedback`).
+  - Profil ohne App: Es steht sofort unter „Hat Mama schon“, und der Pfleger wird gleich gefragt: „Wie kam es bei Mama an?“ (1–5 Sterne, optional ein Satz).
+  - Beschenkte mit App: Sie sehen in ihrem Profil „Wie gefällt dir …? Geschenk von Anna“. Erst ihre Antwort legt es unter „Hab ich schon“ ab. „Nicht bekommen“ verwirft die Rückfrage.
+- **Fließt in Empfehlungen ein:**
+  - Die Antwort ist eine normale „Hab ich schon“-Bewertung und zählt anonym bei „x % der Besitzer sind zufrieden“.
+  - Beim Steckbrief zählen jetzt auch Profile ohne App als „Leute wie Mama“. 4–5 Sterne zählen wie ein Wunsch, 1–2 Sterne sprechen dagegen („Leuten mit gleichem Steckbrief hat es nicht gefallen“ → „Passt eher nicht“). Auch hier gilt: erst ab 2 Personen.
+- **Noch nicht automatisch:** Eine Rückfrage nach abgeschlossenen Geschenkgruppen. Bisher entsteht sie nur über „Verschenkt“ bei einer Idee.

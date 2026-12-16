@@ -14,6 +14,7 @@ import '../data/search_repository.dart';
 import '../../gift_group/presentation/start_group_sheet.dart';
 import '../domain/search_models.dart';
 import 'search_controller.dart';
+import 'widgets/gift_feedback.dart';
 import 'widgets/search_widgets.dart';
 
 /// Alle eigenen Vormerkungen, nach Person gruppiert. Nur für mich sichtbar.
@@ -140,46 +141,141 @@ class _Group extends ConsumerWidget {
   }
 }
 
-class EarmarkTile extends StatelessWidget {
+class EarmarkTile extends ConsumerWidget {
   const EarmarkTile({required this.earmark, super.key});
 
   final MyEarmark earmark;
 
-  @override
-  Widget build(BuildContext context) {
+  Future<void> _given(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final e = earmark;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final repo = container.read(searchRepositoryProvider);
+    try {
+      final id = await repo.markGiven(e.id);
+      final open = await repo.feedbackRequests();
+      final request = open.where((r) => r.id == id).firstOrNull;
+      if (!context.mounted) return;
+      // Profil ohne App: ich beantworte es selbst, sonst fragt Wishlo die Person
+      if (request != null) {
+        await answerGiftFeedback(context, ref, request);
+      } else {
+        showSnack(context, l10n.ideaGivenAsk(e.forName ?? ''));
+      }
+    } catch (err) {
+      if (context.mounted) showFailure(context, err);
+    } finally {
+      // Erst jetzt neu laden: die Idee verschwindet aus der Liste
+      container
+        ..invalidate(myEarmarksProvider)
+        ..invalidate(giftFeedbackRequestsProvider)
+        ..invalidate(giftFitProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final e = earmark;
+    final forId = e.forProfileId;
+    final price = e.priceFromCents == null
+        ? null
+        : l10n.feedPriceFrom(
+            formatCentsIn(context, e.priceFromCents!, currency: e.currency),
+          );
     return ListTile(
       key: Key('earmark-item-${e.id}'),
-      contentPadding: const EdgeInsets.only(left: 32, right: 16),
+      contentPadding: const EdgeInsets.only(left: 32, right: 4),
       leading: ProductThumb(
         imageUrl: e.productImageUrl ?? e.thumbnailUrl,
         size: 44,
       ),
       title: Text(e.productTitle),
-      subtitle: e.priceFromCents == null
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ?price == null ? null : Text(price),
+          // Abgleich: passt es zu der Person, und warum?
+          if (forId != null) IdeaFitLine(productId: e.productId, forId: forId),
+        ],
+      ),
+      isThreeLine: forId != null,
+      trailing: forId == null || e.forName == null
           ? null
-          : Text(
-              l10n.feedPriceFrom(
-                formatCentsIn(context, e.priceFromCents!, currency: e.currency),
-              ),
-            ),
-      trailing: e.forProfileId == null || e.forName == null
-          ? null
-          : IconButton(
-              key: Key('earmark-group-${e.id}'),
-              tooltip: l10n.earmarkStartGroupTooltip,
-              icon: const Icon(Icons.groups_outlined),
-              onPressed: () => StartGroupSheet.show(
-                context,
-                itemId: 'earmark:${e.id}',
-                giftTitle: e.productTitle,
-                recipientName: e.forName!,
-                recipientProfileId: e.forProfileId,
-                priceCents: e.priceFromCents,
-              ),
+          : PopupMenuButton<String>(
+              key: Key('earmark-menu-${e.id}'),
+              onSelected: (v) => switch (v) {
+                'given' => _given(context, ref),
+                _ => StartGroupSheet.show(
+                  context,
+                  itemId: 'earmark:${e.id}',
+                  giftTitle: e.productTitle,
+                  recipientName: e.forName!,
+                  recipientProfileId: forId,
+                  priceCents: e.priceFromCents,
+                ),
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  key: Key('earmark-given-${e.id}'),
+                  value: 'given',
+                  child: ListTile(
+                    leading: const Icon(Icons.check_circle_outline),
+                    title: Text(l10n.ideaGiven),
+                  ),
+                ),
+                PopupMenuItem(
+                  key: Key('earmark-group-${e.id}'),
+                  value: 'group',
+                  child: ListTile(
+                    leading: const Icon(Icons.groups_outlined),
+                    title: Text(l10n.ideaStartGroup),
+                  ),
+                ),
+              ],
             ),
       onTap: () => context.push(AppRoutes.product(e.productId)),
+    );
+  }
+}
+
+/// Kurzer Abgleich unter einer Idee: Urteil und wichtigster Grund.
+class IdeaFitLine extends ConsumerWidget {
+  const IdeaFitLine({required this.productId, required this.forId, super.key});
+
+  final String productId;
+  final String forId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final fit = ref.watch(giftFitProvider(productId, forId)).value;
+    if (fit == null) return const SizedBox.shrink();
+    final look = fitLook(context, fit);
+    final why = [for (final r in fit.reasons) ?fitReasonText(l10n, r)]
+        .firstOrNull;
+    final style = Theme.of(context).textTheme.bodySmall;
+    return Padding(
+      key: Key('idea-fit-$productId'),
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(look.icon, size: 14, color: look.color),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              why == null ? look.text : '${look.text} · $why',
+              style: style?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

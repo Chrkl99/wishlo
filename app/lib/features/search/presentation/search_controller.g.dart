@@ -510,6 +510,53 @@ final class MyEarmarksProvider
 
 String _$myEarmarksHash() => r'445a6ebb59945d37348c68a741ff1c304c1f8e89';
 
+/// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+
+@ProviderFor(giftFeedbackRequests)
+final giftFeedbackRequestsProvider = GiftFeedbackRequestsProvider._();
+
+/// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+
+final class GiftFeedbackRequestsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<GiftFeedbackRequest>>,
+          List<GiftFeedbackRequest>,
+          FutureOr<List<GiftFeedbackRequest>>
+        >
+    with
+        $FutureModifier<List<GiftFeedbackRequest>>,
+        $FutureProvider<List<GiftFeedbackRequest>> {
+  /// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+  GiftFeedbackRequestsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'giftFeedbackRequestsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$giftFeedbackRequestsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<GiftFeedbackRequest>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<GiftFeedbackRequest>> create(Ref ref) {
+    return giftFeedbackRequests(ref);
+  }
+}
+
+String _$giftFeedbackRequestsHash() =>
+    r'1f121b12677ff1d412948c927cc9e0604c195470';
+
 /// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
 
 @ProviderFor(giftSuggestions)

@@ -1077,5 +1077,19 @@
   "feedPickContacts": "Without the app",
   "feedContactNoTraits": "Fill in {name}'s profile sheet first, then you'll see matching ideas here.",
   "feedContactEmpty": "No ideas for {name} yet. As soon as people with the same profile sheet wish for something, it shows up here.",
-  "feedContactSuggested": "People like {name} wish for this"
+  "feedContactSuggested": "People like {name} wish for this",
+  "fitReasonSimilarPeopleUnhappy": "{count, plural, =1{1 person with the same profile sheet didn't like it} other{{count} people with the same profile sheet didn't like it}}",
+  "feedContactOnList": "On {name}'s list",
+  "ideaGiven": "Given",
+  "ideaStartGroup": "Start a group",
+  "ideaGivenAsk": "{name} will be asked how they like it.",
+  "giftFeedbackTitleMe": "How do you like {product}?",
+  "giftFeedbackFrom": "Gift from {name}",
+  "giftFeedbackTitleFor": "How did {name} like {product}?",
+  "giftFeedbackHint": "Your answer helps others choose gifts – anonymously.",
+  "giftFeedbackRate": "Rate",
+  "giftFeedbackNotReceived": "Not received",
+  "giftFeedbackThanks": "Thanks! This goes into recommendations.",
+  "contactWishesTab": "Wishes",
+  "contactTraitsBanner": "Fill in {name}'s profile sheet – Discover then shows matching ideas, and each idea shows whether it fits."
 }

@@ -2413,5 +2413,71 @@
         "type": "String"
       }
     }
+  },
+  "fitReasonSimilarPeopleUnhappy": "{count, plural, =1{1 Person mit gleichem Steckbrief hat es nicht gefallen} other{{count} Leuten mit gleichem Steckbrief hat es nicht gefallen}}",
+  "@fitReasonSimilarPeopleUnhappy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedContactOnList": "Steht auf {name}s Liste",
+  "@feedContactOnList": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ideaGiven": "Verschenkt",
+  "ideaStartGroup": "Gruppe starten",
+  "ideaGivenAsk": "{name} wird gefragt, wie es gefällt.",
+  "@ideaGivenAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackTitleMe": "Wie gefällt dir {product}?",
+  "@giftFeedbackTitleMe": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackFrom": "Geschenk von {name}",
+  "@giftFeedbackFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackTitleFor": "Wie kam {product} bei {name} an?",
+  "@giftFeedbackTitleFor": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackHint": "Deine Antwort hilft anderen beim Schenken – anonym.",
+  "giftFeedbackRate": "Bewerten",
+  "giftFeedbackNotReceived": "Nicht bekommen",
+  "giftFeedbackThanks": "Danke! Das fließt in Empfehlungen ein.",
+  "contactWishesTab": "Wünsche",
+  "contactTraitsBanner": "Füll den Steckbrief für {name} aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.",
+  "@contactTraitsBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

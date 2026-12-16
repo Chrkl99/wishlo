@@ -115,4 +115,44 @@ class FakeSearchRepository implements SearchRepository {
   @override
   Future<List<GiftSuggestion>> suggestions(String profileId) async =>
       suggestionsByProfile[profileId] ?? const [];
+
+  final feedback = <GiftFeedbackRequest>[];
+  final answers = <(String, Satisfaction?, String?)>[];
+
+  /// Profile, die ich pflege (dort frage ich selbst nach).
+  final managedIds = <String>{};
+
+  @override
+  Future<String> markGiven(String earmarkId) async {
+    final e = earmarks.firstWhere((e) => e.id == earmarkId);
+    earmarks.remove(e);
+    final id = 'fb-${e.id}';
+    if (managedIds.contains(e.forProfileId)) {
+      feedback.add(
+        GiftFeedbackRequest(
+          id: id,
+          productId: e.productId,
+          productTitle: e.productTitle,
+          productImageUrl: e.productImageUrl,
+          recipientProfileId: e.forProfileId!,
+          recipientName: e.forName ?? '',
+        ),
+      );
+    }
+    return id;
+  }
+
+  @override
+  Future<List<GiftFeedbackRequest>> feedbackRequests() async =>
+      List.of(feedback);
+
+  @override
+  Future<void> answerFeedback(
+    String requestId, {
+    Satisfaction? rating,
+    String? comment,
+  }) async {
+    feedback.removeWhere((f) => f.id == requestId);
+    answers.add((requestId, rating, comment));
+  }
 }

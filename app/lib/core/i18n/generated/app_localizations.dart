@@ -6562,6 +6562,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wünschen sich Leute wie {name}'**
   String feedContactSuggested(String name);
+
+  /// No description provided for @fitReasonSimilarPeopleUnhappy.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Person mit gleichem Steckbrief hat es nicht gefallen} other{{count} Leuten mit gleichem Steckbrief hat es nicht gefallen}}'**
+  String fitReasonSimilarPeopleUnhappy(int count);
+
+  /// No description provided for @feedContactOnList.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht auf {name}s Liste'**
+  String feedContactOnList(String name);
+
+  /// No description provided for @ideaGiven.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschenkt'**
+  String get ideaGiven;
+
+  /// No description provided for @ideaStartGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe starten'**
+  String get ideaStartGroup;
+
+  /// No description provided for @ideaGivenAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wird gefragt, wie es gefällt.'**
+  String ideaGivenAsk(String name);
+
+  /// No description provided for @giftFeedbackTitleMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie gefällt dir {product}?'**
+  String giftFeedbackTitleMe(String product);
+
+  /// No description provided for @giftFeedbackFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk von {name}'**
+  String giftFeedbackFrom(String name);
+
+  /// No description provided for @giftFeedbackTitleFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie kam {product} bei {name} an?'**
+  String giftFeedbackTitleFor(String product, String name);
+
+  /// No description provided for @giftFeedbackHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Antwort hilft anderen beim Schenken – anonym.'**
+  String get giftFeedbackHint;
+
+  /// No description provided for @giftFeedbackRate.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewerten'**
+  String get giftFeedbackRate;
+
+  /// No description provided for @giftFeedbackNotReceived.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht bekommen'**
+  String get giftFeedbackNotReceived;
+
+  /// No description provided for @giftFeedbackThanks.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Das fließt in Empfehlungen ein.'**
+  String get giftFeedbackThanks;
+
+  /// No description provided for @contactWishesTab.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche'**
+  String get contactWishesTab;
+
+  /// No description provided for @contactTraitsBanner.
+  ///
+  /// In de, this message translates to:
+  /// **'Füll den Steckbrief für {name} aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.'**
+  String contactTraitsBanner(String name);
 }
 
 class _AppLocalizationsDelegate

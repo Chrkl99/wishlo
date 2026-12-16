@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../search/presentation/widgets/gift_feedback.dart';
+
 import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/wishlo_theme.dart';
@@ -100,6 +102,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         overview: overview,
                         onFriends: () => context.push(AppRoutes.friends),
                       ),
+                    // Geschenk bekommen? "Wie gefällt es dir?"
+                    GiftFeedbackCards(profileId: me.id),
                     // "Für mich | Freunde" direkt unter den Zählern
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),

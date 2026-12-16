@@ -15,6 +15,7 @@ import '../../search/presentation/earmarks_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/wishlist_repository.dart';
 import '../domain/wish.dart';
+import '../../search/presentation/widgets/gift_feedback.dart';
 import 'widgets/contact_traits_view.dart';
 import 'widgets/profile_tabs.dart';
 import 'widgets/wishlist_pane.dart';
@@ -57,6 +58,13 @@ class PersonProfileScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(p.handle != null ? '@${p.handle}' : p.name),
           actions: [
+            if (contact)
+              IconButton(
+                key: const Key('contact-traits-edit'),
+                tooltip: l10n.traitsEdit,
+                icon: const Icon(Icons.assignment_outlined),
+                onPressed: () => context.push(AppRoutes.traits(p.id)),
+              ),
             // Kinder chatten nicht (weder als Empfänger noch im Kindermodus)
             if (!p.isMe &&
                 !p.isChild &&
@@ -107,6 +115,16 @@ class PersonProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            if (contact)
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    ContactTraitsBanner(profileId: p.id, name: p.name),
+                    // Verschenkt: "Wie kam es bei Mama an?"
+                    GiftFeedbackCards(profileId: p.id),
+                  ],
+                ),
+              ),
             if (!p.isMe)
               SliverToBoxAdapter(
                 child: IdeasForPerson(profileId: p.id, name: p.name),
@@ -117,10 +135,10 @@ class PersonProfileScreen extends ConsumerWidget {
                 TabBar(
                   tabs: contact
                       ? [
-                          // Keine Vorschlagsliste: Steckbrief, Ideen in Entdecken
+                          // Wünsche, die die Pfleger eintragen
                           Tab(
-                            key: const Key('tab-contact-traits'),
-                            text: l10n.contactTabTraits,
+                            key: const Key('tab-contact-wishes'),
+                            text: l10n.contactWishesTab,
                           ),
                           Tab(
                             key: const Key('tab-contact-owned'),
@@ -139,17 +157,14 @@ class PersonProfileScreen extends ConsumerWidget {
           ],
           body: TabBarView(
             children: [
-              if (contact)
-                ContactTraitsView(profileId: p.id, name: p.name)
-              else
-                WishlistPane(
-                  profileId: p.id,
-                  ownerName: p.name,
-                  isManager: p.isManager,
-                  isChild: p.isChild,
-                  isContact: contact,
-                  birthday: p.birthday,
-                ),
+              WishlistPane(
+                profileId: p.id,
+                ownerName: p.name,
+                isManager: p.isManager,
+                isChild: p.isChild,
+                isContact: contact,
+                birthday: p.birthday,
+              ),
               OwnedView(
                 profileId: p.id,
                 isOwn: p.isMe,

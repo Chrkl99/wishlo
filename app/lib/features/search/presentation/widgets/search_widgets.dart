@@ -146,6 +146,7 @@ String? fitReasonText(AppLocalizations l10n, FitReason r) => switch (r.code) {
     categoryLabel(l10n, r.category!),
   ),
   'similar_people' => l10n.fitReasonSimilarPeople(r.count ?? 2),
+  'similar_people_unhappy' => l10n.fitReasonSimilarPeopleUnhappy(r.count ?? 2),
   'owners_happy' => l10n.fitReasonOwnersHappy(r.percent ?? 0),
   'owners_unhappy' => l10n.fitReasonOwnersUnhappy(r.percent ?? 0),
   _ => null,
@@ -317,18 +318,32 @@ Future<OwnedFeedback?> askOwnedFeedback(
   BuildContext context, {
   Satisfaction? current,
   String? comment,
+  String? title,
+  String? hint,
 }) => showModalBottomSheet<OwnedFeedback>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
-  builder: (context) => _OwnedFeedbackSheet(current: current, comment: comment),
+  builder: (context) => _OwnedFeedbackSheet(
+    current: current,
+    comment: comment,
+    title: title,
+    hint: hint,
+  ),
 );
 
 class _OwnedFeedbackSheet extends StatefulWidget {
-  const _OwnedFeedbackSheet({this.current, this.comment});
+  const _OwnedFeedbackSheet({
+    this.current,
+    this.comment,
+    this.title,
+    this.hint,
+  });
 
   final Satisfaction? current;
   final String? comment;
+  final String? title;
+  final String? hint;
 
   @override
   State<_OwnedFeedbackSheet> createState() => _OwnedFeedbackSheetState();
@@ -365,11 +380,14 @@ class _OwnedFeedbackSheetState extends State<_OwnedFeedbackSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.satisfactionQuestion,
+                widget.title ?? l10n.satisfactionQuestion,
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 4),
-              Text(l10n.satisfactionHint, style: theme.textTheme.bodySmall),
+              Text(
+                widget.hint ?? l10n.satisfactionHint,
+                style: theme.textTheme.bodySmall,
+              ),
               const SizedBox(height: 16),
               StarPicker(
                 value: _rating,

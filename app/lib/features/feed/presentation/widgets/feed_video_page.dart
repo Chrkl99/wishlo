@@ -241,7 +241,7 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                                   ),
                                   // Profil ohne App kann nichts liken
                                   FriendActivity.wished when friendIsContact =>
-                                    l10n.feedFriendWished(item.friendName!),
+                                    l10n.feedContactOnList(item.friendName!),
                                   // Schlicht: "Carla gefällt das"
                                   FriendActivity.wished => l10n.feedFriendLiked(
                                     item.friendName!,

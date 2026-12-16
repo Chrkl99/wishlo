@@ -147,6 +147,11 @@ Future<GiftFit> giftFit(Ref ref, String productId, String forProfileId) => ref
 Future<List<MyEarmark>> myEarmarks(Ref ref) =>
     ref.watch(searchRepositoryProvider).myEarmarks();
 
+/// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+@riverpod
+Future<List<GiftFeedbackRequest>> giftFeedbackRequests(Ref ref) =>
+    ref.watch(searchRepositoryProvider).feedbackRequests();
+
 /// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
 @riverpod
 Future<List<GiftSuggestion>> giftSuggestions(Ref ref, String profileId) =>

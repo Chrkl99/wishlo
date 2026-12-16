@@ -3864,4 +3864,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedContactSuggested(String name) {
     return 'People like $name wish for this';
   }
+
+  @override
+  String fitReasonSimilarPeopleUnhappy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people with the same profile sheet didn\'t like it',
+      one: '1 person with the same profile sheet didn\'t like it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String feedContactOnList(String name) {
+    return 'On $name\'s list';
+  }
+
+  @override
+  String get ideaGiven => 'Given';
+
+  @override
+  String get ideaStartGroup => 'Start a group';
+
+  @override
+  String ideaGivenAsk(String name) {
+    return '$name will be asked how they like it.';
+  }
+
+  @override
+  String giftFeedbackTitleMe(String product) {
+    return 'How do you like $product?';
+  }
+
+  @override
+  String giftFeedbackFrom(String name) {
+    return 'Gift from $name';
+  }
+
+  @override
+  String giftFeedbackTitleFor(String product, String name) {
+    return 'How did $name like $product?';
+  }
+
+  @override
+  String get giftFeedbackHint =>
+      'Your answer helps others choose gifts – anonymously.';
+
+  @override
+  String get giftFeedbackRate => 'Rate';
+
+  @override
+  String get giftFeedbackNotReceived => 'Not received';
+
+  @override
+  String get giftFeedbackThanks => 'Thanks! This goes into recommendations.';
+
+  @override
+  String get contactWishesTab => 'Wishes';
+
+  @override
+  String contactTraitsBanner(String name) {
+    return 'Fill in $name\'s profile sheet – Discover then shows matching ideas, and each idea shows whether it fits.';
+  }
 }

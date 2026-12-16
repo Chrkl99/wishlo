@@ -49,6 +49,19 @@ abstract interface class SearchRepository {
     required String earmarkId,
     required String profileId,
   });
+
+  /// Idee als verschenkt markieren; liefert die Rückfrage "Hat es gefallen?".
+  Future<String> markGiven(String earmarkId);
+
+  /// Offene Rückfragen für mich und meine Profile ohne App.
+  Future<List<GiftFeedbackRequest>> feedbackRequests();
+
+  /// [rating] null: nicht bekommen / verwerfen.
+  Future<void> answerFeedback(
+    String requestId, {
+    Satisfaction? rating,
+    String? comment,
+  });
 }
 
 class SupabaseSearchRepository implements SearchRepository {
@@ -174,6 +187,39 @@ class SupabaseSearchRepository implements SearchRepository {
       for (final r in rows) MyEarmark.fromJson(r as Map<String, dynamic>),
     ];
   });
+
+  @override
+  Future<String> markGiven(String earmarkId) => guard(
+    () => _client.rpc<String>(
+      'mark_gift_given',
+      params: {'p_earmark_id': earmarkId},
+    ),
+  );
+
+  @override
+  Future<List<GiftFeedbackRequest>> feedbackRequests() => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('get_gift_feedback_requests');
+    return [
+      for (final r in rows)
+        GiftFeedbackRequest.fromJson(r as Map<String, dynamic>),
+    ];
+  });
+
+  @override
+  Future<void> answerFeedback(
+    String requestId, {
+    Satisfaction? rating,
+    String? comment,
+  }) => guard(
+    () => _client.rpc<void>(
+      'answer_gift_feedback',
+      params: {
+        'p_id': requestId,
+        'p_rating': rating?.dbValue,
+        'p_comment': comment,
+      },
+    ),
+  );
 
   @override
   Future<void> linkEarmark({

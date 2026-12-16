@@ -304,6 +304,18 @@ class DemoWorld {
     if ((traits[forId]?.length ?? 0) < minTraits) {
       return GiftFit(verdict: FitVerdict.needsTraits, name: name);
     }
+    // Simuliert: was Leuten mit diesem Steckbrief nicht gefallen hat
+    final t = traits[forId]!;
+    final bad = t.where((k) => traitDislikes[k]?.contains(p.category) ?? false);
+    if (bad.length >= 2) {
+      return GiftFit(
+        verdict: FitVerdict.unlikely,
+        name: name,
+        reasons: [
+          FitReason(code: 'similar_people_unhappy', count: bad.length + 1),
+        ],
+      );
+    }
     final n = traitPeople(p, forId);
     return n == 0
         ? GiftFit(verdict: FitVerdict.noMatch, name: name)
@@ -886,4 +898,14 @@ const traitCategories = <String, List<String>>{
   'topic:beauty': ['home'],
   'topic:music': ['music'],
   'topic:home': ['home'],
+};
+
+/// Demo: was Leuten mit dieser Antwort eher nicht gefallen hat.
+const traitDislikes = <String, List<String>>{
+  'leisure:cozy': ['sports', 'outdoor'],
+  'social:quiet': ['games', 'music'],
+  'style:classic': ['games', 'tech'],
+  'age:65_plus': ['tech', 'games'],
+  'age:50_64': ['games'],
+  'gift:personal': ['tech'],
 };

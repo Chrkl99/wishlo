@@ -894,7 +894,20 @@ class DemoSearchRepository extends FakeSearchRepository {
               }),
             ),
         ],
-      );
+      ) {
+    // Anna hat von Carla etwas bekommen: Wishlo fragt, wie es ihr gefällt
+    feedback.add(
+      const GiftFeedbackRequest(
+        id: 'fb-anna-1',
+        productId: 'prod-3',
+        productTitle: 'Wanderrucksack 30 l',
+        recipientProfileId: meId,
+        recipientName: 'Anna',
+        isMe: true,
+        giverName: 'Carla',
+      ),
+    );
+  }
 
   final DemoWorld world;
   final DemoFeedRepository feed;
@@ -1043,6 +1056,43 @@ class DemoSearchRepository extends FakeSearchRepository {
 
   @override
   Future<List<MyEarmark>> myEarmarks() async => List.of(world.earmarks);
+
+  /// Verschenkt: bei Profilen ohne App fragt die App mich, wie es ankam;
+  /// Beschenkte mit App werden selbst gefragt (in der Demo nicht sichtbar).
+  @override
+  Future<String> markGiven(String earmarkId) async {
+    final e = world.earmarks.firstWhere((e) => e.id == earmarkId);
+    world.earmarks.remove(e);
+    final id = 'fb-${e.id}';
+    final forId = e.forProfileId!;
+    if (forId.startsWith('c-') || forId == benId) {
+      world.react(forId, e.productId, Reaction.owned, true);
+      feedback.add(
+        GiftFeedbackRequest(
+          id: id,
+          productId: e.productId,
+          productTitle: e.productTitle,
+          productImageUrl: e.productImageUrl,
+          recipientProfileId: forId,
+          recipientName: nameOf(forId),
+        ),
+      );
+    }
+    return id;
+  }
+
+  @override
+  Future<void> answerFeedback(
+    String requestId, {
+    Satisfaction? rating,
+    String? comment,
+  }) async {
+    final f = feedback.firstWhere((f) => f.id == requestId);
+    feedback.remove(f);
+    if (rating == null) return;
+    world.react(f.recipientProfileId, f.productId, Reaction.owned, true);
+    world.rate(f.recipientProfileId, f.productId, rating, comment: comment);
+  }
 
   @override
   Future<void> linkEarmark({
