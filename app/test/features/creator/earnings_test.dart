@@ -11,6 +11,8 @@ import '../../support/prices_fakes.dart';
 Future<void> openEarnings(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('nav-profile')));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('open-settings')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('creator-earnings')));
   await tester.pumpAndSettle();
 }

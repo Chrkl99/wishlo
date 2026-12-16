@@ -3,7 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../domain/birthday.dart';
 import '../domain/friend.dart';
+import '../domain/person_occasion.dart';
 
 part 'friends_repository.g.dart';
 
@@ -13,12 +15,41 @@ abstract interface class FriendsRepository {
   Future<FriendRelation> sendRequest(String profileId);
   Future<void> respond(String profileId, {required bool accept});
   Future<void> remove(String profileId);
+
+  /// Geburtstage der Freunde und eigene Anlässe (unsortiert).
+  Future<List<PersonOccasion>> occasions(String myProfileId);
+  Future<void> addOccasion({
+    required String name,
+    required String title,
+    required Birthday date,
+    String? profileId,
+    bool yearly = true,
+    int? year,
+  });
+  Future<void> removeOccasion(String id);
 }
 
 class SupabaseFriendsRepository implements FriendsRepository {
   SupabaseFriendsRepository(this._client);
 
   final SupabaseClient _client;
+
+  // Anlässe (inkl. jährlich/einmalig): Backend folgt nach Freigabe der Demo.
+  @override
+  Future<List<PersonOccasion>> occasions(String myProfileId) async => const [];
+
+  @override
+  Future<void> addOccasion({
+    required String name,
+    required String title,
+    required Birthday date,
+    String? profileId,
+    bool yearly = true,
+    int? year,
+  }) async {}
+
+  @override
+  Future<void> removeOccasion(String id) async {}
 
   static const _person = 'id, name, handle, avatar_url, avatar_preset';
 

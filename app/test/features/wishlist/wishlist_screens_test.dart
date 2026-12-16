@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wishlo/core/router/app_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
@@ -102,7 +104,9 @@ Future<void> scrollToWishes(WidgetTester tester) async {
 
 Future<void> openCarla(WidgetTester tester) async {
   await openProfile(tester);
-  await tester.tap(find.byKey(const Key('open-friends')));
+  // Freundesliste hinter dem Zähler "Freunde"; ohne Zähler direkt öffnen
+  GoRouter.of(tester.element(find.byKey(const Key('profile-section'))))
+      .push(AppRoutes.friends);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Carla'));
   await tester.pumpAndSettle();
@@ -110,6 +114,9 @@ Future<void> openCarla(WidgetTester tester) async {
 
 Future<void> openBen(WidgetTester tester) async {
   await openProfile(tester);
+  // Kinderprofile über den kleinen Knopf oben rechts
+  await tester.tap(find.byKey(const Key('open-children')));
+  await tester.pumpAndSettle();
   final ben = find.text('Ben');
   await tester.ensureVisible(ben);
   await tester.pumpAndSettle();
@@ -132,18 +139,17 @@ const carlaFriend = FriendSummary(
 );
 
 void main() {
-  testWidgets('Eigenes Profil: Wünsche ohne Status, Aufrufe, Tabs', (
+  testWidgets('Eigenes Profil: Wünsche ohne Status, ohne Aufrufe, Tabs', (
     tester,
   ) async {
     await pumpWishlo(tester, wishes: repo());
     await openProfile(tester);
-    expect(find.byKey(const Key('profile-views')), findsOneWidget);
     await scrollToWishes(tester);
 
     expect(find.text('Espressomaschine'), findsOneWidget);
     expect(find.byKey(const Key('wish-status-i-a1')), findsNothing);
-    expect(find.byKey(const Key('profile-views')), findsOneWidget);
-    expect(find.textContaining('7'), findsWidgets);
+    // Aufrufe stehen nicht mehr im eigenen Profil
+    expect(find.byKey(const Key('profile-views')), findsNothing);
 
     await tapVisible(tester, find.text('Hab ich schon'));
     expect(find.text('Kopfhörer'), findsOneWidget);

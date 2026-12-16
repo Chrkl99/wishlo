@@ -136,13 +136,21 @@ class WishlistActions extends _$WishlistActions {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     final id = await _repo.createList(
       profileId,
       title: title,
       occasion: occasion,
       budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
+    // Gemeinsame Liste: Partnerprofile neu laden
+    for (final p in partners) {
+      ref.invalidate(wishlistsProvider(p.profileId));
+    }
     _refresh();
     return id;
   }
@@ -152,12 +160,16 @@ class WishlistActions extends _$WishlistActions {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     await _repo.updateList(
       listId,
       title: title,
       occasion: occasion,
       budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
     _refresh();
   }
@@ -172,6 +184,28 @@ class WishlistActions extends _$WishlistActions {
     _refresh();
     ref.invalidate(wishItemsProvider(listId, const WishFilter()));
     return n;
+  }
+
+  Future<void> addCustom(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  }) async {
+    await _repo.addCustomWish(
+      listId,
+      title: title,
+      note: note,
+      priceCents: priceCents,
+    );
+    _refresh();
+    ref.invalidate(wishItemsProvider);
+  }
+
+  /// "Hat schon" als Text (Profile ohne App).
+  Future<void> addOwned(String title) async {
+    await _repo.addCustomOwned(profileId, title: title);
+    ref.invalidate(ownedProductsProvider(profileId));
   }
 
   Future<String> share(String listId, {DateTime? expiresAt}) async {

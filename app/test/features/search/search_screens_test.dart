@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wishlo/core/router/app_routes.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
@@ -28,7 +31,7 @@ const _espresso = ProductPage(
   brand: 'Barista Co.',
   categorySlug: 'kitchen',
   priceFromCents: 12994,
-  satisfaction: SatisfactionSummary(happy: 3, okay: 1, unhappy: 0),
+  satisfaction: SatisfactionSummary([0, 0, 1, 0, 3]),
   videos: [
     VideoHit(
       videoId: 'v1',
@@ -101,23 +104,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Siebträger-Espressomaschine'), findsOneWidget);
       expect(find.text('ab 129,94 €'), findsOneWidget);
-      expect(find.textContaining('75 % von 4 Besitzern'), findsOneWidget);
+      expect(find.text('4,5 von 5 · 4 Bewertungen'), findsOneWidget);
+      // Videos zum Produkt stehen unten auf der Seite
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('product-video-v1')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.byKey(const Key('product-video-v1')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('product-wish')));
       await tester.pumpAndSettle();
       expect(find.text('Auf meiner Wunschliste'), findsOneWidget);
-      expect(search.reactions.single, ('prod-1', Reaction.like, true));
+      expect(search.reactions.single, ('prod-1', Reaction.wish, true));
 
       // "Hab ich" fragt kurz nach der Zufriedenheit
       await tester.tap(find.byKey(const Key('product-owned')));
       await tester.pumpAndSettle();
-      expect(find.text('Bist du zufrieden damit?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rate-happy')));
+      expect(find.text('Wie viele Sterne gibst du?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('star-5')));
+      await tester.pump();
+      expect(find.text('Begeistert'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('satisfaction-save')));
       await tester.pumpAndSettle();
-      expect(search.ratings.single, ('p-anna', 'prod-1', Satisfaction.happy));
+      expect(search.ratings.single, ('p-anna', 'prod-1', Satisfaction.five));
       expect(find.text('Danke für deine Bewertung!'), findsOneWidget);
-      expect(find.text('Zufrieden'), findsOneWidget);
+      expect(find.byKey(const Key('product-my-rating')), findsOneWidget);
 
       // Zurück: der Begriff steht im Verlauf
       GoRouter.of(tester.element(find.byKey(const Key('product-wish')))).pop();
@@ -178,36 +190,80 @@ void main() {
     expect(find.byKey(const Key('friend-strip')), findsNothing);
     await tester.tap(find.byKey(const Key('tab-friends')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('friend-all')), findsOneWidget);
     expect(find.text('Waffeleisen'), findsOneWidget);
 
+    // Knopf „Alle“ öffnet die Auswahl mit Suche
+    await tester.tap(find.byKey(const Key('friend-pick')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('friend-all')), findsOneWidget);
     await tester.tap(find.byKey(const Key('friend-p-david')));
     await tester.pumpAndSettle();
     expect(repo.fetchCalls.last.friendId, 'p-david');
     expect(find.text('Kartenspiel'), findsOneWidget);
     expect(find.text('Waffeleisen'), findsNothing);
-    expect(find.text('Wunschprofil von David'), findsOneWidget);
 
+    await tester.tap(find.byKey(const Key('friend-pick')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('friend-all')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('friend-open-profile')), findsNothing);
     expect(find.text('Waffeleisen'), findsOneWidget);
   });
 
-  testWidgets('Hab ich im Feed: kurz fragen, wie zufrieden', (tester) async {
+  testWidgets('Hab ich im Feed: wie zufrieden plus ein Satz', (tester) async {
     final search = FakeSearchRepository();
     final repo = FakeFeedRepository(
       forYou: [feedItem('v1', title: 'Rucksack')],
     );
     await pumpWishlo(tester, feed: repo, search: search);
 
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-owned')));
     await tester.pumpAndSettle();
     expect(repo.reactions.single, ('prod-v1', Reaction.owned, true));
     expect(find.byKey(const Key('satisfaction-sheet')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('rate-okay')));
+    await tester.tap(find.byKey(const Key('star-3')));
+    await tester.enterText(
+      find.byKey(const Key('owned-comment')),
+      'Bequem, aber etwas schwer',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('satisfaction-save')));
     await tester.pumpAndSettle();
-    expect(search.ratings.single, ('p-anna', 'prod-v1', Satisfaction.okay));
+    expect(search.ratings.single, ('p-anna', 'prod-v1', Satisfaction.three));
+    expect(search.comments.single, 'Bequem, aber etwas schwer');
+  });
+
+  test('Sterne: alte Werte lesbar, Durchschnitt stimmt', () {
+    expect(Satisfaction.fromDb('happy'), Satisfaction.five);
+    expect(Satisfaction.fromDb('4'), Satisfaction.four);
+    expect(Satisfaction.fromDb('9'), isNull);
+    expect(const SatisfactionSummary([0, 0, 1, 0, 3]).average, 4.5);
+    expect(const OwnedFeedback(rating: Satisfaction.two).isNegative, isTrue);
+    expect(const OwnedFeedback(rating: Satisfaction.three).isNegative, isFalse);
+  });
+
+  test('Negative "Hab ich schon"-Rückmeldung wird erkannt', () {
+    expect(
+      const OwnedFeedback(rating: Satisfaction.unhappy).isNegative,
+      isTrue,
+    );
+    expect(
+      const OwnedFeedback(comment: 'Leider nach einer Woche kaputt').isNegative,
+      isTrue,
+    );
+    expect(
+      const OwnedFeedback(
+        rating: Satisfaction.happy,
+        comment: 'Nicht zu laut, super',
+      ).isNegative,
+      isFalse,
+    );
+    expect(
+      const OwnedFeedback(comment: 'Nutze ich jeden Tag').isNegative,
+      isFalse,
+    );
   });
 
   testWidgets('Hab ich im Feed: Bewertung überspringen', (tester) async {
@@ -217,6 +273,8 @@ void main() {
       feed: FakeFeedRepository(forYou: [feedItem('v1')]),
       search: search,
     );
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-owned')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('satisfaction-skip')));
@@ -245,6 +303,8 @@ void main() {
     );
     await pumpWishlo(tester, feed: repo, search: search);
 
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-earmark')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('earmark-search')), 'ev');
@@ -290,10 +350,14 @@ void main() {
     await pumpWishlo(tester, search: search);
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('open-earmarks')));
+    // „Meine Ideen“ ist eine eigene Seite (Route), kein Knopf im Profil mehr
+    unawaited(
+      GoRouter.of(tester.element(find.byKey(const Key('open-settings'))))
+          .push(AppRoutes.earmarks),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('Meine Vormerkungen'), findsOneWidget);
+    expect(find.text('Meine Ideen'), findsOneWidget);
     expect(find.byKey(const Key('earmark-group-p-carla')), findsOneWidget);
     expect(find.byKey(const Key('earmark-item-e1')), findsOneWidget);
     expect(find.text('Mama'), findsOneWidget);

@@ -42,7 +42,7 @@ class SourceStep extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          l10n.uploadSourceIntro,
+          l10n.uploadSourceIntroMedia,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge,
         ),
@@ -62,6 +62,32 @@ class SourceStep extends ConsumerWidget {
             source == null ? l10n.uploadFromGallery : l10n.uploadSourceChange,
           ),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const Key('upload-photos'),
+          onPressed: () async {
+            try {
+              await ref.read(uploadControllerProvider.notifier).pickImages();
+            } catch (e) {
+              if (context.mounted) showFailure(context, e);
+            }
+          },
+          icon: const Icon(Icons.collections_outlined),
+          label: Text(l10n.uploadPhotos(UploadLimits.imagesMax)),
+        ),
+        if (state.draft.isPhotoPost) ...[
+          const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              key: const Key('upload-photos-info'),
+              leading: Icon(
+                Icons.check_circle,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text(l10n.uploadPhotosInfo(state.draft.images.length)),
+            ),
+          ),
+        ],
         if (source != null) ...[
           const SizedBox(height: 24),
           Card(

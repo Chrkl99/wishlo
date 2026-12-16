@@ -41,7 +41,7 @@ final class UploadControllerProvider
   }
 }
 
-String _$uploadControllerHash() => r'3a104f92f0c045be5f419d103b99f5248bdacf2d';
+String _$uploadControllerHash() => r'06a81ae361bbb8048e1d0146f98bf8f93bfe712d';
 
 abstract class _$UploadController extends $Notifier<UploadState> {
   UploadState build();

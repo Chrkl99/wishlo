@@ -642,3 +642,18 @@ Interne Funktionen mit Seiteneffekt (`app.notify`, `app.set_account_ban`, Zahlun
 - Vor jedem Abruf und nach jeder Weiterleitung prüft `fetchPage` jetzt auch die aufgelösten IP-Adressen (A/AAAA), nicht nur den Hostnamen. Private, lokale und reservierte Netze, auch IPv6 und IPv4-gemappt, werden abgelehnt. Das schützt gegen DNS-Einträge, die auf interne Adressen zeigen.
 - Restrisiko: Zwischen Prüfung und Abruf löst `fetch` den Namen erneut auf (Rebinding mit sehr kurzer TTL). Vollständig verhindern lässt sich das nur mit einem Egress-Proxy bzw. Netzwerk-Regeln der Laufzeit.
 - Bietet die Laufzeit kein `Deno.resolveDns`, gilt nur die Namensprüfung.
+
+## Zusammenführung mit dem UI-Stand (`wip/demo-ui`)
+
+Das abgestimmte App-Design hat Vorrang; die Creator-Funktionen sind so eingeordnet:
+
+- Feed: schmale Produktzeile statt Shop-Knöpfen. Wishlo-Videos öffnen die Produktseite, dort öffnet „Wo am günstigsten?“ direkt den günstigsten Shop (Klick über `shop-click`), danach Hinweis mit „Andere Shops“. Gesponserte Videos: Zeile mit „Werbung“, Marke und Rabattcode (kopierbar); Antippen öffnet den unveränderten Creator-Link.
+- „Ich hab's gekauft“ ist in „Hab ich schon“ (Geschenk-Menü, Sterne + Satz) aufgegangen.
+- Melden mit den neuen Gründen über das „…“-Menü.
+- ＋ oben links im Feed nur für Creator und das Wishlo-Team; Creator-Bereich (Bewerbung, Einnahmen) und „Meine Meldungen“ hinter dem Zahnrad (`/settings/creator/…`).
+- Budget-Filter oben im Feed neben „Für dich | Freunde“.
+
+Offen im Backend (der UI-Stand lief bisher nur in der Demo):
+
+- Reaktion `wish` getrennt vom Like (`reaction_type` kennt nur `like`, `owned`, `not_interested`), inkl. der neuen Ausschlussregeln.
+- `get_feed`: `wished`, `friend_reason`, Freundes-Modi und Foto-Beiträge (`images`); `create-upload` für Foto-Beiträge.

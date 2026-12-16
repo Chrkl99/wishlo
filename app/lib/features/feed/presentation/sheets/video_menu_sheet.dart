@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 
-enum VideoMenuChoice { notInterested, toggleOwned, report }
+enum VideoMenuChoice { save, shareLink, notInterested, report }
 
-/// Lange drücken auf ein Video.
+/// "⋯" in der Seitenleiste oder lange drücken auf ein Video.
 Future<VideoMenuChoice?> showVideoMenu(BuildContext context, FeedItem item) =>
     showModalBottomSheet<VideoMenuChoice>(
       context: context,
@@ -17,20 +17,29 @@ Future<VideoMenuChoice?> showVideoMenu(BuildContext context, FeedItem item) =>
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
+                key: const Key('menu-save'),
+                leading: Icon(
+                  item.saved ? Icons.bookmark : Icons.bookmark_border,
+                ),
+                title: Text(
+                  item.saved ? l10n.feedMenuUnsave : l10n.actionSaveVideo,
+                ),
+                onTap: () => Navigator.of(context).pop(VideoMenuChoice.save),
+              ),
+              ListTile(
+                key: const Key('menu-share-link'),
+                leading: const Icon(Icons.ios_share),
+                title: Text(l10n.feedMenuShareLink),
+                subtitle: Text(l10n.feedMenuShareLinkHint),
+                onTap: () =>
+                    Navigator.of(context).pop(VideoMenuChoice.shareLink),
+              ),
+              ListTile(
                 key: const Key('menu-not-interested'),
                 leading: const Icon(Icons.thumb_down_alt_outlined),
                 title: Text(l10n.feedMenuNotInterested),
                 onTap: () =>
                     Navigator.of(context).pop(VideoMenuChoice.notInterested),
-              ),
-              ListTile(
-                key: const Key('menu-owned'),
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: Text(
-                  item.owned ? l10n.feedMenuNotOwned : l10n.feedMenuOwned,
-                ),
-                onTap: () =>
-                    Navigator.of(context).pop(VideoMenuChoice.toggleOwned),
               ),
               ListTile(
                 key: const Key('menu-report'),

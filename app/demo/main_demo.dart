@@ -1,7 +1,7 @@
 // Demo-Version der App ohne Backend: alle Daten liegen im Speicher.
 // Bauen: flutter build web -t demo/main_demo.dart
 // ignore_for_file: invalid_use_of_visible_for_testing_member
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wishlo/app.dart';
@@ -20,10 +20,12 @@ import 'package:wishlo/features/feed/domain/playback.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
 import 'package:wishlo/features/gift_group/data/gift_group_repository.dart';
 import 'package:wishlo/features/gift_group/data/receipt_picker.dart';
+import 'package:wishlo/features/gift_group/domain/gift_group.dart';
 import 'package:wishlo/features/payments/data/payments_repository.dart';
 import 'package:wishlo/features/prices/data/prices_repository.dart';
 import 'package:wishlo/features/prices/domain/offer.dart';
 import 'package:wishlo/features/prices/domain/video_price.dart';
+import 'package:wishlo/features/upload/domain/my_video.dart';
 import 'package:wishlo/features/upload/domain/shop_link.dart';
 import 'package:wishlo/features/profile/data/friends_repository.dart';
 import 'package:wishlo/features/profile/data/profile_repository.dart';
@@ -60,7 +62,9 @@ Future<void> main() async {
         profileRepositoryProvider.overrideWithValue(
           DemoProfileRepository(world),
         ),
-        friendsRepositoryProvider.overrideWithValue(DemoFriendsRepository()),
+        friendsRepositoryProvider.overrideWithValue(
+          DemoFriendsRepository(world),
+        ),
         feedRepositoryProvider.overrideWithValue(feed),
         commentsRepositoryProvider.overrideWithValue(
           FakeCommentsRepository(_comments()),
@@ -70,14 +74,19 @@ Future<void> main() async {
         ),
         feedVideoFactoryProvider.overrideWithValue(DemoVideoHandle.new),
         uploadRepositoryProvider.overrideWithValue(
-          // Demo: jeder https-Link wird als lesbar mit Beispielpreis behandelt
-          FakeUploadRepository(acceptAnyLink: true),
+          // Demo: jeder https-Link wird als lesbar mit Beispielpreis behandelt;
+          // das Wishlo-Konto lädt ohne Prüfung hoch, der Beitrag ist sofort im Feed
+          FakeUploadRepository(
+            acceptAnyLink: true,
+            mockStatus: VideoStatus.live,
+            onStarted: feed.addOwnPost,
+          ),
         ),
         mediaPickerProvider.overrideWithValue(FakeMediaPicker()),
         wishlistRepositoryProvider.overrideWithValue(world.wishes),
         pricesRepositoryProvider.overrideWithValue(_prices()),
-        linkOpenerProvider.overrideWithValue(FakeLinkOpener().call),
-        giftGroupRepositoryProvider.overrideWithValue(_groups()),
+        linkOpenerProvider.overrideWithValue(_openDemoShop),
+        giftGroupRepositoryProvider.overrideWithValue(_groups(world)),
         paymentsRepositoryProvider.overrideWithValue(FakePaymentsRepository()),
         receiptPickerProvider.overrideWithValue(FakeReceiptPicker()),
         chatRepositoryProvider.overrideWithValue(_chats()),
@@ -93,9 +102,105 @@ Future<void> main() async {
           DemoSearchRepository(world, feed),
         ),
       ],
-      child: const WishloApp(locale: Locale('de')),
+      child: Stack(
+        textDirection: TextDirection.ltr,
+        children: [
+          const WishloApp(locale: Locale('de')),
+          ValueListenableBuilder(
+            valueListenable: _demoShop,
+            builder: (_, uri, _) => uri == null
+                ? const SizedBox.shrink()
+                : Positioned.fill(child: _DemoShop(uri: uri)),
+          ),
+        ],
+      ),
     ),
   );
+}
+
+/// Shop-Link der Demo: statt eines echten Shops eine Beispielseite über der
+/// App (in der echten App öffnet sich der Shop im In-App-Browser).
+final _demoShop = ValueNotifier<Uri?>(null);
+
+Future<bool> _openDemoShop(Uri uri) async {
+  _demoShop.value = uri;
+  return true;
+}
+
+class _DemoShop extends StatelessWidget {
+  const _DemoShop({required this.uri});
+
+  final Uri uri;
+
+  @override
+  Widget build(BuildContext context) {
+    // Link: https://shop.example/<shop>/<produkt>?cents=<preis>
+    final parts = uri.pathSegments;
+    final shop = Uri.decodeComponent(parts.isNotEmpty ? parts[0] : 'Shop');
+    final p = catalog.where((c) => c.id == (parts.length > 1 ? parts[1] : ''));
+    final cents = int.tryParse(uri.queryParameters['cents'] ?? '') ?? 0;
+    final price = '${(cents / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.blueGrey),
+      home: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Zurück zu Wishlo',
+            icon: const Icon(Icons.close),
+            onPressed: () => _demoShop.value = null,
+          ),
+          title: Text(shop),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(20),
+            child: Text(
+              'Demo – hier öffnet sich der echte Shop in der App',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            AspectRatio(
+              aspectRatio: 1.4,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.blueGrey.shade50,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.shopping_bag_outlined, size: 72),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              p.isEmpty ? 'Produkt' : p.first.title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            if (p.isNotEmpty) Text(p.first.brand),
+            const SizedBox(height: 8),
+            Text(
+              price,
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: null,
+              icon: const Icon(Icons.add_shopping_cart),
+              label: const Text('In den Warenkorb'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              key: const Key('demo-shop-close'),
+              onPressed: () => _demoShop.value = null,
+              child: const Text('Zurück zu Wishlo'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 List<Comment> _comments() {
@@ -134,23 +239,31 @@ List<Comment> _comments() {
 }
 
 FakePricesRepository _prices() {
-  const shops = ['Kaufhaus Nord', 'Versandhaus Süd', 'Fachmarkt West'];
+  // (Shop, Aufpreis in Cent, Versand in Cent, Lieferzeit)
+  const shops = [
+    ('Kaufhaus Nord', 0, 0, '1–2 Werktage'),
+    ('Versandhaus Süd', 250, 495, '1–2 Werktage'),
+    ('Fachmarkt West', 450, 0, '3–5 Werktage'),
+    ('Elektro & Mehr', 690, 0, '2–3 Werktage'),
+    ('Marktplatz Ost', -120, 599, '4–7 Werktage'),
+  ];
   final byProduct = <String, OfferList>{};
   final links = <String, String>{};
   for (final p in catalog) {
     final offers = [
-      for (final (i, shop) in shops.indexed)
+      for (final (i, (shop, extra, shipping, delivery)) in shops.indexed)
         offer(
           '${p.id}-o$i',
           shop,
-          p.price + i * 450,
-          shipping: i == 1 ? 495 : 0,
-          delivery: i == 2 ? '3–5 Werktage' : '1–2 Werktage',
+          p.price + extra,
+          shipping: shipping,
+          delivery: delivery,
         ),
-    ];
+    ]..sort((a, b) => a.totalCents.compareTo(b.totalCents));
     byProduct[p.id] = OfferList(status: OffersStatus.fresh, offers: offers);
     for (final o in offers) {
-      links[o.id] = 'https://example.com/${o.id}';
+      links[o.id] =
+          'https://shop.example/${Uri.encodeComponent(o.merchant)}/${p.id}?cents=${o.totalCents}';
     }
   }
   // Shop-Links je Video: Wishlo mit Preisen, gesponsert nur der Creator-Link
@@ -163,7 +276,7 @@ FakePricesRepository _prices() {
       for (final (i, shop) in (sponsored ? shops.take(1) : shops).indexed)
         videoPrice(
           '${v.videoId}-l$i',
-          shop,
+          shop.$1,
           position: i + 1,
           price: sponsored ? null : price + i * 450,
         ),
@@ -182,10 +295,11 @@ FakePricesRepository _prices() {
   );
 }
 
-FakeGiftGroupRepository _groups() {
+FakeGiftGroupRepository _groups(DemoWorld world) {
   final t = targetFor(12994);
   final share = (t.target / 3).ceil();
-  return FakeGiftGroupRepository(
+  return _DemoGroupRepository(
+    world,
     groups: [
       giftGroup(
         title: 'Espressomaschine für David',
@@ -249,4 +363,106 @@ FakeChatRepository _chats() {
     ],
     messages: {'c-carla': carlaMsgs, 'c-group': groupMsgs},
   );
+}
+
+/// Wie der Fake, aber neue Gruppen bekommen Empfänger und Geschenk aus der
+/// Vormerkung (`earmark:<produkt>:<person>`) und eine eigene Id.
+class _DemoGroupRepository extends FakeGiftGroupRepository {
+  _DemoGroupRepository(this.world, {super.groups});
+
+  final DemoWorld world;
+  var _n = 0;
+
+  /// Geschenk und Empfänger aus dem Eintrag: Wunsch (`i-<liste>-<produkt>`),
+  /// Idee (`earmark:<id>`) oder Vormerkung (`earmark:<produkt>:<person>`).
+  (String productId, String? recipientId) _resolve(String itemId) {
+    final parts = itemId.split(':');
+    if (parts.length == 3) return (parts[1], parts[2]);
+    if (parts.length == 2) {
+      final e = world.earmarks.where((e) => e.id == parts[1]).firstOrNull;
+      if (e != null) return (e.productId, e.forProfileId);
+    }
+    for (final entry in world.wishes.itemsByList.entries) {
+      for (final w in entry.value) {
+        if (w.itemId == itemId) {
+          final owner = world.wishes.listsByProfile.entries
+              .where((l) => l.value.any((x) => x.id == entry.key))
+              .firstOrNull
+              ?.key;
+          return (w.productId, owner);
+        }
+      }
+    }
+    return ('prod-1', null);
+  }
+
+  @override
+  Future<String> start(StartGroupInput input) async {
+    await super.start(input);
+    final (productId, fromItem) = _resolve(input.itemId ?? '');
+    final recipientId = input.recipientProfileId ?? fromItem ?? 'p-david';
+    final p = catalog.where((c) => c.id == productId).firstOrNull;
+    final title = input.title ?? p?.title ?? 'Geschenk';
+    final t = targetFor(input.giftCents + input.bufferCents);
+    final id = 'g-new-${++_n}';
+    byId
+      ..remove('g-new')
+      ..[id] = giftGroup(
+        id: id,
+        title: title,
+        giftCents: input.giftCents,
+        bufferCents: input.bufferCents,
+        deadline: input.deadline,
+        recipientId: recipientId,
+        recipientName: nameOf(recipientId),
+        productId: productId,
+        productTitle: p?.title ?? title,
+        members: [
+          member('m-anna', 'Anna', share: t.target, me: true, organizer: true),
+        ],
+      );
+    return id;
+  }
+
+  /// Neue Mitglieder kommen wirklich in die Gruppe; Anteile gleich verteilt.
+  @override
+  Future<int> addMembers(String groupId, List<String> profileIds) async {
+    await super.addMembers(groupId, profileIds);
+    final g = byId[groupId];
+    if (g == null) return 0;
+    final names = [
+      for (final m in g.members) (m.id, m.name, m.isMe, m.isOrganizer, m.paid),
+      for (final id in profileIds)
+        if (!g.members.any((m) => m.profileId == id))
+          ('m-${id.replaceFirst('p-', '')}', nameOf(id), false, false, false),
+    ];
+    final target = g.targetCents ?? 0;
+    final share = (target / names.length).ceil();
+    byId[groupId] = giftGroup(
+      id: g.id,
+      title: g.title,
+      giftCents: g.giftCents ?? 0,
+      bufferCents: g.bufferCents,
+      collected: g.collectedCents,
+      deadline: g.deadline,
+      recipientId: g.recipient.id,
+      recipientName: g.recipient.name,
+      productId: g.product?.id ?? 'prod-1',
+      productTitle: g.product?.title ?? '',
+      members: [
+        for (final (i, (id, name, me, org, paid)) in names.indexed)
+          member(
+            id,
+            name,
+            share: i == names.length - 1
+                ? target - share * (names.length - 1)
+                : share,
+            me: me,
+            organizer: org,
+            paid: paid,
+          ),
+      ],
+    );
+    return names.length - g.members.length;
+  }
 }

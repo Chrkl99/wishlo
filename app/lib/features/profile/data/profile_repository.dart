@@ -33,10 +33,25 @@ abstract interface class ProfileRepository {
     required String avatarPreset,
     required Set<String> interests,
   });
+
+  /// Profil für jemanden ohne App (z. B. Mama).
+  Future<Profile> createContact({required String name});
+
+  /// Link, mit dem andere das Profil mitpflegen können.
+  Future<String> contactInviteLink(String profileId);
 }
 
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client);
+
+  // Profile ohne App: Backend folgt nach Freigabe der Demo.
+  @override
+  Future<Profile> createContact({required String name}) =>
+      throw const AppFailure.notConfigured();
+
+  @override
+  Future<String> contactInviteLink(String profileId) =>
+      throw const AppFailure.notConfigured();
 
   final SupabaseClient _client;
 

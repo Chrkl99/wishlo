@@ -3,16 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/chat/presentation/chat_controller.dart';
-import '../../features/creator/presentation/creator_controller.dart';
 import '../../features/profile/presentation/my_profiles_controller.dart';
 import '../../features/profile/presentation/widgets/kid_mode_frame.dart';
 import '../analytics/analytics_consent_gate.dart';
 import '../i18n/generated/app_localizations.dart';
 import '../push/push_service.dart';
 
-/// Grundgerüst mit unterer Navigation (Entdecken, Teilen, Chats, Gruppen,
-/// Profil). Einstellungen liegen hinter dem Zahnrad im Profil.
-/// „Teilen“ (Upload) sehen nur angenommene Creator und das Wishlo-Team.
+/// Grundgerüst mit unterer Navigation (Entdecken, Chats, Gruppen, Profil).
+/// Hochladen steckt oben links im Entdecken-Bildschirm (＋). Einstellungen liegen hinter dem Zahnrad im Profil.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
@@ -25,31 +23,18 @@ class AppShell extends ConsumerWidget {
     ref.watch(pushRegistrationProvider);
     final kid = ref.watch(activeProfileProvider)?.isChild ?? false;
     final unread = kid ? 0 : ref.watch(unreadChatsProvider);
-    final showUpload = ref.watch(canUploadProvider);
-    // Index der Branches, die als Ziel unten angezeigt werden
-    final branches = [0, if (showUpload) 1, 2, 3, 4];
-    final selected = branches.indexOf(shell.currentIndex);
     return Scaffold(
       body: AnalyticsConsentGate(child: KidModeFrame(child: shell)),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selected < 0 ? 0 : selected,
-        onDestinationSelected: (i) => shell.goBranch(
-          branches[i],
-          initialLocation: branches[i] == shell.currentIndex,
-        ),
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (index) =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.play_circle_outline),
             selectedIcon: const Icon(Icons.play_circle),
             label: l10n.navFeed,
           ),
-          if (showUpload)
-            NavigationDestination(
-              key: const Key('nav-upload'),
-              icon: const Icon(Icons.add_circle_outline),
-              selectedIcon: const Icon(Icons.add_circle),
-              label: l10n.navUpload,
-            ),
           NavigationDestination(
             key: const Key('nav-chats'),
             icon: Badge(

@@ -20,6 +20,7 @@ abstract interface class FeedRepository {
 
     /// Budget-Filter (leer = alle Preise).
     Set<PriceBand> budget = const {},
+    FriendFeedMode? friendMode,
   });
 
   Future<void> setReaction({
@@ -90,6 +91,7 @@ class SupabaseFeedRepository implements FeedRepository {
     List<String> exclude = const [],
     String? friendId,
     Set<PriceBand> budget = const {},
+    FriendFeedMode? friendMode,
   }) => guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'get_feed',
@@ -102,9 +104,13 @@ class SupabaseFeedRepository implements FeedRepository {
         if (budget.isNotEmpty) 'p_budget': [for (final b in budget) b.dbValue],
       },
     );
+    // Modus filtert vorerst in der App; das Backend folgt nach Freigabe.
     return rows
         .cast<Map<String, dynamic>>()
         .map(FeedItem.fromJson)
+        .where(
+          (i) => friendMode == null || friendMode.matches(i.friendActivity),
+        )
         .toList(growable: false);
   });
 

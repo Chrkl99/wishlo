@@ -13,6 +13,9 @@ part 'wishlist_repository.g.dart';
 /// (Überraschung, Elternregel, ausgeblendete Wünsche) entscheidet das Backend.
 abstract interface class WishlistRepository {
   Future<ProfileOverview> overview(String profileId);
+
+  /// Einem (öffentlichen) Profil folgen oder entfolgen.
+  Future<void> setFollow(String profileId, {required bool on});
   Future<List<Wishlist>> lists(String profileId);
   Future<List<Wish>> items(String listId, {WishFilter filter});
   Future<List<OwnedProduct>> owned(String profileId);
@@ -37,15 +40,30 @@ abstract interface class WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   });
   Future<void> updateList(
     String listId, {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   });
   Future<void> deleteList(String listId);
   Future<int> addToList(String listId, List<String> productIds);
+
+  /// "Hat schon" als freier Text (Profile ohne App).
+  Future<void> addCustomOwned(String profileId, {required String title});
+
+  /// Freier Wunsch ohne Produkt aus dem Katalog (nur Text).
+  Future<void> addCustomWish(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  });
 
   /// Liste per Teilen-Link; null bei ungültigem/abgelaufenem Link.
   Future<SharedWishlist?> sharedList(String token);
@@ -81,6 +99,24 @@ class SupabaseWishlistRepository implements WishlistRepository {
     );
     return ProfileOverview.fromJson(data);
   });
+
+  // Backend folgt nach Freigabe der Demo.
+  @override
+  Future<void> addCustomOwned(
+    String profileId, {
+    required String title,
+  }) async {}
+
+  @override
+  Future<void> addCustomWish(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  }) async {}
+
+  @override
+  Future<void> setFollow(String profileId, {required bool on}) async {}
 
   @override
   Future<List<Wishlist>> lists(String profileId) => guard(() async {
@@ -188,7 +224,10 @@ class SupabaseWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) => guard(
+    // TODO(backend): eventDate und partners (gemeinsame Liste) speichern.
     () => _client.rpc<String>(
       'create_wishlist',
       params: {
@@ -206,7 +245,10 @@ class SupabaseWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) => guard(() async {
+    // TODO(backend): eventDate und partners speichern.
     await _client
         .from('wishlists')
         .update({

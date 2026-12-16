@@ -25,9 +25,12 @@ class FakeSearchRepository implements SearchRepository {
   final Map<String, GiftFit> fits;
   final List<MyEarmark> earmarks;
 
+  /// Schlüssel: Profil-ID der Person.
+  final suggestionsByProfile = <String, List<GiftSuggestion>>{};
   final queries = <String>[];
   final reactions = <(String productId, Reaction reaction, bool on)>[];
   final ratings = <(String profileId, String productId, Satisfaction?)>[];
+  final comments = <String?>[];
   final fitCalls = <(String productId, String forProfileId)>[];
   final links = <(String earmarkId, String profileId)>[];
 
@@ -94,7 +97,11 @@ class FakeSearchRepository implements SearchRepository {
     required String profileId,
     required String productId,
     Satisfaction? rating,
-  }) async => ratings.add((profileId, productId, rating));
+    String? comment,
+  }) async {
+    ratings.add((profileId, productId, rating));
+    comments.add(comment);
+  }
 
   @override
   Future<List<MyEarmark>> myEarmarks() async => List.of(earmarks);
@@ -104,4 +111,8 @@ class FakeSearchRepository implements SearchRepository {
     required String earmarkId,
     required String profileId,
   }) async => links.add((earmarkId, profileId));
+
+  @override
+  Future<List<GiftSuggestion>> suggestions(String profileId) async =>
+      suggestionsByProfile[profileId] ?? const [];
 }

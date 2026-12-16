@@ -71,6 +71,27 @@ class FakeWishlistRepository implements WishlistRepository {
   Future<ProfileOverview> overview(String profileId) async =>
       overviews[profileId] ?? (throw const AppFailure.notFound());
 
+  final follows = <(String, bool)>[];
+
+  @override
+  Future<void> setFollow(String profileId, {required bool on}) async {
+    follows.add((profileId, on));
+    final o = overviews[profileId];
+    if (o == null || o.isFollowing == on) return;
+    final d = on ? 1 : -1;
+    overviews[profileId] = o.copyWith(
+      isFollowing: on,
+      followerCount: o.followerCount + d,
+    );
+    for (final e in overviews.entries.toList()) {
+      if (e.value.isMe) {
+        overviews[e.key] = e.value.copyWith(
+          followingCount: e.value.followingCount + d,
+        );
+      }
+    }
+  }
+
   @override
   Future<List<Wishlist>> lists(String profileId) async => [
     for (final l in listsByProfile[profileId] ?? <Wishlist>[])
@@ -83,6 +104,8 @@ class FakeWishlistRepository implements WishlistRepository {
         itemCount: itemsByList[l.id]?.length ?? 0,
         shareToken: l.shareToken,
         shareExpiresAt: l.shareExpiresAt,
+        eventDate: l.eventDate,
+        partners: l.partners,
       ),
   ];
 
@@ -116,8 +139,11 @@ class FakeWishlistRepository implements WishlistRepository {
   Future<void> unsave(String profileId, String videoId) async =>
       savedByProfile[profileId]?.removeWhere((v) => v.videoId == videoId);
 
+  final creatorVideosByProfile = <String, List<MyVideo>>{};
+
   @override
-  Future<List<MyVideo>> creatorVideos(String profileId) async => const [];
+  Future<List<MyVideo>> creatorVideos(String profileId) async =>
+      creatorVideosByProfile[profileId] ?? const [];
 
   void _replace(String itemId, Wish Function(Wish) f) {
     for (final list in itemsByList.values) {
@@ -165,17 +191,23 @@ class FakeWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     final id = 'list-new-${++_listCounter}';
-    (listsByProfile[profileId] ??= []).add(
-      Wishlist(
-        id: id,
-        kind: WishlistKind.custom,
-        title: title,
-        occasion: occasion,
-        budgetCents: budgetCents,
-      ),
+    final list = Wishlist(
+      id: id,
+      kind: WishlistKind.custom,
+      title: title,
+      occasion: occasion,
+      budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
+    // Gemeinsame Liste: auch im Profil der Partner
+    for (final owner in {profileId, ...partners.map((p) => p.profileId)}) {
+      (listsByProfile[owner] ??= []).add(list);
+    }
     itemsByList[id] = [];
     return id;
   }
@@ -202,6 +234,8 @@ class FakeWishlistRepository implements WishlistRepository {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async => _swapList(
     listId,
     (l) => Wishlist(
@@ -212,6 +246,8 @@ class FakeWishlistRepository implements WishlistRepository {
       budgetCents: budgetCents,
       shareToken: l.shareToken,
       shareExpiresAt: l.shareExpiresAt,
+      eventDate: eventDate,
+      partners: partners,
     ),
   );
 
@@ -221,6 +257,39 @@ class FakeWishlistRepository implements WishlistRepository {
       lists.removeWhere((l) => l.id == listId);
     }
     itemsByList.remove(listId);
+  }
+
+  var _customCounter = 0;
+
+  @override
+  Future<void> addCustomOwned(String profileId, {required String title}) async {
+    final n = ++_customCounter;
+    ownedByProfile[profileId] = [
+      OwnedProduct(productId: 'custom-$n', title: title),
+      ...?ownedByProfile[profileId],
+    ];
+  }
+
+  @override
+  Future<void> addCustomWish(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+  }) async {
+    final n = ++_customCounter;
+    (itemsByList[listId] ??= []).insert(
+      0,
+      Wish(
+        itemId: 'i-custom-$n',
+        productId: 'custom-$n',
+        title: title,
+        note: note,
+        priceFromCents: priceCents,
+        createdAt: DateTime.now(),
+        isCustom: true,
+      ),
+    );
   }
 
   @override

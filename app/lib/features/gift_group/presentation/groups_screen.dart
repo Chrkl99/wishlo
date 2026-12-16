@@ -10,6 +10,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../domain/gift_group.dart';
 import 'gift_group_controller.dart';
+import 'new_group_sheet.dart';
 import 'widgets/group_widgets.dart';
 
 /// Tab "Gruppen": Hinweise und alle Gruppen, in denen ich mitmache
@@ -32,7 +33,17 @@ class GroupsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.groupsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.groupsTitle),
+        actions: [
+          IconButton(
+            key: const Key('groups-new'),
+            tooltip: l10n.newGroupTitle,
+            onPressed: () => showNewGroupSheet(context),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
       body: groups.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => EmptyState(

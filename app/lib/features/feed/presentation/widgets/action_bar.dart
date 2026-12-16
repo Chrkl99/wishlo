@@ -3,160 +3,136 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../domain/feed_item.dart';
 
-/// Aktionen als waagerechte Leiste unter der Produktkarte (eigenes Muster,
-/// keine Seitenleiste). Kinderprofil: ohne Kommentare und Vormerken.
-class FeedActionBar extends StatelessWidget {
-  const FeedActionBar({
+/// Rechte Leiste, nur Symbole: Gefällt mir (mit Zahl), Kommentare (mit
+/// Zahl), Geschenk-Menü (Als Idee für… / Hab ich schon), Teilen und "⋯"
+/// (Merken, Nicht mein Ding, Melden). Kinderprofil: ohne Kommentare.
+class FeedSideRail extends StatelessWidget {
+  const FeedSideRail({
     required this.item,
     required this.kidMode,
     required this.onLike,
-    required this.onOwned,
-    required this.onSave,
-    required this.onSaveLongPress,
-    required this.onEarmark,
     required this.onComments,
+    required this.onGift,
     required this.onShare,
+    required this.onMore,
     super.key,
   });
 
   final FeedItem item;
   final bool kidMode;
   final VoidCallback onLike;
-  final VoidCallback onOwned;
-  final VoidCallback onSave;
-  final VoidCallback onSaveLongPress;
-  final VoidCallback onEarmark;
   final VoidCallback onComments;
+  final VoidCallback onGift;
   final VoidCallback onShare;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final accent = Theme.of(context).colorScheme.secondary;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Row(
-          children: [
-            _ActionButton(
-              key: const Key('action-like'),
-              icon: item.liked ? Icons.favorite : Icons.favorite_border,
-              label: item.likeCount > 0 ? '${item.likeCount}' : l10n.actionLike,
-              tooltip: l10n.actionLike,
-              active: item.liked,
-              activeColor: accent,
-              onTap: onLike,
-            ),
-            _ActionButton(
-              key: const Key('action-owned'),
-              icon: item.owned ? Icons.inventory_2 : Icons.inventory_2_outlined,
-              label: l10n.actionOwned,
-              tooltip: l10n.feedMenuOwned,
-              active: item.owned,
-              activeColor: accent,
-              onTap: onOwned,
-            ),
-            _ActionButton(
-              key: const Key('action-save'),
-              icon: item.saved ? Icons.bookmark : Icons.bookmark_border,
-              label: l10n.actionSaveVideo,
-              tooltip: l10n.actionSaveVideo,
-              active: item.saved,
-              activeColor: accent,
-              onTap: onSave,
-              onLongPress: onSaveLongPress,
-            ),
-            if (!kidMode)
-              _ActionButton(
-                key: const Key('action-earmark'),
-                icon: item.earmarked
-                    ? Icons.card_giftcard
-                    : Icons.card_giftcard_outlined,
-                label: l10n.actionEarmarkShort,
-                tooltip: l10n.earmarkTitle,
-                active: item.earmarked,
-                activeColor: accent,
-                onTap: onEarmark,
-              ),
-            if (!kidMode)
-              _ActionButton(
-                key: const Key('action-comments'),
-                icon: Icons.chat_bubble_outline,
-                // Zahl statt Wort: passt auch auf schmale Geräte
-                label: '${item.commentCount}',
-                tooltip: l10n.actionComments,
-                onTap: onComments,
-              ),
-            _ActionButton(
-              key: const Key('action-share'),
-              icon: Icons.ios_share,
-              label: l10n.actionShare,
-              tooltip: l10n.actionShare,
-              onTap: onShare,
-            ),
-          ],
+    final giftActive = item.wished || item.earmarked || item.owned;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _RailButton(
+          key: const Key('action-like'),
+          icon: item.liked ? Icons.favorite : Icons.favorite_border,
+          label: item.likeCount > 0 ? '${item.likeCount}' : null,
+          tooltip: l10n.actionLike,
+          color: item.liked ? accent : Colors.white,
+          onTap: onLike,
         ),
-      ),
+        if (!kidMode)
+          _RailButton(
+            key: const Key('action-comments'),
+            icon: Icons.chat_bubble_outline,
+            label: item.commentCount > 0 ? '${item.commentCount}' : null,
+            tooltip: l10n.actionComments,
+            onTap: onComments,
+          ),
+        _RailButton(
+          key: const Key('action-gift'),
+          icon: giftActive ? Icons.card_giftcard : Icons.card_giftcard_outlined,
+          tooltip: l10n.feedGiftMenu,
+          color: giftActive ? accent : Colors.white,
+          onTap: onGift,
+        ),
+        // Nur in der App senden; "Link teilen" steckt im "…"-Menü
+        if (!kidMode)
+          _RailButton(
+            key: const Key('action-share'),
+            icon: Icons.send_outlined,
+            tooltip: l10n.feedSendToFriends,
+            onTap: onShare,
+          ),
+        _RailButton(
+          key: const Key('action-more'),
+          icon: Icons.more_horiz,
+          tooltip: l10n.actionMore,
+          onTap: onMore,
+        ),
+      ],
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
+class _RailButton extends StatelessWidget {
+  const _RailButton({
     required this.icon,
-    required this.label,
     required this.tooltip,
     required this.onTap,
-    this.onLongPress,
-    this.active = false,
-    this.activeColor,
+    this.label,
+    this.color = Colors.white,
     super.key,
   });
 
   final IconData icon;
-  final String label;
+
+  /// Nur Zahlen (Likes, Kommentare); sonst ohne Text.
+  final String? label;
   final String tooltip;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
-  final bool active;
-  final Color? activeColor;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final color = active ? activeColor : Colors.white;
-    return Expanded(
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, color: color, size: 24),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: color),
-                  ),
-                ],
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: SizedBox(
+        width: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: Colors.black38,
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Icon(icon, color: color, size: 24),
+                ),
               ),
-            ),
+              if (label != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  label!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Colors.white,
+                    shadows: const [Shadow(blurRadius: 4)],
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

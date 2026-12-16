@@ -15,7 +15,13 @@ Future<void> openSettings(WidgetTester tester) async {
 
 Future<void> openDelete(WidgetTester tester) async {
   await openSettings(tester);
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('open-delete-account')),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.ensureVisible(find.byKey(const Key('open-delete-account')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('open-delete-account')));
   await tester.pumpAndSettle();
 }
@@ -99,7 +105,9 @@ void main() {
       );
       await openSettings(tester);
       final open = find.byKey(const Key('open-my-reports'));
-      await tester.ensureVisible(open);
+      // Liste ist länger als der Bildschirm (Creator-Bereich oben)
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
       await tester.tap(open);
       await tester.pumpAndSettle();
       expect(

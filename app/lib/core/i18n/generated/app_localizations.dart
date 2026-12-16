@@ -956,7 +956,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedFriendLiked.
   ///
   /// In de, this message translates to:
-  /// **'{name} wünscht sich das'**
+  /// **'{name} gefällt das'**
   String feedFriendLiked(String name);
 
   /// No description provided for @feedPriceFrom.
@@ -970,30 +970,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Preis im Shop'**
   String get feedPriceUnknown;
-
-  /// No description provided for @feedComparePrices.
-  ///
-  /// In de, this message translates to:
-  /// **'Preise vergleichen'**
-  String get feedComparePrices;
-
-  /// No description provided for @wishComparePrices.
-  ///
-  /// In de, this message translates to:
-  /// **'Preise vergleichen'**
-  String get wishComparePrices;
-
-  /// No description provided for @priceToday.
-  ///
-  /// In de, this message translates to:
-  /// **'Preis von heute'**
-  String get priceToday;
-
-  /// No description provided for @priceShippingExtra.
-  ///
-  /// In de, this message translates to:
-  /// **'zzgl. Versand'**
-  String get priceShippingExtra;
 
   /// No description provided for @feedMute.
   ///
@@ -1016,7 +992,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionLike.
   ///
   /// In de, this message translates to:
-  /// **'Wunsch'**
+  /// **'Gefällt mir'**
   String get actionLike;
 
   /// No description provided for @actionOwned.
@@ -1034,7 +1010,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionEarmark.
   ///
   /// In de, this message translates to:
-  /// **'Vormerken'**
+  /// **'Idee merken'**
   String get actionEarmark;
 
   /// No description provided for @actionComments.
@@ -1178,37 +1154,37 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkTitle.
   ///
   /// In de, this message translates to:
-  /// **'Für jemanden vormerken'**
+  /// **'Als Idee für…'**
   String get earmarkTitle;
 
   /// No description provided for @earmarkPrivateHint.
   ///
   /// In de, this message translates to:
-  /// **'Nur du siehst deine Vormerkungen.'**
+  /// **'Nur du siehst deine Ideen.'**
   String get earmarkPrivateHint;
 
   /// No description provided for @earmarkForLabel.
   ///
   /// In de, this message translates to:
-  /// **'Für wen? (z. B. Mama)'**
+  /// **'Als Idee für… (z. B. Mama)'**
   String get earmarkForLabel;
 
   /// No description provided for @earmarkExisting.
   ///
   /// In de, this message translates to:
-  /// **'Schon vorgemerkt für'**
+  /// **'Schon als Idee gemerkt für'**
   String get earmarkExisting;
 
   /// No description provided for @earmarkDone.
   ///
   /// In de, this message translates to:
-  /// **'Für {name} vorgemerkt'**
+  /// **'Als Idee für {name} gemerkt'**
   String earmarkDone(String name);
 
   /// No description provided for @earmarkRemove.
   ///
   /// In de, this message translates to:
-  /// **'Vormerkung entfernen'**
+  /// **'Idee entfernen'**
   String get earmarkRemove;
 
   /// No description provided for @commentsTitle.
@@ -1358,7 +1334,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionEarmarkShort.
   ///
   /// In de, this message translates to:
-  /// **'Für wen?'**
+  /// **'Als Idee für…'**
   String get actionEarmarkShort;
 
   /// No description provided for @navUpload.
@@ -1376,7 +1352,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadStepSource.
   ///
   /// In de, this message translates to:
-  /// **'Video'**
+  /// **'Video oder Fotos'**
   String get uploadStepSource;
 
   /// No description provided for @uploadStepEdit.
@@ -1442,7 +1418,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadFromGallery.
   ///
   /// In de, this message translates to:
-  /// **'Aus der Galerie'**
+  /// **'Video aus der Galerie'**
   String get uploadFromGallery;
 
   /// No description provided for @uploadSourceLandscape.
@@ -1474,234 +1450,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Anderes Video'**
   String get uploadSourceChange;
-
-  /// No description provided for @uploadStepLinks.
-  ///
-  /// In de, this message translates to:
-  /// **'Links'**
-  String get uploadStepLinks;
-
-  /// No description provided for @uploadSourceLowResolution.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Auflösung ist zu gering. Bitte nimm mindestens in 720p auf.'**
-  String get uploadSourceLowResolution;
-
-  /// No description provided for @uploadKindTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Was für ein Video ist das?'**
-  String get uploadKindTitle;
-
-  /// No description provided for @uploadKindWishlo.
-  ///
-  /// In de, this message translates to:
-  /// **'Wishlo-Video'**
-  String get uploadKindWishlo;
-
-  /// No description provided for @uploadKindWishloHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Ohne Marken-Deal. 1–3 Shop-Links, wir zeigen den aktuellen Preis.'**
-  String get uploadKindWishloHint;
-
-  /// No description provided for @uploadKindSponsored.
-  ///
-  /// In de, this message translates to:
-  /// **'Gesponsert'**
-  String get uploadKindSponsored;
-
-  /// No description provided for @uploadKindSponsoredHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Mit Marken-Deal. Dein Link bleibt unverändert, Label „Werbung“, kein Preisvergleich.'**
-  String get uploadKindSponsoredHint;
-
-  /// No description provided for @uploadBrandLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Marke'**
-  String get uploadBrandLabel;
-
-  /// No description provided for @uploadLinksTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Shop-Links'**
-  String get uploadLinksTitle;
-
-  /// No description provided for @uploadLinksHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Den Preis musst du nicht eingeben – wir lesen ihn aus dem Link.'**
-  String get uploadLinksHint;
-
-  /// No description provided for @uploadSponsoredLinkTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Dein Link zur Marke'**
-  String get uploadSponsoredLinkTitle;
-
-  /// No description provided for @uploadSponsoredLinkHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Wir übernehmen den Link genau so, wie du ihn eingibst.'**
-  String get uploadSponsoredLinkHint;
-
-  /// No description provided for @uploadLinkFirst.
-  ///
-  /// In de, this message translates to:
-  /// **'Dein Link'**
-  String get uploadLinkFirst;
-
-  /// No description provided for @uploadSponsoredLinkLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Link zur Marke'**
-  String get uploadSponsoredLinkLabel;
-
-  /// No description provided for @uploadLinkMore.
-  ///
-  /// In de, this message translates to:
-  /// **'Weiterer Shop {number} (optional)'**
-  String uploadLinkMore(int number);
-
-  /// No description provided for @uploadLinkRemove.
-  ///
-  /// In de, this message translates to:
-  /// **'Link entfernen'**
-  String get uploadLinkRemove;
-
-  /// No description provided for @uploadLinkAdd.
-  ///
-  /// In de, this message translates to:
-  /// **'Weiteren Shop hinzufügen'**
-  String get uploadLinkAdd;
-
-  /// No description provided for @uploadDiscountCodeLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Rabattcode (optional)'**
-  String get uploadDiscountCodeLabel;
-
-  /// No description provided for @uploadSponsoredLabelNote.
-  ///
-  /// In de, this message translates to:
-  /// **'Das Video wird automatisch als „Werbung“ gekennzeichnet.'**
-  String get uploadSponsoredLabelNote;
-
-  /// No description provided for @uploadLinksCheck.
-  ///
-  /// In de, this message translates to:
-  /// **'Links prüfen'**
-  String get uploadLinksCheck;
-
-  /// No description provided for @uploadLinksNoneReadable.
-  ///
-  /// In de, this message translates to:
-  /// **'Mindestens ein Link muss lesbar sein und einen Preis haben.'**
-  String get uploadLinksNoneReadable;
-
-  /// No description provided for @uploadLinkFound.
-  ///
-  /// In de, this message translates to:
-  /// **'{title} · {price} bei {shop}'**
-  String uploadLinkFound(String title, String price, String shop);
-
-  /// No description provided for @uploadLinkRecognized.
-  ///
-  /// In de, this message translates to:
-  /// **'Erkannt: {title}'**
-  String uploadLinkRecognized(String title);
-
-  /// No description provided for @uploadLinkUnavailable.
-  ///
-  /// In de, this message translates to:
-  /// **'Gerade nicht lieferbar – wir zeigen dafür keinen Preis.'**
-  String get uploadLinkUnavailable;
-
-  /// No description provided for @uploadLinkInvalid.
-  ///
-  /// In de, this message translates to:
-  /// **'Bitte gib einen vollständigen Link ein (https://…).'**
-  String get uploadLinkInvalid;
-
-  /// No description provided for @uploadLinkNoPrice.
-  ///
-  /// In de, this message translates to:
-  /// **'Auf der Seite haben wir keinen Preis gefunden. Versuch den direkten Link zum Produkt.'**
-  String get uploadLinkNoPrice;
-
-  /// No description provided for @uploadLinkAmazonNotReady.
-  ///
-  /// In de, this message translates to:
-  /// **'Amazon-Preise sind noch nicht freigeschaltet. Nimm vorerst einen anderen Shop.'**
-  String get uploadLinkAmazonNotReady;
-
-  /// No description provided for @uploadLinkAmazonUnknown.
-  ///
-  /// In de, this message translates to:
-  /// **'Diesen Amazon-Artikel finden wir nicht.'**
-  String get uploadLinkAmazonUnknown;
-
-  /// No description provided for @uploadLinkTimeout.
-  ///
-  /// In de, this message translates to:
-  /// **'Der Shop hat zu lange gebraucht. Versuch es gleich noch einmal.'**
-  String get uploadLinkTimeout;
-
-  /// No description provided for @uploadLinkUnreadable.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Seite konnte nicht gelesen werden. Versuch es mit dem direkten Link zum Produkt.'**
-  String get uploadLinkUnreadable;
-
-  /// No description provided for @uploadLinkSponsoredUnreadable.
-  ///
-  /// In de, this message translates to:
-  /// **'Keine Vorschau möglich – der Link wird trotzdem unverändert übernommen.'**
-  String get uploadLinkSponsoredUnreadable;
-
-  /// No description provided for @uploadSummarySponsored.
-  ///
-  /// In de, this message translates to:
-  /// **'Gesponsert · {brand}'**
-  String uploadSummarySponsored(String brand);
-
-  /// No description provided for @uploadSummaryCode.
-  ///
-  /// In de, this message translates to:
-  /// **'Rabattcode: {code}'**
-  String uploadSummaryCode(String code);
-
-  /// No description provided for @reviewReasonTooDark.
-  ///
-  /// In de, this message translates to:
-  /// **'Abgelehnt: Das Video ist zu dunkel.'**
-  String get reviewReasonTooDark;
-
-  /// No description provided for @reviewReasonProductUnclear.
-  ///
-  /// In de, this message translates to:
-  /// **'Abgelehnt: Das Produkt ist nicht gut zu erkennen.'**
-  String get reviewReasonProductUnclear;
-
-  /// No description provided for @reviewReasonLinkMismatch.
-  ///
-  /// In de, this message translates to:
-  /// **'Abgelehnt: Der Link passt nicht zum Produkt im Video.'**
-  String get reviewReasonLinkMismatch;
-
-  /// No description provided for @reviewReasonMissingLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Abgelehnt: Die Werbe-Kennzeichnung fehlt.'**
-  String get reviewReasonMissingLabel;
-
-  /// No description provided for @reviewReasonOther.
-  ///
-  /// In de, this message translates to:
-  /// **'Abgelehnt'**
-  String get reviewReasonOther;
 
   /// No description provided for @uploadTrimTitle.
   ///
@@ -2114,7 +1862,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishGive.
   ///
   /// In de, this message translates to:
-  /// **'Schenken'**
+  /// **'Ich schenke das – reservieren'**
   String get wishGive;
 
   /// No description provided for @wishCancelReservation.
@@ -2642,7 +2390,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.'**
+  /// **'Noch keine Geschenkgruppe. Tippe oben auf +, um eine zu starten.'**
   String get groupsEmpty;
 
   /// No description provided for @groupsActive.
@@ -4406,7 +4154,7 @@ abstract class AppLocalizations {
   /// No description provided for @productWish.
   ///
   /// In de, this message translates to:
-  /// **'Wünsch ich mir'**
+  /// **'Wünsche ich mir'**
   String get productWish;
 
   /// No description provided for @productWished.
@@ -4430,7 +4178,7 @@ abstract class AppLocalizations {
   /// No description provided for @productForWhom.
   ///
   /// In de, this message translates to:
-  /// **'Für wen?'**
+  /// **'Als Idee für…'**
   String get productForWhom;
 
   /// No description provided for @productVideos.
@@ -4466,7 +4214,7 @@ abstract class AppLocalizations {
   /// No description provided for @satisfactionQuestion.
   ///
   /// In de, this message translates to:
-  /// **'Bist du zufrieden damit?'**
+  /// **'Wie viele Sterne gibst du?'**
   String get satisfactionQuestion;
 
   /// No description provided for @satisfactionHint.
@@ -4586,7 +4334,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarkFor.
   ///
   /// In de, this message translates to:
-  /// **'Für {name} vormerken'**
+  /// **'Als Idee für {name} merken'**
   String earmarkFor(String name);
 
   /// No description provided for @earmarkOtherPerson.
@@ -4610,13 +4358,13 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksTitle.
   ///
   /// In de, this message translates to:
-  /// **'Meine Vormerkungen'**
+  /// **'Meine Ideen'**
   String get earmarksTitle;
 
   /// No description provided for @earmarksEmpty.
   ///
   /// In de, this message translates to:
-  /// **'Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.'**
+  /// **'Noch keine Ideen. Tipp im Feed auf „Als Idee für…“.'**
   String get earmarksEmpty;
 
   /// No description provided for @earmarksLink.
@@ -4640,7 +4388,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksForPerson.
   ///
   /// In de, this message translates to:
-  /// **'Deine Vormerkungen für {name}'**
+  /// **'Deine Ideen für {name}'**
   String earmarksForPerson(String name);
 
   /// No description provided for @earmarksOnlyYou.
@@ -4652,7 +4400,7 @@ abstract class AppLocalizations {
   /// No description provided for @earmarksTooltip.
   ///
   /// In de, this message translates to:
-  /// **'Vormerkungen'**
+  /// **'Ideen'**
   String get earmarksTooltip;
 
   /// No description provided for @feedFriendsAll.
@@ -4672,6 +4420,1152 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{name} hat noch nichts gelikt.'**
   String feedFriendEmpty(String name);
+
+  /// No description provided for @actionWish.
+  ///
+  /// In de, this message translates to:
+  /// **'Wünsche ich mir'**
+  String get actionWish;
+
+  /// No description provided for @actionOwnedLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich schon'**
+  String get actionOwnedLong;
+
+  /// No description provided for @actionMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr'**
+  String get actionMore;
+
+  /// No description provided for @feedFriendWished.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} wünscht sich das'**
+  String feedFriendWished(String name);
+
+  /// No description provided for @feedPickFriend.
+  ///
+  /// In de, this message translates to:
+  /// **'Freund auswählen'**
+  String get feedPickFriend;
+
+  /// No description provided for @feedPickFriendHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freund suchen'**
+  String get feedPickFriendHint;
+
+  /// No description provided for @feedFriendAllHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles von deinen Freunden'**
+  String get feedFriendAllHint;
+
+  /// No description provided for @feedFriendNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Freund gefunden.'**
+  String get feedFriendNone;
+
+  /// No description provided for @feedWishedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf deiner Wunschliste'**
+  String get feedWishedSnack;
+
+  /// No description provided for @feedWishedFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Wunschliste von {name}'**
+  String feedWishedFor(String name);
+
+  /// No description provided for @wishTabSuggestions.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschläge'**
+  String get wishTabSuggestions;
+
+  /// No description provided for @suggestionsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Passt vielleicht zu {name} – steht aber nicht auf der Wunschliste. Grundlage: Likes, Wünsche und was {name} schon hat und mag.'**
+  String suggestionsIntro(String name);
+
+  /// No description provided for @suggestionsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch zu wenig Likes und Wünsche für Vorschläge.'**
+  String get suggestionsEmpty;
+
+  /// No description provided for @earmarkStartGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe für {name} starten'**
+  String earmarkStartGroup(String name);
+
+  /// No description provided for @earmarkStartGroupTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenkgruppe starten'**
+  String get earmarkStartGroupTooltip;
+
+  /// No description provided for @wishTabEarmarks.
+  ///
+  /// In de, this message translates to:
+  /// **'Ideen'**
+  String get wishTabEarmarks;
+
+  /// No description provided for @feedFriendMaySuit.
+  ///
+  /// In de, this message translates to:
+  /// **'Könnte {name} gefallen'**
+  String feedFriendMaySuit(String name);
+
+  /// No description provided for @followFollow.
+  ///
+  /// In de, this message translates to:
+  /// **'Folgen'**
+  String get followFollow;
+
+  /// No description provided for @followFollowing.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefolgt'**
+  String get followFollowing;
+
+  /// No description provided for @profileCountFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get profileCountFriends;
+
+  /// No description provided for @profileCountFollowers.
+  ///
+  /// In de, this message translates to:
+  /// **'Follower'**
+  String get profileCountFollowers;
+
+  /// No description provided for @profileCountFollowing.
+  ///
+  /// In de, this message translates to:
+  /// **'Folge ich'**
+  String get profileCountFollowing;
+
+  /// No description provided for @profilePublicTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffentliches Profil'**
+  String get profilePublicTitle;
+
+  /// No description provided for @profilePublicOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle können dein Profil sehen und dir folgen.'**
+  String get profilePublicOn;
+
+  /// No description provided for @profilePublicOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Freunde sehen dein Profil.'**
+  String get profilePublicOff;
+
+  /// No description provided for @profilePublicBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffentlich'**
+  String get profilePublicBadge;
+
+  /// No description provided for @profilePrivateBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Privat'**
+  String get profilePrivateBadge;
+
+  /// No description provided for @followListEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch niemand.'**
+  String get followListEmpty;
+
+  /// No description provided for @wishAddCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Wunsch'**
+  String get wishAddCustom;
+
+  /// No description provided for @wishCustomTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenen Wunsch eintragen'**
+  String get wishCustomTitle;
+
+  /// No description provided for @wishCustomHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht alles gibt es hier als Produkt. Schreib einfach auf, was du dir wünschst.'**
+  String get wishCustomHint;
+
+  /// No description provided for @wishCustomName.
+  ///
+  /// In de, this message translates to:
+  /// **'Was wünschst du dir?'**
+  String get wishCustomName;
+
+  /// No description provided for @wishCustomNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Kochkurs, Konzertkarten, rote Wollmütze'**
+  String get wishCustomNameHint;
+
+  /// No description provided for @wishCustomNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Details: Größe, Farbe, Laden oder Link (optional)'**
+  String get wishCustomNote;
+
+  /// No description provided for @wishCustomPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Ungefährer Preis in € (optional)'**
+  String get wishCustomPrice;
+
+  /// No description provided for @wishCustomSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf die Liste'**
+  String get wishCustomSave;
+
+  /// No description provided for @wishCustomAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht jetzt auf der Liste.'**
+  String get wishCustomAdded;
+
+  /// No description provided for @wishCustomBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Wunsch'**
+  String get wishCustomBadge;
+
+  /// No description provided for @profileSectionMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Für mich'**
+  String get profileSectionMe;
+
+  /// No description provided for @profileSectionFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde'**
+  String get profileSectionFriends;
+
+  /// No description provided for @occasionsTab.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlässe'**
+  String get occasionsTab;
+
+  /// No description provided for @occasionsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.'**
+  String get occasionsIntro;
+
+  /// No description provided for @occasionsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Anlässe.'**
+  String get occasionsEmpty;
+
+  /// No description provided for @occasionAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass hinzufügen'**
+  String get occasionAdd;
+
+  /// No description provided for @occasionInDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =0{Heute} =1{Morgen} other{in {days} Tagen}}'**
+  String occasionInDays(int days);
+
+  /// No description provided for @occasionLine.
+  ///
+  /// In de, this message translates to:
+  /// **'{title} · {date}'**
+  String occasionLine(String title, String date);
+
+  /// No description provided for @occasionForLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Für wen?'**
+  String get occasionForLabel;
+
+  /// No description provided for @occasionForHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, z. B. Mama'**
+  String get occasionForHint;
+
+  /// No description provided for @occasionTitleLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass'**
+  String get occasionTitleLabel;
+
+  /// No description provided for @occasionTitleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Hochzeitstag'**
+  String get occasionTitleHint;
+
+  /// No description provided for @occasionPresetWeddingDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochzeitstag'**
+  String get occasionPresetWeddingDay;
+
+  /// No description provided for @occasionPresetAnniversary.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahrestag'**
+  String get occasionPresetAnniversary;
+
+  /// No description provided for @occasionPresetNameDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Namenstag'**
+  String get occasionPresetNameDay;
+
+  /// No description provided for @occasionPickDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum wählen'**
+  String get occasionPickDate;
+
+  /// No description provided for @occasionYearly.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommt jedes Jahr wieder.'**
+  String get occasionYearly;
+
+  /// No description provided for @occasionSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get occasionSave;
+
+  /// No description provided for @occasionDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get occasionDelete;
+
+  /// No description provided for @occasionAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlass gespeichert.'**
+  String get occasionAdded;
+
+  /// No description provided for @settingsProfileSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get settingsProfileSection;
+
+  /// No description provided for @childrenTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Kinderprofile'**
+  String get childrenTooltip;
+
+  /// No description provided for @feedModeWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'Das wünscht sich {name}'**
+  String feedModeWishes(String name);
+
+  /// No description provided for @feedModeMightLike.
+  ///
+  /// In de, this message translates to:
+  /// **'Das könnte {name} gefallen'**
+  String feedModeMightLike(String name);
+
+  /// No description provided for @feedToProfile.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Profil von {name}'**
+  String feedToProfile(String name);
+
+  /// No description provided for @feedFriendMightEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade keine Ideen für {name}. Schau später wieder vorbei.'**
+  String feedFriendMightEmpty(String name);
+
+  /// No description provided for @offersRedirect.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter zu {shop} · {price}'**
+  String offersRedirect(String shop, String price);
+
+  /// No description provided for @offersOtherShops.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Shops'**
+  String get offersOtherShops;
+
+  /// No description provided for @ideasCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Noch keine Ideen} =1{1 Idee} other{{count} Ideen}}'**
+  String ideasCount(int count);
+
+  /// No description provided for @ideasEmptyFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ideen für {name}. Tipp im Feed auf „Als Idee für…“ oder entdecke für {name}.'**
+  String ideasEmptyFor(String name);
+
+  /// No description provided for @contactBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil ohne App'**
+  String get contactBadge;
+
+  /// No description provided for @contactManagedBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Gepflegt von {names}'**
+  String contactManagedBy(String names);
+
+  /// No description provided for @contactDiscover.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} entdecken'**
+  String contactDiscover(String name);
+
+  /// No description provided for @contactInvite.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitpflegen einladen'**
+  String get contactInvite;
+
+  /// No description provided for @contactInviteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} gemeinsam pflegen'**
+  String contactInviteTitle(String name);
+
+  /// No description provided for @contactInviteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Schick den Link z. B. an deine Schwester. Wer ihn öffnet, kann eintragen, was {name} gefällt und was {name} schon hat.'**
+  String contactInviteBody(String name);
+
+  /// No description provided for @contactInviteCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopieren'**
+  String get contactInviteCopy;
+
+  /// No description provided for @contactInviteCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopiert – jetzt z. B. per WhatsApp schicken.'**
+  String get contactInviteCopied;
+
+  /// No description provided for @contactTabLikes.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefällt {name}'**
+  String contactTabLikes(String name);
+
+  /// No description provided for @contactTabOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Hat {name} schon'**
+  String contactTabOwned(String name);
+
+  /// No description provided for @contactLikesEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts eingetragen. Trag selbst etwas ein oder entdecke für {name} im Feed.'**
+  String contactLikesEmpty(String name);
+
+  /// No description provided for @contactAddOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintragen'**
+  String get contactAddOwned;
+
+  /// No description provided for @contactOwnedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was {name} schon hat'**
+  String contactOwnedTitle(String name);
+
+  /// No description provided for @contactOwnedName.
+  ///
+  /// In de, this message translates to:
+  /// **'Was ist es?'**
+  String get contactOwnedName;
+
+  /// No description provided for @contactOwnedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Kaffeevollautomat, Gartenschere'**
+  String get contactOwnedHint;
+
+  /// No description provided for @switcherFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name}'**
+  String switcherFor(String name);
+
+  /// No description provided for @switcherForHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Was du likst, landet in {name}s Profil.'**
+  String switcherForHint(String name);
+
+  /// No description provided for @feedForContact.
+  ///
+  /// In de, this message translates to:
+  /// **'Likes landen bei {name}'**
+  String feedForContact(String name);
+
+  /// No description provided for @startGroupMembersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer schenkt mit?'**
+  String get startGroupMembersTitle;
+
+  /// No description provided for @startGroupMembersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle direkt aus, wer dabei sein soll. Weitere kannst du später einladen.'**
+  String get startGroupMembersHint;
+
+  /// No description provided for @startGroupPerPersonN.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel {target} · {per} pro Person bei {count} Personen'**
+  String startGroupPerPersonN(String target, String per, int count);
+
+  /// No description provided for @newGroupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Geschenkgruppe'**
+  String get newGroupTitle;
+
+  /// No description provided for @newGroupWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wen wollt ihr beschenken?'**
+  String get newGroupWho;
+
+  /// No description provided for @newGroupGiftFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk für {name}'**
+  String newGroupGiftFor(String name);
+
+  /// No description provided for @newGroupWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'Das wünscht sich {name}'**
+  String newGroupWishes(String name);
+
+  /// No description provided for @newGroupIdeas.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Ideen'**
+  String get newGroupIdeas;
+
+  /// No description provided for @newGroupNoWishes.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat noch keine Wünsche.'**
+  String newGroupNoWishes(String name);
+
+  /// No description provided for @newGroupNoIdeas.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ideen für {name}. Im Feed über „Als Idee für…“ sammeln.'**
+  String newGroupNoIdeas(String name);
+
+  /// No description provided for @newGroupHasGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe läuft schon'**
+  String get newGroupHasGroup;
+
+  /// No description provided for @ownedCommentLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Satz dazu (freiwillig)'**
+  String get ownedCommentLabel;
+
+  /// No description provided for @ownedCommentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Super leise, nutze ich jeden Tag'**
+  String get ownedCommentHint;
+
+  /// No description provided for @ownedNegativeSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Danke! Wir zeigen dir und deinen Freunden weniger Ähnliches.'**
+  String get ownedNegativeSnack;
+
+  /// No description provided for @productReviews.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewertungen'**
+  String get productReviews;
+
+  /// No description provided for @productNoReviews.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Bewertungen.'**
+  String get productNoReviews;
+
+  /// No description provided for @reviewFriend.
+  ///
+  /// In de, this message translates to:
+  /// **'Freund*in'**
+  String get reviewFriend;
+
+  /// No description provided for @wishAddCustomTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenen Wunsch hinzufügen'**
+  String get wishAddCustomTooltip;
+
+  /// No description provided for @fitReasonBadExperience.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlechte Erfahrung mit Ähnlichem ({category})'**
+  String fitReasonBadExperience(String category);
+
+  /// No description provided for @startGroupCreatedWith.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Gruppe gestartet – 1 Person ist eingeladen.} other{Gruppe gestartet – {count} Personen sind eingeladen.}}'**
+  String startGroupCreatedWith(int count);
+
+  /// No description provided for @feedGiftMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschenk'**
+  String get feedGiftMenu;
+
+  /// No description provided for @feedGiftOwnedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dann schenkt es dir niemand doppelt.'**
+  String get feedGiftOwnedHint;
+
+  /// No description provided for @feedMenuUnsave.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus „Gemerkt“ entfernen'**
+  String get feedMenuUnsave;
+
+  /// No description provided for @feedUpload.
+  ///
+  /// In de, this message translates to:
+  /// **'Video hochladen'**
+  String get feedUpload;
+
+  /// No description provided for @feedSendToFriends.
+  ///
+  /// In de, this message translates to:
+  /// **'An Freunde senden'**
+  String get feedSendToFriends;
+
+  /// No description provided for @feedMenuShareLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Link teilen'**
+  String get feedMenuShareLink;
+
+  /// No description provided for @feedMenuShareLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Außerhalb der App, z. B. per WhatsApp'**
+  String get feedMenuShareLinkHint;
+
+  /// No description provided for @feedLikedBurst.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefällt mir'**
+  String get feedLikedBurst;
+
+  /// No description provided for @settingsEditProfileHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, Bild, Bio und Geburtstag'**
+  String get settingsEditProfileHint;
+
+  /// No description provided for @wishGiveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.'**
+  String get wishGiveHint;
+
+  /// No description provided for @contactSuggestHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus dem, was {name} schon hat, und deinen Ideen für {name}.'**
+  String contactSuggestHint(String name);
+
+  /// No description provided for @contactSuggestEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Vorschläge. Trag ein, was {name} schon hat, oder merk dir Ideen für {name} – daraus entstehen Vorschläge.'**
+  String contactSuggestEmpty(String name);
+
+  /// No description provided for @listDatePick.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum (optional)'**
+  String get listDatePick;
+
+  /// No description provided for @listDateClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum entfernen'**
+  String get listDateClear;
+
+  /// No description provided for @listDateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Datum erscheint der Anlass bei deinen Freunden, z. B. eure Hochzeit.'**
+  String get listDateHint;
+
+  /// No description provided for @listPartnersLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemeinsam mit'**
+  String get listPartnersLabel;
+
+  /// No description provided for @listPartnersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Hochzeit oder gemeinsame Feier: Die Liste gehört euch beiden.'**
+  String get listPartnersHint;
+
+  /// No description provided for @listTogetherWith.
+  ///
+  /// In de, this message translates to:
+  /// **'gemeinsam mit {names}'**
+  String listTogetherWith(String names);
+
+  /// No description provided for @occasionPresetWedding.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochzeit'**
+  String get occasionPresetWedding;
+
+  /// No description provided for @occasionYearlyLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Jedes Jahr'**
+  String get occasionYearlyLabel;
+
+  /// No description provided for @occasionOnce.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur einmal, z. B. eine Hochzeit. Danach verschwindet der Anlass.'**
+  String get occasionOnce;
+
+  /// No description provided for @wishTargetTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf welche Wunschliste?'**
+  String get wishTargetTitle;
+
+  /// No description provided for @wishTargetDefaultHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle deine Wünsche'**
+  String get wishTargetDefaultHint;
+
+  /// No description provided for @wishTargetListHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Noch leer} =1{1 Wunsch} other{{count} Wünsche}} · landet auch in „Wünsche“'**
+  String wishTargetListHint(int count);
+
+  /// No description provided for @wishTargetNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Liste für einen Anlass'**
+  String get wishTargetNew;
+
+  /// No description provided for @wishTargetNewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Geburtstag, Hochzeit, Weihnachten'**
+  String get wishTargetNewHint;
+
+  /// No description provided for @wishAddedToList.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf „{title}“ gelegt'**
+  String wishAddedToList(String title);
+
+  /// No description provided for @listEmptyCustom.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Liste ist noch leer. Füge Wünsche hinzu, wann du willst: über ＋ oder aus deinen Wünschen.'**
+  String get listEmptyCustom;
+
+  /// No description provided for @stars1.
+  ///
+  /// In de, this message translates to:
+  /// **'Gar nicht zufrieden'**
+  String get stars1;
+
+  /// No description provided for @stars2.
+  ///
+  /// In de, this message translates to:
+  /// **'Eher nicht zufrieden'**
+  String get stars2;
+
+  /// No description provided for @stars3.
+  ///
+  /// In de, this message translates to:
+  /// **'Geht so'**
+  String get stars3;
+
+  /// No description provided for @stars4.
+  ///
+  /// In de, this message translates to:
+  /// **'Zufrieden'**
+  String get stars4;
+
+  /// No description provided for @stars5.
+  ///
+  /// In de, this message translates to:
+  /// **'Begeistert'**
+  String get stars5;
+
+  /// No description provided for @starsTapHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf die Sterne'**
+  String get starsTapHint;
+
+  /// No description provided for @starsSemantics.
+  ///
+  /// In de, this message translates to:
+  /// **'{value} von 5 Sternen'**
+  String starsSemantics(String value);
+
+  /// No description provided for @productStars.
+  ///
+  /// In de, this message translates to:
+  /// **'{average} von 5 · {total} Bewertungen'**
+  String productStars(String average, int total);
+
+  /// No description provided for @uploadSourceIntroMedia.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeig eine Geschenkidee in einem kurzen Video (höchstens 60 Sekunden, Hochformat) oder mit mehreren Fotos zum Durchwischen.'**
+  String get uploadSourceIntroMedia;
+
+  /// No description provided for @uploadPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos wählen (bis zu {max})'**
+  String uploadPhotos(int max);
+
+  /// No description provided for @uploadPhotosInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Foto ausgewählt} other{{count} Fotos ausgewählt}}'**
+  String uploadPhotosInfo(int count);
+
+  /// No description provided for @uploadPhotosTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Foto} other{{count} Fotos}}'**
+  String uploadPhotosTitle(int count);
+
+  /// No description provided for @uploadPhotosHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gedrückt halten und ziehen, um die Reihenfolge zu ändern. Das erste Foto ist das Titelbild.'**
+  String get uploadPhotosHint;
+
+  /// No description provided for @uploadStepPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos'**
+  String get uploadStepPhotos;
+
+  /// No description provided for @uploadOverlayLabelPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Text auf dem Bild'**
+  String get uploadOverlayLabelPhoto;
+
+  /// No description provided for @feedComparePrices.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise vergleichen'**
+  String get feedComparePrices;
+
+  /// No description provided for @wishComparePrices.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise vergleichen'**
+  String get wishComparePrices;
+
+  /// No description provided for @priceToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis von heute'**
+  String get priceToday;
+
+  /// No description provided for @priceShippingExtra.
+  ///
+  /// In de, this message translates to:
+  /// **'zzgl. Versand'**
+  String get priceShippingExtra;
+
+  /// No description provided for @uploadStepLinks.
+  ///
+  /// In de, this message translates to:
+  /// **'Links'**
+  String get uploadStepLinks;
+
+  /// No description provided for @uploadSourceLowResolution.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Auflösung ist zu gering. Bitte nimm mindestens in 720p auf.'**
+  String get uploadSourceLowResolution;
+
+  /// No description provided for @uploadKindTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was für ein Video ist das?'**
+  String get uploadKindTitle;
+
+  /// No description provided for @uploadKindWishlo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wishlo-Video'**
+  String get uploadKindWishlo;
+
+  /// No description provided for @uploadKindWishloHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Marken-Deal. 1–3 Shop-Links, wir zeigen den aktuellen Preis.'**
+  String get uploadKindWishloHint;
+
+  /// No description provided for @uploadKindSponsored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesponsert'**
+  String get uploadKindSponsored;
+
+  /// No description provided for @uploadKindSponsoredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Marken-Deal. Dein Link bleibt unverändert, Label „Werbung“, kein Preisvergleich.'**
+  String get uploadKindSponsoredHint;
+
+  /// No description provided for @uploadBrandLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Marke'**
+  String get uploadBrandLabel;
+
+  /// No description provided for @uploadLinksTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Shop-Links'**
+  String get uploadLinksTitle;
+
+  /// No description provided for @uploadLinksHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Preis musst du nicht eingeben – wir lesen ihn aus dem Link.'**
+  String get uploadLinksHint;
+
+  /// No description provided for @uploadSponsoredLinkTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Link zur Marke'**
+  String get uploadSponsoredLinkTitle;
+
+  /// No description provided for @uploadSponsoredLinkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir übernehmen den Link genau so, wie du ihn eingibst.'**
+  String get uploadSponsoredLinkHint;
+
+  /// No description provided for @uploadLinkFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Link'**
+  String get uploadLinkFirst;
+
+  /// No description provided for @uploadSponsoredLinkLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Link zur Marke'**
+  String get uploadSponsoredLinkLabel;
+
+  /// No description provided for @uploadLinkMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiterer Shop {number} (optional)'**
+  String uploadLinkMore(int number);
+
+  /// No description provided for @uploadLinkRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Link entfernen'**
+  String get uploadLinkRemove;
+
+  /// No description provided for @uploadLinkAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiteren Shop hinzufügen'**
+  String get uploadLinkAdd;
+
+  /// No description provided for @uploadDiscountCodeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Rabattcode (optional)'**
+  String get uploadDiscountCodeLabel;
+
+  /// No description provided for @uploadSponsoredLabelNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Video wird automatisch als „Werbung“ gekennzeichnet.'**
+  String get uploadSponsoredLabelNote;
+
+  /// No description provided for @uploadLinksCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Links prüfen'**
+  String get uploadLinksCheck;
+
+  /// No description provided for @uploadLinksNoneReadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens ein Link muss lesbar sein und einen Preis haben.'**
+  String get uploadLinksNoneReadable;
+
+  /// No description provided for @uploadLinkFound.
+  ///
+  /// In de, this message translates to:
+  /// **'{title} · {price} bei {shop}'**
+  String uploadLinkFound(String title, String price, String shop);
+
+  /// No description provided for @uploadLinkRecognized.
+  ///
+  /// In de, this message translates to:
+  /// **'Erkannt: {title}'**
+  String uploadLinkRecognized(String title);
+
+  /// No description provided for @uploadLinkUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade nicht lieferbar – wir zeigen dafür keinen Preis.'**
+  String get uploadLinkUnavailable;
+
+  /// No description provided for @uploadLinkInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib einen vollständigen Link ein (https://…).'**
+  String get uploadLinkInvalid;
+
+  /// No description provided for @uploadLinkNoPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Seite haben wir keinen Preis gefunden. Versuch den direkten Link zum Produkt.'**
+  String get uploadLinkNoPrice;
+
+  /// No description provided for @uploadLinkAmazonNotReady.
+  ///
+  /// In de, this message translates to:
+  /// **'Amazon-Preise sind noch nicht freigeschaltet. Nimm vorerst einen anderen Shop.'**
+  String get uploadLinkAmazonNotReady;
+
+  /// No description provided for @uploadLinkAmazonUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Amazon-Artikel finden wir nicht.'**
+  String get uploadLinkAmazonUnknown;
+
+  /// No description provided for @uploadLinkTimeout.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Shop hat zu lange gebraucht. Versuch es gleich noch einmal.'**
+  String get uploadLinkTimeout;
+
+  /// No description provided for @uploadLinkUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Seite konnte nicht gelesen werden. Versuch es mit dem direkten Link zum Produkt.'**
+  String get uploadLinkUnreadable;
+
+  /// No description provided for @uploadLinkSponsoredUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Vorschau möglich – der Link wird trotzdem unverändert übernommen.'**
+  String get uploadLinkSponsoredUnreadable;
+
+  /// No description provided for @uploadSummarySponsored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesponsert · {brand}'**
+  String uploadSummarySponsored(String brand);
+
+  /// No description provided for @uploadSummaryCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Rabattcode: {code}'**
+  String uploadSummaryCode(String code);
+
+  /// No description provided for @reviewReasonTooDark.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Das Video ist zu dunkel.'**
+  String get reviewReasonTooDark;
+
+  /// No description provided for @reviewReasonProductUnclear.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Das Produkt ist nicht gut zu erkennen.'**
+  String get reviewReasonProductUnclear;
+
+  /// No description provided for @reviewReasonLinkMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Der Link passt nicht zum Produkt im Video.'**
+  String get reviewReasonLinkMismatch;
+
+  /// No description provided for @reviewReasonMissingLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt: Die Werbe-Kennzeichnung fehlt.'**
+  String get reviewReasonMissingLabel;
+
+  /// No description provided for @reviewReasonOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt'**
+  String get reviewReasonOther;
 
   /// No description provided for @creatorCardTitle.
   ///
@@ -5332,6 +6226,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Deine Beschreibung: „{text}“'**
   String myReportsDetails(String text);
+
+  /// No description provided for @feedCodeShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Code {code}'**
+  String feedCodeShort(String code);
+
+  /// No description provided for @feedWhereCheapest.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo am günstigsten?'**
+  String get feedWhereCheapest;
 }
 
 class _AppLocalizationsDelegate

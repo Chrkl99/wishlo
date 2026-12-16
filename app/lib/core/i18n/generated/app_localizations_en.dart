@@ -465,7 +465,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String feedFriendLiked(String name) {
-    return '$name wants this';
+    return '$name likes this';
   }
 
   @override
@@ -477,18 +477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedPriceUnknown => 'Price in shop';
 
   @override
-  String get feedComparePrices => 'Compare prices';
-
-  @override
-  String get wishComparePrices => 'Compare prices';
-
-  @override
-  String get priceToday => 'Price from today';
-
-  @override
-  String get priceShippingExtra => 'plus shipping';
-
-  @override
   String get feedMute => 'Mute';
 
   @override
@@ -498,7 +486,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedVideoUnavailable => 'Video currently unavailable';
 
   @override
-  String get actionLike => 'Wish';
+  String get actionLike => 'Like';
 
   @override
   String get actionOwned => 'Got it';
@@ -507,7 +495,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSaveVideo => 'Save';
 
   @override
-  String get actionEarmark => 'Earmark';
+  String get actionEarmark => 'Save idea';
 
   @override
   String get actionComments => 'Comments';
@@ -588,24 +576,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get earmarkTitle => 'Earmark for someone';
+  String get earmarkTitle => 'Idea for…';
 
   @override
-  String get earmarkPrivateHint => 'Only you can see your earmarks.';
+  String get earmarkPrivateHint => 'Only you see your ideas.';
 
   @override
-  String get earmarkForLabel => 'For whom? (e.g. Mom)';
+  String get earmarkForLabel => 'Idea for… (e.g. Mum)';
 
   @override
-  String get earmarkExisting => 'Already earmarked for';
+  String get earmarkExisting => 'Already saved as idea for';
 
   @override
   String earmarkDone(String name) {
-    return 'Earmarked for $name';
+    return 'Saved as idea for $name';
   }
 
   @override
-  String get earmarkRemove => 'Remove earmark';
+  String get earmarkRemove => 'Remove idea';
 
   @override
   String get commentsTitle => 'Comments';
@@ -702,7 +690,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get actionEarmarkShort => 'For whom?';
+  String get actionEarmarkShort => 'Idea for…';
 
   @override
   String get navUpload => 'Share';
@@ -711,7 +699,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadTitle => 'Share a gift idea';
 
   @override
-  String get uploadStepSource => 'Video';
+  String get uploadStepSource => 'Video or photos';
 
   @override
   String get uploadStepEdit => 'Edit';
@@ -748,7 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploadRecord => 'Record';
 
   @override
-  String get uploadFromGallery => 'From gallery';
+  String get uploadFromGallery => 'Video from gallery';
 
   @override
   String get uploadSourceLandscape =>
@@ -768,145 +756,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadSourceChange => 'Choose another';
-
-  @override
-  String get uploadStepLinks => 'Links';
-
-  @override
-  String get uploadSourceLowResolution =>
-      'The resolution is too low. Please record in at least 720p.';
-
-  @override
-  String get uploadKindTitle => 'What kind of video is this?';
-
-  @override
-  String get uploadKindWishlo => 'Wishlo video';
-
-  @override
-  String get uploadKindWishloHint =>
-      'No brand deal. 1–3 shop links, we show the current price.';
-
-  @override
-  String get uploadKindSponsored => 'Sponsored';
-
-  @override
-  String get uploadKindSponsoredHint =>
-      'Brand deal. Your link stays unchanged, labelled “Ad”, no price comparison.';
-
-  @override
-  String get uploadBrandLabel => 'Brand';
-
-  @override
-  String get uploadLinksTitle => 'Shop links';
-
-  @override
-  String get uploadLinksHint =>
-      'No need to enter a price – we read it from the link.';
-
-  @override
-  String get uploadSponsoredLinkTitle => 'Your link to the brand';
-
-  @override
-  String get uploadSponsoredLinkHint =>
-      'We keep the link exactly as you enter it.';
-
-  @override
-  String get uploadLinkFirst => 'Your link';
-
-  @override
-  String get uploadSponsoredLinkLabel => 'Link to the brand';
-
-  @override
-  String uploadLinkMore(int number) {
-    return 'Another shop $number (optional)';
-  }
-
-  @override
-  String get uploadLinkRemove => 'Remove link';
-
-  @override
-  String get uploadLinkAdd => 'Add another shop';
-
-  @override
-  String get uploadDiscountCodeLabel => 'Discount code (optional)';
-
-  @override
-  String get uploadSponsoredLabelNote =>
-      'The video is automatically labelled “Ad”.';
-
-  @override
-  String get uploadLinksCheck => 'Check links';
-
-  @override
-  String get uploadLinksNoneReadable =>
-      'At least one link must be readable and show a price.';
-
-  @override
-  String uploadLinkFound(String title, String price, String shop) {
-    return '$title · $price at $shop';
-  }
-
-  @override
-  String uploadLinkRecognized(String title) {
-    return 'Recognised: $title';
-  }
-
-  @override
-  String get uploadLinkUnavailable =>
-      'Currently unavailable – we won\'t show a price for it.';
-
-  @override
-  String get uploadLinkInvalid => 'Please enter a complete link (https://…).';
-
-  @override
-  String get uploadLinkNoPrice =>
-      'We couldn\'t find a price on that page. Try the direct product link.';
-
-  @override
-  String get uploadLinkAmazonNotReady =>
-      'Amazon prices aren\'t enabled yet. Please use another shop for now.';
-
-  @override
-  String get uploadLinkAmazonUnknown => 'We can\'t find this Amazon item.';
-
-  @override
-  String get uploadLinkTimeout =>
-      'The shop took too long. Please try again in a moment.';
-
-  @override
-  String get uploadLinkUnreadable =>
-      'We couldn\'t read that page. Try the direct product link.';
-
-  @override
-  String get uploadLinkSponsoredUnreadable =>
-      'No preview possible – the link is still kept unchanged.';
-
-  @override
-  String uploadSummarySponsored(String brand) {
-    return 'Sponsored · $brand';
-  }
-
-  @override
-  String uploadSummaryCode(String code) {
-    return 'Discount code: $code';
-  }
-
-  @override
-  String get reviewReasonTooDark => 'Rejected: the video is too dark.';
-
-  @override
-  String get reviewReasonProductUnclear =>
-      'Rejected: the product is hard to recognise.';
-
-  @override
-  String get reviewReasonLinkMismatch =>
-      'Rejected: the link doesn\'t match the product in the video.';
-
-  @override
-  String get reviewReasonMissingLabel => 'Rejected: the ad label is missing.';
-
-  @override
-  String get reviewReasonOther => 'Rejected';
 
   @override
   String get uploadTrimTitle => 'Clip';
@@ -1134,7 +983,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wishStatusMine => 'Reserved by you';
 
   @override
-  String get wishGive => 'Give this';
+  String get wishGive => 'I will give this – reserve';
 
   @override
   String get wishCancelReservation => 'Cancel reservation';
@@ -1450,8 +1299,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupsTitle => 'Gift groups';
 
   @override
-  String get groupsEmpty =>
-      'No gift groups yet. Start one from a wish on someone’s list.';
+  String get groupsEmpty => 'No gift group yet. Tap + at the top to start one.';
 
   @override
   String get groupsActive => 'Active';
@@ -2528,7 +2376,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productTitle => 'Gift';
 
   @override
-  String get productWish => 'I want this';
+  String get productWish => 'I wish for this';
 
   @override
   String get productWished => 'On my wish list';
@@ -2542,7 +2390,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productOwned => 'Got it';
 
   @override
-  String get productForWhom => 'For whom?';
+  String get productForWhom => 'Idea for…';
 
   @override
   String get productVideos => 'Videos';
@@ -2562,7 +2410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productRateNow => 'Rate';
 
   @override
-  String get satisfactionQuestion => 'Are you happy with it?';
+  String get satisfactionQuestion => 'How many stars do you give it?';
 
   @override
   String get satisfactionHint =>
@@ -2654,7 +2502,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String earmarkFor(String name) {
-    return 'Earmark for $name';
+    return 'Save as idea for $name';
   }
 
   @override
@@ -2667,11 +2515,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earmarkOrName => 'Not on the app? Just type a name:';
 
   @override
-  String get earmarksTitle => 'My earmarks';
+  String get earmarksTitle => 'My ideas';
 
   @override
-  String get earmarksEmpty =>
-      'Nothing earmarked yet. Tap “For whom?” in the feed.';
+  String get earmarksEmpty => 'No ideas yet. Tap \"Idea for…\" in the feed.';
 
   @override
   String get earmarksLink => 'Link to profile';
@@ -2688,14 +2535,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String earmarksForPerson(String name) {
-    return 'Your earmarks for $name';
+    return 'Your ideas for $name';
   }
 
   @override
   String get earmarksOnlyYou => 'Only you can see this.';
 
   @override
-  String get earmarksTooltip => 'Earmarks';
+  String get earmarksTooltip => 'Ideas';
 
   @override
   String get feedFriendsAll => 'All';
@@ -2709,6 +2556,740 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedFriendEmpty(String name) {
     return '$name hasn’t liked anything yet.';
   }
+
+  @override
+  String get actionWish => 'I wish for this';
+
+  @override
+  String get actionOwnedLong => 'Got it already';
+
+  @override
+  String get actionMore => 'More';
+
+  @override
+  String feedFriendWished(String name) {
+    return '$name wants this';
+  }
+
+  @override
+  String get feedPickFriend => 'Choose a friend';
+
+  @override
+  String get feedPickFriendHint => 'Search friends';
+
+  @override
+  String get feedFriendAllHint => 'Everything from your friends';
+
+  @override
+  String get feedFriendNone => 'No friend found.';
+
+  @override
+  String get feedWishedSnack => 'On your wish list';
+
+  @override
+  String feedWishedFor(String name) {
+    return 'On $name\'s wish list';
+  }
+
+  @override
+  String get wishTabSuggestions => 'Ideas';
+
+  @override
+  String suggestionsIntro(String name) {
+    return 'Might suit $name – not on the wish list. Based on likes, wishes and what $name already owns and enjoys.';
+  }
+
+  @override
+  String get suggestionsEmpty => 'Not enough likes and wishes for ideas yet.';
+
+  @override
+  String earmarkStartGroup(String name) {
+    return 'Start a group for $name';
+  }
+
+  @override
+  String get earmarkStartGroupTooltip => 'Start a gift group';
+
+  @override
+  String get wishTabEarmarks => 'Ideas';
+
+  @override
+  String feedFriendMaySuit(String name) {
+    return '$name might like this';
+  }
+
+  @override
+  String get followFollow => 'Follow';
+
+  @override
+  String get followFollowing => 'Following';
+
+  @override
+  String get profileCountFriends => 'Friends';
+
+  @override
+  String get profileCountFollowers => 'Followers';
+
+  @override
+  String get profileCountFollowing => 'Following';
+
+  @override
+  String get profilePublicTitle => 'Public profile';
+
+  @override
+  String get profilePublicOn => 'Everyone can see your profile and follow you.';
+
+  @override
+  String get profilePublicOff => 'Only friends can see your profile.';
+
+  @override
+  String get profilePublicBadge => 'Public';
+
+  @override
+  String get profilePrivateBadge => 'Private';
+
+  @override
+  String get followListEmpty => 'Nobody yet.';
+
+  @override
+  String get wishAddCustom => 'Own wish';
+
+  @override
+  String get wishCustomTitle => 'Add your own wish';
+
+  @override
+  String get wishCustomHint =>
+      'Not everything exists here as a product. Just write down what you wish for.';
+
+  @override
+  String get wishCustomName => 'What do you wish for?';
+
+  @override
+  String get wishCustomNameHint =>
+      'e.g. cooking class, concert tickets, red wool hat';
+
+  @override
+  String get wishCustomNote => 'Details: size, colour, shop or link (optional)';
+
+  @override
+  String get wishCustomPrice => 'Approximate price in € (optional)';
+
+  @override
+  String get wishCustomSave => 'Add to list';
+
+  @override
+  String get wishCustomAdded => 'Added to the list.';
+
+  @override
+  String get wishCustomBadge => 'Own wish';
+
+  @override
+  String get profileSectionMe => 'For me';
+
+  @override
+  String get profileSectionFriends => 'Friends';
+
+  @override
+  String get occasionsTab => 'Occasions';
+
+  @override
+  String get occasionsIntro =>
+      'Whoever is next comes first. Your friends\' birthdays are added automatically.';
+
+  @override
+  String get occasionsEmpty => 'No occasions yet.';
+
+  @override
+  String get occasionAdd => 'Add occasion';
+
+  @override
+  String occasionInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String occasionLine(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String get occasionForLabel => 'For whom?';
+
+  @override
+  String get occasionForHint => 'Name, e.g. Mum';
+
+  @override
+  String get occasionTitleLabel => 'Occasion';
+
+  @override
+  String get occasionTitleHint => 'e.g. wedding anniversary';
+
+  @override
+  String get occasionPresetWeddingDay => 'Wedding anniversary';
+
+  @override
+  String get occasionPresetAnniversary => 'Anniversary';
+
+  @override
+  String get occasionPresetNameDay => 'Name day';
+
+  @override
+  String get occasionPickDate => 'Pick date';
+
+  @override
+  String get occasionYearly => 'Repeats every year.';
+
+  @override
+  String get occasionSave => 'Save';
+
+  @override
+  String get occasionDelete => 'Remove';
+
+  @override
+  String get occasionAdded => 'Occasion saved.';
+
+  @override
+  String get settingsProfileSection => 'Profile';
+
+  @override
+  String get childrenTooltip => 'Child profiles';
+
+  @override
+  String feedModeWishes(String name) {
+    return '$name wishes for this';
+  }
+
+  @override
+  String feedModeMightLike(String name) {
+    return '$name might like this';
+  }
+
+  @override
+  String feedToProfile(String name) {
+    return 'Go to $name\'s profile';
+  }
+
+  @override
+  String feedFriendMightEmpty(String name) {
+    return 'No ideas for $name right now. Check back later.';
+  }
+
+  @override
+  String offersRedirect(String shop, String price) {
+    return 'Going to $shop · $price';
+  }
+
+  @override
+  String get offersOtherShops => 'Other shops';
+
+  @override
+  String ideasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ideas',
+      one: '1 idea',
+      zero: 'No ideas yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ideasEmptyFor(String name) {
+    return 'No ideas for $name yet. Tap “Idea for…” in the feed or discover for $name.';
+  }
+
+  @override
+  String get contactBadge => 'Profile without app';
+
+  @override
+  String contactManagedBy(String names) {
+    return 'Maintained by $names';
+  }
+
+  @override
+  String contactDiscover(String name) {
+    return 'Discover for $name';
+  }
+
+  @override
+  String get contactInvite => 'Invite to help';
+
+  @override
+  String contactInviteTitle(String name) {
+    return 'Maintain $name together';
+  }
+
+  @override
+  String contactInviteBody(String name) {
+    return 'Send the link e.g. to your sister. Anyone who opens it can add what $name likes and already has.';
+  }
+
+  @override
+  String get contactInviteCopy => 'Copy link';
+
+  @override
+  String get contactInviteCopied =>
+      'Link copied – now send it e.g. via WhatsApp.';
+
+  @override
+  String contactTabLikes(String name) {
+    return '$name likes';
+  }
+
+  @override
+  String contactTabOwned(String name) {
+    return '$name already has';
+  }
+
+  @override
+  String contactLikesEmpty(String name) {
+    return 'Nothing yet. Add something or discover for $name in the feed.';
+  }
+
+  @override
+  String get contactAddOwned => 'Add';
+
+  @override
+  String contactOwnedTitle(String name) {
+    return 'What $name already has';
+  }
+
+  @override
+  String get contactOwnedName => 'What is it?';
+
+  @override
+  String get contactOwnedHint => 'e.g. coffee machine, garden shears';
+
+  @override
+  String switcherFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String switcherForHint(String name) {
+    return 'What you like goes to $name\'s profile.';
+  }
+
+  @override
+  String feedForContact(String name) {
+    return 'Likes go to $name';
+  }
+
+  @override
+  String get startGroupMembersTitle => 'Who is chipping in?';
+
+  @override
+  String get startGroupMembersHint =>
+      'Pick who should join right away. You can invite more later.';
+
+  @override
+  String startGroupPerPersonN(String target, String per, int count) {
+    return 'Target $target · $per each for $count people';
+  }
+
+  @override
+  String get newGroupTitle => 'New gift group';
+
+  @override
+  String get newGroupWho => 'Who are you giving a gift to?';
+
+  @override
+  String newGroupGiftFor(String name) {
+    return 'Gift for $name';
+  }
+
+  @override
+  String newGroupWishes(String name) {
+    return '$name wishes for';
+  }
+
+  @override
+  String get newGroupIdeas => 'Your ideas';
+
+  @override
+  String newGroupNoWishes(String name) {
+    return '$name has no wishes yet.';
+  }
+
+  @override
+  String newGroupNoIdeas(String name) {
+    return 'No ideas for $name yet. Collect them in the feed via \"Idea for…\".';
+  }
+
+  @override
+  String get newGroupHasGroup => 'Group already running';
+
+  @override
+  String get ownedCommentLabel => 'A sentence about it (optional)';
+
+  @override
+  String get ownedCommentHint => 'e.g. Really quiet, I use it every day';
+
+  @override
+  String get ownedNegativeSnack =>
+      'Thanks! We will show you and your friends fewer similar things.';
+
+  @override
+  String get productReviews => 'Reviews';
+
+  @override
+  String get productNoReviews => 'No reviews yet.';
+
+  @override
+  String get reviewFriend => 'Friend';
+
+  @override
+  String get wishAddCustomTooltip => 'Add your own wish';
+
+  @override
+  String fitReasonBadExperience(String category) {
+    return 'Bad experience with something similar ($category)';
+  }
+
+  @override
+  String startGroupCreatedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Group started – $count people invited.',
+      one: 'Group started – 1 person invited.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedGiftMenu => 'Gift';
+
+  @override
+  String get feedGiftOwnedHint => 'So nobody gives it to you twice.';
+
+  @override
+  String get feedMenuUnsave => 'Remove from saved';
+
+  @override
+  String get feedUpload => 'Upload video';
+
+  @override
+  String get feedSendToFriends => 'Send to friends';
+
+  @override
+  String get feedMenuShareLink => 'Share link';
+
+  @override
+  String get feedMenuShareLinkHint => 'Outside the app, e.g. via WhatsApp';
+
+  @override
+  String get feedLikedBurst => 'Liked';
+
+  @override
+  String get settingsEditProfileHint => 'Name, picture, bio and birthday';
+
+  @override
+  String get wishGiveHint =>
+      'Nothing is bought here: it is only reserved for you so nobody gives it twice. You buy it afterwards in any shop you like.';
+
+  @override
+  String contactSuggestHint(String name) {
+    return 'Based on what $name already has and your ideas for $name.';
+  }
+
+  @override
+  String contactSuggestEmpty(String name) {
+    return 'No suggestions yet. Add what $name already has or save ideas for $name – suggestions come from that.';
+  }
+
+  @override
+  String get listDatePick => 'Date (optional)';
+
+  @override
+  String get listDateClear => 'Remove date';
+
+  @override
+  String get listDateHint =>
+      'With a date the occasion shows up for your friends, e.g. your wedding.';
+
+  @override
+  String get listPartnersLabel => 'Together with';
+
+  @override
+  String get listPartnersHint =>
+      'For a wedding or joint party: the list belongs to both of you.';
+
+  @override
+  String listTogetherWith(String names) {
+    return 'together with $names';
+  }
+
+  @override
+  String get occasionPresetWedding => 'Wedding';
+
+  @override
+  String get occasionYearlyLabel => 'Every year';
+
+  @override
+  String get occasionOnce =>
+      'Just once, e.g. a wedding. Afterwards it disappears.';
+
+  @override
+  String get wishTargetTitle => 'Which wish list?';
+
+  @override
+  String get wishTargetDefaultHint => 'All your wishes';
+
+  @override
+  String wishTargetListHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wishes',
+      one: '1 wish',
+      zero: 'Still empty',
+    );
+    return '$_temp0 · also goes into “Wishes”';
+  }
+
+  @override
+  String get wishTargetNew => 'New list for an occasion';
+
+  @override
+  String get wishTargetNewHint => 'e.g. birthday, wedding, Christmas';
+
+  @override
+  String wishAddedToList(String title) {
+    return 'Added to “$title”';
+  }
+
+  @override
+  String get listEmptyCustom =>
+      'This list is still empty. Add wishes whenever you like: with ＋ or from your wishes.';
+
+  @override
+  String get stars1 => 'Not satisfied at all';
+
+  @override
+  String get stars2 => 'Rather unsatisfied';
+
+  @override
+  String get stars3 => 'It’s okay';
+
+  @override
+  String get stars4 => 'Satisfied';
+
+  @override
+  String get stars5 => 'Love it';
+
+  @override
+  String get starsTapHint => 'Tap the stars';
+
+  @override
+  String starsSemantics(String value) {
+    return '$value out of 5 stars';
+  }
+
+  @override
+  String productStars(String average, int total) {
+    return '$average out of 5 · $total ratings';
+  }
+
+  @override
+  String get uploadSourceIntroMedia =>
+      'Show a gift idea in a short video (up to 60 seconds, portrait) or with several photos to swipe through.';
+
+  @override
+  String uploadPhotos(int max) {
+    return 'Choose photos (up to $max)';
+  }
+
+  @override
+  String uploadPhotosInfo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos selected',
+      one: '1 photo selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get uploadPhotosHint =>
+      'Press and drag to reorder. The first photo is the cover.';
+
+  @override
+  String get uploadStepPhotos => 'Photos';
+
+  @override
+  String get uploadOverlayLabelPhoto => 'Text on the photo';
+
+  @override
+  String get feedComparePrices => 'Compare prices';
+
+  @override
+  String get wishComparePrices => 'Compare prices';
+
+  @override
+  String get priceToday => 'Price from today';
+
+  @override
+  String get priceShippingExtra => 'plus shipping';
+
+  @override
+  String get uploadStepLinks => 'Links';
+
+  @override
+  String get uploadSourceLowResolution =>
+      'The resolution is too low. Please record in at least 720p.';
+
+  @override
+  String get uploadKindTitle => 'What kind of video is this?';
+
+  @override
+  String get uploadKindWishlo => 'Wishlo video';
+
+  @override
+  String get uploadKindWishloHint =>
+      'No brand deal. 1–3 shop links, we show the current price.';
+
+  @override
+  String get uploadKindSponsored => 'Sponsored';
+
+  @override
+  String get uploadKindSponsoredHint =>
+      'Brand deal. Your link stays unchanged, labelled “Ad”, no price comparison.';
+
+  @override
+  String get uploadBrandLabel => 'Brand';
+
+  @override
+  String get uploadLinksTitle => 'Shop links';
+
+  @override
+  String get uploadLinksHint =>
+      'No need to enter a price – we read it from the link.';
+
+  @override
+  String get uploadSponsoredLinkTitle => 'Your link to the brand';
+
+  @override
+  String get uploadSponsoredLinkHint =>
+      'We keep the link exactly as you enter it.';
+
+  @override
+  String get uploadLinkFirst => 'Your link';
+
+  @override
+  String get uploadSponsoredLinkLabel => 'Link to the brand';
+
+  @override
+  String uploadLinkMore(int number) {
+    return 'Another shop $number (optional)';
+  }
+
+  @override
+  String get uploadLinkRemove => 'Remove link';
+
+  @override
+  String get uploadLinkAdd => 'Add another shop';
+
+  @override
+  String get uploadDiscountCodeLabel => 'Discount code (optional)';
+
+  @override
+  String get uploadSponsoredLabelNote =>
+      'The video is automatically labelled “Ad”.';
+
+  @override
+  String get uploadLinksCheck => 'Check links';
+
+  @override
+  String get uploadLinksNoneReadable =>
+      'At least one link must be readable and show a price.';
+
+  @override
+  String uploadLinkFound(String title, String price, String shop) {
+    return '$title · $price at $shop';
+  }
+
+  @override
+  String uploadLinkRecognized(String title) {
+    return 'Recognised: $title';
+  }
+
+  @override
+  String get uploadLinkUnavailable =>
+      'Currently unavailable – we won\'t show a price for it.';
+
+  @override
+  String get uploadLinkInvalid => 'Please enter a complete link (https://…).';
+
+  @override
+  String get uploadLinkNoPrice =>
+      'We couldn\'t find a price on that page. Try the direct product link.';
+
+  @override
+  String get uploadLinkAmazonNotReady =>
+      'Amazon prices aren\'t enabled yet. Please use another shop for now.';
+
+  @override
+  String get uploadLinkAmazonUnknown => 'We can\'t find this Amazon item.';
+
+  @override
+  String get uploadLinkTimeout =>
+      'The shop took too long. Please try again in a moment.';
+
+  @override
+  String get uploadLinkUnreadable =>
+      'We couldn\'t read that page. Try the direct product link.';
+
+  @override
+  String get uploadLinkSponsoredUnreadable =>
+      'No preview possible – the link is still kept unchanged.';
+
+  @override
+  String uploadSummarySponsored(String brand) {
+    return 'Sponsored · $brand';
+  }
+
+  @override
+  String uploadSummaryCode(String code) {
+    return 'Discount code: $code';
+  }
+
+  @override
+  String get reviewReasonTooDark => 'Rejected: the video is too dark.';
+
+  @override
+  String get reviewReasonProductUnclear =>
+      'Rejected: the product is hard to recognise.';
+
+  @override
+  String get reviewReasonLinkMismatch =>
+      'Rejected: the link doesn\'t match the product in the video.';
+
+  @override
+  String get reviewReasonMissingLabel => 'Rejected: the ad label is missing.';
+
+  @override
+  String get reviewReasonOther => 'Rejected';
 
   @override
   String get creatorCardTitle => 'Wishlo creator';
@@ -3082,4 +3663,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String myReportsDetails(String text) {
     return 'Your description: “$text”';
   }
+
+  @override
+  String feedCodeShort(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get feedWhereCheapest => 'Where is it cheapest?';
 }

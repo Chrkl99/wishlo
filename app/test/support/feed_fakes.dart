@@ -108,6 +108,7 @@ class FakeFeedRepository implements FeedRepository {
     List<String> exclude = const [],
     String? friendId,
     Set<PriceBand> budget = const {},
+    FriendFeedMode? friendMode,
   }) async {
     fetchCalls.add((
       profileId: profileId,
@@ -123,6 +124,9 @@ class FakeFeedRepository implements FeedRepository {
         .where((i) => friendId == null || i.friendProfileId == friendId)
         .where(
           (i) => budget.isEmpty || budget.any((b) => b.dbValue == i.priceBand),
+        )
+        .where(
+          (i) => friendMode == null || friendMode.matches(i.friendActivity),
         )
         .take(limit)
         .toList();

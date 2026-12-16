@@ -6,8 +6,9 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/wishlo_theme.dart';
 import '../../../core/widgets/profile_avatar.dart';
-import '../../creator/presentation/creator_card.dart';
+import '../../../core/widgets/top_switch.dart';
 import '../../upload/presentation/my_videos_screen.dart';
+import '../../wishlist/domain/wish.dart';
 import '../../wishlist/presentation/widgets/profile_tabs.dart';
 import '../../wishlist/presentation/widgets/wish_sheets.dart';
 import '../../wishlist/presentation/widgets/wishlist_pane.dart';
@@ -16,39 +17,59 @@ import '../domain/birthday.dart';
 import '../domain/profile.dart';
 import 'my_profiles_controller.dart';
 import 'widgets/labels.dart';
+import 'widgets/profile_switcher.dart';
+import 'widgets/occasions_view.dart';
 
-/// Eigenes Profil: Kopf, Freunde, Kinder und die Tabs Wünsche / Hab ich
-/// schon / Meine Videos / Gespeichert.
-class ProfileScreen extends ConsumerWidget {
+enum _Section { me, friends }
+
+/// Eigenes Profil, klar getrennt:
+/// - "Für mich": Wünsche / Hab ich schon / Meine Videos / Gespeichert
+/// - "Freunde": anstehende Anlässe, nächste oben. Ideen stehen im
+///   Profil der jeweiligen Person.
+/// Kompakter Kopf, darunter Zähler und "Für mich | Freunde". Profil wechseln
+/// über "@anna ▾", "Profil bearbeiten" im Zahnrad, Freundesliste hinter dem
+/// Zähler "Freunde".
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  var _section = _Section.me;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final profiles = ref.watch(myProfilesControllerProvider).value;
     if (profiles == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final me = profiles.main;
-    final views = ref.watch(profileOverviewProvider(me.id)).value?.views30d;
+    final overview = ref.watch(profileOverviewProvider(me.id)).value;
+    final forMe = _section == _Section.me;
 
     return DefaultTabController(
+      key: ValueKey(_section),
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(me.handle != null ? '@${me.handle}' : l10n.navProfile),
+          title: ProfileSwitcherTitle(
+            fallback: me.handle != null ? '@${me.handle}' : l10n.navProfile,
+          ),
           actions: [
+            _ChildrenButton(children: profiles.children),
             IconButton(
-              key: const Key('open-earmarks'),
-              tooltip: l10n.earmarksTooltip,
-              icon: const Icon(Icons.card_giftcard_outlined),
-              onPressed: () => context.push(AppRoutes.earmarks),
-            ),
-            IconButton(
-              key: const Key('open-friends'),
-              tooltip: l10n.profileFriends,
-              icon: const Icon(Icons.people_outline),
-              onPressed: () => context.push(AppRoutes.friends),
+              key: const Key('share-my-list'),
+              tooltip: l10n.shareMyList,
+              icon: const Icon(Icons.ios_share),
+              onPressed: () => quickShareWishlist(
+                context,
+                ref,
+                profileId: me.id,
+                ownerName: me.name,
+              ),
             ),
             IconButton(
               key: const Key('open-settings'),
@@ -62,111 +83,160 @@ class ProfileScreen extends ConsumerWidget {
           headerSliverBuilder: (context, _) => [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.only(top: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Kompakt: kleines Bild, Name, Bio – ohne eigenen
+                    // Geburtstag und Aufrufe
                     ProfileHeader(
                       name: me.name,
                       avatarUrl: me.avatarUrl,
                       avatarPreset: me.avatarPreset,
                       bio: me.bio,
-                      birthday: me.birthday,
                     ),
-                    if (views != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          l10n.wishViews(views),
-                          key: const Key('profile-views'),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall,
+                    if (overview != null)
+                      ProfileCounts(
+                        overview: overview,
+                        onFriends: () => context.push(AppRoutes.friends),
+                      ),
+                    // "Für mich | Freunde" direkt unter den Zählern
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+                      child: Center(
+                        child: TopSwitch<_Section>(
+                          key: const Key('profile-section'),
+                          value: _section,
+                          onChanged: (s) => setState(() => _section = s),
+                          segments: [
+                            (
+                              _Section.me,
+                              l10n.profileSectionMe,
+                              const Key('section-me'),
+                            ),
+                            (
+                              _Section.friends,
+                              l10n.profileSectionFriends,
+                              const Key('section-friends'),
+                            ),
+                          ],
                         ),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              key: const Key('edit-profile'),
-                              onPressed: () =>
-                                  context.push(AppRoutes.editProfile),
-                              child: Text(l10n.profileEdit),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => context.push(AppRoutes.friends),
-                              child: Text(l10n.profileFriends),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: FilledButton.icon(
-                        key: const Key('share-my-list'),
-                        onPressed: () => quickShareWishlist(
-                          context,
-                          ref,
-                          profileId: me.id,
-                          ownerName: me.name,
-                        ),
-                        icon: const Icon(Icons.ios_share),
-                        label: Text(l10n.shareMyList),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const CreatorCard(),
-                    const Divider(height: 24),
-                    _ChildrenSection(children: profiles.children),
-                    const SizedBox(height: 8),
                   ],
                 ),
               ),
             ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: TabBarHeader(
-                TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    Tab(text: l10n.wishTabWishes),
-                    Tab(text: l10n.wishTabOwned),
-                    Tab(
-                      key: const Key('tab-my-videos'),
-                      text: l10n.wishTabMyVideos,
-                    ),
-                    Tab(key: const Key('tab-saved'), text: l10n.wishTabSaved),
-                  ],
+            if (forMe)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: TabBarHeader(
+                  TabBar(
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: [
+                      Tab(text: l10n.wishTabWishes),
+                      Tab(text: l10n.wishTabOwned),
+                      Tab(
+                        key: const Key('tab-my-videos'),
+                        text: l10n.wishTabMyVideos,
+                      ),
+                      Tab(key: const Key('tab-saved'), text: l10n.wishTabSaved),
+                    ],
+                  ),
+                  color: Theme.of(context).colorScheme.surface,
                 ),
-                color: Theme.of(context).colorScheme.surface,
               ),
-            ),
           ],
-          body: TabBarView(
-            children: [
-              WishlistPane(
-                profileId: me.id,
-                ownerName: me.name,
-                isManager: true,
-              ),
-              OwnedView(profileId: me.id, isOwn: true),
-              const MyVideosView(),
-              SavedView(profileId: me.id),
-            ],
-          ),
+          body: forMe
+              ? TabBarView(
+                  children: [
+                    WishlistPane(
+                      profileId: me.id,
+                      ownerName: me.name,
+                      isManager: true,
+                    ),
+                    OwnedView(profileId: me.id, isOwn: true),
+                    const MyVideosView(),
+                    SavedView(profileId: me.id),
+                  ],
+                )
+              : const OccasionsView(),
         ),
       ),
     );
   }
+}
+
+/// Zähler im Profilkopf: Freunde, Follower, Folge ich.
+class ProfileCounts extends StatelessWidget {
+  const ProfileCounts({required this.overview, this.onFriends, super.key});
+
+  final ProfileOverview overview;
+  final VoidCallback? onFriends;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    Widget count(String key, int n, String label, [VoidCallback? onTap]) =>
+        Expanded(
+          child: InkWell(
+            key: Key(key),
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                children: [
+                  Text(
+                    formatCount(context, n),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(label, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 10, 32, 0),
+      child: Row(
+        children: [
+          count(
+            'count-friends',
+            overview.friendCount,
+            l10n.profileCountFriends,
+            onFriends,
+          ),
+          count(
+            'count-followers',
+            overview.followerCount,
+            l10n.profileCountFollowers,
+          ),
+          count(
+            'count-following',
+            overview.followingCount,
+            l10n.profileCountFollowing,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kurze Zahl: 48200 → "48.200" (de).
+String formatCount(BuildContext context, int n) {
+  final s = n.toString();
+  final sep = Localizations.localeOf(context).languageCode == 'de' ? '.' : ',';
+  final out = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) out.write(sep);
+    out.write(s[i]);
+  }
+  return out.toString();
 }
 
 /// Angeheftete Tab-Leiste unter einem scrollenden Kopf.
@@ -216,93 +286,172 @@ class ProfileHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final days = birthday?.daysUntilNext(DateTime.now());
-    return Column(
-      children: [
-        ProfileAvatar(
-          name: name,
-          avatarUrl: avatarUrl,
-          avatarPreset: avatarPreset,
-          radius: 44,
-          ringColor: ringColor,
-        ),
-        const SizedBox(height: 12),
-        Text(name, style: theme.textTheme.headlineMedium),
-        if (subtitle != null)
-          Text(subtitle!, style: theme.textTheme.bodyMedium),
-        if (bio != null) ...[
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(bio!, textAlign: TextAlign.center),
+    // Kompakt wie das eigene Profil: kleines Bild links, Text rechts
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfileAvatar(
+            name: name,
+            avatarUrl: avatarUrl,
+            avatarPreset: avatarPreset,
+            radius: 28,
+            ringColor: ringColor,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.titleLarge),
+                if (subtitle != null)
+                  Text(subtitle!, style: theme.textTheme.bodySmall),
+                if (bio != null && bio!.isNotEmpty)
+                  Text(
+                    bio!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                if (days != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.cake_outlined,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          days == 0
+                              ? l10n.birthdayToday
+                              : l10n.birthdayIn(days),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
-        if (days != null) ...[
-          const SizedBox(height: 8),
-          Chip(
-            avatar: const Icon(Icons.cake_outlined, size: 18),
-            label: Text(days == 0 ? l10n.birthdayToday : l10n.birthdayIn(days)),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }
 
-class _ChildrenSection extends StatelessWidget {
-  const _ChildrenSection({required this.children});
+/// Kleiner Knopf oben rechts: Kinderprofile öffnen oder anlegen.
+class _ChildrenButton extends StatelessWidget {
+  const _ChildrenButton({required this.children});
 
   final List<Profile> children;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.profileChildren,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              TextButton.icon(
-                key: const Key('add-child'),
-                onPressed: () => context.push(AppRoutes.addChild),
-                icon: const Icon(Icons.add),
-                label: Text(l10n.profileAddChild),
-              ),
-            ],
+    final ring = WishloTheme.of(context).kidModeFrame;
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: InkWell(
+        key: const Key('open-children'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _ChildrenSheet.show(context, children),
+        child: Tooltip(
+          message: l10n.childrenTooltip,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: children.isEmpty
+                ? const Icon(Icons.child_care)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final c in children.take(3))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 2),
+                          child: ProfileAvatar(
+                            name: c.name,
+                            avatarPreset: c.avatarPreset,
+                            radius: 13,
+                            ringColor: ring,
+                          ),
+                        ),
+                    ],
+                  ),
           ),
         ),
-        if (children.isEmpty)
+      ),
+    );
+  }
+}
+
+class _ChildrenSheet extends StatelessWidget {
+  const _ChildrenSheet({required this.children});
+
+  final List<Profile> children;
+
+  static Future<void> show(BuildContext context, List<Profile> children) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => _ChildrenSheet(children: children),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    void go(String route) {
+      final router = GoRouter.of(context);
+      Navigator.of(context).pop();
+      router.push(route);
+    }
+
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(
-              l10n.profileNoChildren,
-              style: theme.textTheme.bodyMedium,
+              l10n.profileChildren,
+              style: theme.textTheme.titleLarge,
             ),
           ),
-        for (final child in children)
+          if (children.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              child: Text(l10n.profileNoChildren),
+            ),
+          for (final child in children)
+            ListTile(
+              key: Key('child-${child.id}'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              leading: ProfileAvatar(
+                name: child.name,
+                avatarPreset: child.avatarPreset,
+                ringColor: WishloTheme.of(context).kidModeFrame,
+              ),
+              title: Text(child.name),
+              subtitle: child.ageGroup == null
+                  ? null
+                  : Text(ageGroupLabel(l10n, child.ageGroup!)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => go(AppRoutes.child(child.id)),
+            ),
           ListTile(
+            key: const Key('add-child'),
             contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-            leading: ProfileAvatar(
-              name: child.name,
-              avatarPreset: child.avatarPreset,
-              ringColor: WishloTheme.of(context).kidModeFrame,
-            ),
-            title: Text(child.name),
-            subtitle: child.ageGroup == null
-                ? null
-                : Text(ageGroupLabel(l10n, child.ageGroup!)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(AppRoutes.child(child.id)),
+            leading: const Icon(Icons.add),
+            title: Text(l10n.profileAddChild),
+            onTap: () => go(AppRoutes.addChild),
           ),
-      ],
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 }

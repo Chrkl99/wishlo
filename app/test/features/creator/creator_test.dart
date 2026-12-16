@@ -13,8 +13,11 @@ Future<void> reveal(WidgetTester tester, String key) =>
       scrollable: find.byType(Scrollable).last,
     );
 
+/// Creator-Bereich liegt hinter dem Zahnrad im Profil.
 Future<void> openProfile(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('nav-profile')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('open-settings')));
   await tester.pumpAndSettle();
 }
 
@@ -46,13 +49,13 @@ void main() {
     });
   });
 
-  testWidgets('Ohne Creator-Status: kein Upload-Tab, Bewerbung absenden', (
+  testWidgets('Ohne Creator-Status: kein ＋ im Feed, Bewerbung absenden', (
     tester,
   ) async {
     final creator = FakeCreatorRepository(status: CreatorStatus.none);
     await pumpWishlo(tester, creator: creator);
 
-    expect(find.byKey(const Key('nav-upload')), findsNothing);
+    expect(find.byKey(const Key('feed-upload')), findsNothing);
     await openProfile(tester);
     expect(find.byKey(const Key('creator-card')), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('creator-apply')));
@@ -132,7 +135,7 @@ void main() {
     );
     expect(find.byKey(const Key('creator-pending')), findsOneWidget);
     expect(find.byKey(const Key('creator-apply')), findsNothing);
-    expect(find.byKey(const Key('nav-upload')), findsNothing);
+    expect(find.byKey(const Key('feed-upload')), findsNothing);
   });
 
   testWidgets('Abgelehnt: Grund sichtbar, erneut bewerben möglich', (
@@ -161,9 +164,9 @@ void main() {
     expect(find.text('Annas Ecke'), findsOneWidget);
   });
 
-  testWidgets('Angenommen: Upload-Tab und Provisionsanteil', (tester) async {
+  testWidgets('Angenommen: ＋ im Feed und Provisionsanteil', (tester) async {
     await pumpWishlo(tester, creator: FakeCreatorRepository());
-    expect(find.byKey(const Key('nav-upload')), findsOneWidget);
+    expect(find.byKey(const Key('feed-upload')), findsOneWidget);
     await openProfile(tester);
     expect(find.byKey(const Key('creator-accepted')), findsOneWidget);
     expect(
@@ -183,13 +186,13 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const Key('nav-upload')), findsOneWidget);
+    expect(find.byKey(const Key('feed-upload')), findsOneWidget);
     await openProfile(tester);
     expect(find.byKey(const Key('creator-admin')), findsOneWidget);
     expect(find.byKey(const Key('creator-apply')), findsNothing);
   });
 
-  testWidgets('Tabs bleiben richtig zugeordnet, wenn Upload fehlt', (
+  testWidgets('Untere Leiste: vier Ziele, Upload steckt im Feed', (
     tester,
   ) async {
     await pumpWishlo(

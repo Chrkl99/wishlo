@@ -18,9 +18,10 @@ OfferList fresh(List<Offer> offers, [OffersStatus s = OffersStatus.fresh]) =>
 /// Öffnet den Preisvergleich eines Produkts (wie aus Wunschliste, Chat und
 /// Produktseite) über dem Feed.
 Future<void> openOffers(WidgetTester tester) async {
-  final context = tester.element(find.byKey(const Key('product-card-v1')));
+  // Im Feed führt die Produktzeile zur Produktseite, dort "Wo am günstigsten?"
+  final context = tester.element(find.byKey(const Key('product-open-v1')));
   unawaited(
-    OffersSheet.show(context, productId: 'prod-v1', productTitle: 'Produkt'),
+    OffersSheet.show(context, productId: 'prod-v1', productTitle: 'Produkt v1'),
   );
   await tester.pumpAndSettle();
 }

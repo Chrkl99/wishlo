@@ -8,11 +8,13 @@ import '../../../core/i18n/generated/app_localizations.dart';
 import '../../../core/push/push_service.dart';
 import '../../../core/router/app_routes.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../creator/presentation/creator_card.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
+import '../../profile/presentation/widgets/public_profile_switch.dart';
 import '../data/account_repository.dart';
 import '../data/export_sharer.dart';
 
-/// Einstellungen: Blockierte, Datenschutz (Analyse, Export, Moderation),
+/// Einstellungen: Öffentliches Profil, Blockierte, Datenschutz (Analyse, Export, Moderation),
 /// Abmelden, Konto löschen.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -55,6 +57,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
+          header(l10n.settingsProfileSection),
+          ListTile(
+            key: const Key('edit-profile'),
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(l10n.profileEdit),
+            subtitle: Text(l10n.settingsEditProfileHint),
+            onTap: () => context.push(AppRoutes.editProfile),
+          ),
+          const PublicProfileSwitch(),
+          // Creator: bewerben, Stand der Bewerbung, Einnahmen
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: CreatorCard(),
+          ),
           ListTile(
             key: const Key('open-blocked'),
             leading: const Icon(Icons.block),

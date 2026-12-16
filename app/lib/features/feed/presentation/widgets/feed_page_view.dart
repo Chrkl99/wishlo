@@ -22,12 +22,14 @@ class FeedPageView extends ConsumerStatefulWidget {
     required this.state,
     required this.active,
     this.friendId,
+    this.friendMode,
     super.key,
   });
 
   final Profile profile;
   final FeedTab tab;
   final String? friendId;
+  final FriendFeedMode? friendMode;
   final FeedState state;
   final bool active;
 
@@ -57,6 +59,7 @@ class _FeedPageViewState extends ConsumerState<FeedPageView> {
       widget.profile.id,
       widget.tab,
       friendId: widget.friendId,
+      friendMode: widget.friendMode,
     ).notifier,
   );
 
@@ -194,6 +197,7 @@ class _FeedPageViewState extends ConsumerState<FeedPageView> {
       profile: widget.profile,
       tab: widget.tab,
       friendId: widget.friendId,
+      friendMode: widget.friendMode,
     );
     final showEnd = !widget.state.hasMore;
 
@@ -216,7 +220,9 @@ class _FeedPageViewState extends ConsumerState<FeedPageView> {
           item: item,
           handle: _handles[item.videoId],
           actions: actions,
-          kidMode: widget.profile.isChild,
+          // Kinder und Profile ohne App: keine Kommentare, kein "Für wen?"
+          kidMode: widget.profile.isChild || widget.profile.isContact,
+          forName: widget.profile.isContact ? widget.profile.name : null,
         );
       },
     );

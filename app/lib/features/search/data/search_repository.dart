@@ -33,14 +33,18 @@ abstract interface class SearchRepository {
     required String forProfileId,
   });
 
-  /// `null` nimmt die Bewertung zurück.
+  /// `null` nimmt die Bewertung zurück. [comment]: ein kurzer Satz.
   Future<void> rateOwned({
     required String profileId,
     required String productId,
     Satisfaction? rating,
+    String? comment,
   });
 
   Future<List<MyEarmark>> myEarmarks();
+
+  /// Weitere Geschenkideen für eine Person (nicht auf ihrer Wunschliste).
+  Future<List<GiftSuggestion>> suggestions(String profileId);
   Future<void> linkEarmark({
     required String earmarkId,
     required String profileId,
@@ -127,10 +131,13 @@ class SupabaseSearchRepository implements SearchRepository {
   });
 
   @override
+  // TODO(backend): Kommentar speichern (Spalte `comment` an `owned`,
+  // Parameter `p_comment`), erst nach Freigabe der Demo.
   Future<void> rateOwned({
     required String profileId,
     required String productId,
     Satisfaction? rating,
+    String? comment,
   }) => guard(
     () => _client.rpc<void>(
       'rate_owned',
@@ -141,6 +148,10 @@ class SupabaseSearchRepository implements SearchRepository {
       },
     ),
   );
+
+  // Backend folgt, sobald das Konzept steht (zuerst nur in der Demo).
+  @override
+  Future<List<GiftSuggestion>> suggestions(String profileId) async => const [];
 
   @override
   Future<List<MyEarmark>> myEarmarks() => guard(() async {

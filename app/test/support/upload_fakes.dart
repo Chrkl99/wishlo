@@ -60,6 +60,16 @@ class FakeMediaPicker implements MediaPicker {
     picks.add(origin);
     return next;
   }
+
+  /// Fotos, die [pickImages] liefert (Demo: drei Platzhalterbilder).
+  List<PickedImage> nextImages = const [
+    PickedImage(path: 'demo-photo:home:0', width: 1080, height: 1350),
+    PickedImage(path: 'demo-photo:home:1', width: 1080, height: 1350),
+    PickedImage(path: 'demo-photo:home:2', width: 1080, height: 1350),
+  ];
+
+  @override
+  Future<List<PickedImage>> pickImages() async => nextImages;
 }
 
 class FakeUploadRepository implements UploadRepository {
@@ -68,7 +78,11 @@ class FakeUploadRepository implements UploadRepository {
     this.uploadUrl,
     this.mockStatus = VideoStatus.review,
     this.acceptAnyLink = false,
+    this.onStarted,
   }) : videos = [...?videos];
+
+  /// Wird nach dem Anlegen gerufen (Demo: Beitrag im Feed zeigen).
+  final void Function(String id, UploadDraft draft)? onStarted;
 
   final List<MyVideo> videos;
 
@@ -81,6 +95,7 @@ class FakeUploadRepository implements UploadRepository {
 
   final started = <Map<String, Object?>>[];
   final sentFiles = <String>[];
+  final sentImages = <String>[];
   final deleted = <String>[];
   Object? failStart;
   Object? failSend;
@@ -103,6 +118,7 @@ class FakeUploadRepository implements UploadRepository {
         caption: draft.caption,
       ),
     );
+    onStarted?.call('v-new-${started.length}', draft);
     return UploadStart(
       videoId: 'v-new-${started.length}',
       uploadUrl: uploadUrl,
@@ -125,6 +141,18 @@ class FakeUploadRepository implements UploadRepository {
     onProgress(0.5);
     onProgress(1);
     sentFiles.add(video.path);
+  }
+
+  @override
+  Future<void> sendImages(
+    String uploadUrl,
+    List<PickedImage> images, {
+    required void Function(double progress) onProgress,
+  }) async {
+    for (var i = 0; i < images.length; i++) {
+      sentImages.add(images[i].path);
+      onProgress((i + 1) / images.length);
+    }
   }
 
   @override

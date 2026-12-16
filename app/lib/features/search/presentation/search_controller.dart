@@ -98,18 +98,20 @@ class ProductPageController extends _$ProductPageController {
     }
   }
 
+  /// "Wünsch ich mir" (`liked` = steht auf der Wunschliste).
   Future<void> setLiked(bool on) => _optimistic(
-    (p) => p.copyWith(liked: on),
+    (p) => p.copyWith(liked: on, owned: on ? false : null),
     () => _repo.setProductReaction(
       profileId: profileId,
       productId: productId,
-      reaction: Reaction.like,
+      reaction: Reaction.wish,
       on: on,
     ),
   );
 
   Future<void> setOwned(bool on) => _optimistic(
-    (p) => p.copyWith(owned: on, clearSatisfaction: !on),
+    (p) =>
+        p.copyWith(owned: on, liked: on ? false : null, clearSatisfaction: !on),
     () => _repo.setProductReaction(
       profileId: profileId,
       productId: productId,
@@ -118,14 +120,15 @@ class ProductPageController extends _$ProductPageController {
     ),
   );
 
-  Future<void> rate(Satisfaction? rating) => _optimistic(
-    (p) => rating == null
+  Future<void> rate(Satisfaction? rating, {String? comment}) => _optimistic(
+    (p) => rating == null && comment == null
         ? p.copyWith(clearSatisfaction: true)
-        : p.copyWith(mySatisfaction: rating),
+        : p.copyWith(mySatisfaction: rating, myComment: comment),
     () => _repo.rateOwned(
       profileId: profileId,
       productId: productId,
       rating: rating,
+      comment: comment,
     ),
   );
 
@@ -143,3 +146,8 @@ Future<GiftFit> giftFit(Ref ref, String productId, String forProfileId) => ref
 @riverpod
 Future<List<MyEarmark>> myEarmarks(Ref ref) =>
     ref.watch(searchRepositoryProvider).myEarmarks();
+
+/// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+@riverpod
+Future<List<GiftSuggestion>> giftSuggestions(Ref ref, String profileId) =>
+    ref.watch(searchRepositoryProvider).suggestions(profileId);

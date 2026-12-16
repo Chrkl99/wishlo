@@ -9,7 +9,6 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/widgets/snack.dart';
 import '../../../chat/presentation/share_to_chat_sheet.dart';
 import '../../../prices/data/prices_repository.dart';
-import '../../../prices/presentation/shop_links_sheet.dart';
 import '../../../profile/domain/profile.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../../search/data/search_repository.dart';
@@ -19,9 +18,13 @@ import '../../domain/feed_item.dart';
 import '../feed_controller.dart';
 import '../sheets/comments_sheet.dart';
 import '../sheets/earmark_sheet.dart';
+import '../sheets/gift_menu_sheet.dart';
 import '../sheets/report_sheet.dart';
 import '../sheets/save_folder_sheet.dart';
 import '../sheets/video_menu_sheet.dart';
+import '../sheets/wish_target_sheet.dart';
+import '../../../wishlist/presentation/widgets/wish_sheets.dart';
+import '../../../wishlist/presentation/wishlist_controller.dart';
 
 /// Alle Aktionen auf einem Feed-Video mit Rückmeldung an den Nutzer.
 class FeedActions {
@@ -31,6 +34,7 @@ class FeedActions {
     required this.profile,
     required this.tab,
     this.friendId,
+    this.friendMode,
   });
 
   final BuildContext context;
@@ -38,9 +42,15 @@ class FeedActions {
   final Profile profile;
   final FeedTab tab;
   final String? friendId;
+  final FriendFeedMode? friendMode;
 
   FeedController get _controller => ref.read(
-    feedControllerProvider(profile.id, tab, friendId: friendId).notifier,
+    feedControllerProvider(
+      profile.id,
+      tab,
+      friendId: friendId,
+      friendMode: friendMode,
+    ).notifier,
   );
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
@@ -53,13 +63,67 @@ class FeedActions {
     }
   }
 
-  String get _likedMessage =>
-      profile.isChild ? _l10n.feedLikedFor(profile.name) : _l10n.feedLikedForMe;
+  String get _wishedMessage => profile.isChild || profile.isContact
+      ? _l10n.feedWishedFor(profile.name)
+      : _l10n.feedWishedSnack;
 
-  Future<void> toggleLike(FeedItem item) => _run(
-    () => _controller.toggleLike(item.videoId),
-    success: item.liked ? null : _likedMessage,
+  /// Herz: nur "gefällt mir", kommt nicht ins Wunschprofil.
+  Future<void> toggleLike(FeedItem item) =>
+      _run(() => _controller.toggleLike(item.videoId));
+
+  /// "Wünsch ich mir": ins Wunschprofil.
+  Future<void> toggleWish(FeedItem item) => _run(
+    () => _controller.toggleWish(item.videoId),
+    success: item.wished ? null : _wishedMessage,
   );
+
+  /// "Wünsche ich mir": gleich fragen, auf welche Liste (oder neue
+  /// Anlass-Liste anlegen). Landet immer auch in "Wünsche".
+  Future<void> wishInto(FeedItem item) async {
+    final target = await showWishTarget(context, profile.id);
+    if (target == null || !context.mounted) return;
+    final lists = ref.read(wishlistActionsProvider(profile.id).notifier);
+    String? listId;
+    String? title;
+    switch (target) {
+      case WishTargetList(:final list) when !list.isDefault:
+        listId = list.id;
+        title = list.title;
+      case WishTargetList():
+        break;
+      case WishTargetNew():
+        final v = await ListEditSheet.show(
+          context,
+          allowPartners: !profile.isChild && !profile.isContact,
+        );
+        if (v == null || !context.mounted) return;
+        try {
+          listId = await lists.create(
+            title: v.title,
+            occasion: v.occasion,
+            budgetCents: v.budgetCents,
+            eventDate: v.eventDate,
+            partners: v.partners,
+          );
+          title = v.title;
+        } catch (e) {
+          if (context.mounted) showFailure(context, e);
+          return;
+        }
+    }
+    try {
+      await _controller.toggleWish(item.videoId);
+      if (listId != null) await lists.add(listId, [item.productId]);
+      if (context.mounted) {
+        showSnack(
+          context,
+          title != null ? _l10n.wishAddedToList(title) : _wishedMessage,
+        );
+      }
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
 
   /// Doppeltipp: nur hinzufügen, nie entfernen.
   Future<void> likeOnly(FeedItem item) async {
@@ -82,22 +146,34 @@ class FeedActions {
       return;
     }
     if (!context.mounted) return;
-    final rating = await askSatisfaction(context);
+    final feedback = await askOwnedFeedback(context);
     if (!context.mounted) return;
-    if (rating == null) {
+    if (feedback == null) {
       showSnack(context, l10n.feedOwnedSnack);
       return;
     }
-    await _run(
-      () => ref
+    try {
+      await ref
           .read(searchRepositoryProvider)
           .rateOwned(
             profileId: profile.id,
             productId: item.productId,
-            rating: rating,
-          ),
-      success: l10n.satisfactionThanks,
-    );
+            rating: feedback.rating,
+            comment: feedback.comment,
+          );
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+      return;
+    }
+    if (!context.mounted) return;
+    if (feedback.isNegative) {
+      // Negative Erfahrung: Ähnliches (gleiche Kategorie) kommt seltener.
+      // Hier sofort sichtbar, dauerhaft über das Gewicht im Backend.
+      _controller.dropSimilar(item);
+      showSnack(context, l10n.ownedNegativeSnack);
+    } else {
+      showSnack(context, l10n.satisfactionThanks);
+    }
   }
 
   Future<void> notInterested(FeedItem item) => _run(
@@ -149,6 +225,8 @@ class FeedActions {
       context,
       productId: item.productId,
       videoId: item.videoId,
+      productTitle: item.productTitle,
+      priceCents: item.priceFromCents,
     );
     if (result != null) _controller.setEarmarked(item.videoId, result);
   }
@@ -174,14 +252,6 @@ class FeedActions {
     }
   }
 
-  /// "Weitere Shops": alle Links des Videos mit Preisen.
-  Future<void> moreShops(FeedItem item) => ShopLinksSheet.show(
-    context,
-    videoId: item.videoId,
-    productTitle: item.productTitle,
-    onOpen: (p) => toShop(item, linkId: p.linkId),
-  );
-
   /// Rabattcode in die Zwischenablage.
   Future<void> copyCode(FeedItem item) async {
     final code = item.discountCode;
@@ -191,51 +261,16 @@ class FeedActions {
     if (context.mounted) showSnack(context, l10n.feedCodeCopied);
   }
 
-  /// "Ich hab's gekauft": Wunsch wandert nach "Hab ich schon" (besorgt).
-  /// Rückgängig stellt auch den Wunsch wieder her.
-  Future<void> markBought(FeedItem item) async {
-    if (item.owned) return;
-    final l10n = _l10n;
-    final wasLiked = item.liked;
-    try {
-      await _controller.setReaction(item.videoId, Reaction.owned, true);
-    } catch (e) {
-      if (context.mounted) showFailure(context, e);
-      return;
-    }
-    if (!context.mounted) return;
-    showSnack(
-      context,
-      l10n.feedBoughtSnack,
-      action: SnackBarAction(
-        key: const Key('bought-undo'),
-        label: l10n.actionUndo,
-        onPressed: () => _run(() async {
-          await _controller.setReaction(item.videoId, Reaction.owned, false);
-          if (wasLiked) {
-            await _controller.setReaction(item.videoId, Reaction.like, true);
-          }
-        }),
-      ),
-    );
-  }
-
   /// In einen Chat senden (als Karte) oder über das System teilen.
   /// Kinderprofile haben keinen Chat: dort direkt das System-Teilen.
-  Future<void> share(FeedItem item) async {
-    final kid = ref.read(activeProfileProvider)?.isChild ?? false;
-    if (!kid) {
-      final target = await askShareTarget(context);
-      if (target == null || !context.mounted) return;
-      if (target == ShareTarget.chat) {
-        final sent = await ShareToChatSheet.show(
-          context,
-          videoId: item.videoId,
-        );
-        if (sent) _controller.recordShare(item.videoId);
-        return;
-      }
-    }
+  /// Senden-Pfeil: nur an Chats in der App.
+  Future<void> send(FeedItem item) async {
+    final sent = await ShareToChatSheet.show(context, videoId: item.videoId);
+    if (sent) _controller.recordShare(item.videoId);
+  }
+
+  /// "…" → "Link teilen": nach außen (WhatsApp & Co.).
+  Future<void> shareLink(FeedItem item) async {
     final url = '${MediaEnv.shareBaseUrl}/v/${item.videoId}';
     try {
       await SharePlus.instance.share(
@@ -269,14 +304,41 @@ class FeedActions {
     }, success: l10n.reportThanks);
   }
 
+  /// 🎁: "Wünsch ich mir", "Als Idee für…" oder "Hab ich schon".
+  Future<void> giftMenu(
+    FeedItem item, {
+    required bool kidMode,
+    String? forName,
+  }) async {
+    final choice = await showGiftMenu(
+      context,
+      item,
+      kidMode: kidMode,
+      forName: forName,
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case GiftMenuChoice.wish:
+        await (item.wished ? toggleWish(item) : wishInto(item));
+      case GiftMenuChoice.earmark:
+        await earmark(item);
+      case GiftMenuChoice.owned:
+        await toggleOwned(item);
+      case null:
+        break;
+    }
+  }
+
   Future<void> menu(FeedItem item) async {
     final choice = await showVideoMenu(context, item);
     if (!context.mounted) return;
     switch (choice) {
+      case VideoMenuChoice.save:
+        await toggleSave(item);
+      case VideoMenuChoice.shareLink:
+        await shareLink(item);
       case VideoMenuChoice.notInterested:
         await notInterested(item);
-      case VideoMenuChoice.toggleOwned:
-        await toggleOwned(item);
       case VideoMenuChoice.report:
         await report(item);
       case null:

@@ -126,6 +126,15 @@ GoRouter appRouter(Ref ref) {
             builder: (_, _) => const ModerationScreen(),
           ),
           GoRoute(path: 'reports', builder: (_, _) => const MyReportsScreen()),
+          // Creator-Bereich hinter dem Zahnrad
+          GoRoute(
+            path: 'creator/apply',
+            builder: (_, _) => const CreatorApplyScreen(),
+          ),
+          GoRoute(
+            path: 'creator/earnings',
+            builder: (_, _) => const CreatorEarningsScreen(),
+          ),
           GoRoute(
             path: 'delete-account',
             builder: (_, _) => const DeleteAccountScreen(),
@@ -138,6 +147,8 @@ GoRouter appRouter(Ref ref) {
             PersonProfileScreen(profileId: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+      // Hochladen: ＋ oben links in Entdecken (nicht mehr in der Leiste)
+      GoRoute(path: AppRoutes.upload, builder: (_, _) => const UploadScreen()),
       GoRoute(
         path: '/product/:id',
         builder: (_, state) =>
@@ -155,14 +166,6 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.feed,
                 builder: (_, _) => const FeedScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.upload,
-                builder: (_, _) => const UploadScreen(),
               ),
             ],
           ),
@@ -203,14 +206,6 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'videos',
                     builder: (_, _) => const MyVideosScreen(),
-                  ),
-                  GoRoute(
-                    path: 'creator/apply',
-                    builder: (_, _) => const CreatorApplyScreen(),
-                  ),
-                  GoRoute(
-                    path: 'creator/earnings',
-                    builder: (_, _) => const CreatorEarningsScreen(),
                   ),
                   GoRoute(
                     path: 'children/:id',
