@@ -102,6 +102,20 @@ class WishItems extends _$WishItems {
     ),
   );
 
+  /// Woher man von dem Wunsch weiß (Profile ohne App).
+  Future<void> setSource(String itemId, WishSource source, {String? name}) =>
+      _optimistic(
+        (items) => _replace(
+          items,
+          itemId,
+          (w) => w.copyWith(
+            source: source,
+            sourceName: source == WishSource.other ? name : null,
+          ),
+        ),
+        () => _repo.setWishSource(itemId, source, name: name),
+      );
+
   Future<void> remove(String itemId) => _optimistic(
     (items) => items.where((w) => w.itemId != itemId).toList(),
     () => _repo.removeWish(itemId),
@@ -186,20 +200,28 @@ class WishlistActions extends _$WishlistActions {
     return n;
   }
 
-  Future<void> addCustom(
+  /// Liefert die ID des neuen Eintrags. [source]: woher man davon weiß
+  /// (Profile ohne App).
+  Future<String> addCustom(
     String listId, {
     required String title,
     String? note,
     int? priceCents,
+    WishSource? source,
+    String? sourceName,
   }) async {
-    await _repo.addCustomWish(
+    final id = await _repo.addCustomWish(
       listId,
       title: title,
       note: note,
       priceCents: priceCents,
     );
+    if (source != null) {
+      await _repo.setWishSource(id, source, name: sourceName);
+    }
     _refresh();
     ref.invalidate(wishItemsProvider);
+    return id;
   }
 
   /// "Hat schon" als Text (Profile ohne App).

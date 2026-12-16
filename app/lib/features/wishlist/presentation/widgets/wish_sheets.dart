@@ -31,6 +31,7 @@ import '../../../upload/presentation/upload_labels.dart';
 import '../../domain/wish.dart';
 import '../wishlist_controller.dart';
 import 'wish_card.dart';
+import 'wish_source.dart';
 
 Future<T?> _sheet<T>(BuildContext context, Widget child) =>
     showModalBottomSheet<T>(
@@ -475,12 +476,16 @@ class WishEditSheet extends ConsumerStatefulWidget {
     this.filter = const WishFilter(),
     this.recipientName,
     this.birthday,
+    this.sourceOwner,
     super.key,
   });
 
   final String listId;
   final Wish wish;
   final bool isDefaultList;
+
+  /// Profil ohne App: Name der Person, um die Herkunft zu pflegen.
+  final String? sourceOwner;
 
   /// Name des Kindes: Eltern dürfen für ihr Kind eine Gruppe starten.
   final String? recipientName;
@@ -498,6 +503,7 @@ class WishEditSheet extends ConsumerStatefulWidget {
     WishFilter filter = const WishFilter(),
     String? recipientName,
     Birthday? birthday,
+    String? sourceOwner,
   }) => _sheet(
     context,
     WishEditSheet(
@@ -507,6 +513,7 @@ class WishEditSheet extends ConsumerStatefulWidget {
       filter: filter,
       recipientName: recipientName,
       birthday: birthday,
+      sourceOwner: sourceOwner,
     ),
   );
 
@@ -532,6 +539,26 @@ class _WishEditSheetState extends ConsumerState<WishEditSheet> {
     try {
       await _controller.save(_wish.copyWith(note: note.isEmpty ? null : note));
       if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    }
+  }
+
+  Future<void> _editSource() async {
+    final v = await WishSourceSheet.show(
+      context,
+      ownerName: widget.sourceOwner!,
+      initial: _wish.source == null
+          ? null
+          : WishSourceValue(_wish.source!, _wish.sourceName),
+    );
+    if (v == null || !mounted) return;
+    try {
+      await _controller.setSource(_wish.itemId, v.source, name: v.name);
+      if (!mounted) return;
+      setState(
+        () => _wish = _wish.copyWith(source: v.source, sourceName: v.name),
+      );
     } catch (e) {
       if (mounted) showFailure(context, e);
     }
@@ -610,6 +637,23 @@ class _WishEditSheetState extends ConsumerState<WishEditSheet> {
                 icon: const Icon(Icons.groups_outlined),
                 label: Text(l10n.wishStartGroup),
               ),
+          ],
+          if (widget.sourceOwner != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const Key('wish-edit-source'),
+                leading: const Icon(Icons.chat_bubble_outline),
+                title: Text(l10n.wishSourceLabel),
+                subtitle: Text(
+                  _wish.source == null
+                      ? l10n.wishSourceMissing
+                      : wishSourceText(l10n, _wish, widget.sourceOwner!)!,
+                ),
+                trailing: const Icon(Icons.edit_outlined),
+                onTap: _editSource,
+              ),
+            ),
           ],
           const SizedBox(height: 8),
           SwitchListTile(

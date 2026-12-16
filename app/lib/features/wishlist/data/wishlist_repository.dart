@@ -57,13 +57,17 @@ abstract interface class WishlistRepository {
   /// "Hat schon" als freier Text (Profile ohne App).
   Future<void> addCustomOwned(String profileId, {required String title});
 
-  /// Freier Wunsch ohne Produkt aus dem Katalog (nur Text).
-  Future<void> addCustomWish(
+  /// Freier Wunsch ohne Produkt aus dem Katalog (nur Text); liefert die
+  /// ID des neuen Eintrags.
+  Future<String> addCustomWish(
     String listId, {
     required String title,
     String? note,
     int? priceCents,
   });
+
+  /// Woher man von dem Wunsch weiß (nur Verwalter).
+  Future<void> setWishSource(String itemId, WishSource source, {String? name});
 
   /// Liste per Teilen-Link; null bei ungültigem/abgelaufenem Link.
   Future<SharedWishlist?> sharedList(String token);
@@ -110,7 +114,19 @@ class SupabaseWishlistRepository implements WishlistRepository {
       );
 
   @override
-  Future<void> addCustomWish(
+  Future<void> setWishSource(
+    String itemId,
+    WishSource source, {
+    String? name,
+  }) => guard(
+    () => _client.rpc<void>(
+      'set_wish_source',
+      params: {'p_item_id': itemId, 'p_source': source.dbValue, 'p_name': name},
+    ),
+  );
+
+  @override
+  Future<String> addCustomWish(
     String listId, {
     required String title,
     String? note,

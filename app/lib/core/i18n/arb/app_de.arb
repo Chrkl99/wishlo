@@ -2487,5 +2487,82 @@
         "type": "String"
       }
     }
+  },
+  "wishSourceTitle": "Woher weißt du das?",
+  "wishSourceSaid": "{name} hat es mir gesagt",
+  "@wishSourceSaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceNoticed": "Hab ich selbst mitbekommen",
+  "wishSourceOther": "Jemand anderes hat es mir gesagt",
+  "wishSourceOtherName": "Wer hat es dir gesagt?",
+  "wishSourceLater": "Später",
+  "wishSourceSave": "Speichern",
+  "wishSourceLabel": "Woher",
+  "wishSourceMissing": "Woher? Antippen",
+  "wishSourceToYou": "{name} hat es dir gesagt",
+  "@wishSourceToYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceToOther": "{name} hat es {by} gesagt",
+  "@wishSourceToOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceNoticedYou": "Du hast es mitbekommen",
+  "wishSourceNoticedOther": "{by} hat es mitbekommen",
+  "@wishSourceNoticedOther": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceAddedBy": "Eingetragen von {by}",
+  "@wishSourceAddedBy": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceHint": "Damit du später noch weißt, woher die Idee kommt.",
+  "wishCustomTitleFor": "Wunsch für {name} eintragen",
+  "@wishCustomTitleFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishCustomHintFor": "Schreib auf, was sich {name} wünscht – auch wenn es das hier nicht als Produkt gibt.",
+  "@wishCustomHintFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishCustomNameFor": "Was wünscht sich {name}?",
+  "@wishCustomNameFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

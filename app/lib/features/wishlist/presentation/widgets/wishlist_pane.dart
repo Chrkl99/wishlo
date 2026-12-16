@@ -14,6 +14,7 @@ import '../wishlist_controller.dart';
 import 'custom_wish_sheet.dart';
 import 'wish_card.dart';
 import 'wish_sheets.dart';
+import 'wish_source.dart';
 
 /// Listen eines Profils mit Auswahl, Filter und Raster.
 /// [isManager]: Inhaber/Eltern bearbeiten, sortieren und teilen;
@@ -82,14 +83,24 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
 
   Future<void> _customWish(Wishlist list) async {
     final l10n = AppLocalizations.of(context);
-    final v = await CustomWishSheet.show(context);
+    final v = await CustomWishSheet.show(
+      context,
+      forName: widget.isContact ? widget.ownerName : null,
+    );
     if (v == null || !mounted) return;
+    // Profil ohne App: gleich fragen, woher man davon weiß
+    final source = widget.isContact
+        ? await WishSourceSheet.show(context, ownerName: widget.ownerName)
+        : null;
+    if (!mounted) return;
     try {
       await _actions.addCustom(
         list.id,
         title: v.title,
         note: v.note,
         priceCents: v.priceCents,
+        source: source?.source,
+        sourceName: source?.name,
       );
       if (mounted) showSnack(context, l10n.wishCustomAdded);
     } catch (e) {
@@ -376,6 +387,7 @@ class _ListView extends ConsumerWidget {
             filter: activeFilter,
             recipientName: pane.ownerName,
             birthday: pane.birthday,
+            sourceOwner: pane.isContact ? pane.ownerName : null,
           )
         : WishDetailSheet.show(
             context,
@@ -484,8 +496,21 @@ class _ListView extends ConsumerWidget {
                     childAspectRatio: 0.72,
                   ),
                   itemCount: wishes.length,
-                  itemBuilder: (context, i) =>
-                      WishCard(wish: wishes[i], onTap: () => open(wishes[i])),
+                  itemBuilder: (context, i) => WishCard(
+                    wish: wishes[i],
+                    onTap: () => open(wishes[i]),
+                    sourceOwner: manager && pane.isContact
+                        ? pane.ownerName
+                        : null,
+                    onSourceTap: () => editWishSource(
+                      context,
+                      ref.read(
+                        wishItemsProvider(list.id, activeFilter).notifier,
+                      ),
+                      wishes[i],
+                      pane.ownerName,
+                    ),
+                  ),
                 ),
               ),
           ],

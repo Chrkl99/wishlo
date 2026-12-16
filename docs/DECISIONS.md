@@ -705,3 +705,21 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
   - dem Anlass: das Datum der Liste des Wunsches, sonst der nächste Geburtstag innerhalb von 120 Tagen nach Gruppenstart.
 - **Vorher ist sie für den Beschenkten unsichtbar** (RLS und Funktion), damit er nicht vorab erfährt, was er bekommt. Nur der Organisator sieht, dass nachgefragt wird.
 - Bei Kindern antworten die Eltern, nur mit Sternen und ohne Kommentar. Der Text lautet „Gemeinsames Geschenk, organisiert von David“.
+
+## Herkunft von Wünschen bei Profilen ohne App (Dezember 2026)
+
+- Auf der Liste eines Profils ohne App steht unter jedem Wunsch, woher man davon weiß:
+  - „Mama hat es dir gesagt“
+  - „Sybille hat es David gesagt“
+  - „Du hast es mitbekommen“
+- **Datenmodell:** `wishlist_items` bekommt drei Spalten:
+  - `source`: `said`, `noticed` oder `other`
+  - `source_name`: nur bei `other`, 1–60 Zeichen
+  - `added_by_profile_id`: wird per Trigger beim Eintragen gesetzt
+- **Setzen:** über `set_wish_source`, nur für Verwalter des Profils.
+- **Sichtbarkeit:** `get_wishlist_items` liefert Herkunft und „eingetragen von“ nur an Verwalter. Teilen-Links und Besucher sehen sie nie.
+- **Ablauf:**
+  - Beim freien Eintragen eines Wunsches für Mama kommt gleich „Woher weißt du das?“ mit drei Antworten: „Mama hat es mir gesagt“, „Hab ich selbst mitbekommen“ oder „Jemand anderes hat es mir gesagt“ mit Name. „Später“ überspringt die Frage.
+  - Fehlt die Herkunft, steht auf der Karte „Woher? Antippen“. Ändern geht auch im Bearbeiten-Sheet.
+- **Mehrere Pfleger:** Hat ein anderer Pfleger den Wunsch eingetragen, steht dessen Name im Satz („… hat es David gesagt“).
+- **Demo:** Mamas Beispielwünsche haben eine Herkunft: Kräutergarten „Du hast es mitbekommen“ (Notiz „Hat sie im Laden bewundert“), Kochbuch „Sybille hat es dir gesagt“.

@@ -271,7 +271,7 @@ class FakeWishlistRepository implements WishlistRepository {
   }
 
   @override
-  Future<void> addCustomWish(
+  Future<String> addCustomWish(
     String listId, {
     required String title,
     String? note,
@@ -288,6 +288,27 @@ class FakeWishlistRepository implements WishlistRepository {
         priceFromCents: priceCents,
         createdAt: DateTime.now(),
         isCustom: true,
+        addedByMe: true,
+      ),
+    );
+    return 'i-custom-$n';
+  }
+
+  /// (itemId, Quelle, Name) – zum Prüfen in Tests.
+  final sourceCalls = <(String, WishSource, String?)>[];
+
+  @override
+  Future<void> setWishSource(
+    String itemId,
+    WishSource source, {
+    String? name,
+  }) async {
+    sourceCalls.add((itemId, source, name));
+    _replace(
+      itemId,
+      (w) => w.copyWith(
+        source: source,
+        sourceName: source == WishSource.other ? name : null,
       ),
     );
   }
@@ -309,6 +330,7 @@ class FakeWishlistRepository implements WishlistRepository {
           createdAt: source.createdAt,
           priceFromCents: source.priceFromCents,
           categorySlug: source.categorySlug,
+          addedByMe: true,
         ),
       );
       n++;

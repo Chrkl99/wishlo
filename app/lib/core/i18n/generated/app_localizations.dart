@@ -6652,6 +6652,114 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gemeinsames Geschenk, organisiert von {name}'**
   String giftFeedbackFromGroup(String name);
+
+  /// No description provided for @wishSourceTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Woher weißt du das?'**
+  String get wishSourceTitle;
+
+  /// No description provided for @wishSourceSaid.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat es mir gesagt'**
+  String wishSourceSaid(String name);
+
+  /// No description provided for @wishSourceNoticed.
+  ///
+  /// In de, this message translates to:
+  /// **'Hab ich selbst mitbekommen'**
+  String get wishSourceNoticed;
+
+  /// No description provided for @wishSourceOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand anderes hat es mir gesagt'**
+  String get wishSourceOther;
+
+  /// No description provided for @wishSourceOtherName.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer hat es dir gesagt?'**
+  String get wishSourceOtherName;
+
+  /// No description provided for @wishSourceLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get wishSourceLater;
+
+  /// No description provided for @wishSourceSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get wishSourceSave;
+
+  /// No description provided for @wishSourceLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Woher'**
+  String get wishSourceLabel;
+
+  /// No description provided for @wishSourceMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Woher? Antippen'**
+  String get wishSourceMissing;
+
+  /// No description provided for @wishSourceToYou.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat es dir gesagt'**
+  String wishSourceToYou(String name);
+
+  /// No description provided for @wishSourceToOther.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat es {by} gesagt'**
+  String wishSourceToOther(String name, String by);
+
+  /// No description provided for @wishSourceNoticedYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast es mitbekommen'**
+  String get wishSourceNoticedYou;
+
+  /// No description provided for @wishSourceNoticedOther.
+  ///
+  /// In de, this message translates to:
+  /// **'{by} hat es mitbekommen'**
+  String wishSourceNoticedOther(String by);
+
+  /// No description provided for @wishSourceAddedBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingetragen von {by}'**
+  String wishSourceAddedBy(String by);
+
+  /// No description provided for @wishSourceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit du später noch weißt, woher die Idee kommt.'**
+  String get wishSourceHint;
+
+  /// No description provided for @wishCustomTitleFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Wunsch für {name} eintragen'**
+  String wishCustomTitleFor(String name);
+
+  /// No description provided for @wishCustomHintFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Schreib auf, was sich {name} wünscht – auch wenn es das hier nicht als Produkt gibt.'**
+  String wishCustomHintFor(String name);
+
+  /// No description provided for @wishCustomNameFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Was wünscht sich {name}?'**
+  String wishCustomNameFor(String name);
 }
 
 class _AppLocalizationsDelegate

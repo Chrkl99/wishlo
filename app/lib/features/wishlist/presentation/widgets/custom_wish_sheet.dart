@@ -7,15 +7,20 @@ typedef CustomWishValues = ({String title, String? note, int? priceCents});
 
 /// Eigenen Wunsch als Text eintragen – für alles, was es nicht als Produkt gibt.
 class CustomWishSheet extends StatefulWidget {
-  const CustomWishSheet({super.key});
+  const CustomWishSheet({this.forName, super.key});
 
-  static Future<CustomWishValues?> show(BuildContext context) =>
-      showModalBottomSheet<CustomWishValues>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => const CustomWishSheet(),
-      );
+  /// Wunsch für jemand anderen (Profil ohne App): Texte in der 3. Person.
+  final String? forName;
+
+  static Future<CustomWishValues?> show(
+    BuildContext context, {
+    String? forName,
+  }) => showModalBottomSheet<CustomWishValues>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => CustomWishSheet(forName: forName),
+  );
 
   @override
   State<CustomWishSheet> createState() => _CustomWishSheetState();
@@ -49,6 +54,7 @@ class _CustomWishSheetState extends State<CustomWishSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final other = widget.forName;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -60,9 +66,17 @@ class _CustomWishSheetState extends State<CustomWishSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.wishCustomTitle, style: theme.textTheme.titleLarge),
+          Text(
+            other == null
+                ? l10n.wishCustomTitle
+                : l10n.wishCustomTitleFor(other),
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: 4),
-          Text(l10n.wishCustomHint, style: theme.textTheme.bodySmall),
+          Text(
+            other == null ? l10n.wishCustomHint : l10n.wishCustomHintFor(other),
+            style: theme.textTheme.bodySmall,
+          ),
           const SizedBox(height: 16),
           TextField(
             key: const Key('custom-wish-title'),
@@ -70,7 +84,9 @@ class _CustomWishSheetState extends State<CustomWishSheet> {
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: l10n.wishCustomName,
+              labelText: other == null
+                  ? l10n.wishCustomName
+                  : l10n.wishCustomNameFor(other),
               hintText: l10n.wishCustomNameHint,
             ),
             onChanged: (_) => setState(() {}),

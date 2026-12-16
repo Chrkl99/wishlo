@@ -35,6 +35,27 @@ PriceRange? priceRangeFromDb(String? v) {
   return null;
 }
 
+/// Woher man von einem Wunsch weiß (Profile ohne App).
+enum WishSource {
+  /// Die Person hat es selbst gesagt.
+  said,
+
+  /// Selbst mitbekommen.
+  noticed,
+
+  /// Jemand anderes hat es erzählt (Name in [Wish.sourceName]).
+  other;
+
+  String get dbValue => name;
+
+  static WishSource? fromDb(String? v) => switch (v) {
+    'said' => said,
+    'noticed' => noticed,
+    'other' => other,
+    _ => null,
+  };
+}
+
 /// Ein Wunsch auf einer Liste.
 class Wish {
   const Wish({
@@ -56,9 +77,23 @@ class Wish {
     this.reservedByName,
     this.group,
     this.isCustom = false,
+    this.source,
+    this.sourceName,
+    this.addedByName,
+    this.addedByMe = false,
   });
 
   final String itemId;
+
+  /// Woher der Wunsch stammt; nur für Verwalter sichtbar.
+  final WishSource? source;
+
+  /// Name bei [WishSource.other] ("Sybille").
+  final String? sourceName;
+
+  /// Wer ihn eingetragen hat (nur für Verwalter).
+  final String? addedByName;
+  final bool addedByMe;
 
   /// Frei eingetragener Wunsch ohne Katalog-Produkt.
   final bool isCustom;
@@ -113,6 +148,10 @@ class Wish {
             isMember: json['group_is_member'] as bool? ?? false,
           ),
     isCustom: json['is_custom'] as bool? ?? false,
+    source: WishSource.fromDb(json['source'] as String?),
+    sourceName: json['source_name'] as String?,
+    addedByName: json['added_by_name'] as String?,
+    addedByMe: json['added_by_me'] as bool? ?? false,
   );
 
   static const _keep = Object();
@@ -125,6 +164,8 @@ class Wish {
     int? sortOrder,
     Object? status = _keep,
     Object? reservedByName = _keep,
+    Object? source = _keep,
+    Object? sourceName = _keep,
   }) => Wish(
     itemId: itemId,
     productId: productId,
@@ -148,6 +189,12 @@ class Wish {
         : reservedByName as String?,
     group: group,
     isCustom: isCustom,
+    source: identical(source, _keep) ? this.source : source as WishSource?,
+    sourceName: identical(sourceName, _keep)
+        ? this.sourceName
+        : sourceName as String?,
+    addedByName: addedByName,
+    addedByMe: addedByMe,
   );
 }
 

@@ -526,8 +526,18 @@ class DemoWorld {
     _add('list-eva', 'prod-9');
     _add('list-eva', 'prod-10');
     _add('list-jonas', 'prod-4');
-    _add('list-c-mama', 'prod-10', note: 'Hat sie im Laden bewundert');
-    _add('list-c-mama', 'prod-8');
+    _add(
+      'list-c-mama',
+      'prod-10',
+      note: 'Hat sie im Laden bewundert',
+      source: WishSource.noticed,
+    );
+    _add(
+      'list-c-mama',
+      'prod-8',
+      source: WishSource.other,
+      sourceName: 'Sybille',
+    );
   }
 
   bool isKid(String profileId) => profileId == benId;
@@ -584,6 +594,8 @@ class DemoWorld {
     String? note,
     WishStatus? status,
     String? reservedBy,
+    WishSource? source,
+    String? sourceName,
   }) {
     final p = product(productId);
     final mine = listId == 'list-anna' || listId.startsWith('list-ben');
@@ -600,6 +612,9 @@ class DemoWorld {
         categorySlug: p.category,
         status: mine ? null : (status ?? WishStatus.free),
         reservedByName: reservedBy,
+        source: source,
+        sourceName: sourceName,
+        addedByMe: listId.startsWith('list-c-'),
       ),
     );
   }

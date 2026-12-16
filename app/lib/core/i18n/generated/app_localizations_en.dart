@@ -3932,4 +3932,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String giftFeedbackFromGroup(String name) {
     return 'Group gift, organised by $name';
   }
+
+  @override
+  String get wishSourceTitle => 'How do you know?';
+
+  @override
+  String wishSourceSaid(String name) {
+    return '$name told me';
+  }
+
+  @override
+  String get wishSourceNoticed => 'I noticed it myself';
+
+  @override
+  String get wishSourceOther => 'Someone else told me';
+
+  @override
+  String get wishSourceOtherName => 'Who told you?';
+
+  @override
+  String get wishSourceLater => 'Later';
+
+  @override
+  String get wishSourceSave => 'Save';
+
+  @override
+  String get wishSourceLabel => 'Where from';
+
+  @override
+  String get wishSourceMissing => 'Where from? Tap';
+
+  @override
+  String wishSourceToYou(String name) {
+    return '$name told you';
+  }
+
+  @override
+  String wishSourceToOther(String name, String by) {
+    return '$name told $by';
+  }
+
+  @override
+  String get wishSourceNoticedYou => 'You noticed it';
+
+  @override
+  String wishSourceNoticedOther(String by) {
+    return '$by noticed it';
+  }
+
+  @override
+  String wishSourceAddedBy(String by) {
+    return 'Added by $by';
+  }
+
+  @override
+  String get wishSourceHint =>
+      'So you remember later where the idea came from.';
+
+  @override
+  String wishCustomTitleFor(String name) {
+    return 'Add a wish for $name';
+  }
+
+  @override
+  String wishCustomHintFor(String name) {
+    return 'Write down what $name wants – even if it isn\'t a product here.';
+  }
+
+  @override
+  String wishCustomNameFor(String name) {
+    return 'What does $name want?';
+  }
 }
