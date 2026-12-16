@@ -61,7 +61,7 @@ select lives_ok($$ select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000-
 select throws_ok($$ select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000-4000-8000-000000000001', 'happy') $$,
   'WL404', null, 'nur was man hat, lässt sich bewerten');
 select throws_ok($$ select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000-4000-8000-000000000003', 'super') $$,
-  '22023', null, 'nur happy/okay/unhappy');
+  '22023', null, 'nur 1–5 Sterne (oder alte Werte happy/okay/unhappy)');
 select lives_ok($$ select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000-4000-8000-000000000003', null) $$,
   'Bewertung lässt sich zurücknehmen');
 select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000-4000-8000-000000000003', 'happy');
@@ -71,7 +71,7 @@ select throws_ok($$ select public.rate_owned(pg_temp.gid('anna'), 'c0000000-0000
   '42501', null, 'fremde Bewertung ändern geht nicht');
 select is((select satisfaction from public.get_owned_products(pg_temp.gid('anna'))
            where product_id = 'c0000000-0000-4000-8000-000000000003'),
-  'happy', 'Freundin sieht Annas Bewertung bei "Hab ich"');
+  '5', 'Freundin sieht Annas Bewertung bei "Hab ich" (happy = 5 Sterne)');
 select throws_ok($$ update public.reactions set satisfaction = 'unhappy' where type = 'owned' $$,
   '42501', null, 'Reaktionen lassen sich nicht direkt ändern');
 
@@ -230,11 +230,11 @@ select is((public.get_product_page('c0000000-0000-4000-8000-000000000001', pg_te
 select is(jsonb_array_length(public.get_product_page('c0000000-0000-4000-8000-000000000001', pg_temp.gid('anna')) -> 'videos'),
   1, 'ein Video zum Produkt');
 select is(public.get_product_page('c0000000-0000-4000-8000-000000000003', pg_temp.gid('anna')) ->> 'my_satisfaction',
-  'happy', 'eigene Bewertung');
+  '5', 'eigene Bewertung');
 select is(public.get_product_page('c0000000-0000-4000-8000-000000000003', pg_temp.gid('anna')) ->> 'satisfaction',
   null, 'Zufriedenheit erst ab 3 Bewertungen');
 select is(public.get_product_page('c0000000-0000-4000-8000-000000000014', pg_temp.gid('anna')) -> 'satisfaction',
-  '{"happy": 3, "okay": 0, "unhappy": 0}'::jsonb, 'Zufriedenheit anonym gezählt');
+  '{"stars": [0, 0, 0, 0, 3]}'::jsonb, 'Zufriedenheit anonym gezählt (Sterne 1–5)');
 select is(jsonb_array_length(public.get_product_page('c0000000-0000-4000-8000-000000000006', pg_temp.gid('ben')) -> 'videos'),
   0, 'im Kinderprofil nur Videos der Altersgruppe');
 select throws_ok($$ select public.get_product_page('c0000000-0000-4000-8000-000000000001', pg_temp.gid('carla')) $$,
@@ -247,8 +247,8 @@ select ok((select bool_and(friend_profile_id = pg_temp.gid('carla'))
            from public.get_feed(pg_temp.gid('anna'), 'friends', 30, '{}', pg_temp.gid('carla'))),
   'nur Carla');
 select ok(exists (select 1 from public.get_feed(pg_temp.gid('anna'), 'friends', 30, '{}', pg_temp.gid('carla'))
-                  where video_id = 'd0000000-0000-4000-8000-000000000010' and friend_activity = 'liked'),
-  'was Carla gefällt');
+                  where video_id = 'd0000000-0000-4000-8000-000000000010' and friend_activity = 'wished'),
+  'was Carla sich wünscht');
 select ok(exists (select 1 from public.get_feed(pg_temp.gid('anna'), 'friends', 30, '{}', pg_temp.gid('carla'))
                   where video_id = 'd0000000-0000-4000-8000-000000000003' and friend_activity = 'created'),
   'Carlas Video, auch wenn Anna das Produkt schon hat');

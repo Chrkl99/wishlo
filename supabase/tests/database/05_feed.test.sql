@@ -148,8 +148,8 @@ select pg_temp.login('a0000000-0000-4000-8000-000000000001');
 select is(
   (select friend_name || ':' || friend_activity from public.get_feed(pg_temp.pid('anna'), 'friends', 30)
    where video_id = 'd0000000-0000-4000-8000-000000000006'),
-  'David:liked',
-  'Freunde-Tab zeigt Videos, die Freunde geliked haben');
+  'David:wished',
+  'Freunde-Tab zeigt Videos zu Wünschen der Freunde (Wunsch vor Like)');
 select ok(
   exists (select 1 from public.get_feed(pg_temp.pid('anna'), 'friends', 30)
           where video_id = 'd0000000-0000-4000-8000-000000000008' and friend_activity = 'created'),
@@ -179,8 +179,8 @@ values (pg_temp.pid('anna'), 'c0000000-0000-4000-8000-000000000001', 'owned', 'd
 select set_eq(
   $$ select type::text from public.reactions
      where profile_id = pg_temp.pid('anna') and product_id = 'c0000000-0000-4000-8000-000000000001' $$,
-  array['owned'],
-  '"Hab ich schon" ersetzt das Like');
+  array['owned', 'like'],
+  '"Hab ich schon" ersetzt den Wunsch, das Like bleibt');
 select is_empty(
   $$ select 1 from public.wishlist_items wi join public.wishlists w on w.id = wi.wishlist_id
      where w.profile_id = pg_temp.pid('anna') and w.kind = 'default'

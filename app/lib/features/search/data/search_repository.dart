@@ -131,8 +131,6 @@ class SupabaseSearchRepository implements SearchRepository {
   });
 
   @override
-  // TODO(backend): Kommentar speichern (Spalte `comment` an `owned`,
-  // Parameter `p_comment`), erst nach Freigabe der Demo.
   Future<void> rateOwned({
     required String profileId,
     required String productId,
@@ -145,13 +143,29 @@ class SupabaseSearchRepository implements SearchRepository {
         'p_profile_id': profileId,
         'p_product_id': productId,
         'p_rating': rating?.dbValue,
+        'p_comment': comment?.trim().isEmpty ?? true ? null : comment!.trim(),
       },
     ),
   );
 
-  // Backend folgt, sobald das Konzept steht (zuerst nur in der Demo).
   @override
-  Future<List<GiftSuggestion>> suggestions(String profileId) async => const [];
+  Future<List<GiftSuggestion>> suggestions(String profileId) => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_gift_suggestions',
+      params: {'p_for_profile_id': profileId},
+    );
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        GiftSuggestion(
+          gift: GiftHit.fromJson(r),
+          verdict: FitVerdict.fromDb(r['verdict'] as String?),
+          reasons: [
+            for (final x in (r['reasons'] as List<dynamic>? ?? const []))
+              FitReason.fromJson(x as Map<String, dynamic>),
+          ],
+        ),
+    ];
+  });
 
   @override
   Future<List<MyEarmark>> myEarmarks() => guard(() async {

@@ -113,7 +113,7 @@ select is((pg_temp.tx('t1')).creator_cents, 840, 'Geänderte Provision: Anteil n
 select is((select count(*)::int from public.affiliate_transactions where external_id = 't1'), 1, 'Idempotent');
 select ok(pg_temp.has_reaction(pg_temp.pid('anna'), 'c0000000-0000-4000-8000-000000000001', 'owned'),
   'Gekauft: steht unter "Hab ich schon"');
-select ok(not pg_temp.has_reaction(pg_temp.pid('anna'), 'c0000000-0000-4000-8000-000000000001', 'like'),
+select ok(not pg_temp.has_reaction(pg_temp.pid('anna'), 'c0000000-0000-4000-8000-000000000001', 'wish'),
   'und ist kein offener Wunsch mehr');
 
 -- Storno

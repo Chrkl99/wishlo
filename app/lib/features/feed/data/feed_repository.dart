@@ -102,15 +102,12 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_exclude': exclude,
         'p_friend_id': ?friendId,
         if (budget.isNotEmpty) 'p_budget': [for (final b in budget) b.dbValue],
+        'p_friend_mode': ?friendMode?.dbValue,
       },
     );
-    // Modus filtert vorerst in der App; das Backend folgt nach Freigabe.
     return rows
         .cast<Map<String, dynamic>>()
         .map(FeedItem.fromJson)
-        .where(
-          (i) => friendMode == null || friendMode.matches(i.friendActivity),
-        )
         .toList(growable: false);
   });
 

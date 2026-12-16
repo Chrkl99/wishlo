@@ -142,11 +142,11 @@ select lives_ok(
 select is((select product_id from public.get_wishlist_items(pg_temp.default_list('anna')) limit 1),
   'c0000000-0000-4000-8000-000000000002'::uuid, 'Neue Reihenfolge gilt');
 
--- Wunsch löschen = Like zurücknehmen
+-- Wunsch löschen = Reaktion "wish" zurücknehmen (das Like bleibt)
 delete from public.wishlist_items where id = pg_temp.item(pg_temp.default_list('anna'), 'c0000000-0000-4000-8000-000000000002');
 select is((select count(*)::int from public.reactions
-           where profile_id = pg_temp.pid('anna') and product_id = 'c0000000-0000-4000-8000-000000000002' and type = 'like'), 0,
-  'Gelöschter Wunsch nimmt auch das Like zurück');
+           where profile_id = pg_temp.pid('anna') and product_id = 'c0000000-0000-4000-8000-000000000002' and type = 'wish'), 0,
+  'Gelöschter Wunsch nimmt auch die Reaktion "wish" zurück');
 
 -- Eigene Listen
 select throws_ok(

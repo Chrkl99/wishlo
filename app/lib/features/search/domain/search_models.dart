@@ -279,7 +279,6 @@ class ProductPage {
       earmarked: j['earmarked'] as bool? ?? false,
       satisfaction: s == null
           ? null
-          // TODO(backend): Zusammenfassung als Liste `stars` (1–5) liefern.
           : s['stars'] is List
           ? SatisfactionSummary([
               for (final n in (s['stars'] as List).take(5)) n as int? ?? 0,

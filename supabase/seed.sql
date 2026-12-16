@@ -173,7 +173,7 @@ join public.profiles p on p.handle = v.handle;
 update public.videos set created_at = coalesce(published_at, now()) - interval '1 day';
 
 -- ---------------------------------------------------------------------------
--- Reaktionen (Likes füllen per Trigger die Standard-Wunschliste)
+-- Reaktionen (Wünsche füllen per Trigger die Standard-Wunschliste)
 -- ---------------------------------------------------------------------------
 insert into public.reactions (profile_id, product_id, type, video_id)
 select p.id, r.product::uuid, r.t::public.reaction_type, r.video::uuid
@@ -190,6 +190,10 @@ join public.profiles p on p.handle = r.handle;
 insert into public.reactions (profile_id, product_id, type, video_id) values
   ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000004', 'like', 'd0000000-0000-4000-8000-000000000004'),
   ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000005', 'like', null);
+
+-- Bisherige Likes sind zugleich Wünsche (füllen per Trigger die Standard-Wunschliste)
+insert into public.reactions (profile_id, product_id, type, video_id)
+select profile_id, product_id, 'wish', video_id from public.reactions where type = 'like';
 
 update public.wishlist_items wi set priority = 2, note = 'Am liebsten in Schwarz'
 from public.wishlists w join public.profiles p on p.id = w.profile_id
