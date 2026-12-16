@@ -78,6 +78,8 @@ void main() {
 
     expect(find.text('Wie gefällt dir Rucksack?'), findsOneWidget);
     expect(find.text('Geschenk von Carla'), findsOneWidget);
+    expect(find.text('Lieber nicht bewerten'), findsOneWidget);
+    expect(find.text('Nicht bekommen'), findsNothing);
     await tester.tap(find.byKey(const Key('gift-feedback-rate-fb1')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('star-5')));
@@ -115,6 +117,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Wie kam Fernglas bei Ben an?'), findsOneWidget);
+    expect(find.text('Weiß ich nicht'), findsOneWidget);
     expect(
       find.text('Gemeinsames Geschenk, organisiert von David'),
       findsOneWidget,

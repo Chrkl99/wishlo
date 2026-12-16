@@ -110,6 +110,14 @@ void main() {
     expect(find.text('Auf deiner Wunschliste'), findsNothing);
     expect(onPage('v1', find.text('3')), findsOneWidget);
     expect(repo.reactions.single, ('prod-v1', Reaction.like, true));
+    // Beim ersten Like einmal erklären, wofür das Herz zählt
+    expect(
+      find.text(
+        'Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt '
+        'es nur mit „Wünsch ich mir“.',
+      ),
+      findsOneWidget,
+    );
 
     // Doppeltipp auf ein schon geliktes Video nimmt nichts zurück
     await tester.tap(find.byKey(const Key('video-v1')));
@@ -191,6 +199,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.reportReasons.single, (ReportReason.other, 'Ton fehlt'));
   });
+
+  testWidgets('Like-Hinweis kommt nur einmal', (tester) async {
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(forYou: items),
+      prefs: const {'like_hint_seen': true},
+    );
+    await tester.tap(onPage('v1', find.byKey(const Key('action-like'))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('like-hint')), findsNothing);
+  });
+
+  testWidgets(
+    'Freunde-Tab: Likes zählen für mich, Idee für Carla per Hinweis',
+    (tester) async {
+      final feed = FakeFeedRepository(
+        forYou: items,
+        friends: [
+          feedItem(
+            'f1',
+            title: 'Leselampe',
+            friendName: 'Carla',
+            friendProfileId: 'p-carla',
+            friendActivity: FriendActivity.liked,
+          ),
+        ],
+      );
+      await pumpWishlo(
+        tester,
+        feed: feed,
+        friends: FakeFriendsRepository(
+          people: const [
+            FriendSummary(
+              profileId: 'p-carla',
+              name: 'Carla',
+              relation: FriendRelation.friend,
+            ),
+          ],
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('tab-friends')));
+      await tester.pumpAndSettle();
+      expect(find.text('Deine Likes zählen für dich'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('friend-pick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('friend-p-carla')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Du stöberst bei Carla · deine Likes zählen für dich'),
+        findsOneWidget,
+      );
+
+      await tester.tap(onPage('f1', find.byKey(const Key('action-like'))));
+      await tester.pumpAndSettle();
+      expect(feed.reactions.single, ('prod-f1', Reaction.like, true));
+      expect(find.byKey(const Key('like-hint')), findsOneWidget);
+      await tester.tap(find.text('Für Carla merken'));
+      await tester.pumpAndSettle();
+      expect(feed.earmarkList.single, ('prod-f1', 'p-carla', null));
+      expect(find.text('Als Idee für Carla gemerkt'), findsOneWidget);
+    },
+  );
 
   testWidgets('Tab Freunde zeigt, wer sich was wünscht', (tester) async {
     await pumpWishlo(

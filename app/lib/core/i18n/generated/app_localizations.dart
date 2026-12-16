@@ -6623,12 +6623,6 @@ abstract class AppLocalizations {
   /// **'Bewerten'**
   String get giftFeedbackRate;
 
-  /// No description provided for @giftFeedbackNotReceived.
-  ///
-  /// In de, this message translates to:
-  /// **'Nicht bekommen'**
-  String get giftFeedbackNotReceived;
-
   /// No description provided for @giftFeedbackThanks.
   ///
   /// In de, this message translates to:
@@ -6760,6 +6754,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Was wünscht sich {name}?'**
   String wishCustomNameFor(String name);
+
+  /// No description provided for @feedLikeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt es nur mit „Wünsch ich mir“.'**
+  String get feedLikeHint;
+
+  /// No description provided for @feedLikeHintEarmark.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {name} merken'**
+  String feedLikeHintEarmark(String name);
+
+  /// No description provided for @feedBrowsingAt.
+  ///
+  /// In de, this message translates to:
+  /// **'Du stöberst bei {name} · deine Likes zählen für dich'**
+  String feedBrowsingAt(String name);
+
+  /// No description provided for @feedLikesForYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Likes zählen für dich'**
+  String get feedLikesForYou;
+
+  /// No description provided for @giftFeedbackDontKnow.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiß ich nicht'**
+  String get giftFeedbackDontKnow;
+
+  /// No description provided for @giftFeedbackNoRating.
+  ///
+  /// In de, this message translates to:
+  /// **'Lieber nicht bewerten'**
+  String get giftFeedbackNoRating;
 }
 
 class _AppLocalizationsDelegate

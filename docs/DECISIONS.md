@@ -696,7 +696,7 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
 - **Abgleich bei jeder Idee:** Unter jeder Idee steht das Urteil mit dem wichtigsten Grund (aus `get_gift_fit`), z. B. „Passt eher nicht zu Mama · 2 Leuten mit gleichem Steckbrief hat es nicht gefallen“.
 - **Verschenkt → Rückfrage:** Im Menü einer Idee gibt es „Verschenkt“ (`mark_gift_given`). Die Idee verschwindet, und es entsteht eine Rückfrage (`gift_feedback`).
   - Profil ohne App: Es steht sofort unter „Hat Mama schon“, und der Pfleger wird gleich gefragt: „Wie kam es bei Mama an?“ (1–5 Sterne, optional ein Satz).
-  - Beschenkte mit App: Sie sehen in ihrem Profil „Wie gefällt dir …? Geschenk von Anna“. Erst ihre Antwort legt es unter „Hab ich schon“ ab. „Nicht bekommen“ verwirft die Rückfrage.
+  - Beschenkte mit App: Sie sehen in ihrem Profil „Wie gefällt dir …? Geschenk von Anna“. Erst ihre Antwort legt es unter „Hab ich schon“ ab. „Lieber nicht bewerten“ verwirft die Rückfrage (für Pfleger und Eltern heißt der Knopf „Weiß ich nicht“).
 - **Fließt in Empfehlungen ein:**
   - Die Antwort ist eine normale „Hab ich schon“-Bewertung und zählt anonym bei „x % der Besitzer sind zufrieden“.
   - Beim Steckbrief zählen jetzt auch Profile ohne App als „Leute wie Mama“. 4–5 Sterne zählen wie ein Wunsch, 1–2 Sterne sprechen dagegen („Leuten mit gleichem Steckbrief hat es nicht gefallen“ → „Passt eher nicht“). Auch hier gilt: erst ab 2 Personen.
@@ -723,3 +723,17 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
   - Fehlt die Herkunft, steht auf der Karte „Woher? Antippen“. Ändern geht auch im Bearbeiten-Sheet.
 - **Mehrere Pfleger:** Hat ein anderer Pfleger den Wunsch eingetragen, steht dessen Name im Satz („… hat es David gesagt“).
 - **Demo:** Mamas Beispielwünsche haben eine Herkunft: Kräutergarten „Du hast es mitbekommen“ (Notiz „Hat sie im Laden bewundert“), Kochbuch „Sybille hat es dir gesagt“.
+
+## Likes zählen immer für mich (Dezember 2026)
+
+- Ein Like ist nur „gefällt mir“. Es fließt in die eigenen Vorlieben ein (Feed, Vorschläge), landet aber nie auf der Wunschliste. Dafür gibt es „Wünsch ich mir“ im Geschenk-Menü.
+- **Erster Like (einmalig):** Ein Hinweis erklärt das: „Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt es nur mit ‚Wünsch ich mir‘.“
+  - Gespeichert wird das in `SharedPreferences` unter `like_hint_seen`, also einmal pro Gerät.
+  - Kommt nur im Hauptprofil, nicht im Kinderprofil (dort zeigt der farbige Rahmen, für wen man likt).
+- **Freunde-Tab:** Unter der Freundesauswahl steht dauerhaft „Deine Likes zählen für dich“ bzw. „Du stöberst bei Carla · deine Likes zählen für dich“.
+- **Wer eigentlich für Carla liken wollte:** Der Hinweis beim ersten Like hat den Knopf „Für Carla merken“. Er merkt die Idee direkt vor, ohne Auswahl-Sheet. Gemeint ist der ausgewählte Freund oder, bei „Alle“, der Freund, von dem das Video stammt.
+- **Rückfrage nach dem Schenken:** Statt „Nicht bekommen“ steht dort jetzt:
+  - „Lieber nicht bewerten“ für Beschenkte mit App,
+  - „Weiß ich nicht“ für Pfleger und Eltern.
+
+  Beides schließt die Rückfrage ohne Bewertung.

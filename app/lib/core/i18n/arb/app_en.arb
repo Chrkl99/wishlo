@@ -1088,7 +1088,6 @@
   "giftFeedbackTitleFor": "How did {name} like {product}?",
   "giftFeedbackHint": "Your answer helps others choose gifts – anonymously.",
   "giftFeedbackRate": "Rate",
-  "giftFeedbackNotReceived": "Not received",
   "giftFeedbackThanks": "Thanks! This goes into recommendations.",
   "contactWishesTab": "Wishes",
   "contactTraitsBanner": "Fill in {name}'s profile sheet – Discover then shows matching ideas, and each idea shows whether it fits.",
@@ -1110,5 +1109,11 @@
   "wishSourceHint": "So you remember later where the idea came from.",
   "wishCustomTitleFor": "Add a wish for {name}",
   "wishCustomHintFor": "Write down what {name} wants – even if it isn't a product here.",
-  "wishCustomNameFor": "What does {name} want?"
+  "wishCustomNameFor": "What does {name} want?",
+  "feedLikeHint": "You like it – your feed learns from it. It only goes on your wish list with “I want this”.",
+  "feedLikeHintEarmark": "Save for {name}",
+  "feedBrowsingAt": "Browsing {name}'s picks · your likes count for you",
+  "feedLikesForYou": "Your likes count for you",
+  "giftFeedbackDontKnow": "I don't know",
+  "giftFeedbackNoRating": "Rather not rate"
 }

@@ -2469,7 +2469,6 @@
   },
   "giftFeedbackHint": "Deine Antwort hilft anderen beim Schenken – anonym.",
   "giftFeedbackRate": "Bewerten",
-  "giftFeedbackNotReceived": "Nicht bekommen",
   "giftFeedbackThanks": "Danke! Das fließt in Empfehlungen ein.",
   "contactWishesTab": "Wünsche",
   "contactTraitsBanner": "Füll den Steckbrief für {name} aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.",
@@ -2564,5 +2563,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "feedLikeHint": "Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt es nur mit „Wünsch ich mir“.",
+  "feedLikeHintEarmark": "Für {name} merken",
+  "@feedLikeHintEarmark": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedBrowsingAt": "Du stöberst bei {name} · deine Likes zählen für dich",
+  "@feedBrowsingAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedLikesForYou": "Deine Likes zählen für dich",
+  "giftFeedbackDontKnow": "Weiß ich nicht",
+  "giftFeedbackNoRating": "Lieber nicht bewerten"
 }

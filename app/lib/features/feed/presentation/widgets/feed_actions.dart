@@ -6,12 +6,15 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/config/env.dart';
 import '../../../../core/errors/app_failure_message.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
+import '../../../../core/storage/preferences.dart';
 import '../../../../core/widgets/snack.dart';
 import '../../../chat/presentation/share_to_chat_sheet.dart';
 import '../../../prices/data/prices_repository.dart';
 import '../../../profile/domain/profile.dart';
+import '../../../profile/presentation/friends_controller.dart';
 import '../../../profile/presentation/my_profiles_controller.dart';
 import '../../../search/data/search_repository.dart';
+import '../../../search/presentation/search_controller.dart';
 import '../../../search/presentation/widgets/search_widgets.dart';
 import '../../data/feed_repository.dart';
 import '../../domain/feed_item.dart';
@@ -67,9 +70,83 @@ class FeedActions {
       ? _l10n.feedWishedFor(profile.name)
       : _l10n.feedWishedSnack;
 
-  /// Herz: nur "gefällt mir", kommt nicht ins Wunschprofil.
-  Future<void> toggleLike(FeedItem item) =>
-      _run(() => _controller.toggleLike(item.videoId));
+  static const likeHintKey = 'like_hint_seen';
+
+  /// Herz: nur "gefällt mir", kommt nicht ins Wunschprofil. Beim ersten
+  /// Like einmal erklären, dass es für den eigenen Feed zählt.
+  Future<void> toggleLike(FeedItem item) async {
+    final firstLike = !item.liked && _shouldExplainLike();
+    await _run(() => _controller.toggleLike(item.videoId));
+    if (firstLike && context.mounted) _explainLike(item);
+  }
+
+  bool _shouldExplainLike() =>
+      profile.type == ProfileType.main &&
+      !(ref.read(sharedPreferencesProvider).getBool(likeHintKey) ?? false);
+
+  void _explainLike(FeedItem item) {
+    ref.read(sharedPreferencesProvider).setBool(likeHintKey, true);
+    // ausgewählter Freund, sonst der Freund, von dem das Video stammt
+    final forId = friendId ?? item.friendProfileId;
+    final name = friendId != null ? _friendName() : item.friendName;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          key: const Key('like-hint'),
+          duration: const Duration(seconds: 8),
+          content: Text(_l10n.feedLikeHint),
+          action: name == null || forId == null
+              ? null
+              : SnackBarAction(
+                  key: const Key('like-hint-earmark'),
+                  label: _l10n.feedLikeHintEarmark(name),
+                  onPressed: () => _earmarkForFriend(item, forId, name),
+                ),
+        ),
+      );
+  }
+
+  /// Name des gerade ausgewählten Freundes bzw. Profils ohne App.
+  String? _friendName() {
+    final id = friendId;
+    if (id == null) return null;
+    final contact = ref.read(myProfilesControllerProvider).value?.byId(id);
+    if (contact != null && contact.isContact) return contact.name;
+    return ref
+        .read(friendsControllerProvider)
+        .value
+        ?.friends
+        .where((f) => f.profileId == id)
+        .firstOrNull
+        ?.name;
+  }
+
+  Future<void> _earmarkForFriend(
+    FeedItem item,
+    String forProfileId,
+    String name,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = _l10n;
+    try {
+      final me = await ref.read(myProfilesControllerProvider.future);
+      await ref
+          .read(feedRepositoryProvider)
+          .addEarmark(
+            mainProfileId: me.main.id,
+            productId: item.productId,
+            videoId: item.videoId,
+            forProfileId: forProfileId,
+          );
+      ref.invalidate(myEarmarksProvider);
+      _controller.setEarmarked(item.videoId, true);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.earmarkDone(name))));
+    } catch (e) {
+      if (context.mounted) showFailure(context, e);
+    }
+  }
 
   /// "Wünsch ich mir": ins Wunschprofil.
   Future<void> toggleWish(FeedItem item) => _run(

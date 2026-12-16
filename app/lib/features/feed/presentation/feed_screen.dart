@@ -313,38 +313,55 @@ class _FriendStrip extends ConsumerWidget {
     return Padding(
       key: const Key('friend-strip'),
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: ActionChip(
-          key: const Key('friend-pick'),
-          avatar: current == null
-              ? const Icon(Icons.group, size: 18, color: Colors.white)
-              : ProfileAvatar(
-                  name: current.name,
-                  avatarUrl: current.avatarUrl,
-                  avatarPreset: current.avatarPreset,
-                  radius: 12,
-                ),
-          label: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(current?.name ?? l10n.feedFriendsAll),
-              const Icon(Icons.arrow_drop_down, color: Colors.white),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ActionChip(
+            key: const Key('friend-pick'),
+            avatar: current == null
+                ? const Icon(Icons.group, size: 18, color: Colors.white)
+                : ProfileAvatar(
+                    name: current.name,
+                    avatarUrl: current.avatarUrl,
+                    avatarPreset: current.avatarPreset,
+                    radius: 12,
+                  ),
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(current?.name ?? l10n.feedFriendsAll),
+                const Icon(Icons.arrow_drop_down, color: Colors.white),
+              ],
+            ),
+            backgroundColor: Colors.black54,
+            labelStyle: const TextStyle(color: Colors.white),
+            side: const BorderSide(color: Colors.white24),
+            onPressed: () async {
+              final picked = await _pickFriend(
+                context,
+                friends,
+                contacts,
+                selected,
+              );
+              if (picked != null) onSelected(picked.isEmpty ? null : picked);
+            },
           ),
-          backgroundColor: Colors.black54,
-          labelStyle: const TextStyle(color: Colors.white),
-          side: const BorderSide(color: Colors.white24),
-          onPressed: () async {
-            final picked = await _pickFriend(
-              context,
-              friends,
-              contacts,
-              selected,
-            );
-            if (picked != null) onSelected(picked.isEmpty ? null : picked);
-          },
-        ),
+          // Klarstellen: Likes beim Stöbern zählen für mich, nicht für sie
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 4),
+            child: Text(
+              current == null
+                  ? l10n.feedLikesForYou
+                  : l10n.feedBrowsingAt(current.name),
+              key: const Key('friend-likes-hint'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                shadows: [Shadow(blurRadius: 4, color: Colors.black54)],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

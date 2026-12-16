@@ -127,7 +127,11 @@ class GiftFeedbackCards extends ConsumerWidget {
                             if (context.mounted) showFailure(context, e);
                           }
                         },
-                        child: Text(l10n.giftFeedbackNotReceived),
+                        child: Text(
+                          r.isMe
+                              ? l10n.giftFeedbackNoRating
+                              : l10n.giftFeedbackDontKnow,
+                        ),
                       ),
                       FilledButton.tonal(
                         key: Key('gift-feedback-rate-${r.id}'),

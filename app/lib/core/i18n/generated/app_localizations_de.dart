@@ -3941,9 +3941,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get giftFeedbackRate => 'Bewerten';
 
   @override
-  String get giftFeedbackNotReceived => 'Nicht bekommen';
-
-  @override
   String get giftFeedbackThanks => 'Danke! Das fließt in Empfehlungen ein.';
 
   @override
@@ -4029,4 +4026,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String wishCustomNameFor(String name) {
     return 'Was wünscht sich $name?';
   }
+
+  @override
+  String get feedLikeHint =>
+      'Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt es nur mit „Wünsch ich mir“.';
+
+  @override
+  String feedLikeHintEarmark(String name) {
+    return 'Für $name merken';
+  }
+
+  @override
+  String feedBrowsingAt(String name) {
+    return 'Du stöberst bei $name · deine Likes zählen für dich';
+  }
+
+  @override
+  String get feedLikesForYou => 'Deine Likes zählen für dich';
+
+  @override
+  String get giftFeedbackDontKnow => 'Weiß ich nicht';
+
+  @override
+  String get giftFeedbackNoRating => 'Lieber nicht bewerten';
 }
