@@ -92,9 +92,20 @@ Future<void> main() async {
         chatRepositoryProvider.overrideWithValue(_chats()),
         chatMediaPickerProvider.overrideWithValue(FakeChatMediaPicker()),
         accountRepositoryProvider.overrideWithValue(FakeAccountRepository()),
-        // Demo: noch kein Creator; die Bewerbung wird sofort angenommen
+        // Demo: Anna ist angenommene Creatorin (＋ im Feed, Einnahmen im
+        // Zahnrad-Menü)
         creatorRepositoryProvider.overrideWithValue(
-          FakeCreatorRepository(status: CreatorStatus.none, autoAccept: true),
+          FakeCreatorRepository(
+            status: CreatorStatus(
+              state: CreatorApplicationState.accepted,
+              canUpload: true,
+              displayName: 'Annas Ecke',
+              appliedAt: DateTime(2026, 11, 2),
+              decidedAt: DateTime(2026, 11, 4),
+              commissionBp: 7000,
+            ),
+            autoAccept: true,
+          ),
         ),
         exportSharerProvider.overrideWithValue(FakeExportSharer().call),
         analyticsSinkProvider.overrideWithValue(MockAnalytics()),
