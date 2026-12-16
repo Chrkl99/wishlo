@@ -1063,7 +1063,7 @@ class DemoVideoHandle implements FeedVideoHandle {
   Widget buildView() => Stack(
     fit: StackFit.expand,
     children: [
-      CategoryTile(slug: _category, iconSize: 120),
+      CategoryTile(slug: _category, iconSize: 120, dark: true),
       const Align(
         alignment: Alignment(0, 0.3),
         child: Text(

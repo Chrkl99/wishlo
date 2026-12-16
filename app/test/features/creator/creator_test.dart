@@ -6,12 +6,10 @@ import '../../support/creator_fakes.dart';
 import '../../support/fakes.dart';
 
 /// Scrollt im Formular (ListView baut erst beim Scrollen), bis [key] sichtbar ist.
-Future<void> reveal(WidgetTester tester, String key) =>
-    tester.scrollUntilVisible(
-      find.byKey(Key(key)),
-      150,
-      scrollable: find.byType(Scrollable).last,
-    );
+Future<void> reveal(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
 
 /// Creator-Bereich liegt hinter dem Zahnrad im Profil.
 Future<void> openProfile(WidgetTester tester) async {
@@ -112,10 +110,15 @@ void main() {
     await tester.tap(find.byKey(const Key('creator-read-guidelines')));
     await tester.pumpAndSettle();
     expect(find.text('Creator-Richtlinien'), findsOneWidget);
-    await tester.tapAt(const Offset(20, 40));
+    Navigator.of(tester.element(find.text('Creator-Richtlinien'))).pop();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('creator-accept-guidelines')));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('creator-accept-guidelines')),
+        matching: find.byType(Checkbox),
+      ),
+    );
     await reveal(tester, 'creator-accept-terms');
     await tester.tap(find.byKey(const Key('creator-accept-terms')));
     await reveal(tester, 'creator-submit');
@@ -169,10 +172,8 @@ void main() {
     expect(find.byKey(const Key('feed-upload')), findsOneWidget);
     await openProfile(tester);
     expect(find.byKey(const Key('creator-accepted')), findsOneWidget);
-    expect(
-      find.text('Wishlo-Creator · Dein Provisionsanteil: 70 %'),
-      findsOneWidget,
-    );
+    expect(find.text('Wishlo-Creator'), findsOneWidget);
+    expect(find.text('Dein Provisionsanteil: 70 %'), findsOneWidget);
   });
 
   testWidgets('Wishlo-Team: Upload ohne Bewerbung', (tester) async {

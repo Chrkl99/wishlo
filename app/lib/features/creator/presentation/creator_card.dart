@@ -26,48 +26,35 @@ class CreatorCard extends ConsumerWidget {
         : NumberFormat.decimalPattern(locale)
               .format(status.commissionBp! / 100);
 
-    // Häufige Fälle bewusst kompakt, damit die Wunschliste sichtbar bleibt
+    // Angenommen / Wishlo-Team: Status als Zeile, Einnahmen als eigene Zeile
     if (status.isAdmin || status.state == CreatorApplicationState.accepted) {
-      return Padding(
+      return Column(
         key: const Key('creator-card'),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.verified, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                status.isAdmin
-                    ? l10n.creatorAdminBadge
-                    : [
-                        l10n.creatorCardTitle,
-                        if (percent != null) l10n.creatorCommission(percent),
-                      ].join(' · '),
-                key: Key(status.isAdmin ? 'creator-admin' : 'creator-accepted'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall,
-              ),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: Icon(
+              Icons.verified_outlined,
+              color: theme.colorScheme.onSurface,
             ),
-            // Creator: Einnahmen (das Wishlo-Team sieht sie im Web-Admin)
-            if (!status.isAdmin)
-              TextButton.icon(
-                key: const Key('creator-earnings'),
-                // Zeile bleibt so flach wie vorher
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                ),
-                onPressed: () => context.push(AppRoutes.creatorEarnings),
-                icon: const Icon(Icons.euro, size: 16),
-                label: Text(l10n.creatorEarningsButton),
-              ),
-          ],
-        ),
+            title: Text(
+              status.isAdmin ? l10n.creatorAdminBadge : l10n.creatorCardTitle,
+              key: Key(status.isAdmin ? 'creator-admin' : 'creator-accepted'),
+            ),
+            subtitle: status.isAdmin || percent == null
+                ? null
+                : Text(l10n.creatorCommission(percent)),
+          ),
+          // Creator: Einnahmen (das Wishlo-Team sieht sie im Web-Admin)
+          if (!status.isAdmin)
+            ListTile(
+              key: const Key('creator-earnings'),
+              leading: const Icon(Icons.payments_outlined),
+              title: Text(l10n.creatorEarningsButton),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(AppRoutes.creatorEarnings),
+            ),
+        ],
       );
     }
     if (status.state == CreatorApplicationState.none) {

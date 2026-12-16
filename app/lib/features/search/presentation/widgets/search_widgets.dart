@@ -25,22 +25,7 @@ class ProductThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: categoryGradient(categorySlug),
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          categoryIcon(categorySlug),
-          color: Colors.white70,
-          size: size * 0.45,
-        ),
-      ),
-    );
+    final placeholder = CategoryTile(slug: categorySlug, iconSize: size * 0.42);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox.square(
@@ -113,12 +98,12 @@ class PersonHitTile extends StatelessWidget {
     ),
     FitVerdict.good => (
       icon: Icons.thumb_up_alt,
-      color: Colors.green.shade600,
+      color: Theme.of(context).colorScheme.tertiary,
       text: l10n.fitGood(fit.name),
     ),
     FitVerdict.maybe => (
       icon: Icons.thumbs_up_down_outlined,
-      color: Colors.amber.shade700,
+      color: const Color(0xFFB7862F),
       text: l10n.fitMaybe(fit.name),
     ),
     FitVerdict.unlikely => (

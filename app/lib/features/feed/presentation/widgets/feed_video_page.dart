@@ -466,7 +466,11 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = CategoryTile(slug: item.categorySlug, iconSize: 96);
+    final tile = CategoryTile(
+      slug: item.categorySlug,
+      iconSize: 96,
+      dark: true,
+    );
     final thumb = item.thumbnailUrl;
     if (thumb == null) return tile;
     return Image.network(

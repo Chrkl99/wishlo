@@ -317,7 +317,7 @@ void main() {
       ],
     );
     await pumpWishlo(tester, uploads: uploads);
-    await tester.tap(find.byIcon(Icons.card_giftcard_outlined));
+    await tester.tap(find.byKey(const Key('nav-profile')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('tab-my-videos')));
     await tester.pumpAndSettle();

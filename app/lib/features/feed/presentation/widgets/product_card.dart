@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/format/money.dart';
@@ -28,7 +30,19 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    // Milchglas auf dem Video: helle Schrift, feine Kante
+    final base = Theme.of(context);
+    final theme = base.copyWith(
+      textTheme: base.textTheme.apply(
+        bodyColor: Colors.white,
+        displayColor: Colors.white,
+      ),
+      colorScheme: base.colorScheme.copyWith(
+        primary: Colors.white,
+        outline: Colors.white70,
+      ),
+      iconTheme: const IconThemeData(color: Colors.white),
+    );
     final scheme = theme.colorScheme;
     final sponsored = item.kind == VideoKind.sponsored;
     final code = item.discountCode;
@@ -45,84 +59,110 @@ class ProductCard extends StatelessWidget {
         : l10n.feedPriceFrom(
             formatCentsIn(context, price, currency: item.currency),
           );
-    return Material(
-      key: Key('product-card-${item.videoId}'),
-      color: scheme.surface.withValues(alpha: 0.9),
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: Key('product-open-${item.videoId}'),
-        onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: SizedBox.square(
-                  dimension: 36,
-                  child: item.productImageUrl != null
-                      ? Image.network(
-                          item.productImageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              CategoryTile(slug: item.categorySlug),
-                        )
-                      : CategoryTile(slug: item.categorySlug),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
+    final radius = BorderRadius.circular(16);
+    return Theme(
+      data: theme,
+      child: ClipRRect(
+        key: Key('product-card-${item.videoId}'),
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Material(
+            color: const Color(0x33FFFFFF),
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: const BorderSide(color: Color(0x33FFFFFF)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: Key('product-open-${item.videoId}'),
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
                 child: Row(
                   children: [
-                    if (sponsored) ...[
-                      _AdTag(
-                        key: Key('sponsored-label-${item.videoId}'),
-                        text: l10n.feedAdLabel,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Flexible(
-                      child: Text(
-                        title,
-                        key: Key('product-title-${item.videoId}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: SizedBox.square(
+                        dimension: 36,
+                        child: item.productImageUrl != null
+                            ? Image.network(
+                                item.productImageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) =>
+                                    CategoryTile(slug: item.categorySlug),
+                              )
+                            : CategoryTile(slug: item.categorySlug),
                       ),
                     ),
-                    Text(' · ', style: theme.textTheme.bodyMedium),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 120),
-                      child: Text(
-                        priceText,
-                        key: Key('price-line-${item.videoId}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          if (sponsored) ...[
+                            _AdTag(
+                              key: Key('sponsored-label-${item.videoId}'),
+                              text: l10n.feedAdLabel,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Flexible(
+                            flex: 2,
+                            child: Text(
+                              title,
+                              key: Key('product-title-${item.videoId}'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            ' · ',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white54,
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              priceText,
+                              key: Key('price-line-${item.videoId}'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (sponsored && code != null && code.isNotEmpty)
+                      IconButton(
+                        key: Key('copy-code-${item.videoId}'),
+                        tooltip: l10n.feedCopyCode,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onCopyCode,
+                        icon: const Icon(
+                          Icons.copy_rounded,
+                          size: 18,
+                          color: Colors.white,
                         ),
+                      )
+                    else
+                      Icon(
+                        sponsored
+                            ? Icons.north_east_rounded
+                            : Icons.chevron_right_rounded,
+                        size: 20,
+                        color: scheme.outline,
                       ),
-                    ),
                   ],
                 ),
               ),
-              if (sponsored && code != null && code.isNotEmpty)
-                IconButton(
-                  key: Key('copy-code-${item.videoId}'),
-                  tooltip: l10n.feedCopyCode,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onCopyCode,
-                  icon: const Icon(Icons.copy, size: 18),
-                )
-              else
-                Icon(
-                  sponsored ? Icons.open_in_new : Icons.chevron_right,
-                  size: 20,
-                  color: scheme.outline,
-                ),
-            ],
+            ),
           ),
         ),
       ),

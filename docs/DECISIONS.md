@@ -657,3 +657,12 @@ Offen im Backend (der UI-Stand lief bisher nur in der Demo):
 
 - Reaktion `wish` getrennt vom Like (`reaction_type` kennt nur `like`, `owned`, `not_interested`), inkl. der neuen Ausschlussregeln.
 - `get_feed`: `wished`, `friend_reason`, Freundes-Modi und Foto-Beiträge (`images`); `create-upload` für Foto-Beiträge.
+
+## Design-Überarbeitung (Dezember 2026)
+
+Ziel: hochwertig, ruhig, übersichtlich – ohne Effekthascherei und ohne bunte Verläufe. Funktionen unverändert.
+
+- **Schrift:** Inter (OFL, liegt in `app/assets/fonts/`, Lizenz `Inter-OFL.txt`), leicht negativer Zeichenabstand bei Überschriften.
+- **Farben** (`core/theme/app_colors.dart`): Tinte `#141413` als Primärfarbe, warmer Hintergrund `#F7F6F3`, weiße Karten mit Haarlinie, ein Akzent (Korall `#E2553E`) nur für Herz, Badges und Hinweise. Feed dunkel in neutralem Anthrazit. Kindermodus weiter mit eigenem Rahmen (Petrol).
+- **Komponenten** (`core/theme/app_theme.dart`): explizite ColorSchemes statt Seed-Farbe, flache AppBar, Karten Radius 16, Buttons Radius 12, gefüllte Eingabefelder ohne Rahmen, Bottom-Sheets mit Griff, schwebende Snackbar.
+- **Feed:** Seitenleiste mit freien Symbolen (Schatten statt schwarzer Kreise), Produktzeile als Glasfläche, Kategorie-Platzhalter mit gedämpften Tönen.

@@ -67,7 +67,11 @@ class _BirthdayFieldsState extends State<BirthdayFields> {
               child: DropdownButtonFormField<int>(
                 key: const Key('birthday-day'),
                 initialValue: _day,
-                decoration: InputDecoration(labelText: l10n.birthdayDay),
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l10n.birthdayDay,
+                  contentPadding: _pad,
+                ),
                 items: [
                   for (var d = 1; d <= 31; d++)
                     DropdownMenuItem(value: d, child: Text('$d')),
@@ -85,7 +89,10 @@ class _BirthdayFieldsState extends State<BirthdayFields> {
                 key: const Key('birthday-month'),
                 initialValue: _month,
                 isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.birthdayMonth),
+                decoration: InputDecoration(
+                  labelText: l10n.birthdayMonth,
+                  contentPadding: _pad,
+                ),
                 items: [
                   for (var m = 1; m <= 12; m++)
                     DropdownMenuItem(
@@ -109,6 +116,7 @@ class _BirthdayFieldsState extends State<BirthdayFields> {
                 initialValue: _year,
                 isExpanded: true,
                 decoration: InputDecoration(
+                  contentPadding: _pad,
                   labelText: widget.yearRequired
                       ? l10n.birthdayYear
                       : l10n.birthdayYearOptional,
@@ -139,3 +147,6 @@ class _BirthdayFieldsState extends State<BirthdayFields> {
     );
   }
 }
+
+/// Etwas schmalere Innenabstände für die drei Felder nebeneinander.
+const _pad = EdgeInsets.symmetric(horizontal: 12, vertical: 14);

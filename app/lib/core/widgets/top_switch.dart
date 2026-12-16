@@ -25,13 +25,13 @@ class TopSwitch<T> extends StatelessWidget {
       style: SegmentedButton.styleFrom(
         visualDensity: VisualDensity.compact,
         backgroundColor: onVideo
-            ? Colors.black38
-            : scheme.surfaceContainerHighest,
+            ? const Color(0x40000000)
+            : scheme.surfaceContainerHigh,
         foregroundColor: onVideo ? Colors.white : scheme.onSurfaceVariant,
         selectedBackgroundColor: onVideo ? Colors.white : scheme.onSurface,
         selectedForegroundColor: onVideo ? Colors.black : scheme.surface,
         side: BorderSide(
-          color: onVideo ? Colors.white24 : scheme.outlineVariant,
+          color: onVideo ? const Color(0x33FFFFFF) : Colors.transparent,
         ),
       ),
       segments: [

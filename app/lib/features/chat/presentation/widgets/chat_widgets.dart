@@ -153,10 +153,13 @@ class MessageBubble extends StatelessWidget {
     final bg = m.deleted
         ? scheme.surfaceContainerHighest
         : mine
-        ? scheme.primaryContainer
+        // Eigene Nachrichten in Tinte, fremde hell – klarer Kontrast
+        ? (m.type == MessageType.text
+              ? scheme.primary
+              : scheme.surfaceContainerHigh)
         : scheme.surfaceContainerHigh;
-    final fg = mine && !m.deleted
-        ? scheme.onPrimaryContainer
+    final fg = mine && !m.deleted && m.type == MessageType.text
+        ? scheme.onPrimary
         : scheme.onSurface;
     final radius = BorderRadius.only(
       topLeft: const Radius.circular(18),

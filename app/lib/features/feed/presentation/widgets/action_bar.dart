@@ -36,7 +36,9 @@ class FeedSideRail extends StatelessWidget {
       children: [
         _RailButton(
           key: const Key('action-like'),
-          icon: item.liked ? Icons.favorite : Icons.favorite_border,
+          icon: item.liked
+              ? Icons.favorite_rounded
+              : Icons.favorite_border_rounded,
           label: item.likeCount > 0 ? '${item.likeCount}' : null,
           tooltip: l10n.actionLike,
           color: item.liked ? accent : Colors.white,
@@ -45,14 +47,14 @@ class FeedSideRail extends StatelessWidget {
         if (!kidMode)
           _RailButton(
             key: const Key('action-comments'),
-            icon: Icons.chat_bubble_outline,
+            icon: Icons.mode_comment_outlined,
             label: item.commentCount > 0 ? '${item.commentCount}' : null,
             tooltip: l10n.actionComments,
             onTap: onComments,
           ),
         _RailButton(
           key: const Key('action-gift'),
-          icon: giftActive ? Icons.card_giftcard : Icons.card_giftcard_outlined,
+          icon: giftActive ? Icons.redeem_rounded : Icons.redeem_outlined,
           tooltip: l10n.feedGiftMenu,
           color: giftActive ? accent : Colors.white,
           onTap: onGift,
@@ -61,13 +63,13 @@ class FeedSideRail extends StatelessWidget {
         if (!kidMode)
           _RailButton(
             key: const Key('action-share'),
-            icon: Icons.send_outlined,
+            icon: Icons.send_rounded,
             tooltip: l10n.feedSendToFriends,
             onTap: onShare,
           ),
         _RailButton(
           key: const Key('action-more'),
-          icon: Icons.more_horiz,
+          icon: Icons.more_horiz_rounded,
           tooltip: l10n.actionMore,
           onTap: onMore,
         ),
@@ -103,29 +105,31 @@ class _RailButton extends StatelessWidget {
       child: SizedBox(
         width: 56,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: Colors.black38,
-                  shape: BoxShape.circle,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Icon(icon, color: color, size: 24),
-                ),
+              // Freistehende Symbole mit weichem Schatten statt Kreisen
+              Icon(
+                icon,
+                color: color,
+                size: 29,
+                shadows: const [
+                  Shadow(color: Color(0x66000000), blurRadius: 10),
+                ],
               ),
               if (label != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   label!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Colors.white,
-                    shadows: const [Shadow(blurRadius: 4)],
+                    fontWeight: FontWeight.w600,
+                    shadows: const [
+                      Shadow(color: Color(0x80000000), blurRadius: 6),
+                    ],
                   ),
                 ),
               ],

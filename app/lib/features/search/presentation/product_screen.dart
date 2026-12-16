@@ -378,7 +378,7 @@ class _ReviewSummary extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: summary.count(stars) / total,
                 minHeight: 8,
-                color: const Color(0xFFF5A623),
+                color: theme.colorScheme.onSurface,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
             ),

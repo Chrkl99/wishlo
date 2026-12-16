@@ -92,7 +92,7 @@ FakeWishlistRepository repo() => FakeWishlistRepository(
 );
 
 Future<void> openProfile(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.card_giftcard_outlined));
+  await tester.tap(find.byKey(const Key('nav-profile')));
   await tester.pumpAndSettle();
 }
 
