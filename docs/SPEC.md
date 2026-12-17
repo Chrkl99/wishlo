@@ -4,7 +4,7 @@ Stand: 9. Dezember 2026
 
 ## Überblick
 
-Wishlo (Arbeitstitel) ist ein Video-Feed für Geschenkideen: Nutzer swipen durch kurze Produktvideos, liken, was ihnen gefällt, und bauen so ein Wunschprofil auf. Freunde und Familie sehen dieses Profil, gründen eine Geschenkgruppe, sammeln dort das Geld und kaufen beim günstigsten Händler.
+Wishlo (Arbeitstitel) ist ein Video-Feed für Geschenkideen: Nutzer swipen durch kurze Produktvideos, liken, was ihnen gefällt (privat, nur für den eigenen Feed), und legen mit „Wünsch ich mir“ ihr Wunschprofil an. Freunde und Familie sehen dieses Profil, gründen eine Geschenkgruppe, sammeln dort das Geld und kaufen beim günstigsten Händler.
 
 **Kernversprechen:** Nie wieder raten, was jemand will – und nie wieder Geld per PayPal hinterherlaufen.
 
@@ -82,7 +82,7 @@ Werbekennzeichnung: Beim Upload fragt die App „Bezahlte Partnerschaft?"; wenn 
 
 - Start: Interessen aus dem Onboarding + beliebte Videos
 - Danach: Likes, „hab ich schon", Verweildauer, Speichern, Teilen und „Nicht mein Ding" gewichten Kategorien, Preisspannen und Creator
-- Zwei Tabs oben: **Für dich** (Algorithmus) und **Freunde** (Videos und Likes von Freunden)
+- Zwei Tabs oben: **Für dich** (Algorithmus) und **Freunde** (Wünsche von Freunden, Videos von Freunden und „Könnte gefallen“ aus ihrem Geschmack; einzelne Likes sind privat)
 - Im Kinder-Unterprofil zeigt der Feed nur Videos mit passender Alterskategorie
 
 ## Wunschprofil

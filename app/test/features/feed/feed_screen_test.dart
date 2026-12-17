@@ -263,7 +263,9 @@ void main() {
     },
   );
 
-  testWidgets('Tab Freunde zeigt, wer sich was wünscht', (tester) async {
+  testWidgets('Tab Freunde: Wünsche und Geschmack, keine einzelnen Likes', (
+    tester,
+  ) async {
     await pumpWishlo(
       tester,
       feed: FakeFeedRepository(
@@ -273,7 +275,18 @@ void main() {
             'f1',
             title: 'Leselampe',
             friendName: 'David',
-            friendActivity: FriendActivity.liked,
+            friendActivity: FriendActivity.wished,
+          ),
+          feedItem(
+            'f2',
+            title: 'Waffeleisen',
+            friendName: 'David',
+            friendActivity: FriendActivity.suggested,
+            friendReason: const FitReason(
+              code: 'similar_likes',
+              category: 'kitchen',
+              count: 3,
+            ),
           ),
         ],
       ),
@@ -282,7 +295,14 @@ void main() {
     await tester.tap(find.byKey(const Key('tab-friends')));
     await tester.pumpAndSettle();
     expect(find.text('Leselampe'), findsOneWidget);
-    expect(find.text('David gefällt das'), findsOneWidget);
+    // Wunsch = schenken; Likes selbst sind privat
+    expect(find.text('David wünscht sich das'), findsOneWidget);
+    expect(find.textContaining('gefällt das'), findsNothing);
+
+    await tester.drag(find.byType(PageView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    expect(find.text('Könnte David gefallen'), findsOneWidget);
+    expect(find.text('Mag schon 3 Sachen aus Küche'), findsOneWidget);
   });
 
   testWidgets('Leerer Freunde-Tab führt zur Freundessuche', (tester) async {

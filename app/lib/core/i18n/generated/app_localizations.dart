@@ -953,12 +953,6 @@ abstract class AppLocalizations {
   /// **'{name} hat das gepostet'**
   String feedFriendCreated(String name);
 
-  /// No description provided for @feedFriendLiked.
-  ///
-  /// In de, this message translates to:
-  /// **'{name} gefällt das'**
-  String feedFriendLiked(String name);
-
   /// No description provided for @feedPriceFrom.
   ///
   /// In de, this message translates to:

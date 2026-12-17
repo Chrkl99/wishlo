@@ -6,6 +6,7 @@ import 'package:wishlo/features/feed/domain/comment.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/feed/domain/price_band.dart';
 import 'package:wishlo/features/feed/presentation/video/feed_video.dart';
+import 'package:wishlo/features/search/domain/search_models.dart';
 import 'package:wishlo/features/upload/domain/shop_link.dart';
 
 FeedItem feedItem(
@@ -20,6 +21,7 @@ FeedItem feedItem(
   String? friendName,
   String? friendProfileId,
   FriendActivity? friendActivity,
+  FitReason? friendReason,
   String? caption,
   String? overlayText,
   VideoKind kind = VideoKind.wishlo,
@@ -65,6 +67,7 @@ FeedItem feedItem(
   friendProfileId: friendProfileId,
   friendName: friendName,
   friendActivity: friendActivity,
+  friendReason: friendReason,
 );
 
 /// Feed im Speicher. Nachladen schließt bereits gezeigte Videos aus – wie das Backend.

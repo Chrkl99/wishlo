@@ -734,3 +734,13 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
 - **Wer eigentlich für Carla liken wollte:** Der Hinweis beim ersten Like hat den Knopf „Für Carla merken“. Er merkt die Idee direkt vor, ohne Auswahl-Sheet. Gemeint ist der ausgewählte Freund oder, bei „Alle“, der Freund, von dem das Video stammt.
 - **Rückfrage nach dem Schenken:** Statt „Nicht bekommen“ steht dort für alle „Weiß ich nicht“. Das schließt die Rückfrage ohne Bewertung.
 - **Profil:** Der Tab heißt „Meine Beiträge“ statt „Meine Videos“, weil es auch Foto-Beiträge gibt. Im fremden Profil heißt er „Beiträge“.
+
+## Likes sind privat (Dezember 2026)
+
+- **Wer was sieht:** Likes sieht nur, wer das Profil verwaltet (RLS auf `reactions`). Wünsche und „Hab ich schon“ bleiben für Freunde sichtbar.
+- **Freunde-Feed:**
+  - „Carla gefällt das“ gibt es nicht mehr.
+  - Wünsche heißen „Carla wünscht sich das“. Das ist das Signal zum Schenken.
+- **„Könnte Carla gefallen“:** Ab 2 Likes in einer Kategorie (`app_settings.friend_taste.min_likes`) zeigt der Freunde-Feed Videos aus dieser Kategorie mit dem Grund „Mag schon 3 Sachen aus Küche“ (`similar_likes`). Welches Video sie geliket hat, verrät das nicht.
+- **Anonym wirken Likes weiter:** in Zählern, im Ranking, im eigenen Feed und in der Einschätzung „Könnte gut gefallen“.
+- Migration `20261221001100_private_likes.sql`, Tests in `28_private_likes.test.sql`.

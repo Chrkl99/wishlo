@@ -27,8 +27,8 @@ select is((select count(*)::int from public.save_folders), 1, 'Carla sieht ihren
 select is((select count(*)::int from public.earmarks), 1, 'Carla sieht ihre Vormerkung "für Anna"');
 select is((select count(*)::int from public.reactions where type = 'not_interested'), 0,
   '"Nicht mein Ding" von David ist für Carla unsichtbar');
-select is((select count(*)::int from public.reactions where profile_id = pg_temp.pid('anna') and type = 'like'), 2,
-  'Carla sieht Annas Wünsche (befreundet)');
+select is((select count(*)::int from public.reactions where profile_id = pg_temp.pid('anna') and type = 'like'), 0,
+  'Annas Likes sind privat, auch für Freunde');
 select is((select count(*)::int from public.reactions where profile_id = pg_temp.pid('anna') and type = 'owned'), 1,
   'Carla sieht Annas "hab ich schon"');
 select is((select count(*)::int from public.profile_addresses where profile_id = pg_temp.pid('anna')), 1,

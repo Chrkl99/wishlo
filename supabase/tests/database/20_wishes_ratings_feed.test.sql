@@ -129,8 +129,10 @@ select ok((select bool_and(friend_activity in ('liked', 'suggested'))
            from public.get_feed(pg_temp.pid('carla'), 'friends', 30, '{}', pg_temp.pid('anna'), null, 'might_like')),
   'Modus "Könnte gefallen": Likes und Vorschläge');
 select ok(exists (select 1 from public.get_feed(pg_temp.pid('carla'), 'friends', 30, '{}', pg_temp.pid('anna'), null, 'might_like')
-                  where friend_activity = 'suggested' and friend_reason ->> 'code' in ('similar_likes', 'interest', 'brand')),
-  'Vorschläge kommen mit Grund');
+                  where friend_activity = 'suggested')
+          and not exists (select 1 from public.get_feed(pg_temp.pid('carla'), 'friends', 30, '{}', pg_temp.pid('anna'), null, 'might_like')
+                  where friend_reason ->> 'code' = 'similar_likes' and (friend_reason ->> 'count')::int < 2),
+  'Vorschläge; "Mag schon … aus" erst ab 2 Likes (seit Likes privat sind)');
 select ok(not exists (select 1 from public.get_feed(pg_temp.pid('carla'), 'friends', 30, '{}', pg_temp.pid('anna'), null, 'might_like')
                       where friend_activity = 'suggested'
                         and product_id in (select product_id from public.reactions where profile_id = pg_temp.pid('anna'))),

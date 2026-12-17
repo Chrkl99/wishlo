@@ -464,11 +464,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String feedFriendLiked(String name) {
-    return '$name likes this';
-  }
-
-  @override
   String feedPriceFrom(String price) {
     return 'from $price';
   }

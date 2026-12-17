@@ -206,14 +206,6 @@
       }
     }
   },
-  "feedFriendLiked": "{name} gefällt das",
-  "@feedFriendLiked": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "feedPriceFrom": "ab {price}",
   "@feedPriceFrom": {
     "placeholders": {

@@ -628,7 +628,8 @@ class DemoFeedRepository implements FeedRepository {
     ];
   }
 
-  /// Tab "Freunde": was jeder Freund sich wünscht, was ihm gefällt und
+  /// Tab "Freunde": was jeder Freund sich wünscht, was zu seinem Geschmack
+  /// passt und
   /// welche Videos er selbst gedreht hat – abwechselnd gemischt.
   List<FeedItem> _friendItems() {
     final perFriend = <List<FeedItem>>[];
@@ -640,9 +641,18 @@ class DemoFeedRepository implements FeedRepository {
         for (final w in world.wishes.itemsByList[world.listOf(f.id)] ?? [])
           w.productId,
       ];
-      final liked = [
-        for (final id in world.likes[f.id] ?? <String>{})
-          if (!wished.contains(id)) id,
+      // Likes bleiben privat: nur der Geschmack zählt ("Mag schon 2 Sachen
+      // aus Küche"), ab 2 Likes in einer Kategorie
+      final likedPerCat = <String, int>{};
+      for (final id in world.likes[f.id] ?? <String>{}) {
+        final cat = product(id).category;
+        likedPerCat[cat] = (likedPerCat[cat] ?? 0) + 1;
+      }
+      final taste = [
+        for (final v in _forYou)
+          if (!wished.contains(v.productId) &&
+              (likedPerCat[product(v.productId).category] ?? 0) >= 2)
+            v.productId,
       ];
       perFriend.add(
         _mix([
@@ -656,7 +666,19 @@ class DemoFeedRepository implements FeedRepository {
                 reason: _bestReason(fit.reasons),
               ),
           ],
-          [for (final id in liked) ?_friendItem(f, id, FriendActivity.liked)],
+          [
+            for (final id in taste)
+              ?_friendItem(
+                f,
+                id,
+                FriendActivity.suggested,
+                reason: FitReason(
+                  code: 'similar_likes',
+                  category: product(id).category,
+                  count: likedPerCat[product(id).category],
+                ),
+              ),
+          ],
           [
             for (final v in _forYou)
               if (v.creator.profileId == f.id)
@@ -698,9 +720,11 @@ class DemoFeedRepository implements FeedRepository {
 
   /// Kürzester sinnvoller Grund für die Leiste im Feed.
   static FitReason? _bestReason(List<FitReason> r) =>
-      r.where((x) => x.code == 'similar_likes').firstOrNull ??
+      r
+          .where((x) => x.code == 'similar_likes' && (x.count ?? 0) >= 2)
+          .firstOrNull ??
       r.where((x) => x.code == 'interest').firstOrNull ??
-      r.firstOrNull;
+      r.where((x) => x.code != 'similar_likes').firstOrNull;
 
   FeedItem? _friendItem(
     ({String id, String name}) f,

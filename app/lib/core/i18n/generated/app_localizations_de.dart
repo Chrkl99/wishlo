@@ -470,11 +470,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String feedFriendLiked(String name) {
-    return '$name gefällt das';
-  }
-
-  @override
   String feedPriceFrom(String price) {
     return 'ab $price';
   }

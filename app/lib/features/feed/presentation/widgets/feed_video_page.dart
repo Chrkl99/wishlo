@@ -229,23 +229,22 @@ class _FeedVideoPageState extends ConsumerState<FeedVideoPage>
                                 key: Key('friend-activity-${item.videoId}'),
                                 visualDensity: VisualDensity.compact,
                                 avatar: Icon(switch (item.friendActivity!) {
-                                  FriendActivity.liked => Icons.favorite,
-                                  FriendActivity.wished => Icons.favorite,
+                                  FriendActivity.liked => Icons.auto_awesome,
+                                  FriendActivity.wished => Icons.redeem,
                                   FriendActivity.created => Icons.videocam,
                                   FriendActivity.suggested =>
                                     Icons.auto_awesome,
                                 }, size: 16),
                                 label: Text(switch (item.friendActivity!) {
-                                  FriendActivity.liked => l10n.feedFriendLiked(
-                                    item.friendName!,
-                                  ),
+                                  // Likes sind privat; ältere Daten wie Vorschlag
+                                  FriendActivity.liked =>
+                                    l10n.feedFriendMaySuit(item.friendName!),
                                   // Profil ohne App kann nichts liken
                                   FriendActivity.wished when friendIsContact =>
                                     l10n.feedContactOnList(item.friendName!),
-                                  // Schlicht: "Carla gefällt das"
-                                  FriendActivity.wished => l10n.feedFriendLiked(
-                                    item.friendName!,
-                                  ),
+                                  // Wunsch = hier kann man schenken
+                                  FriendActivity.wished =>
+                                    l10n.feedFriendWished(item.friendName!),
                                   FriendActivity.created =>
                                     l10n.feedFriendCreated(item.friendName!),
                                   FriendActivity.suggested
