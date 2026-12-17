@@ -37,7 +37,9 @@ void main() {
       expect(find.text('Siebträger'), findsOneWidget);
       expect(find.text('ab 129,94 €'), findsOneWidget);
       expect(find.byKey(const Key('ad-label')), findsOneWidget);
-      expect(find.text('Wo am günstigsten?'), findsOneWidget);
+      // Schlanke Produktzeile, Preise erst auf der Produktseite
+      expect(find.byKey(const Key('action-gift')), findsOneWidget);
+      expect(find.text('Wo am günstigsten?'), findsNothing);
 
       expect(videos.alive, hasLength(3), reason: 'aktuelle + 2 voraus');
       expect(videos.alive.where((h) => h.playing), hasLength(1));
@@ -61,7 +63,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('E-Reader'), findsOneWidget);
-    expect(find.text('Preise vergleichen'), findsOneWidget);
     final playing = videos.alive.where((h) => h.playing).toList();
     expect(playing, hasLength(1));
     expect(playing.single.url.toString(), isNot(contains('v1')));
@@ -99,17 +100,26 @@ void main() {
     expect(find.text('Hängematte'), findsOneWidget);
   });
 
-  testWidgets('Wunsch per Button und per Doppeltipp', (tester) async {
+  testWidgets('Gefällt mir per Herz und per Doppeltipp', (tester) async {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
     await tester.tap(onPage('v1', find.byKey(const Key('action-like'))));
-    await tester.pump();
-    expect(find.text('Auf deiner Wunschliste'), findsOneWidget);
+    await tester.pumpAndSettle();
+    // Herz heißt nur "Gefällt mir" – kein Wunsch, keine Wunschliste
+    expect(find.text('Auf deiner Wunschliste'), findsNothing);
     expect(onPage('v1', find.text('3')), findsOneWidget);
     expect(repo.reactions.single, ('prod-v1', Reaction.like, true));
+    // Beim ersten Like einmal erklären, wofür das Herz zählt
+    expect(
+      find.text(
+        'Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt '
+        'es nur mit „Wünsch ich mir“.',
+      ),
+      findsOneWidget,
+    );
 
-    // Doppeltipp auf ein schon gewünschtes Video entfernt nichts
+    // Doppeltipp auf ein schon geliktes Video nimmt nichts zurück
     await tester.tap(find.byKey(const Key('video-v1')));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.byKey(const Key('video-v1')));
@@ -117,13 +127,13 @@ void main() {
     expect(repo.reactions, hasLength(1));
   });
 
-  testWidgets('Lange drücken: "Nicht mein Ding" nimmt das Video raus', (
+  testWidgets('Menü (…): "Nicht mein Ding" nimmt das Video raus', (
     tester,
   ) async {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
-    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.tap(find.byKey(const Key('action-more')).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-not-interested')));
     await tester.pumpAndSettle();
@@ -138,18 +148,124 @@ void main() {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
-    await tester.longPress(find.byKey(const Key('video-v1')));
+    await tester.tap(find.byKey(const Key('action-more')).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('menu-report')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('report-spam')));
+    // Absenden erst nach Auswahl eines Grundes
+    final submit = find.byKey(const Key('report-submit'));
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.tap(find.byKey(const Key('report-misleading')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('report-details')),
+      'Preis stimmt nicht',
+    );
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
     await tester.pumpAndSettle();
 
     expect(repo.reports.single, (ReportTarget.video, 'v1'));
+    expect(repo.reportReasons.single, (
+      ReportReason.misleading,
+      'Preis stimmt nicht',
+    ));
     expect(find.text('Siebträger'), findsNothing);
   });
 
-  testWidgets('Tab Freunde zeigt, wer sich was wünscht', (tester) async {
+  testWidgets('Video melden: "Etwas anderes" braucht eine Beschreibung', (
+    tester,
+  ) async {
+    final repo = FakeFeedRepository(forYou: items);
+    await pumpWishlo(tester, feed: repo);
+
+    await tester.tap(find.byKey(const Key('action-more')).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-report')));
+    await tester.pumpAndSettle();
+    final other = find.byKey(const Key('report-other'));
+    await tester.ensureVisible(other);
+    await tester.tap(other);
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const Key('report-submit'));
+    await tester.ensureVisible(submit);
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.enterText(
+      find.byKey(const Key('report-details')),
+      'Ton fehlt',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(repo.reportReasons.single, (ReportReason.other, 'Ton fehlt'));
+  });
+
+  testWidgets('Like-Hinweis kommt nur einmal', (tester) async {
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(forYou: items),
+      prefs: const {'like_hint_seen': true},
+    );
+    await tester.tap(onPage('v1', find.byKey(const Key('action-like'))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('like-hint')), findsNothing);
+  });
+
+  testWidgets(
+    'Freunde-Tab: Likes zählen für mich, Idee für Carla per Hinweis',
+    (tester) async {
+      final feed = FakeFeedRepository(
+        forYou: items,
+        friends: [
+          feedItem(
+            'f1',
+            title: 'Leselampe',
+            friendName: 'Carla',
+            friendProfileId: 'p-carla',
+            friendActivity: FriendActivity.liked,
+          ),
+        ],
+      );
+      await pumpWishlo(
+        tester,
+        feed: feed,
+        friends: FakeFriendsRepository(
+          people: const [
+            FriendSummary(
+              profileId: 'p-carla',
+              name: 'Carla',
+              relation: FriendRelation.friend,
+            ),
+          ],
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('tab-friends')));
+      await tester.pumpAndSettle();
+      expect(find.text('Deine Likes zählen für dich'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('friend-pick')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('friend-p-carla')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Du stöberst bei Carla · deine Likes zählen für dich'),
+        findsOneWidget,
+      );
+
+      await tester.tap(onPage('f1', find.byKey(const Key('action-like'))));
+      await tester.pumpAndSettle();
+      expect(feed.reactions.single, ('prod-f1', Reaction.like, true));
+      expect(find.byKey(const Key('like-hint')), findsOneWidget);
+      await tester.tap(find.text('Für Carla merken'));
+      await tester.pumpAndSettle();
+      expect(feed.earmarkList.single, ('prod-f1', 'p-carla', null));
+      expect(find.text('Als Idee für Carla gemerkt'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Tab Freunde: Wünsche und Geschmack, keine einzelnen Likes', (
+    tester,
+  ) async {
     await pumpWishlo(
       tester,
       feed: FakeFeedRepository(
@@ -159,7 +275,18 @@ void main() {
             'f1',
             title: 'Leselampe',
             friendName: 'David',
-            friendActivity: FriendActivity.liked,
+            friendActivity: FriendActivity.wished,
+          ),
+          feedItem(
+            'f2',
+            title: 'Waffeleisen',
+            friendName: 'David',
+            friendActivity: FriendActivity.suggested,
+            friendReason: const FitReason(
+              code: 'similar_likes',
+              category: 'kitchen',
+              count: 3,
+            ),
           ),
         ],
       ),
@@ -168,7 +295,14 @@ void main() {
     await tester.tap(find.byKey(const Key('tab-friends')));
     await tester.pumpAndSettle();
     expect(find.text('Leselampe'), findsOneWidget);
+    // Wunsch = schenken; Likes selbst sind privat
     expect(find.text('David wünscht sich das'), findsOneWidget);
+    expect(find.textContaining('gefällt das'), findsNothing);
+
+    await tester.drag(find.byType(PageView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    expect(find.text('Könnte David gefallen'), findsOneWidget);
+    expect(find.text('Mag schon 3 Sachen aus Küche'), findsOneWidget);
   });
 
   testWidgets('Leerer Freunde-Tab führt zur Freundessuche', (tester) async {
@@ -206,12 +340,18 @@ void main() {
     expect(find.text('Feuerwehr'), findsOneWidget);
     expect(repo.fetchCalls.first.profileId, 'p-ben');
     expect(find.byKey(const Key('action-comments')), findsNothing);
-    expect(find.byKey(const Key('action-earmark')), findsNothing);
-    expect(find.byKey(const Key('kid-mode-frame')), findsOneWidget);
-
+    // Liken geht auch für das Kind
     await tester.tap(find.byKey(const Key('action-like')));
-    await tester.pump();
-    expect(find.text('Auf der Wunschliste von Ben'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(repo.reactions.single.$2, Reaction.like);
+
+    await tester.tap(find.byKey(const Key('action-gift')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('action-owned')), findsOneWidget);
+    expect(find.byKey(const Key('action-earmark')), findsNothing);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kid-mode-frame')), findsOneWidget);
   });
 
   testWidgets('Kommentare: lesen, antworten, melden; Zähler im Feed', (
@@ -285,8 +425,11 @@ void main() {
     final repo = FakeFeedRepository(forYou: items);
     await pumpWishlo(tester, feed: repo);
 
-    await tester.tap(onPage('v1', find.byKey(const Key('action-save'))));
+    await tester.tap(onPage('v1', find.byKey(const Key('action-more'))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('menu-save')));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Gespeichert'), findsOneWidget);
     expect(repo.saves.single, ('v1', true, null));
 
@@ -331,9 +474,11 @@ void main() {
       ),
     );
 
-    await tester.tap(onPage('v1', find.byKey(const Key('action-earmark'))));
+    await tester.tap(onPage('v1', find.byKey(const Key('action-gift'))));
     await tester.pumpAndSettle();
-    expect(find.text('Nur du siehst deine Vormerkungen.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('action-earmark')));
+    await tester.pumpAndSettle();
+    expect(find.text('Nur du siehst deine Ideen.'), findsOneWidget);
     await tester.tap(find.byKey(const Key('earmark-friend-p-carla')));
     await tester.pumpAndSettle();
     // Erst die Einschätzung, dann vormerken
@@ -342,13 +487,15 @@ void main() {
     expect(find.text('· Küche gehört zu den Interessen'), findsOneWidget);
     await tester.tap(find.byKey(const Key('earmark-confirm')));
     await tester.pumpAndSettle();
-    expect(find.text('Für Carla vorgemerkt'), findsOneWidget);
+    expect(find.text('Als Idee für Carla gemerkt'), findsOneWidget);
     expect(search.fitCalls.single, ('prod-v1', 'p-carla'));
     expect(repo.earmarkList.single, ('prod-v1', 'p-carla', null));
     await tester.pump(const Duration(seconds: 5)); // Snackbar weg
     await tester.pumpAndSettle();
 
-    await tester.tap(onPage('v1', find.byKey(const Key('action-earmark'))));
+    await tester.tap(onPage('v1', find.byKey(const Key('action-gift'))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('action-earmark')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('earmark-friend-p-carla')), findsNothing);
     await tester.enterText(find.byKey(const Key('earmark-label')), 'Mama');

@@ -206,14 +206,6 @@
       }
     }
   },
-  "feedFriendLiked": "{name} wünscht sich das",
-  "@feedFriendLiked": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "feedPriceFrom": "ab {price}",
   "@feedPriceFrom": {
     "placeholders": {
@@ -222,15 +214,14 @@
       }
     }
   },
-  "feedPriceUnknown": "Preise vergleichen",
-  "feedWhereCheapest": "Wo am günstigsten?",
+  "feedPriceUnknown": "Preis im Shop",
   "feedMute": "Ton aus",
   "feedUnmute": "Ton an",
   "feedVideoUnavailable": "Video gerade nicht verfügbar",
-  "actionLike": "Wunsch",
+  "actionLike": "Gefällt mir",
   "actionOwned": "Hab ich",
   "actionSaveVideo": "Merken",
-  "actionEarmark": "Vormerken",
+  "actionEarmark": "Idee merken",
   "actionComments": "Kommentare",
   "actionShare": "Teilen",
   "feedLikedForMe": "Auf deiner Wunschliste",
@@ -262,18 +253,8 @@
       }
     }
   },
-  "offersTitle": "Wo am günstigsten?",
-  "offersEmpty": "Gerade keine aktuellen Angebote.",
-  "offersShipping": "+ {price} Versand",
-  "@offersShipping": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "offersFreeShipping": "Versandkostenfrei",
-  "offersCheapest": "Am günstigsten",
+  "offersTitle": "Preise vergleichen",
+  "offersEmpty": "Gerade keine aktuellen Preise. Ausverkaufte oder nicht lesbare Shops zeigen wir ohne Preis.",
   "offersAffiliateHint": "Affiliate-Links: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht.",
   "offersOpenFailed": "Der Link konnte nicht geöffnet werden.",
   "foldersTitle": "Speichern in …",
@@ -288,11 +269,11 @@
       }
     }
   },
-  "earmarkTitle": "Für jemanden vormerken",
-  "earmarkPrivateHint": "Nur du siehst deine Vormerkungen.",
-  "earmarkForLabel": "Für wen? (z. B. Mama)",
-  "earmarkExisting": "Schon vorgemerkt für",
-  "earmarkDone": "Für {name} vorgemerkt",
+  "earmarkTitle": "Als Idee für…",
+  "earmarkPrivateHint": "Nur du siehst deine Ideen.",
+  "earmarkForLabel": "Als Idee für… (z. B. Mama)",
+  "earmarkExisting": "Schon als Idee gemerkt für",
+  "earmarkDone": "Als Idee für {name} gemerkt",
   "@earmarkDone": {
     "placeholders": {
       "name": {
@@ -300,7 +281,7 @@
       }
     }
   },
-  "earmarkRemove": "Vormerkung entfernen",
+  "earmarkRemove": "Idee entfernen",
   "commentsTitle": "Kommentare",
   "commentsEmpty": "Noch keine Kommentare. Schreib den ersten!",
   "commentsHint": "Kommentar schreiben …",
@@ -360,12 +341,11 @@
       }
     }
   },
-  "actionEarmarkShort": "Für wen?",
+  "actionEarmarkShort": "Als Idee für…",
   "navUpload": "Teilen",
   "uploadTitle": "Geschenkidee teilen",
-  "uploadStepSource": "Video",
+  "uploadStepSource": "Video oder Fotos",
   "uploadStepEdit": "Schnitt",
-  "uploadStepProduct": "Produkt",
   "uploadStepDetails": "Details",
   "uploadStepPublish": "Fertig",
   "uploadStepOf": "Schritt {current} von {total}",
@@ -383,11 +363,11 @@
   "uploadBack": "Zurück",
   "uploadKidsBlocked": "Mit einem Kinderprofil kann man keine Videos hochladen. Wechsle dafür zu deinem eigenen Profil.",
   "uploadSwitchToMain": "Zu meinem Profil wechseln",
-  "uploadSourceIntro": "Zeig eine Geschenkidee in einem kurzen Video: höchstens 60 Sekunden, im Hochformat.",
+  "uploadSourceIntro": "Zeig eine Geschenkidee in einem kurzen Video: 10 bis 60 Sekunden, Hochformat, mindestens 720p.",
   "uploadRecord": "Aufnehmen",
-  "uploadFromGallery": "Aus der Galerie",
+  "uploadFromGallery": "Video aus der Galerie",
   "uploadSourceLandscape": "Das Video ist im Querformat. Bitte nimm es im Hochformat auf.",
-  "uploadSourceTooShort": "Das Video ist zu kurz.",
+  "uploadSourceTooShort": "Das Video ist kürzer als 10 Sekunden.",
   "uploadSourceTooLong": "Das Video ist länger als 10 Minuten. Bitte wähle ein kürzeres.",
   "uploadSourceInfo": "{length} · Hochformat",
   "@uploadSourceInfo": {
@@ -413,27 +393,10 @@
   "uploadOverlayLabel": "Text im Video",
   "uploadOverlayHint": "z. B. „Perfekt für Kaffeefans“",
   "uploadCaptionLabel": "Beschreibung",
-  "uploadProductTitle": "Welches Produkt zeigst du?",
-  "uploadModeSearch": "Suche",
-  "uploadModeLink": "Link",
-  "uploadModeEan": "EAN",
-  "uploadProductSearchHint": "Name, Marke oder EAN",
-  "uploadProductNoResults": "Nichts gefunden. Füge stattdessen einen Link zum Produkt ein.",
-  "uploadProductLinkLabel": "Link zum Produkt",
-  "uploadProductLinkButton": "Übernehmen",
-  "uploadProductLinkFailed": "Die Seite konnte nicht gelesen werden. Versuch es mit einem anderen Link.",
-  "uploadProductLinkInvalid": "Bitte gib einen vollständigen Link ein (https://…).",
-  "uploadProductEanLabel": "EAN (Nummer unter dem Barcode)",
-  "uploadProductEanButton": "Suchen",
-  "uploadProductEanInvalid": "Diese EAN ist ungültig.",
-  "uploadProductEanNotFound": "Kein Produkt mit dieser EAN. Füge stattdessen einen Link ein.",
-  "uploadProductSelected": "Verknüpftes Produkt",
-  "uploadProductChange": "Ändern",
   "uploadCategoryLabel": "Kategorie",
   "uploadOccasionsLabel": "Anlass",
   "uploadAgeGroupsLabel": "Passend für Kinder",
   "uploadAgeGroupsHint": "Nur wählen, wenn das Geschenk für Kinder gedacht ist.",
-  "uploadPriceRangeLabel": "Preisspanne",
   "uploadTagsLabel": "Tags",
   "uploadTagsHint": "#kaffee #küche",
   "uploadTagsCount": "{count} von 10 Tags",
@@ -455,12 +418,8 @@
   "priceRange50to100": "50–100 €",
   "priceRange100to250": "100–250 €",
   "priceRangeFrom250": "ab 250 €",
-  "uploadAdQuestion": "Bezahlte Partnerschaft?",
-  "uploadAdHint": "Wenn du für das Video bezahlt wirst oder das Produkt geschenkt bekommen hast, zeigen wir das Label „Werbung“.",
-  "uploadAdYes": "Ja, Werbung",
-  "uploadAdNo": "Nein",
   "uploadSummaryTitle": "Alles bereit",
-  "uploadSummaryHint": "Nach dem Hochladen prüfen wir das Video automatisch. Erst dann erscheint es im Feed.",
+  "uploadSummaryHint": "Nach dem Hochladen prüft das Wishlo-Team dein Video. Erst danach erscheint es im Feed.",
   "uploadPublish": "Veröffentlichen",
   "uploadUploading": "Wird hochgeladen … {percent} %",
   "@uploadUploading": {
@@ -472,11 +431,11 @@
   },
   "uploadRetry": "Erneut versuchen",
   "uploadResultLive": "Dein Video ist live!",
-  "uploadResultReview": "Danke! Dein Video wird noch geprüft, bevor es im Feed erscheint.",
+  "uploadResultReview": "Danke! Dein Video wartet auf Prüfung und erscheint danach im Feed.",
   "uploadResultProcessing": "Hochgeladen. Dein Video wird jetzt verarbeitet und danach geprüft.",
-  "uploadToMyVideos": "Zu meinen Videos",
+  "uploadToMyVideos": "Zu meinen Beiträgen",
   "uploadAnother": "Noch ein Video",
-  "myVideosTitle": "Meine Videos",
+  "myVideosTitle": "Meine Beiträge",
   "myVideosEmpty": "Du hast noch keine Videos geteilt.",
   "myVideosUpload": "Video teilen",
   "myVideosDelete": "Löschen",
@@ -484,7 +443,7 @@
   "myVideosDeleteBody": "Das Video verschwindet aus dem Feed. Das lässt sich nicht rückgängig machen.",
   "myVideosDeleted": "Video gelöscht",
   "videoStatusProcessing": "Wird verarbeitet",
-  "videoStatusReview": "In Prüfung",
+  "videoStatusReview": "Wartet auf Prüfung",
   "videoStatusLive": "Live",
   "videoStatusRemoved": "Entfernt",
   "moderationEdited": "Nach deiner Änderung prüfen wir das Video erneut.",
@@ -493,11 +452,11 @@
   "moderationContent": "Unser Team schaut sich den Inhalt noch an.",
   "moderationRemoved": "Das Video verstößt gegen unsere Regeln und wurde nicht veröffentlicht.",
   "moderationFailed": "Das Video konnte nicht verarbeitet werden. Bitte lade es erneut hoch.",
-  "profileMyVideos": "Meine Videos",
+  "profileMyVideos": "Meine Beiträge",
   "wishTabWishes": "Wünsche",
   "wishTabOwned": "Hab ich schon",
-  "wishTabMyVideos": "Meine Videos",
-  "wishTabVideos": "Videos",
+  "wishTabMyVideos": "Meine Beiträge",
+  "wishTabVideos": "Beiträge",
   "wishTabSaved": "Gespeichert",
   "wishDefaultListTitle": "Wünsche",
   "wishEmptyOwn": "Noch keine Wünsche. Was du im Feed likst, landet hier.",
@@ -522,7 +481,7 @@
   },
   "wishStatusReserved": "Reserviert",
   "wishStatusMine": "Von dir reserviert",
-  "wishGive": "Schenken",
+  "wishGive": "Ich schenke das – reservieren",
   "wishCancelReservation": "Reservierung zurücknehmen",
   "wishStartGroup": "Gruppe starten",
   "wishReservedDone": "Reserviert. Andere Schenkende sehen, dass du es kaufst.",
@@ -645,7 +604,7 @@
   },
   "friendsViewProfile": "Profil ansehen",
   "offersAdLabel": "Anzeige",
-  "offersStale": "Diese Preise sind älter als 6 Stunden und können sich geändert haben.",
+  "offersStale": "Diese Preise sind nicht von heute. Sie werden jede Nacht neu abgerufen.",
   "offersLastKnown": "Aktuelle Preise sind gerade nicht abrufbar. Du siehst den letzten bekannten Stand.",
   "offersUpdating": "Die Preise werden gerade aktualisiert. Schau gleich noch mal rein.",
   "offersUnavailable": "Gerade keine Preise abrufbar. Versuch es später noch einmal.",
@@ -676,7 +635,6 @@
       }
     }
   },
-  "wishWhereCheapest": "Wo am günstigsten?",
   "shareMyList": "Wunschliste teilen",
   "sharedListTitle": "Wünsche von {name}",
   "@sharedListTitle": {
@@ -692,7 +650,7 @@
   "loginForSharedList": "Jemand hat dir eine Wunschliste geschickt. Melde dich kurz an, dann siehst du alle Details und kannst etwas reservieren.",
   "navGroups": "Gruppen",
   "groupsTitle": "Geschenkgruppen",
-  "groupsEmpty": "Noch keine Geschenkgruppe. Starte eine bei einem Wunsch auf der Liste von jemandem.",
+  "groupsEmpty": "Noch keine Geschenkgruppe. Tippe oben auf +, um eine zu starten.",
   "groupsActive": "Laufend",
   "groupsDone": "Abgeschlossen",
   "groupsNotices": "Neuigkeiten",
@@ -1248,7 +1206,7 @@
       }
     }
   },
-  "chatCompare": "Wo am günstigsten?",
+  "chatCompare": "Preise vergleichen",
   "chatWatchVideo": "Ansehen",
   "chatVideoUnavailable": "Dieses Video ist nicht mehr verfügbar.",
   "chatMediaError": "Konnte nicht geladen werden",
@@ -1373,7 +1331,7 @@
     }
   },
   "productTitle": "Geschenk",
-  "productWish": "Wünsch ich mir",
+  "productWish": "Wünsche ich mir",
   "productWished": "Auf meiner Wunschliste",
   "productWishFor": "Für {name} wünschen",
   "@productWishFor": {
@@ -1384,7 +1342,7 @@
     }
   },
   "productOwned": "Hab ich",
-  "productForWhom": "Für wen?",
+  "productForWhom": "Als Idee für…",
   "productVideos": "Videos dazu",
   "productNoVideos": "Noch keine Videos zu diesem Geschenk.",
   "productSatisfaction": "{percent} % von {total} Besitzern sind zufrieden",
@@ -1400,7 +1358,7 @@
   },
   "productMyRating": "Deine Bewertung",
   "productRateNow": "Bewerten",
-  "satisfactionQuestion": "Bist du zufrieden damit?",
+  "satisfactionQuestion": "Wie viele Sterne gibst du?",
   "satisfactionHint": "Deine Freunde sehen das unter „Hab ich schon“. Das hilft ihnen beim Schenken.",
   "satisfactionHappy": "Zufrieden",
   "satisfactionOkay": "Geht so",
@@ -1507,7 +1465,7 @@
       }
     }
   },
-  "earmarkFor": "Für {name} vormerken",
+  "earmarkFor": "Als Idee für {name} merken",
   "@earmarkFor": {
     "placeholders": {
       "name": {
@@ -1518,8 +1476,8 @@
   "earmarkOtherPerson": "Andere Person",
   "earmarkSearchHint": "Person suchen (Name oder @handle)",
   "earmarkOrName": "Nicht in der App? Einfach einen Namen eingeben:",
-  "earmarksTitle": "Meine Vormerkungen",
-  "earmarksEmpty": "Noch nichts vorgemerkt. Tipp im Feed auf „Für wen?“.",
+  "earmarksTitle": "Meine Ideen",
+  "earmarksEmpty": "Noch keine Ideen. Tipp im Feed auf „Als Idee für…“.",
   "earmarksLink": "Mit Profil verknüpfen",
   "earmarksLinked": "Mit {name} verknüpft",
   "@earmarksLinked": {
@@ -1537,7 +1495,7 @@
       }
     }
   },
-  "earmarksForPerson": "Deine Vormerkungen für {name}",
+  "earmarksForPerson": "Deine Ideen für {name}",
   "@earmarksForPerson": {
     "placeholders": {
       "name": {
@@ -1546,7 +1504,7 @@
     }
   },
   "earmarksOnlyYou": "Nur du siehst das.",
-  "earmarksTooltip": "Vormerkungen",
+  "earmarksTooltip": "Ideen",
   "feedFriendsAll": "Alle",
   "feedFriendProfile": "Wunschprofil von {name}",
   "@feedFriendProfile": {
@@ -1563,5 +1521,1058 @@
         "type": "String"
       }
     }
-  }
+  },
+  "actionWish": "Wünsche ich mir",
+  "actionOwnedLong": "Hab ich schon",
+  "actionMore": "Mehr",
+  "feedFriendWished": "{name} wünscht sich das",
+  "@feedFriendWished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPickFriend": "Freund auswählen",
+  "feedPickFriendHint": "Freund suchen",
+  "feedFriendAllHint": "Alles von deinen Freunden",
+  "feedFriendNone": "Kein Freund gefunden.",
+  "feedWishedSnack": "Auf deiner Wunschliste",
+  "feedWishedFor": "Auf der Wunschliste von {name}",
+  "@feedWishedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishTabSuggestions": "Vorschläge",
+  "suggestionsIntro": "Passt vielleicht zu {name} – steht aber nicht auf der Wunschliste. Grundlage: Likes, Wünsche und was {name} schon hat und mag.",
+  "@suggestionsIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionsEmpty": "Noch zu wenig Likes und Wünsche für Vorschläge.",
+  "earmarkStartGroup": "Gruppe für {name} starten",
+  "@earmarkStartGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earmarkStartGroupTooltip": "Geschenkgruppe starten",
+  "wishTabEarmarks": "Ideen",
+  "feedFriendMaySuit": "Könnte {name} gefallen",
+  "@feedFriendMaySuit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followFollow": "Folgen",
+  "followFollowing": "Gefolgt",
+  "profileCountFriends": "Freunde",
+  "profileCountFollowers": "Follower",
+  "profileCountFollowing": "Folge ich",
+  "profilePublicTitle": "Öffentliches Profil",
+  "profilePublicOn": "Alle können dein Profil sehen und dir folgen.",
+  "profilePublicOff": "Nur Freunde sehen dein Profil.",
+  "profilePublicBadge": "Öffentlich",
+  "profilePrivateBadge": "Privat",
+  "followListEmpty": "Noch niemand.",
+  "wishAddCustom": "Eigener Wunsch",
+  "wishCustomTitle": "Eigenen Wunsch eintragen",
+  "wishCustomHint": "Nicht alles gibt es hier als Produkt. Schreib einfach auf, was du dir wünschst.",
+  "wishCustomName": "Was wünschst du dir?",
+  "wishCustomNameHint": "z. B. Kochkurs, Konzertkarten, rote Wollmütze",
+  "wishCustomNote": "Details: Größe, Farbe, Laden oder Link (optional)",
+  "wishCustomPrice": "Ungefährer Preis in € (optional)",
+  "wishCustomSave": "Auf die Liste",
+  "wishCustomAdded": "Steht jetzt auf der Liste.",
+  "wishCustomBadge": "Eigener Wunsch",
+  "profileSectionMe": "Für mich",
+  "profileSectionFriends": "Freunde",
+  "occasionsTab": "Anlässe",
+  "occasionsIntro": "Wer als Nächstes dran ist, steht oben. Geburtstage deiner Freunde kommen automatisch dazu.",
+  "occasionsEmpty": "Noch keine Anlässe.",
+  "occasionAdd": "Anlass hinzufügen",
+  "occasionInDays": "{days, plural, =0{Heute} =1{Morgen} other{in {days} Tagen}}",
+  "@occasionInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "occasionLine": "{title} · {date}",
+  "@occasionLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionForLabel": "Für wen?",
+  "occasionForHint": "Name, z. B. Mama",
+  "occasionTitleLabel": "Anlass",
+  "occasionTitleHint": "z. B. Hochzeitstag",
+  "occasionPresetWeddingDay": "Hochzeitstag",
+  "occasionPresetAnniversary": "Jahrestag",
+  "occasionPresetNameDay": "Namenstag",
+  "occasionPickDate": "Datum wählen",
+  "occasionYearly": "Kommt jedes Jahr wieder.",
+  "occasionSave": "Speichern",
+  "occasionDelete": "Entfernen",
+  "occasionAdded": "Anlass gespeichert.",
+  "settingsProfileSection": "Profil",
+  "childrenTooltip": "Kinderprofile",
+  "feedModeWishes": "Das wünscht sich {name}",
+  "@feedModeWishes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedModeMightLike": "Das könnte {name} gefallen",
+  "@feedModeMightLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedToProfile": "Zum Profil von {name}",
+  "@feedToProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedFriendMightEmpty": "Gerade keine Ideen für {name}. Schau später wieder vorbei.",
+  "@feedFriendMightEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offersRedirect": "Weiter zu {shop} · {price}",
+  "@offersRedirect": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "offersOtherShops": "Andere Shops",
+  "@offersOtherShops": {
+    "placeholders": {}
+  },
+  "ideasCount": "{count, plural, =0{Noch keine Ideen} =1{1 Idee} other{{count} Ideen}}",
+  "@ideasCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ideasEmptyFor": "Noch keine Ideen für {name}. Tipp im Feed auf „Als Idee für…“ oder entdecke für {name}.",
+  "@ideasEmptyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactBadge": "Profil ohne App",
+  "contactManagedBy": "Gepflegt von {names}",
+  "@contactManagedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDiscover": "Für {name} entdecken",
+  "@contactDiscover": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactInvite": "Mitpflegen einladen",
+  "contactInviteTitle": "{name} gemeinsam pflegen",
+  "@contactInviteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactInviteBody": "Schick den Link z. B. an deine Schwester. Wer ihn öffnet, kann eintragen, was {name} gefällt und was {name} schon hat.",
+  "@contactInviteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactInviteCopy": "Link kopieren",
+  "contactInviteCopied": "Link kopiert – jetzt z. B. per WhatsApp schicken.",
+  "contactTabLikes": "Gefällt {name}",
+  "@contactTabLikes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactTabOwned": "Hat {name} schon",
+  "@contactTabOwned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactLikesEmpty": "Noch nichts eingetragen. Trag selbst etwas ein oder entdecke für {name} im Feed.",
+  "@contactLikesEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactAddOwned": "Eintragen",
+  "contactOwnedTitle": "Was {name} schon hat",
+  "@contactOwnedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactOwnedName": "Was ist es?",
+  "contactOwnedHint": "z. B. Kaffeevollautomat, Gartenschere",
+  "switcherFor": "Für {name}",
+  "@switcherFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "switcherForHint": "Was du likst, landet in {name}s Profil.",
+  "@switcherForHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedForContact": "Likes landen bei {name}",
+  "@feedForContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "startGroupMembersTitle": "Wer schenkt mit?",
+  "startGroupMembersHint": "Wähle direkt aus, wer dabei sein soll. Weitere kannst du später einladen.",
+  "startGroupPerPersonN": "Ziel {target} · {per} pro Person bei {count} Personen",
+  "@startGroupPerPersonN": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "per": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newGroupTitle": "Neue Geschenkgruppe",
+  "newGroupWho": "Wen wollt ihr beschenken?",
+  "newGroupGiftFor": "Geschenk für {name}",
+  "@newGroupGiftFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupWishes": "Das wünscht sich {name}",
+  "@newGroupWishes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupIdeas": "Deine Ideen",
+  "newGroupNoWishes": "{name} hat noch keine Wünsche.",
+  "@newGroupNoWishes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupNoIdeas": "Noch keine Ideen für {name}. Im Feed über „Als Idee für…“ sammeln.",
+  "@newGroupNoIdeas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newGroupHasGroup": "Gruppe läuft schon",
+  "ownedCommentLabel": "Ein Satz dazu (freiwillig)",
+  "ownedCommentHint": "z. B. Super leise, nutze ich jeden Tag",
+  "ownedNegativeSnack": "Danke! Wir zeigen dir und deinen Freunden weniger Ähnliches.",
+  "productReviews": "Bewertungen",
+  "productNoReviews": "Noch keine Bewertungen.",
+  "reviewFriend": "Freund*in",
+  "wishAddCustomTooltip": "Eigenen Wunsch hinzufügen",
+  "fitReasonBadExperience": "Schlechte Erfahrung mit Ähnlichem ({category})",
+  "@fitReasonBadExperience": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "startGroupCreatedWith": "{count, plural, =1{Gruppe gestartet – 1 Person ist eingeladen.} other{Gruppe gestartet – {count} Personen sind eingeladen.}}",
+  "@startGroupCreatedWith": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedGiftMenu": "Geschenk",
+  "feedGiftOwnedHint": "Dann schenkt es dir niemand doppelt.",
+  "feedMenuUnsave": "Aus „Gemerkt“ entfernen",
+  "feedUpload": "Video hochladen",
+  "feedSendToFriends": "An Freunde senden",
+  "feedMenuShareLink": "Link teilen",
+  "feedMenuShareLinkHint": "Außerhalb der App, z. B. per WhatsApp",
+  "feedLikedBurst": "Gefällt mir",
+  "settingsEditProfileHint": "Name, Bild, Bio und Geburtstag",
+  "wishGiveHint": "Kein Kauf hier: Es wird nur für dich reserviert, damit es niemand doppelt schenkt. Kaufen kannst du es danach im Shop deiner Wahl.",
+  "listDatePick": "Datum (optional)",
+  "listDateClear": "Datum entfernen",
+  "listDateHint": "Mit Datum erscheint der Anlass bei deinen Freunden, z. B. eure Hochzeit.",
+  "listPartnersLabel": "Gemeinsam mit",
+  "listPartnersHint": "Für Hochzeit oder gemeinsame Feier: Die Liste gehört euch beiden.",
+  "listTogetherWith": "gemeinsam mit {names}",
+  "@listTogetherWith": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "occasionPresetWedding": "Hochzeit",
+  "occasionYearlyLabel": "Jedes Jahr",
+  "occasionOnce": "Nur einmal, z. B. eine Hochzeit. Danach verschwindet der Anlass.",
+  "wishTargetTitle": "Auf welche Wunschliste?",
+  "wishTargetDefaultHint": "Alle deine Wünsche",
+  "wishTargetListHint": "{count, plural, =0{Noch leer} =1{1 Wunsch} other{{count} Wünsche}} · landet auch in „Wünsche“",
+  "@wishTargetListHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wishTargetNew": "Neue Liste für einen Anlass",
+  "wishTargetNewHint": "z. B. Geburtstag, Hochzeit, Weihnachten",
+  "wishAddedToList": "Auf „{title}“ gelegt",
+  "@wishAddedToList": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "listEmptyCustom": "Die Liste ist noch leer. Füge Wünsche hinzu, wann du willst: über ＋ oder aus deinen Wünschen.",
+  "stars1": "Gar nicht zufrieden",
+  "stars2": "Eher nicht zufrieden",
+  "stars3": "Geht so",
+  "stars4": "Zufrieden",
+  "stars5": "Begeistert",
+  "starsTapHint": "Tippe auf die Sterne",
+  "starsSemantics": "{value} von 5 Sternen",
+  "@starsSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "productStars": "{average} von 5 · {total} Bewertungen",
+  "@productStars": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadSourceIntroMedia": "Zeig eine Geschenkidee in einem kurzen Video (höchstens 60 Sekunden, Hochformat) oder mit mehreren Fotos zum Durchwischen.",
+  "uploadPhotos": "Fotos wählen (bis zu {max})",
+  "@uploadPhotos": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadPhotosInfo": "{count, plural, =1{1 Foto ausgewählt} other{{count} Fotos ausgewählt}}",
+  "@uploadPhotosInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadPhotosTitle": "{count, plural, =1{1 Foto} other{{count} Fotos}}",
+  "@uploadPhotosTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadPhotosHint": "Gedrückt halten und ziehen, um die Reihenfolge zu ändern. Das erste Foto ist das Titelbild.",
+  "uploadStepPhotos": "Fotos",
+  "uploadOverlayLabelPhoto": "Text auf dem Bild",
+  "feedComparePrices": "Preise vergleichen",
+  "wishComparePrices": "Preise vergleichen",
+  "priceToday": "Preis von heute",
+  "priceShippingExtra": "zzgl. Versand",
+  "uploadStepLinks": "Links",
+  "uploadSourceLowResolution": "Die Auflösung ist zu gering. Bitte nimm mindestens in 720p auf.",
+  "uploadKindTitle": "Was für ein Video ist das?",
+  "uploadKindWishlo": "Wishlo-Video",
+  "uploadKindWishloHint": "Ohne Marken-Deal. 1–3 Shop-Links, wir zeigen den aktuellen Preis.",
+  "uploadKindSponsored": "Gesponsert",
+  "uploadKindSponsoredHint": "Mit Marken-Deal. Dein Link bleibt unverändert, Label „Werbung“, kein Preisvergleich.",
+  "uploadBrandLabel": "Marke",
+  "uploadLinksTitle": "Shop-Links",
+  "uploadLinksHint": "Den Preis musst du nicht eingeben – wir lesen ihn aus dem Link.",
+  "uploadSponsoredLinkTitle": "Dein Link zur Marke",
+  "uploadSponsoredLinkHint": "Wir übernehmen den Link genau so, wie du ihn eingibst.",
+  "uploadLinkFirst": "Dein Link",
+  "uploadSponsoredLinkLabel": "Link zur Marke",
+  "uploadLinkMore": "Weiterer Shop {number} (optional)",
+  "@uploadLinkMore": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadLinkRemove": "Link entfernen",
+  "uploadLinkAdd": "Weiteren Shop hinzufügen",
+  "uploadDiscountCodeLabel": "Rabattcode (optional)",
+  "uploadSponsoredLabelNote": "Das Video wird automatisch als „Werbung“ gekennzeichnet.",
+  "uploadLinksCheck": "Links prüfen",
+  "uploadLinksNoneReadable": "Mindestens ein Link muss lesbar sein und einen Preis haben.",
+  "uploadLinkFound": "{title} · {price} bei {shop}",
+  "@uploadLinkFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadLinkRecognized": "Erkannt: {title}",
+  "@uploadLinkRecognized": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadLinkUnavailable": "Gerade nicht lieferbar – wir zeigen dafür keinen Preis.",
+  "uploadLinkInvalid": "Bitte gib einen vollständigen Link ein (https://…).",
+  "uploadLinkNoPrice": "Auf der Seite haben wir keinen Preis gefunden. Versuch den direkten Link zum Produkt.",
+  "uploadLinkAmazonNotReady": "Amazon-Preise sind noch nicht freigeschaltet. Nimm vorerst einen anderen Shop.",
+  "uploadLinkAmazonUnknown": "Diesen Amazon-Artikel finden wir nicht.",
+  "uploadLinkTimeout": "Der Shop hat zu lange gebraucht. Versuch es gleich noch einmal.",
+  "uploadLinkUnreadable": "Die Seite konnte nicht gelesen werden. Versuch es mit dem direkten Link zum Produkt.",
+  "uploadLinkSponsoredUnreadable": "Keine Vorschau möglich – der Link wird trotzdem unverändert übernommen.",
+  "uploadSummarySponsored": "Gesponsert · {brand}",
+  "@uploadSummarySponsored": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadSummaryCode": "Rabattcode: {code}",
+  "@uploadSummaryCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewReasonTooDark": "Abgelehnt: Das Video ist zu dunkel.",
+  "reviewReasonProductUnclear": "Abgelehnt: Das Produkt ist nicht gut zu erkennen.",
+  "reviewReasonLinkMismatch": "Abgelehnt: Der Link passt nicht zum Produkt im Video.",
+  "reviewReasonMissingLabel": "Abgelehnt: Die Werbe-Kennzeichnung fehlt.",
+  "reviewReasonOther": "Abgelehnt",
+  "creatorCardTitle": "Wishlo-Creator",
+  "creatorApplyButton": "Als Creator bewerben",
+  "creatorStatusPending": "Deine Bewerbung wird geprüft. Wir melden uns bald.",
+  "creatorAppliedOn": "Beworben am {date}",
+  "@creatorAppliedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorStatusAccepted": "Du bist Wishlo-Creator und kannst Videos hochladen.",
+  "creatorCommission": "Dein Provisionsanteil: {percent} %",
+  "@creatorCommission": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorStatusRejected": "Deine Bewerbung wurde leider abgelehnt.",
+  "creatorRejectReason": "Grund: {reason}",
+  "@creatorRejectReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "creatorApplyAgain": "Erneut bewerben",
+  "creatorAdminBadge": "Wishlo-Team: Deine Videos gehen ohne Prüfung live.",
+  "creatorApplyTitle": "Als Creator bewerben",
+  "creatorApplyIntro": "Erzähl uns kurz, wer du bist. Wir prüfen jede Bewerbung persönlich.",
+  "creatorFieldDisplayName": "Anzeigename",
+  "creatorFieldDisplayNameHint": "So erscheinst du an deinen Videos",
+  "creatorFieldSocial": "Instagram- oder TikTok-Profil",
+  "creatorFieldSocialHint": "instagram.com/deinname",
+  "creatorFieldFollowers": "Follower",
+  "creatorFieldDescription": "Kurze Beschreibung",
+  "creatorFieldDescriptionHint": "Welche Geschenkideen zeigst du, und für wen?",
+  "creatorErrorDisplayName": "Bitte 2 bis 50 Zeichen.",
+  "creatorErrorSocial": "Bitte einen Link zu deinem Instagram- oder TikTok-Profil.",
+  "creatorErrorFollowers": "Bitte eine ganze Zahl eingeben.",
+  "creatorErrorDescription": "Bitte 10 bis 500 Zeichen.",
+  "creatorAcceptGuidelines": "Ich akzeptiere die Creator-Richtlinien.",
+  "creatorAcceptTerms": "Ich akzeptiere die Nutzungsbedingungen für Creator, einschließlich der Lizenz für Wishlo, meine Videos in der App und für Werbung zu nutzen.",
+  "creatorReadGuidelines": "Richtlinien lesen",
+  "creatorReadTerms": "Bedingungen lesen",
+  "creatorConsentRequired": "Bitte stimme beiden Punkten zu.",
+  "creatorSubmit": "Bewerbung absenden",
+  "creatorSubmitted": "Danke! Deine Bewerbung ist eingegangen.",
+  "creatorAlreadyPending": "Du hast dich schon beworben. Wir prüfen gerade.",
+  "creatorGuidelinesTitle": "Creator-Richtlinien",
+  "creatorGuidelinesText": "• Zeig echte Produkte, die du selbst empfehlen würdest.\n• Hochformat, 10 bis 60 Sekunden, gut beleuchtet, das Produkt ist klar zu erkennen.\n• Shop-Links führen genau zum gezeigten Produkt.\n• Bezahlte Kooperationen lädst du immer als „Gesponsert“ hoch. Wishlo kennzeichnet sie als Werbung.\n• Keine Preise ins Video schreiben – Wishlo zeigt aktuelle Preise selbst an.\n• Musik, Bilder und Marken nur, wenn du die Rechte daran hast.\n• Keine Gewalt, kein Hass, keine gefährlichen Produkte, keine Kinder ohne Einwilligung der Eltern.\n• Jedes Video wird vor der Veröffentlichung geprüft. Verstöße können zur Löschung von Videos oder zum Ende der Zusammenarbeit führen.",
+  "creatorTermsTitle": "Nutzungsbedingungen für Creator",
+  "creatorTermsText": "1. Lizenz: Du räumst Wishlo das einfache, unentgeltliche, räumlich unbeschränkte Recht ein, deine hochgeladenen Videos in der App zu zeigen, technisch anzupassen (z. B. Format, Vorschaubild) und für Werbung für Wishlo zu nutzen, auch in sozialen Medien und Anzeigen. Löschst du ein Video, endet die Nutzung in der App; bereits laufende Werbung darf bis zu ihrem Ende weiterlaufen.\n2. Rechte: Du versicherst, dass du alle Rechte an deinen Videos hast und dass gezeigte Personen einverstanden sind.\n3. Provision: Du erhältst deinen vereinbarten Anteil (Standard 70 %) an der Provision, die Wishlo für Käufe über deine Videos erhält, sobald der Shop den Kauf bestätigt hat. Ausgezahlt wird monatlich ab 25 €. Käufe bei Amazon lassen sich keinem Video zuordnen und werden nicht beteiligt.\n4. Steuern: Für die Versteuerung deiner Einnahmen bist du selbst verantwortlich.\n5. Prüfung: Wishlo prüft jedes Video und darf Videos ablehnen oder entfernen sowie die Zusammenarbeit mit einer Frist von 14 Tagen, bei Verstößen sofort, beenden.",
+  "uploadCreatorsOnly": "Videos laden bei Wishlo nur Creator hoch. Bewirb dich – wir prüfen jede Bewerbung persönlich.",
+  "uploadCreatorPending": "Deine Creator-Bewerbung wird noch geprüft. Danach kannst du hier Videos hochladen.",
+  "feedPriceFromAt": "ab {price} bei {shop}",
+  "@feedPriceFromAt": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "priceStandToday": "Stand: heute",
+  "feedToShop": "Zum Shop",
+  "feedMoreShops": "Weitere Shops",
+  "feedAffiliateNote": "Anzeige · Provisionslink",
+  "feedBought": "Ich hab's gekauft",
+  "feedBoughtDone": "Besorgt",
+  "feedBoughtSnack": "Jetzt unter „Hab ich schon“",
+  "actionUndo": "Rückgängig",
+  "feedDiscountCode": "Rabattcode",
+  "feedCopyCode": "Kopieren",
+  "feedCodeCopied": "Code kopiert",
+  "shopsTitle": "Weitere Shops",
+  "shopsEmpty": "Für dieses Video gibt es gerade keine Shop-Links.",
+  "shopsUnavailable": "Gerade nicht lieferbar",
+  "shopsAffiliateHint": "Provisionslinks: Kaufst du darüber, erhält Wishlo eventuell eine Provision. Dein Preis ändert sich nicht. Preise ohne Versand, Reihenfolge nach Preis.",
+  "feedBudget": "Budget",
+  "feedBudgetHint": "Zeigt nur Videos mit aktuellem Preis in diesem Bereich.",
+  "feedBudgetAll": "Alle Preise",
+  "budgetUnder25": "unter 25 €",
+  "budget25to50": "25–50 €",
+  "budget50to100": "50–100 €",
+  "budgetOver100": "über 100 €",
+  "feedBudgetEmpty": "Keine Videos in diesem Budget.",
+  "feedBudgetReset": "Filter zurücksetzen",
+  "creatorEarningsButton": "Einnahmen",
+  "earningsTitle": "Deine Einnahmen",
+  "earningsShare": "Du bekommst {percent} % der Provision, die Wishlo für Käufe über deine Videos erhält.",
+  "@earningsShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsClicks": "Klicks",
+  "earningsPurchases": "Käufe",
+  "earningsOpen": "Offen",
+  "earningsOpenHint": "Vom Shop noch nicht bestätigt",
+  "earningsConfirmed": "Bestätigt",
+  "earningsPayable": "Auszahlbar",
+  "earningsPaid": "Ausgezahlt",
+  "earningsRules": "Ausgezahlt wird nur bestätigte Provision nach Ablauf der Rückgabefrist ({days} Tage), einmal im Monat ab {min}.",
+  "@earningsRules": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsAmazonNote": "Amazon: Käufe über Amazon-Links können wir keinem Video zuordnen, weil Amazon keine Kennung je Klick erlaubt. Sie erscheinen hier deshalb nicht und werden nicht an Creator ausgezahlt.",
+  "earningsSponsoredNote": "Gesponserte Videos: Wir zählen nur die Klicks. Deine Vergütung läuft über deinen Deal mit der Marke.",
+  "earningsVideos": "Je Video",
+  "earningsVideoStats": "{clicks} Klicks · {purchases} Käufe",
+  "@earningsVideoStats": {
+    "placeholders": {
+      "clicks": {
+        "type": "int"
+      },
+      "purchases": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsVideoMoney": "offen {open} · bestätigt {confirmed}",
+  "@earningsVideoMoney": {
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "confirmed": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsSponsoredTag": "Gesponsert",
+  "earningsNoVideos": "Noch keine Videos.",
+  "earningsPayouts": "Auszahlungen",
+  "earningsPayoutPaid": "überwiesen",
+  "earningsPayoutPending": "in Bearbeitung",
+  "earningsPayoutFailed": "fehlgeschlagen – neuer Versuch im nächsten Monat",
+  "earningsAccountTitle": "Auszahlungskonto",
+  "earningsAccountMissing": "Damit wir dir Geld überweisen können, richte einmalig dein Auszahlungskonto bei unserem Zahlungsdienstleister Stripe ein.",
+  "earningsAccountPending": "Stripe prüft noch deine Angaben.",
+  "earningsAccountRestricted": "Stripe braucht noch Angaben von dir.",
+  "earningsAccountVerified": "Auszahlungskonto ist eingerichtet.",
+  "earningsAccountSetup": "Konto einrichten",
+  "earningsAccountContinue": "Angaben vervollständigen",
+  "reportReasonMisleading": "Preis, Link oder Produkt stimmt nicht",
+  "reportReasonUndisclosedAd": "Werbung nicht gekennzeichnet",
+  "reportDetailsOptional": "Was genau? (optional)",
+  "reportDetailsRequired": "Was genau?",
+  "reportDetailsHint": "Beschreib kurz, was nicht stimmt",
+  "reportVideoInfo": "Wir prüfen jede Meldung. Melden mehrere Personen ein Video, nehmen wir es bis zur Prüfung offline.",
+  "reportSubmit": "Melden",
+  "moderationReported": "Gemeldet – wird geprüft. Mehrere Personen haben das Video gemeldet; es ist bis zur Prüfung offline.",
+  "settingsMyReports": "Meine Meldungen",
+  "settingsMyReportsHint": "Stand und Entscheidung zu deinen Meldungen",
+  "myReportsTitle": "Meine Meldungen",
+  "myReportsEmpty": "Du hast noch nichts gemeldet.",
+  "myReportsOpen": "Eingegangen – wartet auf Prüfung",
+  "myReportsInReview": "In Prüfung – der Inhalt ist bis dahin offline",
+  "myReportsResolved": "Entschieden: Wir haben Maßnahmen ergriffen",
+  "myReportsRejected": "Entschieden: kein Verstoß festgestellt",
+  "myReportsReceived": "Gemeldet {when}",
+  "@myReportsReceived": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "myReportsDecided": "Entschieden {when}",
+  "@myReportsDecided": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "myReportsDetails": "Deine Beschreibung: „{text}“",
+  "@myReportsDetails": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "feedCodeShort": "Code {code}",
+  "@feedCodeShort": {
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "WAFFEL15"
+      }
+    }
+  },
+  "feedWhereCheapest": "Wo am günstigsten?",
+  "manageInviteTitle": "Profil mitpflegen",
+  "manageInviteText": "Du wurdest eingeladen, ein Profil mitzupflegen. Danach siehst du seine Wünsche und kannst sie mit bearbeiten.",
+  "manageInviteAccept": "Mitpflegen",
+  "fitNeedsTraits": "Für {name} gibt es noch keinen Steckbrief.",
+  "@fitNeedsTraits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitNoMatch": "Leute wie {name} wünschen sich das bisher nicht.",
+  "@fitNoMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonSimilarPeople": "{count, plural, =1{1 Person mit gleichem Steckbrief wünscht sich das} other{{count} Leute mit gleichem Steckbrief wünschen sich das}}",
+  "@fitReasonSimilarPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fitHintTraits": "Geschätzt aus dem Steckbrief: was sich Leute mit den gleichen Eigenschaften wünschen. {name} erfährt davon nichts.",
+  "@fitHintTraits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsFill": "Steckbrief ausfüllen",
+  "traitsEdit": "Steckbrief bearbeiten",
+  "traitsTitle": "Steckbrief von {name}",
+  "@traitsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsTitleOwn": "Mein Steckbrief",
+  "traitsIntro": "{name} hat kein Wishlo und kann nichts liken. Beschreib {name} kurz – in Entdecken siehst du dann, was sich Leute mit den gleichen Eigenschaften wünschen.",
+  "@traitsIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "traitsIntroOwn": "Freiwillig. Deine Antworten sieht niemand; sie helfen nur anonym dabei, Leuten ohne App passende Ideen vorzuschlagen.",
+  "traitsUpTo": "bis zu {count}",
+  "@traitsUpTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "traitsSaved": "Steckbrief gespeichert",
+  "traitsMinHint": "Mindestens {count} Antworten, damit es Vorschläge gibt.",
+  "@traitsMinHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "traitQAge": "Alter",
+  "traitQLeisure": "Freizeit am liebsten",
+  "traitQStyle": "Stil",
+  "traitQSocial": "Eher …",
+  "traitQGift": "Freut sich am meisten über",
+  "traitQTopic": "Interessen",
+  "traitAge18_29": "18–29",
+  "traitAge30_49": "30–49",
+  "traitAge50_64": "50–64",
+  "traitAge65Plus": "65+",
+  "traitLeisureCozy": "Gemütlich zu Hause",
+  "traitLeisureActive": "Sportlich & draußen",
+  "traitLeisureTravel": "Unterwegs & reisen",
+  "traitLeisureCreative": "Kreativ & handwerklich",
+  "traitStylePractical": "Schlicht & praktisch",
+  "traitStyleClassic": "Klassisch",
+  "traitStyleModern": "Modern",
+  "traitStyleQuirky": "Ausgefallen",
+  "traitSocialQuiet": "Ruhig",
+  "traitSocialOutgoing": "Gesellig",
+  "traitGiftExperience": "Erlebnisse",
+  "traitGiftUseful": "Nützliches",
+  "traitGiftPersonal": "Persönliches",
+  "traitGiftTreat": "Genuss",
+  "traitTopicCooking": "Kochen & Backen",
+  "traitTopicGarden": "Garten & Pflanzen",
+  "traitTopicTech": "Technik",
+  "traitTopicBooks": "Bücher",
+  "traitTopicSport": "Sport",
+  "traitTopicBeauty": "Pflege & Wellness",
+  "traitTopicMusic": "Musik",
+  "traitTopicHome": "Wohnen & Deko",
+  "contactTabTraits": "Steckbrief",
+  "contactTraitsEmpty": "Noch kein Steckbrief. Füll ihn aus – dann zeigt dir Entdecken Ideen, die sich Leute wie {name} wünschen.",
+  "@contactTraitsEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDiscoverIdeas": "Ideen für {name} entdecken",
+  "@contactDiscoverIdeas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactDiscoverHint": "In Entdecken wischst du durch das, was sich Leute mit dem gleichen Steckbrief wünschen.",
+  "feedPickContacts": "Ohne App",
+  "feedContactNoTraits": "Füll zuerst den Steckbrief für {name} aus, dann siehst du hier passende Ideen.",
+  "@feedContactNoTraits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedContactEmpty": "Noch keine Ideen für {name}. Sobald sich Leute mit dem gleichen Steckbrief etwas wünschen, erscheint es hier.",
+  "@feedContactEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedContactSuggested": "Wünschen sich Leute wie {name}",
+  "@feedContactSuggested": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fitReasonSimilarPeopleUnhappy": "{count, plural, =1{1 Person mit gleichem Steckbrief hat es nicht gefallen} other{{count} Leuten mit gleichem Steckbrief hat es nicht gefallen}}",
+  "@fitReasonSimilarPeopleUnhappy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedContactOnList": "Steht auf {name}s Liste",
+  "@feedContactOnList": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ideaGiven": "Verschenkt",
+  "ideaStartGroup": "Gruppe starten",
+  "ideaGivenAsk": "{name} wird gefragt, wie es gefällt.",
+  "@ideaGivenAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackTitleMe": "Wie gefällt dir {product}?",
+  "@giftFeedbackTitleMe": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackFrom": "Geschenk von {name}",
+  "@giftFeedbackFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackTitleFor": "Wie kam {product} bei {name} an?",
+  "@giftFeedbackTitleFor": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackHint": "Deine Antwort hilft anderen beim Schenken – anonym.",
+  "giftFeedbackRate": "Bewerten",
+  "giftFeedbackThanks": "Danke! Das fließt in Empfehlungen ein.",
+  "contactWishesTab": "Wünsche",
+  "contactTraitsBanner": "Füll den Steckbrief für {name} aus – dann siehst du in Entdecken passende Ideen und bei jeder Idee, ob sie passt.",
+  "@contactTraitsBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFeedbackFromGroup": "Gemeinsames Geschenk, organisiert von {name}",
+  "@giftFeedbackFromGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceTitle": "Woher weißt du das?",
+  "wishSourceSaid": "{name} hat es mir gesagt",
+  "@wishSourceSaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceNoticed": "Hab ich selbst mitbekommen",
+  "wishSourceOther": "Jemand anderes hat es mir gesagt",
+  "wishSourceOtherName": "Wer hat es dir gesagt?",
+  "wishSourceLater": "Später",
+  "wishSourceSave": "Speichern",
+  "wishSourceLabel": "Woher",
+  "wishSourceMissing": "Woher? Antippen",
+  "wishSourceToYou": "{name} hat es dir gesagt",
+  "@wishSourceToYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceToOther": "{name} hat es {by} gesagt",
+  "@wishSourceToOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceNoticedYou": "Du hast es mitbekommen",
+  "wishSourceNoticedOther": "{by} hat es mitbekommen",
+  "@wishSourceNoticedOther": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceAddedBy": "Eingetragen von {by}",
+  "@wishSourceAddedBy": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "wishSourceHint": "Damit du später noch weißt, woher die Idee kommt.",
+  "wishCustomTitleFor": "Wunsch für {name} eintragen",
+  "@wishCustomTitleFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishCustomHintFor": "Schreib auf, was sich {name} wünscht – auch wenn es das hier nicht als Produkt gibt.",
+  "@wishCustomHintFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wishCustomNameFor": "Was wünscht sich {name}?",
+  "@wishCustomNameFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedLikeHint": "Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt es nur mit „Wünsch ich mir“.",
+  "feedLikeHintEarmark": "Für {name} merken",
+  "@feedLikeHintEarmark": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedBrowsingAt": "Du stöberst bei {name} · deine Likes zählen für dich",
+  "@feedBrowsingAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedLikesForYou": "Deine Likes zählen für dich",
+  "giftFeedbackDontKnow": "Weiß ich nicht"
 }

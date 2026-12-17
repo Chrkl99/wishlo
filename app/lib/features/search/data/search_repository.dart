@@ -33,17 +33,34 @@ abstract interface class SearchRepository {
     required String forProfileId,
   });
 
-  /// `null` nimmt die Bewertung zurück.
+  /// `null` nimmt die Bewertung zurück. [comment]: ein kurzer Satz.
   Future<void> rateOwned({
     required String profileId,
     required String productId,
     Satisfaction? rating,
+    String? comment,
   });
 
   Future<List<MyEarmark>> myEarmarks();
+
+  /// Weitere Geschenkideen für eine Person (nicht auf ihrer Wunschliste).
+  Future<List<GiftSuggestion>> suggestions(String profileId);
   Future<void> linkEarmark({
     required String earmarkId,
     required String profileId,
+  });
+
+  /// Idee als verschenkt markieren; liefert die Rückfrage "Hat es gefallen?".
+  Future<String> markGiven(String earmarkId);
+
+  /// Offene Rückfragen für mich und meine Profile ohne App.
+  Future<List<GiftFeedbackRequest>> feedbackRequests();
+
+  /// [rating] null: nicht bekommen / verwerfen.
+  Future<void> answerFeedback(
+    String requestId, {
+    Satisfaction? rating,
+    String? comment,
   });
 }
 
@@ -131,6 +148,7 @@ class SupabaseSearchRepository implements SearchRepository {
     required String profileId,
     required String productId,
     Satisfaction? rating,
+    String? comment,
   }) => guard(
     () => _client.rpc<void>(
       'rate_owned',
@@ -138,9 +156,29 @@ class SupabaseSearchRepository implements SearchRepository {
         'p_profile_id': profileId,
         'p_product_id': productId,
         'p_rating': rating?.dbValue,
+        'p_comment': comment?.trim().isEmpty ?? true ? null : comment!.trim(),
       },
     ),
   );
+
+  @override
+  Future<List<GiftSuggestion>> suggestions(String profileId) => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_gift_suggestions',
+      params: {'p_for_profile_id': profileId},
+    );
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        GiftSuggestion(
+          gift: GiftHit.fromJson(r),
+          verdict: FitVerdict.fromDb(r['verdict'] as String?),
+          reasons: [
+            for (final x in (r['reasons'] as List<dynamic>? ?? const []))
+              FitReason.fromJson(x as Map<String, dynamic>),
+          ],
+        ),
+    ];
+  });
 
   @override
   Future<List<MyEarmark>> myEarmarks() => guard(() async {
@@ -149,6 +187,39 @@ class SupabaseSearchRepository implements SearchRepository {
       for (final r in rows) MyEarmark.fromJson(r as Map<String, dynamic>),
     ];
   });
+
+  @override
+  Future<String> markGiven(String earmarkId) => guard(
+    () => _client.rpc<String>(
+      'mark_gift_given',
+      params: {'p_earmark_id': earmarkId},
+    ),
+  );
+
+  @override
+  Future<List<GiftFeedbackRequest>> feedbackRequests() => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('get_gift_feedback_requests');
+    return [
+      for (final r in rows)
+        GiftFeedbackRequest.fromJson(r as Map<String, dynamic>),
+    ];
+  });
+
+  @override
+  Future<void> answerFeedback(
+    String requestId, {
+    Satisfaction? rating,
+    String? comment,
+  }) => guard(
+    () => _client.rpc<void>(
+      'answer_gift_feedback',
+      params: {
+        'p_id': requestId,
+        'p_rating': rating?.dbValue,
+        'p_comment': comment,
+      },
+    ),
+  );
 
   @override
   Future<void> linkEarmark({

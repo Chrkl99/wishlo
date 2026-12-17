@@ -3,7 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
+import '../domain/birthday.dart';
 import '../domain/friend.dart';
+import '../domain/person_occasion.dart';
 
 part 'friends_repository.g.dart';
 
@@ -13,12 +15,61 @@ abstract interface class FriendsRepository {
   Future<FriendRelation> sendRequest(String profileId);
   Future<void> respond(String profileId, {required bool accept});
   Future<void> remove(String profileId);
+
+  /// Geburtstage der Freunde und eigene Anlässe (unsortiert).
+  Future<List<PersonOccasion>> occasions(String myProfileId);
+  Future<void> addOccasion({
+    required String name,
+    required String title,
+    required Birthday date,
+    String? profileId,
+    bool yearly = true,
+    int? year,
+  });
+  Future<void> removeOccasion(String id);
 }
 
 class SupabaseFriendsRepository implements FriendsRepository {
   SupabaseFriendsRepository(this._client);
 
   final SupabaseClient _client;
+
+  @override
+  Future<List<PersonOccasion>> occasions(String myProfileId) => guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('get_occasions');
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        PersonOccasion.fromJson(r),
+    ];
+  });
+
+  @override
+  Future<void> addOccasion({
+    required String name,
+    required String title,
+    required Birthday date,
+    String? profileId,
+    bool yearly = true,
+    int? year,
+  }) => guard(
+    () => _client.rpc<String>(
+      'add_occasion',
+      params: {
+        'p_name': name.trim(),
+        'p_title': title.trim(),
+        'p_day': date.day,
+        'p_month': date.month,
+        'p_profile_id': profileId,
+        'p_yearly': yearly,
+        'p_year': year,
+      },
+    ),
+  );
+
+  /// Nur selbst eingetragene Anlässe lassen sich löschen.
+  @override
+  Future<void> removeOccasion(String id) =>
+      guard(() => _client.from('occasions').delete().eq('id', id));
 
   static const _person = 'id, name, handle, avatar_url, avatar_preset';
 

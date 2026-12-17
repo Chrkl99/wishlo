@@ -69,9 +69,7 @@ const asString = (v: unknown): string | null => {
 export function parseProductPage(html: string, pageUrl: string): PageProduct | null {
   const ld = jsonLdProduct(html);
   const title = asString(ld?.["name"]) ?? meta(html, "og:title") ??
-    (/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1]
-      ? decode(/<title[^>]*>([^<]*)<\/title>/i.exec(html)![1])
-      : null);
+    (/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ? decode(/<title[^>]*>([^<]*)<\/title>/i.exec(html)![1]) : null);
   if (!title) return null;
 
   const gtinRaw = asString(
@@ -142,4 +140,85 @@ export function isValidGtin(value: string): boolean {
     sum += i % 2 === 0 ? d * 3 : d;
   }
   return (10 - (sum % 10)) % 10 === Number(value[value.length - 1]);
+}
+
+// ---------------------------------------------------------------------------
+// Preis und Verfügbarkeit (schema.org Offer / AggregateOffer, sonst Meta-Tags)
+// ---------------------------------------------------------------------------
+
+export type Availability = "in_stock" | "out_of_stock" | "unknown";
+
+export interface PageOffer {
+  /** Preis in Cent (ohne Versand), null wenn nicht lesbar. */
+  priceCents: number | null;
+  currency: string | null;
+  availability: Availability;
+}
+
+/** "49,99" / "1.299,00" / "49.99" / 49.99 -> Cent; sonst null. */
+export function parsePriceCents(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) : null;
+  if (typeof v !== "string") return null;
+  let s = v.replace(/[^\d.,]/g, "");
+  if (!s) return null;
+  const lastComma = s.lastIndexOf(","), lastDot = s.lastIndexOf(".");
+  if (lastComma > lastDot) s = s.replace(/\./g, "").replace(",", ".");
+  else if (lastDot > lastComma && lastComma >= 0) s = s.replace(/,/g, "");
+  else if (lastComma < 0 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 && n < 10_000_000 ? Math.round(n * 100) : null;
+}
+
+function availabilityOf(v: unknown): Availability {
+  const s = (asString(v) ?? "").toLowerCase();
+  if (!s) return "unknown";
+  if (/(outofstock|soldout|discontinued|out of stock|oos)/.test(s.replace(/[_\s-]/g, ""))) return "out_of_stock";
+  if (
+    /(instock|limitedavailability|onlineonly|instoreonly|preorder|backorder|in stock)/.test(s.replace(/[_\s-]/g, ""))
+  ) {
+    return "in_stock";
+  }
+  return "unknown";
+}
+
+function firstOffer(offers: unknown): Json | null {
+  if (Array.isArray(offers)) {
+    // Günstigstes lesbares Angebot der Seite (mehrere Varianten)
+    let best: Json | null = null;
+    let bestPrice = Infinity;
+    for (const o of offers) {
+      const f = firstOffer(o);
+      const p = f ? parsePriceCents(f["price"] ?? f["lowPrice"]) : null;
+      if (f && p !== null && p < bestPrice) [best, bestPrice] = [f, p];
+    }
+    return best ?? (offers.length ? firstOffer(offers[0]) : null);
+  }
+  if (offers && typeof offers === "object") {
+    const o = offers as Json;
+    if (o["offers"] && o["price"] === undefined && o["lowPrice"] === undefined) return firstOffer(o["offers"]);
+    return o;
+  }
+  return null;
+}
+
+export function parsePageOffer(html: string): PageOffer {
+  const offer = firstOffer(jsonLdProduct(html)?.["offers"]);
+  let priceCents: number | null = null;
+  let currency: string | null = null;
+  let availability: Availability = "unknown";
+  if (offer) {
+    const spec = offer["priceSpecification"] as Json | undefined;
+    priceCents = parsePriceCents(offer["price"] ?? offer["lowPrice"] ?? spec?.["price"]);
+    currency = asString(offer["priceCurrency"] ?? spec?.["priceCurrency"]);
+    availability = availabilityOf(offer["availability"]);
+  }
+  if (priceCents === null) {
+    priceCents = parsePriceCents(meta(html, "product:price:amount") ?? meta(html, "og:price:amount"));
+    currency = meta(html, "product:price:currency") ?? meta(html, "og:price:currency") ?? currency;
+  }
+  if (availability === "unknown") {
+    availability = availabilityOf(meta(html, "product:availability") ?? meta(html, "og:availability"));
+  }
+  currency = currency && /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : null;
+  return { priceCents: currency ? priceCents : null, currency: priceCents === null ? null : currency, availability };
 }

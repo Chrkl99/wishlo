@@ -10,18 +10,18 @@ class AvatarPreset {
   final Color color;
 
   static const all = [
-    AvatarPreset('fox', Icons.pets, Color(0xFFFF8A5B)),
-    AvatarPreset('bunny', Icons.cruelty_free, Color(0xFFE59AC8)),
-    AvatarPreset('bird', Icons.flutter_dash, Color(0xFF5BA4FF)),
-    AvatarPreset('bee', Icons.emoji_nature, Color(0xFFF2C14E)),
-    AvatarPreset('rocket', Icons.rocket_launch, Color(0xFF7A6CF0)),
-    AvatarPreset('ball', Icons.sports_soccer, Color(0xFF3DBE8B)),
-    AvatarPreset('palette', Icons.palette, Color(0xFFEF6B6B)),
-    AvatarPreset('music', Icons.music_note, Color(0xFF1FB5A8)),
-    AvatarPreset('star', Icons.star, Color(0xFFFFB547)),
-    AvatarPreset('leaf', Icons.eco, Color(0xFF6BBF59)),
-    AvatarPreset('bear', Icons.child_care, Color(0xFFB98A62)),
-    AvatarPreset('castle', Icons.castle, Color(0xFF8C2F6B)),
+    AvatarPreset('fox', Icons.pets, Color(0xFFC98468)),
+    AvatarPreset('bunny', Icons.cruelty_free, Color(0xFFB98AA6)),
+    AvatarPreset('bird', Icons.flutter_dash, Color(0xFF6F93B8)),
+    AvatarPreset('bee', Icons.emoji_nature, Color(0xFFC4A052)),
+    AvatarPreset('rocket', Icons.rocket_launch, Color(0xFF857DB5)),
+    AvatarPreset('ball', Icons.sports_soccer, Color(0xFF5F9C80)),
+    AvatarPreset('palette', Icons.palette, Color(0xFFC07670)),
+    AvatarPreset('music', Icons.music_note, Color(0xFF5A9C94)),
+    AvatarPreset('star', Icons.star, Color(0xFFC79A55)),
+    AvatarPreset('leaf', Icons.eco, Color(0xFF7E9F6C)),
+    AvatarPreset('bear', Icons.child_care, Color(0xFFA2856A)),
+    AvatarPreset('castle', Icons.castle, Color(0xFF86687F)),
   ];
 
   static AvatarPreset? byId(String? id) {
@@ -63,13 +63,13 @@ class ProfileAvatar extends StatelessWidget {
     } else if (preset != null) {
       avatar = CircleAvatar(
         radius: radius,
-        backgroundColor: preset.color.withValues(alpha: 0.2),
+        backgroundColor: preset.color.withValues(alpha: 0.16),
         child: Icon(preset.icon, color: preset.color, size: radius),
       );
     } else {
       avatar = CircleAvatar(
         radius: radius,
-        backgroundColor: scheme.primaryContainer,
+        backgroundColor: scheme.surfaceContainerHighest,
         child: Text(
           name.isEmpty ? '?' : name.characters.first.toUpperCase(),
           style: TextStyle(

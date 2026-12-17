@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wishlo/core/analytics/analytics.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
+import 'package:wishlo/core/storage/preferences.dart';
 import 'package:wishlo/features/feed/data/feed_repository.dart';
 import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/feed/presentation/feed_controller.dart';
@@ -14,7 +16,11 @@ void main() {
   late MockAnalytics analytics;
   final provider = feedControllerProvider('p-anna', FeedTab.forYou);
 
-  setUp(() {
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({'analytics_consent': false});
+    prefs = await SharedPreferences.getInstance();
     analytics = MockAnalytics();
     repo = FakeFeedRepository(
       forYou: [for (var i = 0; i < 12; i++) feedItem('v$i', likes: 1)],
@@ -23,6 +29,7 @@ void main() {
       overrides: [
         feedRepositoryProvider.overrideWithValue(repo),
         analyticsProvider.overrideWithValue(analytics),
+        sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       retry: (_, _) => null,
     );
@@ -91,5 +98,14 @@ void main() {
     c.recordView('v1', const Duration(seconds: 4), completed: false);
     await Future<void>.delayed(Duration.zero);
     expect(repo.views, [('v1', 4000)]);
+  });
+
+  test('persönliche Sehhistorie nur mit Einwilligung', () async {
+    final c = await load();
+    c.recordView('v1', const Duration(seconds: 4), completed: false);
+    await container.read(analyticsConsentProvider.notifier).set(true);
+    c.recordView('v2', const Duration(seconds: 4), completed: true);
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.personalViews, [false, true]);
   });
 }

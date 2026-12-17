@@ -94,12 +94,18 @@ class _ProductBody extends ConsumerWidget {
   }
 
   Future<void> _rate(BuildContext context, AppLocalizations l10n) async {
-    final rating = await askSatisfaction(context, current: page.mySatisfaction);
-    if (rating == null || !context.mounted) return;
+    final feedback = await askOwnedFeedback(
+      context,
+      current: page.mySatisfaction,
+      comment: page.myComment,
+    );
+    if (feedback == null || !context.mounted) return;
     await _run(
       context,
-      () => controller.rate(rating),
-      success: l10n.satisfactionThanks,
+      () => controller.rate(feedback.rating, comment: feedback.comment),
+      success: feedback.isNegative
+          ? l10n.ownedNegativeSnack
+          : l10n.satisfactionThanks,
     );
   }
 
@@ -144,7 +150,8 @@ class _ProductBody extends ConsumerWidget {
             TextButton.icon(
               key: const Key('product-compare'),
               icon: const Icon(Icons.storefront_outlined),
-              onPressed: () => OffersSheet.show(
+              // Direkt zum günstigsten Shop, danach Hinweis mit "Andere Shops"
+              onPressed: () => OffersSheet.openCheapest(
                 context,
                 productId: page.id,
                 productTitle: page.title,
@@ -159,11 +166,21 @@ class _ProductBody extends ConsumerWidget {
         ),
         if (s != null) ...[
           const SizedBox(height: 4),
-          Text(
-            '${satisfactionEmoji(Satisfaction.happy)} '
-            '${l10n.productSatisfaction(s.happyPercent, s.total)}',
+          Row(
             key: const Key('product-satisfaction'),
-            style: theme.textTheme.bodySmall,
+            children: [
+              StarRating(value: s.average),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  l10n.productStars(
+                    s.average.toStringAsFixed(1).replaceAll('.', ','),
+                    s.total,
+                  ),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: 16),
@@ -207,6 +224,8 @@ class _ProductBody extends ConsumerWidget {
                   final result = await showEarmarkSheet(
                     context,
                     productId: page.id,
+                    productTitle: page.title,
+                    priceCents: page.priceFromCents,
                   );
                   if (result != null) controller.setEarmarked(result);
                 },
@@ -218,22 +237,46 @@ class _ProductBody extends ConsumerWidget {
           ListTile(
             key: const Key('product-my-rating'),
             contentPadding: EdgeInsets.zero,
-            leading: Text(
-              page.mySatisfaction == null
-                  ? '⭐'
-                  : satisfactionEmoji(page.mySatisfaction!),
-              style: const TextStyle(fontSize: 24),
-            ),
             title: Text(l10n.productMyRating),
-            subtitle: page.mySatisfaction == null
+            subtitle: page.mySatisfaction == null && page.myComment == null
                 ? null
-                : Text(satisfactionLabel(l10n, page.mySatisfaction!)),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (page.mySatisfaction != null)
+                        StarRating(
+                          value: page.mySatisfaction!.stars.toDouble(),
+                        ),
+                      if (page.myComment != null) Text('„${page.myComment}“'),
+                    ],
+                  ),
             trailing: TextButton(
               onPressed: () => _rate(context, l10n),
               child: Text(l10n.productRateNow),
             ),
           ),
         ],
+        const SizedBox(height: 24),
+        Text(
+          l10n.productReviews,
+          key: const Key('product-reviews'),
+          style: theme.textTheme.titleMedium,
+        ),
+        if (s != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: _ReviewSummary(summary: s),
+          ),
+        if (page.reviews.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.productNoReviews,
+              style: theme.textTheme.bodyMedium,
+            ),
+          )
+        else
+          for (final r in page.reviews) ProductReviewTile(review: r),
         const SizedBox(height: 24),
         Text(l10n.productVideos, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -305,5 +348,52 @@ class _ProductBody extends ConsumerWidget {
           ),
       ],
     );
+  }
+}
+
+/// Balken: wie viele Besitzer 5, 4, 3, 2 oder 1 Stern gegeben haben.
+class _ReviewSummary extends StatelessWidget {
+  const _ReviewSummary({required this.summary});
+
+  final SatisfactionSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final total = summary.total == 0 ? 1 : summary.total;
+    Widget row(int stars) => Padding(
+      key: Key('stars-row-$stars'),
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 28,
+            child: Text('$stars', style: theme.textTheme.bodySmall),
+          ),
+          const Icon(Icons.star_rounded, size: 14, color: Color(0xFFF5A623)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: summary.count(stars) / total,
+                minHeight: 8,
+                color: theme.colorScheme.onSurface,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 32,
+            child: Text(
+              '${summary.count(stars)}',
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Column(children: [for (var i = 5; i >= 1; i--) row(i)]);
   }
 }

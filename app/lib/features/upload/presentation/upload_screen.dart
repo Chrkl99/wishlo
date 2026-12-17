@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/generated/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../creator/domain/creator_status.dart';
+import '../../creator/presentation/creator_controller.dart';
 import '../../profile/domain/profile.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import 'steps/details_step.dart';
 import 'steps/edit_step.dart';
-import 'steps/product_step.dart';
+import 'steps/links_step.dart';
 import 'steps/publish_step.dart';
 import 'steps/source_step.dart';
 import 'upload_controller.dart';
@@ -19,7 +23,7 @@ class UploadScreen extends ConsumerWidget {
   String _stepLabel(AppLocalizations l10n, UploadStep s) => switch (s) {
     UploadStep.source => l10n.uploadStepSource,
     UploadStep.edit => l10n.uploadStepEdit,
-    UploadStep.product => l10n.uploadStepProduct,
+    UploadStep.links => l10n.uploadStepLinks,
     UploadStep.details => l10n.uploadStepDetails,
     UploadStep.publish => l10n.uploadStepPublish,
   };
@@ -42,6 +46,29 @@ class UploadScreen extends ConsumerWidget {
             onPressed: () => ref.read(activeProfileIdProvider.notifier).reset(),
             child: Text(l10n.uploadSwitchToMain),
           ),
+        ),
+      );
+    }
+
+    // Nur Creator und das Wishlo-Team (falls jemand per Link hierher kommt)
+    final creator = ref.watch(creatorStatusControllerProvider).value;
+    if (creator == null || !creator.canUpload) {
+      final pending = creator?.state == CreatorApplicationState.pending;
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.uploadTitle)),
+        body: EmptyState(
+          key: const Key('upload-creators-only'),
+          icon: Icons.videocam_off_outlined,
+          message: pending
+              ? l10n.uploadCreatorPending
+              : l10n.uploadCreatorsOnly,
+          action: creator != null && creator.canApply
+              ? FilledButton(
+                  key: const Key('upload-apply-creator'),
+                  onPressed: () => context.push(AppRoutes.creatorApply),
+                  child: Text(l10n.creatorApplyButton),
+                )
+              : null,
         ),
       );
     }
@@ -80,7 +107,9 @@ class UploadScreen extends ConsumerWidget {
                     index: step.index,
                     total: total,
                     label: l10n.uploadStepOf(step.index + 1, total),
-                    title: _stepLabel(l10n, step),
+                    title: step == UploadStep.edit && state.draft.isPhotoPost
+                        ? l10n.uploadStepPhotos
+                        : _stepLabel(l10n, step),
                   ),
                 ),
         ),
@@ -91,7 +120,7 @@ class UploadScreen extends ConsumerWidget {
             child: switch (step) {
               UploadStep.source => const SourceStep(),
               UploadStep.edit => const EditStep(),
-              UploadStep.product => const ProductStep(),
+              UploadStep.links => const LinksStep(),
               UploadStep.details => const DetailsStep(),
               UploadStep.publish => const PublishStep(),
             },

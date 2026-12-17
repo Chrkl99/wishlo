@@ -356,9 +356,13 @@ class StartGroupInput {
     this.shareToken,
     this.title,
     this.bufferCents = 0,
+    this.memberProfileIds = const [],
   });
 
   final String? recipientProfileId;
+
+  /// Freunde, die direkt beim Start mit in die Gruppe kommen.
+  final List<String> memberProfileIds;
   final String? itemId;
 
   /// Kinderliste per Link geöffnet: der Link berechtigt zum Starten.

@@ -45,20 +45,32 @@ void main() {
       expect(item.friendActivity, FriendActivity.liked);
     });
 
-    test('Reaktionen schließen sich aus wie im Backend', () {
-      final item = feedItem('v1', likes: 4, liked: true);
-      final owned = item.withReaction(Reaction.owned, on: true);
-      expect(owned.owned, isTrue);
-      expect(owned.liked, isFalse);
-      expect(owned.likeCount, 3);
+    test(
+      'Like steht für sich, Wunsch und Hab ich schon schließen sich aus',
+      () {
+        final item = feedItem('v1', likes: 4, liked: true);
+        final wished = item.withReaction(Reaction.wish, on: true);
+        expect(wished.wished && wished.liked, isTrue);
+        expect(wished.likeCount, 4);
 
-      final liked = owned.withReaction(Reaction.like, on: true);
-      expect(liked.liked, isTrue);
-      expect(liked.owned, isFalse);
-      expect(liked.likeCount, 4);
+        final owned = wished.withReaction(Reaction.owned, on: true);
+        expect(owned.owned, isTrue);
+        expect(
+          owned.wished,
+          isFalse,
+          reason: 'Hab ich schon ersetzt den Wunsch',
+        );
+        expect(owned.liked, isTrue, reason: 'Like bleibt');
 
-      expect(liked.withReaction(Reaction.like, on: false).likeCount, 3);
-    });
+        final again = owned.withReaction(Reaction.wish, on: true);
+        expect(again.wished, isTrue);
+        expect(again.owned, isFalse);
+
+        final nope = again.withReaction(Reaction.notInterested, on: true);
+        expect(nope.liked || nope.wished, isFalse);
+        expect(nope.likeCount, 3);
+      },
+    );
   });
 
   group('Kommentare', () {

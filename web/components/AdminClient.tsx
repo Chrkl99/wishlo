@@ -6,10 +6,18 @@ import {
   AdminError,
   allowedActions,
   type Appeal,
+  type Creator,
+  type CreatorApplication,
   decideAppeal,
+  decideApplication,
+  getApplications,
   getAppeals,
+  getCreators,
   getKpis,
   getQueue,
+  getReviewQueue,
+  getDsaStats,
+  getRevenue,
   isAdmin,
   type Kpis,
   type ModerationAction,
@@ -17,7 +25,13 @@ import {
   type QueueItem,
   type QueueTarget,
   resolveItem,
+  type DsaStats,
+  type Revenue,
+  type ReviewVideo,
+  reviewVideo,
   type Session,
+  setAmazonRevenue,
+  setCommission,
   SESSION_KEY,
   sessionValid,
   signIn,
@@ -25,15 +39,23 @@ import {
 import { formatDate } from "@/lib/format";
 import { type Locale, messages } from "@/lib/i18n";
 import { reportError } from "@/lib/sentry";
+import { ApplicationList, CreatorList } from "./admin/Creators";
+import { DsaPanel } from "./admin/DsaPanel";
+import { RevenuePanel } from "./admin/RevenuePanel";
+import { ReviewQueue } from "./admin/ReviewQueue";
 
-type Tab = "open" | "closed" | "appeals";
+type Tab = "review" | "creators" | "open" | "closed" | "appeals" | "revenue" | "dsa";
+const TABS: Tab[] = ["review", "creators", "open", "closed", "appeals", "revenue", "dsa"];
 
 interface Props {
   locale: Locale;
   api: { url: string; anonKey: string };
 }
 
-/** Admin-Ansicht: Melde-Warteschlange, Verlauf, Widersprüche, Kennzahlen. */
+/**
+ * Admin-Ansicht: Video-Prüfung, Creator-Bewerbungen, Meldungen, Verlauf,
+ * Widersprüche, Einnahmen und Kennzahlen.
+ */
 export function AdminClient({ locale, api }: Props) {
   const t = messages[locale].admin;
   const config: ApiConfig = api;
@@ -144,9 +166,14 @@ function Dashboard({
   onSignOut: (message?: string | null) => void;
 }) {
   const t = messages[locale].admin;
-  const [tab, setTab] = useState<Tab>("open");
+  const [tab, setTab] = useState<Tab>("review");
   const [items, setItems] = useState<QueueItem[] | null>(null);
   const [appeals, setAppeals] = useState<Appeal[] | null>(null);
+  const [review, setReview] = useState<ReviewVideo[] | null>(null);
+  const [applications, setApplications] = useState<CreatorApplication[] | null>(null);
+  const [creators, setCreators] = useState<Creator[] | null>(null);
+  const [revenue, setRevenue] = useState<Revenue | null>(null);
+  const [dsa, setDsa] = useState<DsaStats | null>(null);
   const [kpis, setKpis] = useState<Kpis | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -166,13 +193,33 @@ function Dashboard({
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [k, list] = await Promise.all([
-        getKpis(config, session),
-        tab === "appeals" ? getAppeals(config, session) : getQueue(config, session, tab),
-      ]);
-      setKpis(k);
-      if (tab === "appeals") setAppeals(list as Appeal[]);
-      else setItems(list as QueueItem[]);
+      const kpiPromise = getKpis(config, session);
+      switch (tab) {
+        case "review":
+          setReview(await getReviewQueue(config, session));
+          break;
+        case "creators": {
+          const [a, c] = await Promise.all([getApplications(config, session), getCreators(config, session)]);
+          setApplications(a);
+          setCreators(c);
+          break;
+        }
+        case "appeals":
+          setAppeals(await getAppeals(config, session));
+          break;
+        case "revenue":
+          setRevenue(await getRevenue(config, session));
+          break;
+        case "dsa":
+          setDsa(await getDsaStats(config, session));
+          break;
+        default: {
+          const list = await getQueue(config, session, tab);
+          // Videos aus der Prüfung (ohne Meldungen) stehen unter „Video-Prüfung“
+          setItems(tab === "open" ? list.filter((i) => i.source !== "auto") : list);
+        }
+      }
+      setKpis(await kpiPromise);
     } catch (e) {
       fail(e);
     }
@@ -197,7 +244,7 @@ function Dashboard({
       </div>
       {kpis && <KpiRow locale={locale} kpis={kpis} />}
       <nav className="admin-tabs" role="tablist">
-        {(["open", "closed", "appeals"] as Tab[]).map((k) => (
+        {TABS.map((k) => (
           <button
             key={k}
             type="button"
@@ -215,7 +262,68 @@ function Dashboard({
       </nav>
       {error && <p className="admin-error" role="alert">{error}</p>}
       {notice && <p className="banner" role="status">{notice}</p>}
-      {tab !== "appeals" && items && (
+      {tab === "review" && review && (
+        <ReviewQueue
+          locale={locale}
+          videos={review}
+          onDecide={async (v, approve, reason, note) => {
+            try {
+              await reviewVideo(config, session, v.id, approve, reason, note);
+              setNotice(approve ? t.review.approved : t.review.rejected);
+              await load();
+            } catch (e) {
+              fail(e);
+            }
+          }}
+        />
+      )}
+      {tab === "creators" && applications && (
+        <ApplicationList
+          locale={locale}
+          applications={applications}
+          onDecide={async (a, accept, reason, bp) => {
+            try {
+              await decideApplication(config, session, a.id, accept, reason, bp);
+              setNotice(accept ? t.applications.accepted : t.applications.rejected);
+              await load();
+            } catch (e) {
+              fail(e);
+            }
+          }}
+        />
+      )}
+      {tab === "creators" && creators && (
+        <CreatorList
+          locale={locale}
+          creators={creators}
+          onSetCommission={async (c, bp) => {
+            try {
+              await setCommission(config, session, c.profile_id, bp);
+              setNotice(t.creators.saved);
+              await load();
+            } catch (e) {
+              fail(e);
+            }
+          }}
+        />
+      )}
+      {tab === "revenue" && revenue && (
+        <RevenuePanel
+          locale={locale}
+          revenue={revenue}
+          onSaveAmazon={async (month, cents) => {
+            try {
+              await setAmazonRevenue(config, session, month, cents);
+              setNotice(t.revenue.amazonSaved);
+              await load();
+            } catch (e) {
+              fail(e);
+            }
+          }}
+        />
+      )}
+      {tab === "dsa" && dsa && <DsaPanel locale={locale} stats={dsa} />}
+      {(tab === "open" || tab === "closed") && items && (
         <QueueList
           locale={locale}
           items={items}

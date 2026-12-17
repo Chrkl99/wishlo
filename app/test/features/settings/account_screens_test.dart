@@ -15,7 +15,13 @@ Future<void> openSettings(WidgetTester tester) async {
 
 Future<void> openDelete(WidgetTester tester) async {
   await openSettings(tester);
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('open-delete-account')),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.ensureVisible(find.byKey(const Key('open-delete-account')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('open-delete-account')));
   await tester.pumpAndSettle();
 }
@@ -53,9 +59,75 @@ void main() {
       await openSettings(tester);
       final toggle = find.byKey(const Key('analytics-consent'));
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      expect(consentSyncCalls, [
+        false,
+      ], reason: 'Stand beim Start an den Server');
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(consentSyncCalls, [false, true], reason: 'Änderung an den Server');
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(consentSyncCalls, [
+        false,
+        true,
+        false,
+      ], reason: 'Widerruf an den Server');
+    });
+
+    testWidgets('Meine Meldungen: Eingang, Stand und Entscheidung', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pumpWishlo(
+        tester,
+        account: FakeAccountRepository(
+          reports: [
+            MyReport(
+              id: 'r1',
+              targetType: 'video',
+              reason: 'misleading',
+              details: 'Preis stimmt nicht',
+              targetText: 'Siebträger',
+              state: ReportState.inReview,
+              createdAt: now.subtract(const Duration(hours: 3)),
+            ),
+            MyReport(
+              id: 'r2',
+              targetType: 'comment',
+              reason: 'spam',
+              state: ReportState.rejected,
+              createdAt: now.subtract(const Duration(days: 2)),
+              handledAt: now.subtract(const Duration(days: 1)),
+            ),
+          ],
+        ),
+      );
+      await openSettings(tester);
+      final open = find.byKey(const Key('open-my-reports'));
+      // Liste ist länger als der Bildschirm (Creator-Bereich oben)
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Video · Preis, Link oder Produkt stimmt nicht'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Deine Beschreibung: „Preis stimmt nicht“'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('In Prüfung – der Inhalt ist bis dahin offline'),
+        findsOneWidget,
+      );
+      expect(find.text('Kommentar · Spam oder Betrug'), findsOneWidget);
+      expect(
+        find.text('Entschieden: kein Verstoß festgestellt'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Entschieden vor'), findsOneWidget);
     });
   });
 
@@ -76,6 +148,7 @@ void main() {
       );
       expect(analytics.accountId, 'p-anna');
       expect(analytics.events.first.$2['session_number'], 1);
+      expect(consentSyncCalls, [true]);
     });
 
     testWidgets('Nein: nichts wird gesendet', (tester) async {

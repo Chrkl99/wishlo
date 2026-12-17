@@ -24,29 +24,49 @@ IconData categoryIcon(String? slug) => switch (slug) {
 
 List<Color> categoryGradient(String? slug) {
   final hue = ((slug ?? 'gift').hashCode % 360).abs().toDouble();
+  // Gedeckte, fast neutrale Töne: ein Hauch Farbe je Kategorie
   return [
-    HSLColor.fromAHSL(1, hue, 0.45, 0.32).toColor(),
-    HSLColor.fromAHSL(1, (hue + 40) % 360, 0.55, 0.18).toColor(),
+    HSLColor.fromAHSL(1, hue, 0.08, 0.30).toColor(),
+    HSLColor.fromAHSL(1, (hue + 20) % 360, 0.06, 0.13).toColor(),
   ];
 }
 
+/// Helle, ruhige Fläche je Kategorie für Vorschaubilder auf hellem Grund.
+Color categoryTint(String? slug) {
+  final hue = ((slug ?? 'gift').hashCode % 360).abs().toDouble();
+  return HSLColor.fromAHSL(1, hue, 0.14, 0.90).toColor();
+}
+
+/// Platzhalter mit Kategorie-Symbol. [dark] für Videoflächen, sonst hell.
 class CategoryTile extends StatelessWidget {
-  const CategoryTile({required this.slug, this.iconSize = 26, super.key});
+  const CategoryTile({
+    required this.slug,
+    this.iconSize = 26,
+    this.dark = false,
+    super.key,
+  });
 
   final String? slug;
   final double iconSize;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: categoryGradient(slug),
-      ),
-    ),
+    decoration: dark
+        ? BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: categoryGradient(slug),
+            ),
+          )
+        : BoxDecoration(color: categoryTint(slug)),
     child: Center(
-      child: Icon(categoryIcon(slug), color: Colors.white70, size: iconSize),
+      child: Icon(
+        categoryIcon(slug),
+        color: dark ? Colors.white60 : const Color(0x8C141413),
+        size: iconSize,
+      ),
     ),
   );
 }

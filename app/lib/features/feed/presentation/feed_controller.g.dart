@@ -25,7 +25,8 @@ final class FeedControllerProvider
   /// einem Fehler zurückgenommen.
   FeedControllerProvider._({
     required FeedControllerFamily super.from,
-    required (String, FeedTab, {String? friendId}) super.argument,
+    required (String, FeedTab, {String? friendId, FriendFeedMode? friendMode})
+    super.argument,
   }) : super(
          retry: null,
          name: r'feedControllerProvider',
@@ -59,7 +60,7 @@ final class FeedControllerProvider
   }
 }
 
-String _$feedControllerHash() => r'cb718a33d496addf877bec0588c1931b6246ac8e';
+String _$feedControllerHash() => r'c035524245353df9a211acb1b3d7bec36c1d7db1';
 
 /// Feed eines Profils in einem Tab. Lädt seitenweise nach und schließt
 /// bereits gezeigte Videos aus. Reaktionen werden sofort angezeigt und bei
@@ -72,7 +73,7 @@ final class FeedControllerFamily extends $Family
           AsyncValue<FeedState>,
           FeedState,
           FutureOr<FeedState>,
-          (String, FeedTab, {String? friendId})
+          (String, FeedTab, {String? friendId, FriendFeedMode? friendMode})
         > {
   FeedControllerFamily._()
     : super(
@@ -91,8 +92,9 @@ final class FeedControllerFamily extends $Family
     String profileId,
     FeedTab tab, {
     String? friendId,
+    FriendFeedMode? friendMode,
   }) => FeedControllerProvider._(
-    argument: (profileId, tab, friendId: friendId),
+    argument: (profileId, tab, friendId: friendId, friendMode: friendMode),
     from: this,
   );
 
@@ -105,12 +107,20 @@ final class FeedControllerFamily extends $Family
 /// einem Fehler zurückgenommen.
 
 abstract class _$FeedController extends $AsyncNotifier<FeedState> {
-  late final _$args = ref.$arg as (String, FeedTab, {String? friendId});
+  late final _$args =
+      ref.$arg
+          as (String, FeedTab, {String? friendId, FriendFeedMode? friendMode});
   String get profileId => _$args.$1;
   FeedTab get tab => _$args.$2;
   String? get friendId => _$args.friendId;
+  FriendFeedMode? get friendMode => _$args.friendMode;
 
-  FutureOr<FeedState> build(String profileId, FeedTab tab, {String? friendId});
+  FutureOr<FeedState> build(
+    String profileId,
+    FeedTab tab, {
+    String? friendId,
+    FriendFeedMode? friendMode,
+  });
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -125,8 +135,75 @@ abstract class _$FeedController extends $AsyncNotifier<FeedState> {
             >;
     return element.handleCreate(
       ref,
-      () => build(_$args.$1, _$args.$2, friendId: _$args.friendId),
+      () => build(
+        _$args.$1,
+        _$args.$2,
+        friendId: _$args.friendId,
+        friendMode: _$args.friendMode,
+      ),
     );
+  }
+}
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+
+@ProviderFor(FeedBudget)
+final feedBudgetProvider = FeedBudgetProvider._();
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+final class FeedBudgetProvider
+    extends $NotifierProvider<FeedBudget, Set<PriceBand>> {
+  /// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+  /// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+  FeedBudgetProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'feedBudgetProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$feedBudgetHash();
+
+  @$internal
+  @override
+  FeedBudget create() => FeedBudget();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<PriceBand> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<PriceBand>>(value),
+    );
+  }
+}
+
+String _$feedBudgetHash() => r'c91ce2a049515344e131ab56ed56b4156fb963af';
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+
+abstract class _$FeedBudget extends $Notifier<Set<PriceBand>> {
+  Set<PriceBand> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<PriceBand>, Set<PriceBand>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<PriceBand>, Set<PriceBand>>,
+              Set<PriceBand>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
   }
 }
 

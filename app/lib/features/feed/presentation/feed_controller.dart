@@ -6,6 +6,7 @@ import '../../../core/analytics/analytics.dart';
 import '../../profile/presentation/my_profiles_controller.dart';
 import '../data/feed_repository.dart';
 import '../domain/feed_item.dart';
+import '../domain/price_band.dart';
 
 part 'feed_controller.g.dart';
 
@@ -47,12 +48,15 @@ class FeedController extends _$FeedController {
     String profileId,
     FeedTab tab, {
     String? friendId,
+    FriendFeedMode? friendMode,
   }) async {
     final items = await _repo.fetch(
       profileId: profileId,
       tab: tab,
       limit: pageSize,
       friendId: friendId,
+      budget: ref.watch(feedBudgetProvider),
+      friendMode: friendMode,
     );
     return FeedState(items: items, hasMore: items.length == pageSize);
   }
@@ -76,6 +80,8 @@ class FeedController extends _$FeedController {
         limit: pageSize,
         exclude: [for (final i in current.items) i.videoId],
         friendId: friendId,
+        budget: ref.read(feedBudgetProvider),
+        friendMode: friendMode,
       );
       final latest = state.value ?? current;
       final known = {for (final i in latest.items) i.videoId};
@@ -124,6 +130,26 @@ class FeedController extends _$FeedController {
     );
   }
 
+  /// Nach negativer "Hab ich schon"-Rückmeldung: kommende Videos derselben
+  /// Kategorie oder Marke aus dem geladenen Feed nehmen (das aktuelle bleibt).
+  void dropSimilar(FeedItem item) {
+    final current = state.value;
+    if (current == null) return;
+    final at = current.items.indexWhere((i) => i.videoId == item.videoId);
+    state = AsyncData(
+      current.copyWith(
+        items: [
+          for (final (n, i) in current.items.indexed)
+            if (n <= at ||
+                (i.categorySlug != item.categorySlug &&
+                    (item.productBrand == null ||
+                        i.productBrand != item.productBrand)))
+              i,
+        ],
+      ),
+    );
+  }
+
   /// Optimistisch ändern; bei Fehler alten Stand zurück und Fehler weitergeben.
   Future<void> _optimistic(
     String videoId,
@@ -160,6 +186,13 @@ class FeedController extends _$FeedController {
       ref.read(analyticsProvider).capture(AnalyticsEvent.videoLiked);
     }
     return setReaction(videoId, Reaction.like, !current.liked);
+  }
+
+  /// "Wünsch ich mir": kommt ins Wunschprofil (unabhängig vom Like).
+  Future<void> toggleWish(String videoId) {
+    final current = item(videoId);
+    if (current == null) return Future.value();
+    return setReaction(videoId, Reaction.wish, !current.wished);
   }
 
   /// "Nicht mein Ding": Video verschwindet sofort aus dem Feed.
@@ -204,7 +237,8 @@ class FeedController extends _$FeedController {
   void setCommentCount(String videoId, int count) =>
       _replace(videoId, (i) => i.copyWith(commentCount: count));
 
-  /// Signale fürs Ranking; Fehler sind hier egal.
+  /// Signale fürs Ranking (Sehdauer, zu Ende gesehen, schnell weggewischt);
+  /// Fehler sind hier egal.
   void recordView(String videoId, Duration watched, {required bool completed}) {
     if (!ref.mounted || watched < const Duration(milliseconds: 300)) return;
     unawaited(
@@ -214,6 +248,9 @@ class FeedController extends _$FeedController {
             videoId: videoId,
             watchMs: watched.inMilliseconds,
             completed: completed,
+            // Persönliche Sehhistorie nur mit Einwilligung; anonyme Zähler je
+            // Video (Qualitätswert fürs Ranking) immer.
+            personal: ref.read(analyticsConsentProvider) ?? false,
           )
           .catchError((_) {}),
     );
@@ -227,6 +264,20 @@ class FeedController extends _$FeedController {
           .catchError((_) {}),
     );
   }
+}
+
+/// Budget-Filter im Feed (gilt für alle Tabs; leer = alle Preise).
+/// Videos ohne aktuellen Preis fallen bei aktivem Filter heraus.
+@Riverpod(keepAlive: true)
+class FeedBudget extends _$FeedBudget {
+  @override
+  Set<PriceBand> build() => const {};
+
+  void toggle(PriceBand band) => state = state.contains(band)
+      ? ({...state}..remove(band))
+      : {...state, band};
+
+  void clear() => state = const {};
 }
 
 /// Ob der Ton im Feed an ist (gilt für alle Videos).

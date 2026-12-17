@@ -403,3 +403,344 @@ Nachrichten kann die App nur innerhalb einer Stunde als gelöscht markieren.
 - **Zufriedenheit:** Nach „Hab ich" fragt ein kleines Sheet „Bist du zufrieden?" (Zufrieden / Geht so /
   Nicht zufrieden / Überspringen), später auf der Produktseite änderbar. Die eigene Bewertung sehen Freunde
   unter „Hab ich schon". Auf der Produktseite erscheint nur ein anonymer Anteil, und erst ab 3 Bewertungen.
+
+## Creator-Programm, Schritt 1: Bewerbung (15. Dezember 2026)
+
+Plan und offene Punkte: `docs/PLAN-creator-affiliate.md`. Abgestimmt: Mux bleibt, `products` bleibt intern
+(entsteht aus Shop-Links), idealo entfällt (Schritt 4), Upload nur für Creator und das Wishlo-Team.
+
+- **Bewerbung nur per RPC** (`apply_as_creator`): Hauptprofil mit abgeschlossenem Onboarding, eine offene
+  Bewerbung je Profil (Unique-Index), Pflicht-Zustimmung zu Richtlinien und Nutzungsbedingungen. Gespeichert
+  wird, **welche Fassung** zugestimmt wurde (`creator_guidelines_version`, `creator_terms_version` in
+  `app_settings`) und wann. Nach Ablehnung ist eine neue Bewerbung möglich; die alte bleibt als Verlauf.
+- **Social-Link:** nur Instagram- oder TikTok-Profile (`app.normalize_social_url`, ergänzt `https://`);
+  die App prüft mit derselben Regel vor dem Absenden.
+- **Status** über `get_my_creator_status()`: none / pending / accepted / rejected (+ Grund), `can_upload`,
+  `is_admin`, Provisionsanteil.
+- **Creator-Tabelle `creators`** mit eigenem Anteil in Basispunkten (Standard `creator_default_commission_bp`
+  = 7000). Vorbereitet für später: `trust_level`, `approved_videos`.
+- **Upload-Sperre im Backend:** Trigger `videos_creator_only` lässt Videos mit Nutzer-Login nur für Creator
+  und Admin-Konten zu (`app.can_upload`) – auch wenn jemand die App umgeht. Bestehende Videos bleiben.
+- **Admin-Funktionen** (`admin_list_creator_applications`, `admin_decide_creator_application`,
+  `admin_set_creator_commission`) gibt es schon; die Oberfläche kommt in Schritt 2 (Web-Admin).
+  Ablehnen nur mit Grund, Entscheidungen sind endgültig.
+- **App:** Kasten im Profil (bewerben / wird geprüft / abgelehnt mit Grund + erneut bewerben / Creator mit
+  Anteil / Wishlo-Team). Der Tab „Teilen“ erscheint nur bei `can_upload`; ein direkter Aufruf zeigt einen
+  Hinweis. Richtlinien und Bedingungen sind **Entwürfe** in den ARB-Dateien (siehe `TODO-keys.md`).
+- **Datenexport** enthält Bewerbungen und Creator-Eintrag (`export_my_data` ruft die alte Fassung
+  `app.export_my_data_v1` auf und ergänzt).
+
+## Creator-Programm, Schritt 2: Admin-Bereich (15. Dezember 2026)
+
+- **Web-Admin** (`/admin`, wie bisher nur `accounts.is_admin`) hat jetzt die Tabs **Video-Prüfung**, **Creator**,
+  Meldungen, Erledigt, Widersprüche und **Einnahmen**. Kennzahlen um offene Bewerbungen und Creator ergänzt
+  (`admin_get_kpis` erweitert die alte Fassung `app.admin_get_kpis_v1`).
+- **Video-Prüfung** (`admin_get_review_queue`): alle Videos mit Status `review` – neu hochgeladen, nach
+  Änderung oder nach 3 Meldungen offline. Gemeldete zuerst. Abspielen per HLS (Safari nativ, sonst hls.js,
+  nur in der Admin-Seite geladen). Dazu Creator (Anzeigename, freigegebene Videos, Verstöße), Produkt,
+  Meldungen, automatische Prüfungen und **Shop-Links mit ausgelesenen Preisen**
+  (`app.video_review_links`; bis Schritt 3 Produkt-Link + gespeicherte Angebote, danach die Shop-Links am Video).
+- **Entscheidung** (`admin_review_video`): Freigeben → `live` (offene Meldungen werden abgewiesen, Zähler
+  `creators.approved_videos` für spätere Vertrauensstufen). Ablehnen → `removed` mit
+  `review_reason` (zu dunkel / Produkt nicht erkennbar / Link passt nicht / Kennzeichnung fehlt / Sonstiges)
+  und optionalem Hinweis (`moderation_reason`, bei „Sonstiges“ Pflicht); offene Meldungen gelten als erledigt.
+  Jede Entscheidung landet in `moderation_events` (Anbieter `admin`). Ablehnen bei der Prüfung ist **keine
+  Verwarnung** (das bleibt den Meldungen vorbehalten).
+- **Meldungen-Tab** zeigt nur noch gemeldete Inhalte; reine Prüf-Videos stehen unter „Video-Prüfung“.
+- **Creator-Tab:** offene Bewerbungen annehmen (Anteil vorbelegt mit 70 %, änderbar) oder mit Grund
+  ablehnen; Liste der Creator mit änderbarem Provisionsanteil.
+- **Einnahmen** (`admin_get_revenue`): Grundgerüst. Bis Schritt 6 gibt es nur die bisherigen Shop-Klicks;
+  Käufe, Provisionen, Creator-Anteile, offene Auszahlungen und Amazon gesamt folgen mit dem Affiliate-Tracking.
+
+## Creator-Programm, Schritt 3: Upload mit Videoart und Shop-Links (15. Dezember 2026)
+
+- **Kein Katalog mehr beim Upload.** Der Produktschritt (Suche/Link/EAN) ist ersetzt durch „Videoart
+  und Links“. Das interne Produkt entsteht aus dem ersten lesbaren Link (wiedergefunden über EAN,
+  sonst über den bereinigten Link). Bei gesponserten Videos ohne lesbaren Link trägt das Produkt den
+  Markennamen.
+- **Zwei Schritte im Backend:** `shop-links` (Edge Function) liest die Links aus und speichert das
+  Ergebnis in `link_checks` (nur Service-Rolle). `begin_creator_upload` übernimmt nur Prüfungen
+  derselben Person aus den letzten 24 Stunden – Preise kommen nie aus der App.
+- **Wishlo-Video:** 1–3 Links, mindestens einer muss mit Preis lesbar sein; nicht lesbare zusätzliche
+  Links bleiben mit Status gespeichert (Schritt 4 versucht sie täglich neu). Partner-/Tracking-
+  Parameter werden entfernt (eigene Provisionslinks kommen in Schritt 6).
+- **Gesponsert:** Marke Pflicht, genau ein Link, der exakt wie eingegeben gespeichert wird; Rabattcode
+  optional; `is_ad` folgt automatisch der Videoart; kein Preis wird gespeichert.
+- **Amazon:** ASIN aus dem Link (Kurzlinks über die Weiterleitung), Preis nur über `AmazonSource`.
+- **Technische Prüfung** in App und Datenbank: Hochformat, kürzere Seite ≥ 720 px, Ausschnitt 10–60 s
+  (Werte in `app_settings`: `upload_min_clip_ms`, `upload_min_short_side_px`).
+- **Prüfung:** Die automatische Moderation setzt Creator-Videos nur noch auf „wartet auf Prüfung“;
+  live schaltet das Wishlo-Team im Admin-Bereich. Videos von Admin-Konten gehen nach der
+  automatischen Prüfung direkt live.
+- **Abwärtskompatibel:** `begin_video_upload` bleibt als interne Funktion (für die App gesperrt);
+  bestehende Werbe-Videos wurden zu `kind = 'sponsored'`. Videoart und Produkt sind nach dem Upload
+  fest; geänderte Marke/Rabattcode bei Live-Videos lösen eine neue Prüfung aus.
+- Preisspanne und Werbe-Frage sind aus dem Upload entfernt (Preisband berechnet Schritt 4 automatisch).
+
+## Creator-Programm, Schritt 4: Preise (15. Dezember 2026)
+
+- **idealo entfällt.** Der Zwischenspeicher `offers` (Tabelle), `offer_fetches`, `offer_refresh_requests`,
+  `request_offer_refresh`, `store_offers` und die Edge Function `offers` sind entfernt. `public.offers` ist
+  jetzt eine **Sicht** auf die aktuellen Preise der Shop-Links (Live-Wishlo-Videos), mit denselben
+  Spalten wie früher. Dadurch lesen Wunschliste, Gruppen-Zielbetrag, Chat-Karten, Suche, Produktseite und
+  Web-Ansicht ohne Umbau die neuen Preise. Die App liest die Angebotsliste direkt per `get_offers`.
+- **Täglicher Abruf:** `price-refresh` (Edge Function) holt per `price_refresh_claim` fällige Adressen
+  (heute noch nicht versucht, jede Adresse nur einmal, auch wenn mehrere Videos sie nutzen), lädt sie
+  mit Timeout (6 s je Seite, 3 Weiterleitungen), je Shop nacheinander mit 1,5 s Pause, höchstens
+  4 Shops parallel und Zeitbudget je Lauf (Rest wird freigegeben). Jedes Ergebnis landet in
+  `price_fetch_log`.
+- **Nie ein alter Preis:** Bei Fehler oder „nicht lieferbar“ wird der Preis gelöscht. Zusätzlich gilt
+  ein Preis nur, wenn er höchstens `price_max_age_hours` (36 h) alt ist – fällt der Abruf aus, verschwinden
+  Preise nach anderthalb Tagen von selbst. Anzeige: „Preis von heute“ oder „Stand: Datum“.
+- **Preise ohne Versand** (Shops nennen Versand selten maschinenlesbar); die App zeigt „zzgl. Versand“.
+  „Preis ab“ ist dadurch der Artikelpreis, nicht mehr der Gesamtpreis.
+- **Preisband** (`videos.price_band`: unter 25 / 25–50 / 50–100 / über 100 €) aus dem niedrigsten
+  aktuellen Preis der Links, per Trigger aktuell gehalten; `get_feed(p_budget => …)` filtert danach (UI in
+  Schritt 5). Die Feed-Gewichtung nutzt das Preisband statt der früher getaggten Preisspanne.
+- **Feed-Preis je Video:** `get_feed` liefert den niedrigsten aktuellen Preis der eigenen Links des Videos
+  (mit Shop und Stand), gesponserte Videos nie einen Preis; dazu Videoart, Marke, Rabattcode für das
+  Overlay in Schritt 5. `get_video_prices(video)` liefert alle Links mit Preis und Stand.
+- **Wortlaut:** „Wo am günstigsten?“/„Am günstigsten“ ersetzt durch „Preise vergleichen“; keine
+  Hervorhebung des niedrigsten Preises mehr.
+- Seed: Die Beispielpreise sind jetzt Shop-Links der Seed-Videos; die Werbe-Videos sind gesponsert.
+
+## Creator-Programm, Schritt 5: Feed-Overlay (15. Dezember 2026)
+
+- **Overlay statt eingebrannt:** Preis, Hinweise und Knöpfe sind Teil der Produktkarte der App, nie im
+  Video. Die Karte unterscheidet nach `kind`:
+  - **Wishlo:** „ab XX,XX € bei Shop“ (niedrigster aktueller Preis der eigenen Links), darunter klein
+    „Stand: heute · zzgl. Versand“ (sonst „Stand: Datum“; ohne aktuellen Preis „Preis im Shop“, kein
+    Stand), „Zum Shop“, „Weitere Shops“ und klein „Anzeige · Provisionslink“. Nirgends „am günstigsten“.
+  - **Gesponsert:** „Werbung“-Label, Marke, Rabattcode groß mit „Kopieren“, „Zum Shop“ mit dem Link des
+    Creators. Kein Preis, keine weiteren Shops. Das Werbe-Label steht nur in der Karte (nicht doppelt
+    neben dem Creator).
+- **„Zum Shop“** ruft `open_shop_link(video, link?)` auf: zählt den Klick (weiterhin ohne Personenbezug
+  in `offer_clicks`) und liefert das Ziel. Ohne Link-Wahl: Wishlo → Link mit niedrigstem aktuellem
+  Preis, sonst der erste; gesponsert → Creator-Link **exakt wie eingegeben**. Wishlo-Links gehen bis
+  Schritt 6 als bereinigter Link (ohne fremde Partner-Parameter) raus; dort kommt die
+  Affiliate-Umwandlung samt Klick-ID über eine Edge Function.
+- **„Weitere Shops“:** Sheet mit allen Links des Videos (`get_video_prices`), nach Preis sortiert, Links
+  ohne aktuellen Preis am Ende mit „Preis im Shop“ bzw. „Gerade nicht lieferbar“. Der Preisvergleich
+  je Produkt („Preise vergleichen“) bleibt für Wunschliste, Chat und Produktseite.
+- **In-App-Browser:** Shop-Links öffnen in Custom Tabs / Safari View Controller
+  (`LaunchMode.inAppBrowserView`), bei Fehler im externen Browser.
+- **„Ich hab's gekauft“** setzt die Reaktion „Hab ich schon“: Der Wunsch verschwindet aus der
+  Wunschliste und steht unter „Hab ich schon“ (besorgt). Ohne Zufriedenheitsfrage (gerade erst
+  gekauft); „Rückgängig“ stellt auch den Wunsch wieder her. Es gilt für das aktive Profil.
+- **Budget-Filter:** €-Knopf oben im Feed, Mehrfachauswahl der vier Preisbänder, gilt für beide Tabs.
+  Bei aktivem Filter fallen Videos ohne aktuellen Preis (auch gesponserte) heraus; leerer Feed zeigt
+  „Filter zurücksetzen“.
+
+## Creator-Programm, Schritt 6: Affiliate-Links, Klick-Tracking, Creator-Provision (15. Dezember 2026)
+
+- **Jeder Shop-Klick über die Edge Function `shop-click`:** Die App schickt Video bzw. Link (und das
+  aktive Profil nur mit Tracking-Einwilligung). `click_resolve` läuft als Nutzer (prüft Sichtbarkeit,
+  wählt den Link wie in Schritt 5), die Function baut das Ziel, `click_record` speichert als Service
+  (user/Konto, Profil, Video, Link, Art, Netzwerk, Ziel). Ohne Einwilligung: Klick ohne Profil (Konto
+  bleibt für den Missbrauchsschutz `clicks_per_hour`). `open_offer` und `open_shop_link` sind
+  geschlossen; auch der Preisvergleich der Wunschliste läuft über `shop-click`.
+- **Ziel:** Wishlo-Video → fremde Partner-Parameter entfernen, Provisionslink des Netzwerks mit der
+  **Klick-ID als SubID**; Amazon → eigener Partner-Tag (keine SubID möglich); gesponsert → Link des
+  Creators **unverändert**, nur gezählt.
+- **Netzwerk austauschbar** (`AffiliateNetwork` in `_shared/affiliate.ts`: `wrap` + `transactions`):
+  Skimlinks (Link + Abgleich), Sovrn (nur Link), Mock (lokal), keins. Auswahl per `AFFILIATE_NETWORK`.
+- **Täglicher Abgleich** (`affiliate-sync`): letzte 90 Tage, idempotent je (Netzwerk, Transaktions-ID).
+  SubID → Klick → Video → Creator. Creator-Anteil = `creators.commission_bp` (Standard 70 %) der
+  **Netto-Provision**, beim ersten Eintrag festgehalten; Storno → 0; gesponserte Videos und Wishlos
+  eigene Videos → kein Anteil. Bestätigter Kauf mit Profil am Klick → Reaktion „Hab ich schon“
+  (Wunsch wandert wie bei „Ich hab's gekauft“). Ausgezahlte Transaktionen ändert ein späterer
+  Abgleich nicht mehr (spätere Stornos nach Auszahlung: manuell, selten).
+- **Auszahlung** (`creator-payouts`, monatlich am 2.): nur bestätigt **und** Rückgabefrist
+  (`affiliate_return_days`, 30 Tage ab Kauf) vorbei, ab 25 €, nur EUR, nur mit verifiziertem
+  Stripe-Express-Konto (dasselbe wie für Geschenkgruppen). Fehlgeschlagene Überweisung gibt die
+  Beträge für den nächsten Monat frei. Ohne Stripe-Schlüssel wird nie etwas als ausgezahlt markiert.
+- **Creator-Dashboard** (App: Profil → „Einnahmen“): Klicks, Käufe, offen (unbestätigt), bestätigt,
+  auszahlbar, ausgezahlt – gesamt und je Video; Regeln, Auszahlungskonto, Hinweise zu Amazon (keine
+  Zuordnung möglich) und gesponserten Videos (nur Klicks).
+- **Admin-Einnahmen** (Web): echte Zahlen (Klicks nach Art, Käufe, Provision, Creator-Anteil, offene
+  Auszahlungen, Amazon-Gesamtumsatz, letzter Abgleich) und Eingabe des Amazon-Monatsumsatzes.
+- Alle neuen Tabellen (`clicks`, `affiliate_transactions`, `creator_payouts`, `amazon_revenue`,
+  `affiliate_sync_log`) sind ohne Client-Zugriff; Creator sehen nur eigene Summen über
+  `get_creator_earnings`.
+
+## Creator-Programm, Schritt 7: Qualitätskontrolle (15. Dezember 2026)
+
+**Melden.** Videos haben zwei zusätzliche Gründe: „Preis, Link oder Produkt stimmt nicht“ (`misleading`) und „Werbung nicht gekennzeichnet“ (`undisclosed_ad`). Dazu kommt optionaler Freitext (`reports.details`, max. 500 Zeichen), der bei „Etwas anderes“ Pflicht ist. Kommentare, Nachrichten und Profile behalten das kurze Ein-Tipp-Menü.
+- Ab `report_hide_threshold` (3) Meldungen verschiedener Profile geht ein Live-Video zurück in die Prüfung. Es bekommt `review_reason = 'reported'`, die Meldungen stehen auf `in_review`, und das Moderationsprotokoll erhält einen Eintrag (`provider = 'reports'`, Gründe).
+- Der Creator sieht „Gemeldet – wird geprüft“.
+- Die Admin-Prüfung zeigt die Gründe lesbar, mit Freitext und Zeitpunkt.
+- Freigeben weist die Meldungen ab; Ablehnen erledigt sie.
+
+**Verhaltensdaten.** `record_view` zählt jeden Aufruf anonym in `video_stats`: Aufrufe, Sehdauer, zu Ende gesehen und schnell weggewischt (nicht zu Ende und unter `quick_skip_ms` = 2 s). Aufrufe unter 300 ms meldet die App gar nicht, das ist Durchscrollen.
+- Die persönliche Sehhistorie (`video_views`) für „schon gesehen“ und Vorlieben wird nur mit Analyse-Einwilligung geschrieben (`p_personal`).
+- Likes, Merken, Teilen, Klicks und Meldungen zählt `app.refresh_video_stats()` stündlich per pg_cron (`video-stats`).
+
+**Qualitätswert.** Pro Video gibt es Raten mit Bayes-Glättung: Abschluss, Wegwischen, Likes und Klicks je Aufruf. Bei wenigen Aufrufen (`quality_prior_views` = 20) liegen sie nahe am angenommenen Durchschnitt.
+- Gewichtet nach `quality_weights`, minus 0,5 pro offener Meldung, begrenzt auf −3 … 3. Ohne Daten ist der Wert 0.
+- Der Wert fließt mit `feed_weights.quality` (1,0) in `get_feed` ein.
+- Alle Gewichte stehen in `app_settings` und lassen sich ohne Deploy anpassen.
+
+**Vorbereitet, nicht gebaut:**
+- **Vertrauensstufen:** `app.creator_trust(profile)` liefert freigegebene Videos, Problemvideos und `eligible`.
+  - Ein Problemvideo ist eins, das wegen Meldungen offline ging oder nach Veröffentlichung abgelehnt wurde.
+  - `eligible` gilt ab `trust_auto_live_after` = 10 Freigaben ohne Problemvideo.
+  - Die Admin-Prüfung zeigt die Kennzahl an.
+  - Einstellungen: `trust_auto_live_enabled` (false) und `trust_spot_check_percent` (10).
+  - Zum Aktivieren muss `begin_creator_upload` bzw. der Mux-Webhook bei `eligible` und eingeschaltet direkt `live` setzen und dabei per Zufall `trust_spot_check_percent` % trotzdem in `review` schicken. Ein Problemvideo setzt die Stufe automatisch zurück, weil `eligible` dann false ist.
+- **KI-Prüfung:** Die Schnittstelle besteht schon (Moderations-Stub aus M4, `moderation_events` mit `provider`). Ein Anbieter schreibt dort `verdict` (`ok`/`review`/`reject`) mit Gründen. Bei `review`/`reject` bleibt das Video in der Admin-Prüfung, die die Ergebnisse unter „Automatische Prüfungen“ zeigt.
+- **Verwarnungen:** `moderation_actions`/`strikes` aus M9 gibt es für Konten. Geplant ist, dass Ablehnungen mit `missing_label`/`link_mismatch` und abgewiesene Meldungen in eine Creator-Verwarnung münden. Ab X Verwarnungen sinkt die Vertrauensstufe und es folgt ein Hinweis bzw. eine Sperre. Noch nicht verdrahtet.
+
+## Creator-Programm, Schritt 8: Sicherheit & Recht (15. Dezember 2026)
+
+**RLS und Rechte.** Alle Tabellen in `public` haben RLS. Meta-Tests in `00_rls_coverage` sichern das ab:
+- Keine Tabelle ist ohne Policy, außer bewusst backend-only.
+- `anon` hat keine Tabellenrechte.
+- App-Rollen haben kein TRUNCATE/TRIGGER/REFERENCES. Vorher hatte `authenticated` TRUNCATE auf 46 Tabellen; über die API war das nicht erreichbar, bei direktem DB-Zugang hätte es RLS umgangen. Default Privileges sind ebenfalls angepasst.
+- Schreibrechte gibt es nur, wo eine Policy das Schreiben regelt.
+- Ohne Anmeldung sind nur Teilen-Links und Gastzugang aufrufbar (feste Liste).
+- Keine security-definer-Funktion ist für PUBLIC freigegeben.
+
+Interne Funktionen mit Seiteneffekt (`app.notify`, `app.set_account_ban`, Zahlungs- und Push-Helfer, `refresh_video_stats`, `creator_trust`) sind nur noch aus Backend-Funktionen aufrufbar.
+
+**Creator sehen nur eigene Daten.**
+- `creators`, `creator_applications` und `link_checks` sind per Policy auf das eigene Profil beschränkt.
+- `get_creator_earnings` rechnet nur eigene Videos.
+- Admin-Funktionen verlangen `require_admin`.
+- `clicks`, `affiliate_transactions`, `creator_payouts` und `amazon_revenue` sind für die App gar nicht lesbar.
+- Tests: `19_security_legal`.
+
+**Klicks, Umsätze, Preise nur über Edge Functions.** `shop_links` (Preise), `price_fetch_log`, `product_best_prices`, Klick-, Umsatz- und Auszahlungstabellen sowie `video_stats` haben keine Schreibrechte für App-Rollen. Die schreibenden Funktionen (`click_record`, `affiliate_store_transactions`, `price_refresh_*`, `creator_payout_*`, `open_offer`) darf nur die Service-Rolle aufrufen. Beides ist getestet.
+
+**Tracking nur nach Einwilligung.**
+- Die App fragt einmal nach der Analyse-Einwilligung (wie bisher). PostHog sendet nur mit Einwilligung.
+- Neu: Der Stand wird an den Server gemeldet (`set_analytics_consent`) und als Nachweis protokolliert (`consent_events`, DSGVO Art. 7 Abs. 1).
+- Der Server prüft die Einwilligung selbst: Persönliche Sehhistorie (`video_views`) und Klicks mit Profilbezug (`click_resolve`) gibt es nur, wenn die Einwilligung auch serverseitig vorliegt. Das App-Flag allein reicht nicht.
+- Ein Widerruf löscht die persönliche Sehhistorie.
+- Ohne Einwilligung bleiben nur anonyme Zähler je Video (Qualitätswert) und Klicks ohne Personenbezug (für die Provision nötig, berechtigtes Interesse).
+- Der Status lässt sich nicht per Kontoupdate ändern.
+- Sentry läuft ohne PII (`sendDefaultPii = false`, Scrubbing).
+- Die Web-Ansicht zählt geteilte Links serverseitig, ohne Cookies und mit zufälliger ID je Aufruf. Es gibt keinen Zugriff aufs Endgerät, daher keine Einwilligung nach § 25 TDDDG nötig.
+- Bestehende Nutzer: Beim nächsten App-Start überträgt die App den lokalen Stand. Bis dahin gilt serverseitig „keine Einwilligung“.
+
+**DSA Notice-and-Action.**
+- Meldungen haben jetzt:
+  - `created_at` (Eingang) und `updated_at`;
+  - `handled_at` und `handled_by` (Entscheidung);
+  - `automated` (Schwellwert);
+  - einen vollständigen Statusverlauf (`report_events`).
+- Die meldende Person sieht unter Einstellungen → „Meine Meldungen“ ihre Meldungen der letzten 12 Monate mit Stand: eingegangen, in Prüfung, Maßnahme ergriffen oder kein Verstoß, jeweils mit Zeitpunkt. Das ist die Eingangsbestätigung nach Art. 16 Abs. 4.
+- Bei der Entscheidung bekommt sie eine Benachrichtigung bzw. einen Push (Art. 16 Abs. 5).
+- Betroffene Creator sehen die Begründung (Art. 17) bereits unter „Meine Videos“ bzw. „Hinweise der Moderation“ mit Widerspruch (Art. 20, seit M9).
+- Für den Transparenzbericht (Art. 15/24) liefert `admin_get_dsa_stats` die Kennzahlen; das Web-Admin zeigt sie im Tab „Transparenz (DSA)“:
+  - Meldungen nach Art, Grund und Ergebnis;
+  - Median-Bearbeitungszeit;
+  - automatische Offline-Schaltungen;
+  - Maßnahmen und Widersprüche.
+- Der Datenexport enthält Einwilligungen und eigene Meldungen.
+
+**Shop-Links: Schutz vor Zugriffen ins interne Netz.**
+- Vor jedem Abruf und nach jeder Weiterleitung prüft `fetchPage` jetzt auch die aufgelösten IP-Adressen (A/AAAA), nicht nur den Hostnamen. Private, lokale und reservierte Netze, auch IPv6 und IPv4-gemappt, werden abgelehnt. Das schützt gegen DNS-Einträge, die auf interne Adressen zeigen.
+- Restrisiko: Zwischen Prüfung und Abruf löst `fetch` den Namen erneut auf (Rebinding mit sehr kurzer TTL). Vollständig verhindern lässt sich das nur mit einem Egress-Proxy bzw. Netzwerk-Regeln der Laufzeit.
+- Bietet die Laufzeit kein `Deno.resolveDns`, gilt nur die Namensprüfung.
+
+## Zusammenführung mit dem UI-Stand (`wip/demo-ui`)
+
+Das abgestimmte App-Design hat Vorrang; die Creator-Funktionen sind so eingeordnet:
+
+- Feed: schmale Produktzeile statt Shop-Knöpfen. Wishlo-Videos öffnen die Produktseite, dort öffnet „Wo am günstigsten?“ direkt den günstigsten Shop (Klick über `shop-click`), danach Hinweis mit „Andere Shops“. Gesponserte Videos: Zeile mit „Werbung“, Marke und Rabattcode (kopierbar); Antippen öffnet den unveränderten Creator-Link.
+- „Ich hab's gekauft“ ist in „Hab ich schon“ (Geschenk-Menü, Sterne + Satz) aufgegangen.
+- Melden mit den neuen Gründen über das „…“-Menü.
+- ＋ oben links im Feed nur für Creator und das Wishlo-Team; Creator-Bereich (Bewerbung, Einnahmen) und „Meine Meldungen“ hinter dem Zahnrad (`/settings/creator/…`).
+- Budget-Filter oben im Feed neben „Für dich | Freunde“.
+
+Das Backend dazu ist nachgezogen (siehe „Backend für den UI-Stand“ unten).
+
+## Design-Überarbeitung (Dezember 2026)
+
+Ziel: hochwertig, ruhig, übersichtlich – ohne Effekthascherei und ohne bunte Verläufe. Funktionen unverändert.
+
+- **Schrift:** Inter (OFL, liegt in `app/assets/fonts/`, Lizenz `Inter-OFL.txt`), leicht negativer Zeichenabstand bei Überschriften.
+- **Farben** (`core/theme/app_colors.dart`): Tinte `#141413` als Primärfarbe, warmer Hintergrund `#F7F6F3`, weiße Karten mit Haarlinie, ein Akzent (Korall `#E2553E`) nur für Herz, Badges und Hinweise. Feed dunkel in neutralem Anthrazit. Kindermodus weiter mit eigenem Rahmen (Petrol).
+- **Komponenten** (`core/theme/app_theme.dart`): explizite ColorSchemes statt Seed-Farbe, flache AppBar, Karten Radius 16, Buttons Radius 12, gefüllte Eingabefelder ohne Rahmen, Bottom-Sheets mit Griff, schwebende Snackbar.
+- **Feed:** Seitenleiste mit freien Symbolen (Schatten statt schwarzer Kreise), Produktzeile als Glasfläche, Kategorie-Platzhalter mit gedämpften Tönen.
+
+## Backend für den UI-Stand (Dezember 2026)
+
+Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt über Postgres-Funktionen, RLS und Edge Functions (Migrationen `20261221000100` bis `…0600`, pgTAP `20`–`23`).
+
+- **Wunsch getrennt vom Like:** Reaktion `wish` füllt die Standard-Wunschliste (vorher tat das das Like). Regeln: Like steht für sich (nur „nicht mein Ding“ nimmt es zurück); Wunsch und „hab ich schon“ schließen sich aus; „nicht mein Ding“ nimmt Like und Wunsch zurück, „hab ich schon“ bleibt. Bestand: jedes bisherige Like wurde zusätzlich ein Wunsch. Wünsche sind wie Likes für Freunde sichtbar.
+- **Zufriedenheit:** 1–5 Sterne (`'1'…'5'`) und ein kurzer Satz (≤ 280 Zeichen, nicht für Kinderprofile). Alte Werte happy/okay/unhappy werden als 5/3/1 gespeichert und weiter angenommen. Produktseite: Sterne-Verteilung anonym ab 3 Bewertungen, Bewertungen mit Namen nur von Profilen, die man ohnehin sehen darf (Freunde zuerst).
+- **Feed:** `wished`, Foto-Beiträge (`media_type`, `image_urls`), Tab „Freunde“ mit `friend_reason` und `p_friend_mode` (`wishes` = Wünsche aus allen sichtbaren Listen, `might_like` = Likes + Vorschläge mit Grund). Je Video zählt die wichtigste Aktivität: Wunsch vor Like vor eigenem Video vor Vorschlag.
+- **Vorschläge** (`app.suggestions_for`, `get_gift_suggestions`): Produkte mit Live-Video, die zu sichtbaren Likes, Wünschen, „hab ich“ (nicht unzufrieden) und Interessen passen; „nicht mein Ding“ bleibt privat und fließt nicht ein.
+- **Gemeinsame Listen:** `event_date` und Partner (nur befreundete Hauptprofile, höchstens 5, nur per Funktion). Partner gehören zur Empfängerseite: Sie sehen weder Reservierungen noch Geschenkgruppen auf der Liste (`app.can_read_reservation`, `app.is_recipient_side`). Die Liste erscheint auch beim Partner.
+- **Eigene Einträge ohne Link** (Wunsch oder „hab ich“): interne Produkte mit `custom_profile_id`, nur lesbar für wer das Profil sehen darf, nur in Listen dieses Profils, verschwinden mit dem letzten Eintrag. Der Betrag ist die Schätzung des Wünschenden (`custom_price_cents`), kein Shop-Preis, ohne Preisvergleich – die Regel „Preise nie von Hand“ gilt für Shop-Produkte.
+- **Folgen** über `set_follow` (nur sichtbare Hauptprofile). Profilkopf mit Freunden, Followern, „folge ich“ und Mitpflegenden.
+- **Profile ohne App (Kontakte):** Profiltyp `contact`, wie Kinderprofile nie öffentlich, kein Handle, nur für Pfleger sichtbar. Mitpflegen per Link `/m/<token>` (nur Hash gespeichert, 14 Tage, einmal einlösbar; gilt auch für Kinderprofile). Bei Kontolöschung gehen Kontakte wie Kinder an einen weiteren Pfleger.
+- **Anlässe:** eigene Anlässe (jährlich oder einmalig, privat). `get_occasions` liefert dazu Geburtstage von Freunden und gepflegten Profilen sowie Listen mit Datum von Freunden.
+- **Foto-Beiträge:** `create-upload` mit `mediaType: photos` → `begin_photo_upload` (dieselben Regeln wie Videos außer Länge/Auflösung), die App lädt 1–10 Bilder nach `post-images/<id>/<n>.jpg` (Speicher-Policy: nur eigener, offener Beitrag, höchstens angekündigte Anzahl), danach `{ action: "finish" }`: Bilder zählen, URLs übernehmen (`complete_photo_upload`, nur Service-Rolle), automatische Prüfung wie bei Videos. Gelöschte Beiträge räumen ihre Bilder über `media_cleanup` auf.
+
+## Steckbrief für Profile ohne App (Dezember 2026)
+
+- **Keine Vorschlagsliste mehr im Profil ohne App.** Der Tab „Könnte Mama gefallen“ ist durch „Steckbrief“ ersetzt. Ideen sieht man nur beim Wischen in Entdecken (Tab „Freunde“, Person „Mama“ unter „Ohne App“ oder über „Ideen für Mama entdecken“).
+- **Fragebogen statt Likes:** Alter, Freizeit, Stil, ruhig/gesellig, was am meisten freut (je eine Antwort) und bis zu 3 Interessen. Die festen Schlüssel stehen in `app.is_trait_key` und `profile/domain/traits.dart`. Gespeichert wird nur über `set_profile_traits`, lesen dürfen nur die Pfleger (RLS).
+- **Vorschläge:** was sich Hauptprofile mit mindestens 3 gleichen Antworten wünschen (Reaktion `wish`), gewichtet nach Übereinstimmung. Anonym: ein Produkt erscheint erst, wenn mindestens 2 solche Personen es sich wünschen. Die Werte stehen in `app_settings.trait_match` (`min_traits`, `min_shared`, `min_peers`).
+- **Einschätzung beim Vormerken:** Bei Profilen ohne App nie aus Likes. `get_gift_fit` liefert `needs_traits` (mit Knopf zum Fragebogen), `good` („3 Leute mit gleichem Steckbrief wünschen sich das“) oder `no_match`. Profile mit App wie bisher (`app.gift_fit_from_likes`).
+- **Eigenes Profil:** Den Steckbrief kann man unter „Profil bearbeiten“ freiwillig ausfüllen. Nur dann zählt man für Vorschläge an andere; die Antworten sieht niemand.
+- **Demo:** simuliert die „Leute mit gleichem Steckbrief“ über eine feste Zuordnung Antwort → Kategorien (`traitCategories` in `demo_world.dart`).
+- **Nebenbei behoben:** Ausgewählte Chips (z. B. Interessen) hatten dunklen Text auf dunklem Grund.
+
+## Profil ohne App: Wünsche, Abgleich bei Ideen, „Hat es gefallen?“ (Dezember 2026)
+
+- **Profil ohne App:** Tabs „Wünsche“ (Pfleger tragen ein) und „Hat Mama schon“. Der Steckbrief steht nicht mehr dauerhaft im Profil: Fehlt er, erscheint ein Hinweis. Ist er ausgefüllt, gibt es nur „Ideen für Mama entdecken“. Bearbeiten geht über das Symbol oben rechts.
+- **Entdecken:** Einträge auf Mamas Liste heißen „Steht auf Mamas Liste“, nicht „Mama wünscht sich das“, weil die Pfleger sie eingetragen haben.
+- **Abgleich bei jeder Idee:** Unter jeder Idee steht das Urteil mit dem wichtigsten Grund (aus `get_gift_fit`), z. B. „Passt eher nicht zu Mama · 2 Leuten mit gleichem Steckbrief hat es nicht gefallen“.
+- **Verschenkt → Rückfrage:** Im Menü einer Idee gibt es „Verschenkt“ (`mark_gift_given`). Die Idee verschwindet, und es entsteht eine Rückfrage (`gift_feedback`).
+  - Profil ohne App: Es steht sofort unter „Hat Mama schon“, und der Pfleger wird gleich gefragt: „Wie kam es bei Mama an?“ (1–5 Sterne, optional ein Satz).
+  - Beschenkte mit App: Sie sehen in ihrem Profil „Wie gefällt dir …? Geschenk von Anna“. Erst ihre Antwort legt es unter „Hab ich schon“ ab. „Weiß ich nicht“ verwirft die Rückfrage.
+- **Fließt in Empfehlungen ein:**
+  - Die Antwort ist eine normale „Hab ich schon“-Bewertung und zählt anonym bei „x % der Besitzer sind zufrieden“.
+  - Beim Steckbrief zählen jetzt auch Profile ohne App als „Leute wie Mama“. 4–5 Sterne zählen wie ein Wunsch, 1–2 Sterne sprechen dagegen („Leuten mit gleichem Steckbrief hat es nicht gefallen“ → „Passt eher nicht“). Auch hier gilt: erst ab 2 Personen.
+- **Nach Geschenkgruppen:** Bei der Auszahlung entsteht automatisch eine Rückfrage (Trigger auf `gift_groups`). Fällig ist sie 2 Wochen nach dem späteren von zwei Zeitpunkten (`app.group_feedback_due`, Tage in `app_settings.gift_feedback_delay_days`):
+  - der Auszahlung,
+  - dem Anlass: das Datum der Liste des Wunsches, sonst der nächste Geburtstag innerhalb von 120 Tagen nach Gruppenstart.
+- **Vorher ist sie für den Beschenkten unsichtbar** (RLS und Funktion), damit er nicht vorab erfährt, was er bekommt. Nur der Organisator sieht, dass nachgefragt wird.
+- Bei Kindern antworten die Eltern, nur mit Sternen und ohne Kommentar. Der Text lautet „Gemeinsames Geschenk, organisiert von David“.
+
+## Herkunft von Wünschen bei Profilen ohne App (Dezember 2026)
+
+- Auf der Liste eines Profils ohne App steht unter jedem Wunsch, woher man davon weiß:
+  - „Mama hat es dir gesagt“
+  - „Sybille hat es David gesagt“
+  - „Du hast es mitbekommen“
+- **Datenmodell:** `wishlist_items` bekommt drei Spalten:
+  - `source`: `said`, `noticed` oder `other`
+  - `source_name`: nur bei `other`, 1–60 Zeichen
+  - `added_by_profile_id`: wird per Trigger beim Eintragen gesetzt
+- **Setzen:** über `set_wish_source`, nur für Verwalter des Profils.
+- **Sichtbarkeit:** `get_wishlist_items` liefert Herkunft und „eingetragen von“ nur an Verwalter. Teilen-Links und Besucher sehen sie nie.
+- **Ablauf:**
+  - Beim freien Eintragen eines Wunsches für Mama kommt gleich „Woher weißt du das?“ mit drei Antworten: „Mama hat es mir gesagt“, „Hab ich selbst mitbekommen“ oder „Jemand anderes hat es mir gesagt“ mit Name. „Später“ überspringt die Frage.
+  - Fehlt die Herkunft, steht auf der Karte „Woher? Antippen“. Ändern geht auch im Bearbeiten-Sheet.
+- **Mehrere Pfleger:** Hat ein anderer Pfleger den Wunsch eingetragen, steht dessen Name im Satz („… hat es David gesagt“).
+- **Demo:** Mamas Beispielwünsche haben eine Herkunft: Kräutergarten „Du hast es mitbekommen“ (Notiz „Hat sie im Laden bewundert“), Kochbuch „Sybille hat es dir gesagt“.
+
+## Likes zählen immer für mich (Dezember 2026)
+
+- Ein Like ist nur „gefällt mir“. Es fließt in die eigenen Vorlieben ein (Feed, Vorschläge), landet aber nie auf der Wunschliste. Dafür gibt es „Wünsch ich mir“ im Geschenk-Menü.
+- **Erster Like (einmalig):** Ein Hinweis erklärt das: „Gefällt dir – dein Feed lernt daraus. Auf deine Wunschliste kommt es nur mit ‚Wünsch ich mir‘.“
+  - Gespeichert wird das in `SharedPreferences` unter `like_hint_seen`, also einmal pro Gerät.
+  - Kommt nur im Hauptprofil, nicht im Kinderprofil (dort zeigt der farbige Rahmen, für wen man likt).
+- **Freunde-Tab:** Unter der Freundesauswahl steht dauerhaft „Deine Likes zählen für dich“ bzw. „Du stöberst bei Carla · deine Likes zählen für dich“.
+- **Wer eigentlich für Carla liken wollte:** Der Hinweis beim ersten Like hat den Knopf „Für Carla merken“. Er merkt die Idee direkt vor, ohne Auswahl-Sheet. Gemeint ist der ausgewählte Freund oder, bei „Alle“, der Freund, von dem das Video stammt.
+- **Rückfrage nach dem Schenken:** Statt „Nicht bekommen“ steht dort für alle „Weiß ich nicht“. Das schließt die Rückfrage ohne Bewertung.
+- **Profil:** Der Tab heißt „Meine Beiträge“ statt „Meine Videos“, weil es auch Foto-Beiträge gibt. Im fremden Profil heißt er „Beiträge“.
+
+## Likes sind privat (Dezember 2026)
+
+- **Wer was sieht:** Likes sieht nur, wer das Profil verwaltet (RLS auf `reactions`). Wünsche und „Hab ich schon“ bleiben für Freunde sichtbar.
+- **Freunde-Feed:**
+  - „Carla gefällt das“ gibt es nicht mehr.
+  - Wünsche heißen „Carla wünscht sich das“. Das ist das Signal zum Schenken.
+- **„Könnte Carla gefallen“:** Ab 2 Likes in einer Kategorie (`app_settings.friend_taste.min_likes`) zeigt der Freunde-Feed Videos aus dieser Kategorie mit dem Grund „Mag schon 3 Sachen aus Küche“ (`similar_likes`). Welches Video sie geliket hat, verrät das nicht.
+- **Anonym wirken Likes weiter:** in Zählern, im Ranking, im eigenen Feed und in der Einschätzung „Könnte gut gefallen“.
+- Migration `20261221001100_private_likes.sql`, Tests in `28_private_likes.test.sql`.

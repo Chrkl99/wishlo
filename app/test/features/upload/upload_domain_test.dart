@@ -6,7 +6,7 @@ import 'package:wishlo/features/profile/domain/age_group.dart';
 import 'package:wishlo/features/upload/domain/my_video.dart';
 import 'package:wishlo/features/upload/domain/tagging.dart';
 import 'package:wishlo/features/upload/domain/upload_draft.dart';
-import 'package:wishlo/features/upload/domain/upload_product.dart';
+import 'package:wishlo/features/upload/domain/shop_link.dart';
 import 'package:wishlo/features/upload/presentation/upload_labels.dart';
 
 import '../../support/upload_fakes.dart';
@@ -15,16 +15,16 @@ Duration s(num seconds) => Duration(milliseconds: (seconds * 1000).round());
 
 void main() {
   group('Quellvideo', () {
-    test('nur Hochformat, 1 s bis 10 min', () {
+    test('nur Hochformat, ab 720p, 10 s bis 10 min', () {
       expect(checkSource(portraitVideo), isNull);
       expect(checkSource(landscapeVideo), SourceProblem.landscape);
       expect(
         checkSource(
           const PickedVideo(
             path: 'x',
-            duration: Duration(milliseconds: 500),
-            width: 9,
-            height: 16,
+            duration: Duration(milliseconds: 9500),
+            width: 720,
+            height: 1280,
           ),
         ),
         SourceProblem.tooShort,
@@ -34,11 +34,22 @@ void main() {
           const PickedVideo(
             path: 'x',
             duration: Duration(minutes: 11),
-            width: 9,
-            height: 16,
+            width: 720,
+            height: 1280,
           ),
         ),
         SourceProblem.tooLong,
+      );
+      expect(
+        checkSource(
+          const PickedVideo(
+            path: 'x',
+            duration: Duration(seconds: 20),
+            width: 540,
+            height: 960,
+          ),
+        ),
+        SourceProblem.lowResolution,
       );
     });
 
@@ -75,11 +86,11 @@ void main() {
       expect((d.trimStart, d.trimEnd), (s(5), s(65)));
     });
 
-    test('mindestens 1 s, auch am Rand', () {
-      final d = base.withTrim(s(20), s(20.2));
-      expect(d.clipLength, s(1));
+    test('mindestens 10 s, auch am Rand', () {
+      final d = base.withTrim(s(20), s(22));
+      expect(d.clipLength, s(10));
       final atEnd = base.withTrim(s(119.8), s(120));
-      expect((atEnd.trimStart, atEnd.trimEnd), (s(119), s(120)));
+      expect((atEnd.trimStart, atEnd.trimEnd), (s(110), s(120)));
     });
 
     test('Cover bleibt im Ausschnitt', () {
@@ -89,13 +100,74 @@ void main() {
     });
   });
 
-  test('Produkt schlägt Kategorie und Preisspanne vor, ohne Eingaben zu überschreiben', () {
-    final d = const UploadDraft().withProduct(kopfhoerer);
-    expect(d.categorySlug, 'tech');
-    expect(d.priceRange, PriceRange.from50);
-    final kept = const UploadDraft(categorySlug: 'music')
-        .withProduct(kopfhoerer);
-    expect(kept.categorySlug, 'music');
+  group('Videoart und Shop-Links', () {
+    const ok = ShopLinkCheck(
+      inputUrl: shopLink,
+      status: LinkCheckStatus.ok,
+      priceCents: 7999,
+      currency: 'EUR',
+    );
+    const broken = ShopLinkCheck(
+      inputUrl: brokenLink,
+      status: LinkCheckStatus.failed,
+      error: LinkError.unreadablePage,
+    );
+
+    test('Wishlo: 1–3 Links, alle geprüft, mindestens einer lesbar', () {
+      const d = UploadDraft(kind: VideoKind.wishlo);
+      expect(d.hasValidLinks, isFalse, reason: 'kein Link');
+      final one = d.copyWith(links: [' $shopLink ']);
+      expect(one.hasValidLinks, isFalse, reason: 'noch nicht geprüft');
+      expect(one.copyWith(checks: {shopLink: ok}).hasValidLinks, isTrue);
+
+      final two = d.copyWith(
+        links: [brokenLink, shopLink, shopLink, ''],
+        checks: {shopLink: ok, brokenLink: broken},
+      );
+      expect(two.cleanLinks, [brokenLink, shopLink]);
+      expect(two.hasValidLinks, isTrue, reason: 'einer lesbar genügt');
+      expect(
+        two.copyWith(checks: {brokenLink: broken}).hasValidLinks,
+        isFalse,
+        reason: 'neuer Link ist ungeprüft',
+      );
+      expect(
+        d
+            .copyWith(links: [brokenLink], checks: {brokenLink: broken})
+            .hasValidLinks,
+        isFalse,
+        reason: 'kein lesbarer Link',
+      );
+      expect(
+        d
+            .copyWith(
+              links: [
+                'a.example',
+                'b',
+                'c',
+                'd',
+              ].map((x) => 'https://$x').toList(),
+            )
+            .hasValidLinks,
+        isFalse,
+      );
+    });
+
+    test('Gesponsert: Marke Pflicht, ein Link, auch ohne Vorschau', () {
+      final d = const UploadDraft(links: [brandLink, shopLink])
+          .withKind(VideoKind.sponsored);
+      expect(d.links, [brandLink]);
+      final checked = d.copyWith(
+        checks: {
+          brandLink: const ShopLinkCheck(
+            inputUrl: brandLink,
+            status: LinkCheckStatus.failed,
+          ),
+        },
+      );
+      expect(checked.hasValidLinks, isFalse, reason: 'Marke fehlt');
+      expect(checked.copyWith(brand: 'Klangwerk').hasValidLinks, isTrue);
+    });
   });
 
   test('Preisspannen und Tags', () {
@@ -111,31 +183,30 @@ void main() {
     expect(parseTags(List.generate(15, (i) => 't$i').join(' ')).length, 10);
   });
 
-  test('EAN mit Prüfziffer', () {
-    expect(isValidGtin('4000000000068'), isTrue);
-    expect(isValidGtin('4006381333931'), isTrue);
-    expect(isValidGtin('4006381333932'), isFalse);
-    expect(isValidGtin('96385074'), isTrue);
-    expect(isValidGtin('123'), isFalse);
-  });
-
   test('Anfrage an create-upload', () {
     final d = const UploadDraft()
         .withSource(portraitVideo)
         .withTrim(s(5), s(35))
         .withCover(s(10))
-        .withProduct(kopfhoerer)
+        .withKind(VideoKind.sponsored)
         .copyWith(
+          links: [' $brandLink'],
+          checks: {brandLink: linkResults[brandLink]!},
+          brand: ' Klangwerk ',
+          discountCode: 'EVA10',
           caption: '  Mein Tipp ',
           overlayText: '',
+          categorySlug: 'tech',
           occasions: {Occasion.christmas, Occasion.birthday},
           ageGroups: {AgeGroup.age6to9},
           tags: ['kaffee'],
-          isAd: true,
         );
     expect(d.isComplete, isTrue);
     expect(d.toRequest(), {
-      'productId': 'prod-1',
+      'kind': 'sponsored',
+      'links': [brandLink],
+      'brand': 'Klangwerk',
+      'discountCode': 'EVA10',
       'sourceMs': 45000,
       'trimStartMs': 5000,
       'trimEndMs': 35000,
@@ -145,20 +216,22 @@ void main() {
       'categorySlug': 'tech',
       'occasions': ['birthday', 'christmas'],
       'ageGroups': ['age_6_9'],
-      'priceRange': 'r50_100',
       'tags': ['kaffee'],
-      'isAd': true,
       'width': 1080,
       'height': 1920,
     });
-    expect(d.copyWith().isAd, isTrue);
+    final wishlo = d
+        .withKind(VideoKind.wishlo)
+        .copyWith(
+          links: [shopLink],
+          checks: {shopLink: linkResults[shopLink]!},
+        );
+    expect(wishlo.toRequest()['brand'], isNull, reason: 'Marke nur gesponsert');
+    expect(wishlo.toRequest()['discountCode'], isNull);
     expect(
-      const UploadDraft()
-          .withSource(portraitVideo)
-          .withProduct(kopfhoerer)
-          .isComplete,
+      const UploadDraft().withSource(portraitVideo).isComplete,
       isFalse,
-      reason: 'Werbe-Frage muss beantwortet sein',
+      reason: 'Videoart und Links fehlen',
     );
   });
 
@@ -187,6 +260,35 @@ void main() {
     expect(
       moderationLabel(l10n, v(VideoStatus.removed, 'processing_failed')),
       l10n.moderationFailed,
+    );
+    MyVideo rejected(String reason, String? note) => MyVideo(
+      id: 'v',
+      status: VideoStatus.removed,
+      createdAt: DateTime(2026),
+      productTitle: 'x',
+      reviewReason: reason,
+      moderationReason: note,
+    );
+    expect(
+      moderationLabel(l10n, rejected('too_dark', null)),
+      l10n.reviewReasonTooDark,
+    );
+    expect(
+      moderationLabel(l10n, rejected('other', 'Ton fehlt')),
+      'Abgelehnt – Ton fehlt',
+    );
+    expect(
+      moderationLabel(
+        l10n,
+        MyVideo(
+          id: 'v',
+          status: VideoStatus.review,
+          createdAt: DateTime(2026),
+          productTitle: 'x',
+          reviewReason: 'reported',
+        ),
+      ),
+      startsWith('Gemeldet – wird geprüft'),
     );
     expect(formatClock(s(65)), '1:05');
   });

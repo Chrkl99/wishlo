@@ -128,10 +128,12 @@ describe("Admin-Ansicht", () => {
       .toContain("Nothing to do.");
     const kpis = renderToStaticMarkup(
       <KpiRow locale="de" kpis={{ accounts_total: 5, accounts_7d: 2, main_profiles_sharing: 1, child_lists_shared: 1,
-        groups_total: 2, groups_funded: 1, open_reports: 3, videos_in_review: 1, open_appeals: 0 }} />,
+        groups_total: 2, groups_funded: 1, open_reports: 3, videos_in_review: 1, open_appeals: 0,
+        creator_applications_open: 4, creators: 2 }} />,
     );
     expect(kpis).toContain("Gruppen mit Ziel erreicht");
     expect(kpis).toContain("<dd>3</dd>");
+    expect(kpis).toContain("Offene Bewerbungen");
   });
 
   it("Widersprüche mit Text und beiden Entscheidungen; Anmeldung", () => {

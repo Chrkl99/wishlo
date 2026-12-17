@@ -35,6 +35,27 @@ PriceRange? priceRangeFromDb(String? v) {
   return null;
 }
 
+/// Woher man von einem Wunsch weiß (Profile ohne App).
+enum WishSource {
+  /// Die Person hat es selbst gesagt.
+  said,
+
+  /// Selbst mitbekommen.
+  noticed,
+
+  /// Jemand anderes hat es erzählt (Name in [Wish.sourceName]).
+  other;
+
+  String get dbValue => name;
+
+  static WishSource? fromDb(String? v) => switch (v) {
+    'said' => said,
+    'noticed' => noticed,
+    'other' => other,
+    _ => null,
+  };
+}
+
 /// Ein Wunsch auf einer Liste.
 class Wish {
   const Wish({
@@ -55,9 +76,27 @@ class Wish {
     this.status,
     this.reservedByName,
     this.group,
+    this.isCustom = false,
+    this.source,
+    this.sourceName,
+    this.addedByName,
+    this.addedByMe = false,
   });
 
   final String itemId;
+
+  /// Woher der Wunsch stammt; nur für Verwalter sichtbar.
+  final WishSource? source;
+
+  /// Name bei [WishSource.other] ("Sybille").
+  final String? sourceName;
+
+  /// Wer ihn eingetragen hat (nur für Verwalter).
+  final String? addedByName;
+  final bool addedByMe;
+
+  /// Frei eingetragener Wunsch ohne Katalog-Produkt.
+  final bool isCustom;
   final String productId;
   final String title;
   final String? brand;
@@ -108,6 +147,11 @@ class Wish {
             targetCents: json['group_target_cents'] as int?,
             isMember: json['group_is_member'] as bool? ?? false,
           ),
+    isCustom: json['is_custom'] as bool? ?? false,
+    source: WishSource.fromDb(json['source'] as String?),
+    sourceName: json['source_name'] as String?,
+    addedByName: json['added_by_name'] as String?,
+    addedByMe: json['added_by_me'] as bool? ?? false,
   );
 
   static const _keep = Object();
@@ -120,6 +164,8 @@ class Wish {
     int? sortOrder,
     Object? status = _keep,
     Object? reservedByName = _keep,
+    Object? source = _keep,
+    Object? sourceName = _keep,
   }) => Wish(
     itemId: itemId,
     productId: productId,
@@ -142,6 +188,13 @@ class Wish {
         ? this.reservedByName
         : reservedByName as String?,
     group: group,
+    isCustom: isCustom,
+    source: identical(source, _keep) ? this.source : source as WishSource?,
+    sourceName: identical(sourceName, _keep)
+        ? this.sourceName
+        : sourceName as String?,
+    addedByName: addedByName,
+    addedByMe: addedByMe,
   );
 }
 
@@ -203,6 +256,19 @@ class WishFilter {
 
 enum WishlistKind { standard, custom }
 
+/// Mit wem eine Liste gemeinsam gehört (Hochzeit, gemeinsamer Geburtstag).
+class ListPartner {
+  const ListPartner({
+    required this.profileId,
+    required this.name,
+    this.avatarPreset,
+  });
+
+  final String profileId;
+  final String name;
+  final String? avatarPreset;
+}
+
 /// Eine Liste eines Profils (Standardliste "Wünsche" oder eigene Liste).
 class Wishlist {
   const Wishlist({
@@ -214,10 +280,18 @@ class Wishlist {
     this.itemCount = 0,
     this.shareToken,
     this.shareExpiresAt,
+    this.eventDate,
+    this.partners = const [],
   });
 
   final String id;
   final WishlistKind kind;
+
+  /// Eigener Anlass zur Liste, z. B. Hochzeit am 12.06.2027 (einmalig).
+  final DateTime? eventDate;
+
+  /// Gemeinsame Liste: erscheint auch im Profil dieser Personen.
+  final List<ListPartner> partners;
 
   /// null bei der Standardliste (Anzeigename kommt aus i18n).
   final String? title;
@@ -248,6 +322,17 @@ class Wishlist {
     shareExpiresAt: json['share_expires_at'] == null
         ? null
         : DateTime.parse(json['share_expires_at'] as String),
+    eventDate: json['event_date'] == null
+        ? null
+        : DateTime.parse(json['event_date'] as String),
+    partners: [
+      for (final p in (json['partners'] as List<dynamic>? ?? const []))
+        ListPartner(
+          profileId: (p as Map<String, dynamic>)['profile_id'] as String,
+          name: p['name'] as String? ?? '',
+          avatarPreset: p['avatar_preset'] as String?,
+        ),
+    ],
   );
 }
 
@@ -272,6 +357,13 @@ class ProfileOverview {
     this.isFriend = false,
     this.wishCount = 0,
     this.views30d,
+    this.friendCount = 0,
+    this.followerCount = 0,
+    this.followingCount = 0,
+    this.isFollowing = false,
+    this.isPublic = false,
+    this.isContact = false,
+    this.managerNames = const [],
   });
 
   final String id;
@@ -290,6 +382,49 @@ class ProfileOverview {
 
   /// Nur für Inhaber/Eltern: Aufrufe der letzten 30 Tage.
   final int? views30d;
+
+  final int friendCount;
+  final int followerCount;
+  final int followingCount;
+
+  /// Ich folge diesem Profil.
+  final bool isFollowing;
+
+  /// Öffentliche Profile kann jeder sehen und ihnen folgen (nie Kinder).
+  final bool isPublic;
+
+  /// Profil ohne App (z. B. Mama), gepflegt von [managerNames].
+  final bool isContact;
+  final List<String> managerNames;
+
+  ProfileOverview copyWith({
+    int? followerCount,
+    int? followingCount,
+    bool? isFollowing,
+    bool? isPublic,
+  }) => ProfileOverview(
+    id: id,
+    name: name,
+    isChild: isChild,
+    handle: handle,
+    bio: bio,
+    avatarUrl: avatarUrl,
+    avatarPreset: avatarPreset,
+    birthday: birthday,
+    ageGroup: ageGroup,
+    isManager: isManager,
+    isMe: isMe,
+    isFriend: isFriend,
+    wishCount: wishCount,
+    views30d: views30d,
+    friendCount: friendCount,
+    followerCount: followerCount ?? this.followerCount,
+    followingCount: followingCount ?? this.followingCount,
+    isFollowing: isFollowing ?? this.isFollowing,
+    isPublic: !isChild && (isPublic ?? this.isPublic),
+    isContact: isContact,
+    managerNames: managerNames,
+  );
 
   factory ProfileOverview.fromJson(Map<String, dynamic> json) {
     final day = json['birth_day'] as int?;
@@ -311,6 +446,16 @@ class ProfileOverview {
       isFriend: json['is_friend'] as bool? ?? false,
       wishCount: json['wish_count'] as int? ?? 0,
       views30d: json['views_30d'] as int?,
+      friendCount: json['friend_count'] as int? ?? 0,
+      followerCount: json['follower_count'] as int? ?? 0,
+      followingCount: json['following_count'] as int? ?? 0,
+      isFollowing: json['is_following'] as bool? ?? false,
+      isPublic: json['visibility'] == 'public' && json['type'] == 'main',
+      isContact: json['type'] == 'contact',
+      managerNames: [
+        for (final n in json['manager_names'] as List<dynamic>? ?? const [])
+          n as String,
+      ],
     );
   }
 }
@@ -324,6 +469,7 @@ class OwnedProduct {
     this.imageUrl,
     this.categorySlug,
     this.satisfaction,
+    this.comment,
   });
 
   final String productId;
@@ -332,8 +478,11 @@ class OwnedProduct {
   final String? imageUrl;
   final String? categorySlug;
 
-  /// Wie zufrieden die Person damit ist: happy, okay, unhappy oder null.
+  /// Sterne 1–5 als Text ("1"…"5"), alte Werte happy/okay/unhappy oder null.
   final String? satisfaction;
+
+  /// Ein kurzer Satz dazu ("Super leise, nutze ich jeden Tag").
+  final String? comment;
 
   factory OwnedProduct.fromJson(Map<String, dynamic> json) => OwnedProduct(
     productId: json['product_id'] as String,
@@ -342,6 +491,7 @@ class OwnedProduct {
     imageUrl: json['image_url'] as String?,
     categorySlug: json['category_slug'] as String?,
     satisfaction: json['satisfaction'] as String?,
+    comment: json['comment'] as String?,
   );
 }
 

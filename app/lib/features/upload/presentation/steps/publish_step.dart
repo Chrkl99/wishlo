@@ -8,7 +8,9 @@ import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/wishlo_theme.dart';
 import '../../../profile/presentation/widgets/labels.dart';
+import '../../../../core/format/money.dart';
 import '../../domain/my_video.dart';
+import '../../domain/shop_link.dart';
 import '../upload_controller.dart';
 import '../upload_labels.dart';
 
@@ -23,6 +25,7 @@ class PublishStep extends ConsumerWidget {
     final state = ref.watch(uploadControllerProvider);
     final controller = ref.read(uploadControllerProvider.notifier);
     final draft = state.draft;
+    final sponsored = draft.kind == VideoKind.sponsored;
 
     if (state.phase == PublishPhase.done) {
       final status = state.result ?? VideoStatus.processing;
@@ -76,19 +79,41 @@ class PublishStep extends ConsumerWidget {
                     : Text(draft.overlayText.trim()),
               ),
               ListTile(
-                leading: const Icon(Icons.card_giftcard),
-                title: Text(draft.product?.title ?? ''),
+                leading: const Icon(Icons.sell_outlined),
+                title: Text(
+                  sponsored
+                      ? l10n.uploadSummarySponsored(draft.brand.trim())
+                      : l10n.uploadKindWishlo,
+                ),
                 subtitle: Text(
                   [
                     if (draft.categorySlug != null)
                       categoryLabel(l10n, draft.categorySlug!),
-                    if (draft.priceRange != null)
-                      priceRangeLabel(l10n, draft.priceRange!),
                     ...draft.tags.map((t) => '#$t'),
                   ].join(' · '),
                 ),
               ),
-              if (draft.isAd == true)
+              for (final (i, link) in draft.cleanLinks.indexed)
+                ListTile(
+                  key: Key('summary-link-$i'),
+                  dense: true,
+                  leading: const Icon(Icons.link),
+                  title: Text(
+                    _linkTitle(draft.checkFor(link), link),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(_linkSubtitle(context, draft.checkFor(link))),
+                ),
+              if (sponsored && draft.discountCode.trim().isNotEmpty)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.local_offer_outlined),
+                  title: Text(
+                    l10n.uploadSummaryCode(draft.discountCode.trim()),
+                  ),
+                ),
+              if (sponsored)
                 ListTile(
                   leading: Icon(
                     Icons.campaign_outlined,
@@ -131,6 +156,17 @@ class PublishStep extends ConsumerWidget {
       ],
     );
   }
+}
+
+String _linkTitle(ShopLinkCheck? c, String link) =>
+    c?.title ?? c?.merchant ?? link;
+
+String _linkSubtitle(BuildContext context, ShopLinkCheck? c) {
+  if (c == null) return '';
+  final price = c.priceCents;
+  return price == null
+      ? c.merchant
+      : '${c.merchant} · ${formatCentsIn(context, price, currency: c.currency ?? 'EUR')}';
 }
 
 class EmptyResult extends StatelessWidget {

@@ -46,13 +46,14 @@ select ok(
               where product_id = 'c0000000-0000-4000-8000-000000000003'),
   '"Hab ich schon" blendet das Produkt aus');
 select ok(
-  (select bool_and(price_from_cents is not null) from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)),
-  'Jedes Video hat einen "Preis ab"');
+  (select bool_and((price_from_cents is not null) = (kind = 'wishlo'))
+   from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)),
+  'Wishlo-Videos haben einen "Preis ab", gesponserte nie');
 select is(
   (select price_from_cents from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
    where product_id = 'c0000000-0000-4000-8000-000000000001'),
-  12994,
-  '"Preis ab" ist das günstigste Angebot inkl. Versand');
+  12499,
+  '"Preis ab" ist der niedrigste aktuelle Preis der Links (ohne Versand)');
 select is(
   (select count(*)::int from public.get_feed(pg_temp.pid('anna'), 'for_you', 3)),
   3,
@@ -76,11 +77,12 @@ select throws_ok(
 create temp table before_view as
   select score from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
   where video_id = 'd0000000-0000-4000-8000-000000000014';
+select public.set_analytics_consent(true);
 select lives_ok(
-  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 12000, false) $$,
+  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 12000, false, true) $$,
   'Aufruf wird gespeichert');
 select lives_ok(
-  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 5000, true) $$,
+  $$ select public.record_view(pg_temp.pid('anna'), 'd0000000-0000-4000-8000-000000000014', 5000, true, true) $$,
   'Zweiter Aufruf addiert die Verweildauer');
 select is(
   (select row(watch_ms, view_count, completed)::text from public.video_views
@@ -146,8 +148,8 @@ select pg_temp.login('a0000000-0000-4000-8000-000000000001');
 select is(
   (select friend_name || ':' || friend_activity from public.get_feed(pg_temp.pid('anna'), 'friends', 30)
    where video_id = 'd0000000-0000-4000-8000-000000000006'),
-  'David:liked',
-  'Freunde-Tab zeigt Videos, die Freunde geliked haben');
+  'David:wished',
+  'Freunde-Tab zeigt Videos zu Wünschen der Freunde (Wunsch vor Like)');
 select ok(
   exists (select 1 from public.get_feed(pg_temp.pid('anna'), 'friends', 30)
           where video_id = 'd0000000-0000-4000-8000-000000000008' and friend_activity = 'created'),
@@ -177,8 +179,8 @@ values (pg_temp.pid('anna'), 'c0000000-0000-4000-8000-000000000001', 'owned', 'd
 select set_eq(
   $$ select type::text from public.reactions
      where profile_id = pg_temp.pid('anna') and product_id = 'c0000000-0000-4000-8000-000000000001' $$,
-  array['owned'],
-  '"Hab ich schon" ersetzt das Like');
+  array['owned', 'like'],
+  '"Hab ich schon" ersetzt den Wunsch, das Like bleibt');
 select is_empty(
   $$ select 1 from public.wishlist_items wi join public.wishlists w on w.id = wi.wishlist_id
      where w.profile_id = pg_temp.pid('anna') and w.kind = 'default'

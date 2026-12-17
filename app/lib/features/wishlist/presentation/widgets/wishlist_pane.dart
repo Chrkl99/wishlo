@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/errors/app_failure.dart';
@@ -10,8 +11,10 @@ import '../../../../core/widgets/snack.dart';
 import '../../../profile/domain/birthday.dart';
 import '../../domain/wish.dart';
 import '../wishlist_controller.dart';
+import 'custom_wish_sheet.dart';
 import 'wish_card.dart';
 import 'wish_sheets.dart';
+import 'wish_source.dart';
 
 /// Listen eines Profils mit Auswahl, Filter und Raster.
 /// [isManager]: Inhaber/Eltern bearbeiten, sortieren und teilen;
@@ -22,6 +25,7 @@ class WishlistPane extends ConsumerStatefulWidget {
     required this.ownerName,
     required this.isManager,
     this.isChild = false,
+    this.isContact = false,
     this.birthday,
     super.key,
   });
@@ -32,6 +36,9 @@ class WishlistPane extends ConsumerStatefulWidget {
   /// Für den Fristvorschlag beim Starten einer Geschenkgruppe.
   final Birthday? birthday;
   final bool isManager;
+
+  /// Profil ohne App (z. B. Mama): von mir gepflegt.
+  final bool isContact;
   final bool isChild;
 
   @override
@@ -49,16 +56,53 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
   WishlistActions get _actions =>
       ref.read(wishlistActionsProvider(widget.profileId).notifier);
 
-  Future<void> _newList() async {
-    final values = await ListEditSheet.show(context);
+  bool get _allowPartners =>
+      widget.isManager && !widget.isChild && !widget.isContact;
+
+  /// Neue Liste: anlegen und gleich Wünsche übernehmen.
+  Future<void> _newList(Wishlist def) async {
+    final values = await ListEditSheet.show(
+      context,
+      allowPartners: _allowPartners,
+    );
     if (values == null || !mounted) return;
     try {
       final id = await _actions.create(
         title: values.title,
         occasion: values.occasion,
         budgetCents: values.budgetCents,
+        eventDate: values.eventDate,
+        partners: values.partners,
       );
-      if (mounted) setState(() => _listId = id);
+      if (!mounted) return;
+      setState(() => _listId = id);
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    }
+  }
+
+  Future<void> _customWish(Wishlist list) async {
+    final l10n = AppLocalizations.of(context);
+    final v = await CustomWishSheet.show(
+      context,
+      forName: widget.isContact ? widget.ownerName : null,
+    );
+    if (v == null || !mounted) return;
+    // Profil ohne App: gleich fragen, woher man davon weiß
+    final source = widget.isContact
+        ? await WishSourceSheet.show(context, ownerName: widget.ownerName)
+        : null;
+    if (!mounted) return;
+    try {
+      await _actions.addCustom(
+        list.id,
+        title: v.title,
+        note: v.note,
+        priceCents: v.priceCents,
+        source: source?.source,
+        sourceName: source?.name,
+      );
+      if (mounted) showSnack(context, l10n.wishCustomAdded);
     } catch (e) {
       if (mounted) showFailure(context, e);
     }
@@ -73,13 +117,19 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
     try {
       switch (action) {
         case _ListAction.edit:
-          final v = await ListEditSheet.show(context, initial: list);
+          final v = await ListEditSheet.show(
+            context,
+            initial: list,
+            allowPartners: _allowPartners,
+          );
           if (v == null) return;
           await _actions.update(
             list.id,
             title: v.title,
             occasion: v.occasion,
             budgetCents: v.budgetCents,
+            eventDate: v.eventDate,
+            partners: v.partners,
           );
         case _ListAction.add:
           await AddWishesSheet.show(
@@ -139,7 +189,8 @@ class _WishlistPaneState extends ConsumerState<WishlistPane> {
             _listId = id;
             _sorting = false;
           }),
-          onNewList: _newList,
+          onNewList: () => _newList(def),
+          onCustomWish: () => _customWish(list),
           onFilter: () async {
             final f = await WishFilterSheet.show(context, _filter);
             if (f != null && mounted) setState(() => _filter = f);
@@ -171,6 +222,7 @@ class _ListView extends ConsumerWidget {
     required this.titleOf,
     required this.onSelect,
     required this.onNewList,
+    required this.onCustomWish,
     required this.onFilter,
     required this.onSort,
     required this.onShare,
@@ -187,6 +239,7 @@ class _ListView extends ConsumerWidget {
   final String Function(Wishlist) titleOf;
   final ValueChanged<String> onSelect;
   final VoidCallback onNewList;
+  final VoidCallback onCustomWish;
   final VoidCallback onFilter;
   final VoidCallback onSort;
   final VoidCallback onShare;
@@ -217,6 +270,9 @@ class _ListView extends ConsumerWidget {
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       key: Key('list-chip-${l.id}'),
+                      avatar: l.eventDate != null || l.partners.isNotEmpty
+                          ? const Icon(Icons.event, size: 18)
+                          : null,
                       label: Text('${titleOf(l)} · ${l.itemCount}'),
                       selected: l.id == list.id,
                       onSelected: (_) => onSelect(l.id),
@@ -232,6 +288,8 @@ class _ListView extends ConsumerWidget {
               ],
             ),
           ),
+        if (list.eventDate != null || list.partners.isNotEmpty)
+          _ListEventLine(list: list),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
           child: Row(
@@ -253,6 +311,13 @@ class _ListView extends ConsumerWidget {
                 ),
               const Spacer(),
               if (manager) ...[
+                // Eigener Wunsch: einfach "+" statt eigenem Reiter
+                IconButton.filledTonal(
+                  key: const Key('wish-add-custom'),
+                  tooltip: l10n.wishAddCustomTooltip,
+                  icon: const Icon(Icons.add),
+                  onPressed: onCustomWish,
+                ),
                 IconButton(
                   key: const Key('wish-sort'),
                   tooltip: sorting ? l10n.wishSortDone : l10n.wishSort,
@@ -322,6 +387,7 @@ class _ListView extends ConsumerWidget {
             filter: activeFilter,
             recipientName: pane.ownerName,
             birthday: pane.birthday,
+            sourceOwner: pane.isContact ? pane.ownerName : null,
           )
         : WishDetailSheet.show(
             context,
@@ -365,8 +431,20 @@ class _ListView extends ConsumerWidget {
                 hasScrollBody: false,
                 child: EmptyState(
                   icon: Icons.favorite_border,
-                  message: !filter.isEmpty
+                  action: filter.isEmpty && manager && !list.isDefault
+                      ? OutlinedButton.icon(
+                          key: const Key('list-empty-add'),
+                          onPressed: () => onMenu(_ListAction.add),
+                          icon: const Icon(Icons.playlist_add),
+                          label: Text(l10n.listAddWishesTitle),
+                        )
+                      : null,
+                  message: filter.isEmpty && manager && !list.isDefault
+                      ? l10n.listEmptyCustom
+                      : !filter.isEmpty
                       ? l10n.wishEmptyFiltered
+                      : pane.isContact
+                      ? l10n.contactLikesEmpty(pane.ownerName)
                       : (manager && !pane.isChild
                             ? l10n.wishEmptyOwn
                             : l10n.wishEmptyOther(pane.ownerName)),
@@ -418,12 +496,75 @@ class _ListView extends ConsumerWidget {
                     childAspectRatio: 0.72,
                   ),
                   itemCount: wishes.length,
-                  itemBuilder: (context, i) =>
-                      WishCard(wish: wishes[i], onTap: () => open(wishes[i])),
+                  itemBuilder: (context, i) => WishCard(
+                    wish: wishes[i],
+                    onTap: () => open(wishes[i]),
+                    sourceOwner: manager && pane.isContact
+                        ? pane.ownerName
+                        : null,
+                    onSourceTap: () => editWishSource(
+                      context,
+                      ref.read(
+                        wishItemsProvider(list.id, activeFilter).notifier,
+                      ),
+                      wishes[i],
+                      pane.ownerName,
+                    ),
+                  ),
                 ),
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Datum und "gemeinsam mit" einer Anlass-Liste (z. B. Hochzeit).
+class _ListEventLine extends StatelessWidget {
+  const _ListEventLine({required this.list});
+
+  final Wishlist list;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = list.eventDate;
+    final parts = <String>[
+      if (date != null) ...[
+        DateFormat.yMMMMd(locale).format(date),
+        l10n.occasionInDays(
+          DateTime.utc(date.year, date.month, date.day)
+              .difference(
+                DateTime.utc(
+                  DateTime.now().year,
+                  DateTime.now().month,
+                  DateTime.now().day,
+                ),
+              )
+              .inDays,
+        ),
+      ],
+      if (list.partners.isNotEmpty)
+        l10n.listTogetherWith(list.partners.map((p) => p.name).join(', ')),
+    ];
+    return Padding(
+      key: const Key('list-event-line'),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+      child: Row(
+        children: [
+          Icon(
+            Icons.celebration_outlined,
+            size: 18,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(parts.join(' · '), style: theme.textTheme.bodyMedium),
+          ),
+        ],
       ),
     );
   }

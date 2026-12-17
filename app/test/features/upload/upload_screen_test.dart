@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/profile/domain/profile.dart';
+import 'package:wishlo/features/feed/domain/feed_item.dart';
 import 'package:wishlo/features/upload/domain/my_video.dart';
-import 'package:wishlo/features/upload/domain/upload_product.dart';
+import 'package:wishlo/features/upload/domain/shop_link.dart';
 
 import 'package:wishlo/features/upload/presentation/upload_screen.dart';
 
@@ -11,8 +13,9 @@ import '../../support/fakes.dart';
 import '../../support/feed_fakes.dart';
 import '../../support/upload_fakes.dart';
 
+/// ＋ oben links in Entdecken (nicht mehr in der unteren Leiste).
 Future<void> openUpload(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.add_circle_outline));
+  await tester.tap(find.byKey(const Key('feed-upload')));
   await tester.pumpAndSettle();
 }
 
@@ -52,7 +55,7 @@ FilledButton nextButton(WidgetTester tester) =>
     tester.widget<FilledButton>(find.byKey(const Key('upload-next')));
 
 void main() {
-  testWidgets('Ganzer Ablauf: Galerie, Schnitt, Produkt, Details, live', (
+  testWidgets('Ganzer Ablauf: Galerie, Schnitt, Links, Details, wartet', (
     tester,
   ) async {
     final uploads = FakeUploadRepository();
@@ -61,7 +64,7 @@ void main() {
     await pumpWishlo(tester, uploads: uploads, picker: picker, videos: videos);
     await openUpload(tester);
 
-    expect(find.text('Schritt 1 von 5 · Video'), findsOneWidget);
+    expect(find.text('Schritt 1 von 5 · Video oder Fotos'), findsOneWidget);
     expect(nextButton(tester).onPressed, isNull);
     await tester.tap(find.byKey(const Key('upload-gallery')));
     await tester.pumpAndSettle();
@@ -77,45 +80,51 @@ void main() {
     await enter(tester, const Key('upload-caption'), 'Mein Lieblingsgeschenk');
     await next(tester);
 
-    // Produkt über die Suche
+    // Videoart und Links: Preis kommt aus der Prüfung, nicht aus der App
     expect(nextButton(tester).onPressed, isNull);
-    await tester.enterText(
-      find.byKey(const Key('upload-product-search')),
-      'kopf',
+    await tapVisible(tester, const Key('kind-wishlo'));
+    await enter(tester, const Key('link-0'), shopLink);
+    await tapVisible(tester, const Key('link-add'));
+    await enter(tester, const Key('link-1'), brokenLink);
+    await tapVisible(tester, const Key('links-check'));
+    expect(
+      find.text('Kabellose Kopfhörer · 79,99 € bei shop.example'),
+      findsOneWidget,
     );
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('product-prod-1')));
-    await tester.pumpAndSettle();
-    expect(find.text('Verknüpftes Produkt'), findsOneWidget);
+    expect(find.textContaining('nicht gelesen werden'), findsOneWidget);
+    expect(nextButton(tester).onPressed, isNotNull);
     await next(tester);
 
-    // Details: Kategorie und Preisspanne vorgeschlagen, Werbe-Frage offen
-    expect(find.text('Technik'), findsOneWidget);
+    // Details: Kategorie wählen, keine Preisspanne und keine Werbe-Frage mehr
+    expect(find.byKey(const Key('ad-no')), findsNothing);
     expect(nextButton(tester).onPressed, isNull);
+    await tapVisible(tester, const Key('upload-category'));
+    await tester.tap(find.text('Technik').last);
+    await tester.pumpAndSettle();
     await tapVisible(tester, const Key('occasion-birthday'));
     await enter(tester, const Key('upload-tags'), '#Kaffee küche');
     await tester.pump();
-    await tapVisible(tester, const Key('ad-no'));
     await next(tester);
 
     expect(find.text('Alles bereit'), findsOneWidget);
+    expect(find.byKey(const Key('summary-link-1')), findsOneWidget);
     await tapVisible(tester, const Key('upload-publish'));
-    expect(find.text('Dein Video ist live!'), findsOneWidget);
+    expect(find.textContaining('wartet auf Prüfung'), findsOneWidget);
 
     final req = uploads.started.single;
+    expect(req['kind'], 'wishlo');
+    expect(req['links'], [shopLink, brokenLink]);
+    expect(req.containsKey('priceRange'), isFalse);
     expect(req['overlayText'], 'Perfekt für Kaffeefans');
     expect(req['categorySlug'], 'tech');
-    expect(req['priceRange'], 'r50_100');
     expect(req['occasions'], ['birthday']);
     expect(req['tags'], ['kaffee', 'küche']);
-    expect(req['isAd'], isFalse);
 
     await tester.tap(find.byKey(const Key('upload-to-my-videos')));
     await tester.pumpAndSettle();
-    expect(find.text('Meine Videos'), findsWidgets);
+    expect(find.text('Meine Beiträge'), findsWidgets);
     expect(find.text('Mein Lieblingsgeschenk'), findsOneWidget);
-    expect(find.text('Live'), findsOneWidget);
+    expect(find.text('Wartet auf Prüfung'), findsOneWidget);
   });
 
   testWidgets('Querformat wird abgelehnt', (tester) async {
@@ -138,7 +147,10 @@ void main() {
         ),
         prefs: {'flutter.active_profile_id': child.id},
       );
-      await openUpload(tester);
+      // Im Kinderprofil gibt es kein ＋; direkt aufgerufen bleibt es gesperrt
+      expect(find.byKey(const Key('feed-upload')), findsNothing);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).push('/upload');
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('upload-kids-blocked')), findsOneWidget);
       expect(find.byKey(const Key('upload-gallery')), findsNothing);
 
@@ -148,7 +160,9 @@ void main() {
     },
   );
 
-  testWidgets('Produkt per Link und per EAN', (tester) async {
+  testWidgets('Gesponsert: Marke Pflicht, Link unverändert, Werbung', (
+    tester,
+  ) async {
     final uploads = FakeUploadRepository();
     await pumpWishlo(tester, uploads: uploads);
     await openUpload(tester);
@@ -157,73 +171,76 @@ void main() {
     await next(tester);
     await next(tester);
 
-    // Link: unlesbare Seite -> Hinweis; danach klappt es
-    await tester.tap(find.byKey(const Key('mode-link')));
+    await tapVisible(tester, const Key('kind-sponsored'));
+    expect(find.byKey(const Key('link-add')), findsNothing);
+    await enter(tester, const Key('link-0'), brandLink);
+    await enter(tester, const Key('upload-discount-code'), 'EVA10');
+    await tapVisible(tester, const Key('links-check'));
+    expect(find.text('Erkannt: Klangwerk Kopfhörer'), findsOneWidget);
+    expect(find.textContaining('79,99'), findsNothing, reason: 'kein Preis');
+    expect(nextButton(tester).onPressed, isNull, reason: 'Marke fehlt');
+    await enter(tester, const Key('upload-brand'), 'Klangwerk');
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('upload-product-link')),
-      'kein link',
-    );
-    await tester.tap(find.byKey(const Key('upload-product-link-go')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Bitte gib einen vollständigen Link ein (https://…).'),
-      findsOneWidget,
-    );
-
-    await tester.enterText(
-      find.byKey(const Key('upload-product-link')),
-      'https://shop.example/p/1',
-    );
-    await tester.tap(find.byKey(const Key('upload-product-link-go')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('konnte nicht gelesen werden'), findsOneWidget);
-
-    // EAN: Prüfziffer falsch, dann unbekannt, dann gefunden
-    await tester.tap(find.byKey(const Key('mode-ean')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('upload-product-ean')),
-      '4000000000066',
-    );
-    await tester.tap(find.byKey(const Key('upload-product-ean-go')));
-    await tester.pumpAndSettle();
-    expect(find.text('Diese EAN ist ungültig.'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const Key('upload-product-ean')),
-      '4006381333931',
-    );
-    await tester.tap(find.byKey(const Key('upload-product-ean-go')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Kein Produkt mit dieser EAN'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const Key('upload-product-ean')),
-      kopfhoerer.gtin!,
-    );
-    await tester.tap(find.byKey(const Key('upload-product-ean-go')));
-    await tester.pumpAndSettle();
-    expect(find.text('Kabellose Kopfhörer'), findsOneWidget);
     expect(nextButton(tester).onPressed, isNotNull);
 
-    // Link mit Erfolg ersetzt das Produkt
-    uploads.linkResult = const UploadProduct(
-      id: 'prod-link',
-      title: 'Yogamatte',
+    // Geänderter Link muss neu geprüft werden
+    await enter(tester, const Key('link-0'), '$brandLink&x=1');
+    await tester.pumpAndSettle();
+    expect(nextButton(tester).onPressed, isNull);
+    await enter(tester, const Key('link-0'), brandLink);
+    await tester.pumpAndSettle();
+    await next(tester);
+    await tapVisible(tester, const Key('upload-category'));
+    await tester.tap(find.text('Technik').last);
+    await tester.pumpAndSettle();
+    await next(tester);
+    expect(find.text('Gesponsert · Klangwerk'), findsOneWidget);
+    expect(find.text('Rabattcode: EVA10'), findsOneWidget);
+    expect(find.text('Werbung'), findsOneWidget);
+    await tapVisible(tester, const Key('upload-publish'));
+    final req = uploads.started.single;
+    expect(
+      [req['kind'], req['links'], req['brand'], req['discountCode']],
+      [
+        'sponsored',
+        [brandLink],
+        'Klangwerk',
+        'EVA10',
+      ],
     );
-    await tester.tap(find.byKey(const Key('upload-product-change')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('mode-link')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('upload-product-link')),
-      'https://shop.example/yoga',
-    );
-    await tester.tap(find.byKey(const Key('upload-product-link-go')));
-    await tester.pumpAndSettle();
-    expect(find.text('Yogamatte'), findsOneWidget);
   });
+
+  testWidgets(
+    'Nicht lesbare Links: Hinweis sofort, ohne lesbaren Link kein Weiter',
+    (tester) async {
+      final uploads = FakeUploadRepository();
+      await pumpWishlo(tester, uploads: uploads);
+      await openUpload(tester);
+      await tester.tap(find.byKey(const Key('upload-gallery')));
+      await tester.pumpAndSettle();
+      await next(tester);
+      await next(tester);
+      await tapVisible(tester, const Key('kind-wishlo'));
+      await enter(tester, const Key('link-0'), 'kein link');
+      await tapVisible(tester, const Key('links-check'));
+      expect(
+        find.text('Bitte gib einen vollständigen Link ein (https://…).'),
+        findsOneWidget,
+      );
+      expect(uploads.checked, isEmpty, reason: 'App prüft die Form selbst');
+      await enter(tester, const Key('link-0'), brokenLink);
+      await tapVisible(tester, const Key('links-check'));
+      await reveal(tester, const Key('links-none-readable'));
+      expect(find.byKey(const Key('links-none-readable')), findsOneWidget);
+      expect(nextButton(tester).onPressed, isNull);
+
+      uploads.failCheck = const AppFailure.notAllowed();
+      await enter(tester, const Key('link-0'), shopLink);
+      await tapVisible(tester, const Key('links-check'));
+      await reveal(tester, const Key('links-check-error'));
+      expect(find.byKey(const Key('links-check-error')), findsOneWidget);
+    },
+  );
 
   testWidgets('Fehler beim Veröffentlichen: Meldung und erneuter Versuch', (
     tester,
@@ -236,18 +253,15 @@ void main() {
     await tester.pumpAndSettle();
     await next(tester);
     await next(tester);
-    await tester.enterText(
-      find.byKey(const Key('upload-product-search')),
-      'klang',
-    );
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('product-prod-1')));
+    await tapVisible(tester, const Key('kind-wishlo'));
+    await enter(tester, const Key('link-0'), shopLink);
+    await tapVisible(tester, const Key('links-check'));
+    await next(tester);
+    await tapVisible(tester, const Key('upload-category'));
+    await tester.tap(find.text('Technik').last);
     await tester.pumpAndSettle();
     await next(tester);
-    await tapVisible(tester, const Key('ad-yes'));
-    await next(tester);
-    expect(find.text('Werbung'), findsOneWidget);
+    expect(find.text('Werbung'), findsNothing);
 
     await tapVisible(tester, const Key('upload-publish'));
     expect(find.byKey(const Key('upload-error')), findsOneWidget);
@@ -255,15 +269,18 @@ void main() {
 
     uploads
       ..failStart = null
-      ..mockStatus = VideoStatus.review;
+      ..mockStatus = VideoStatus.live;
     await tapVisible(tester, const Key('upload-publish'));
-    expect(find.textContaining('wird noch geprüft'), findsOneWidget);
-    expect(uploads.started.single['isAd'], isTrue);
+    expect(
+      find.text('Dein Video ist live!'),
+      findsOneWidget,
+      reason: 'Videos des Wishlo-Teams gehen direkt live',
+    );
 
     // Zurück-Taste (System) auf dem Ergebnis verlässt den Ablauf nicht kaputt
     await tester.tap(find.byKey(const Key('upload-another')));
     await tester.pumpAndSettle();
-    expect(find.text('Schritt 1 von 5 · Video'), findsOneWidget);
+    expect(find.text('Schritt 1 von 5 · Video oder Fotos'), findsOneWidget);
   });
 
   testWidgets('Meine Videos: Status, Begründung, löschen', (tester) async {
@@ -288,20 +305,33 @@ void main() {
           status: VideoStatus.live,
           createdAt: DateTime.now(),
           productTitle: 'Kamera',
+          kind: VideoKind.sponsored,
+        ),
+        MyVideo(
+          id: 'v4',
+          status: VideoStatus.removed,
+          createdAt: DateTime.now(),
+          productTitle: 'Lampe',
+          reviewReason: 'link_mismatch',
         ),
       ],
     );
     await pumpWishlo(tester, uploads: uploads);
-    await tester.tap(find.byIcon(Icons.card_giftcard_outlined));
+    await tester.tap(find.byKey(const Key('nav-profile')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('tab-my-videos')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tab-my-videos')));
     await tester.pumpAndSettle();
 
-    expect(find.text('In Prüfung'), findsOneWidget);
+    expect(find.text('Wartet auf Prüfung'), findsOneWidget);
     expect(find.text('Das Video ist nicht im Hochformat.'), findsOneWidget);
-    expect(find.text('Entfernt'), findsOneWidget);
+    expect(find.text('Entfernt'), findsNWidgets(2));
+    expect(
+      find.text('Abgelehnt: Der Link passt nicht zum Produkt im Video.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('my-video-ad-v3')), findsOneWidget);
     expect(find.textContaining('verstößt gegen unsere Regeln'), findsOneWidget);
     expect(find.byKey(const Key('my-video-reason-v3')), findsNothing);
 
@@ -323,5 +353,29 @@ void main() {
     );
     expect(find.text('Für Kaffeefans'), findsOneWidget);
     expect(find.byKey(const Key('video-overlay-text')), findsOneWidget);
+  });
+
+  testWidgets('Foto-Beitrag im Feed: seitlich durchwischen', (tester) async {
+    await pumpWishlo(
+      tester,
+      feed: FakeFeedRepository(
+        forYou: [
+          FeedItem(
+            videoId: 'p1',
+            images: const ['demo-photo:home:0', 'demo-photo:home:1'],
+            creator: const FeedCreator(profileId: 'p-x', name: 'Eva'),
+            productId: 'prod-1',
+            productTitle: 'Kräutergarten',
+          ),
+        ],
+      ),
+    );
+    expect(find.text('1/2'), findsOneWidget);
+    await tester.drag(
+      find.byKey(const Key('post-carousel')),
+      const Offset(-300, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2/2'), findsOneWidget);
   });
 }

@@ -12,6 +12,8 @@ import '../../features/feed/presentation/feed_screen.dart';
 import '../../features/gift_group/presentation/group_screen.dart';
 import '../../features/gift_group/presentation/groups_screen.dart';
 import '../../features/gift_group/presentation/join_group_screen.dart';
+import '../../features/creator/presentation/creator_apply_screen.dart';
+import '../../features/creator/presentation/creator_earnings_screen.dart';
 import '../../features/kids/presentation/create_child_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/friends_screen.dart';
@@ -22,12 +24,15 @@ import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/blocked_screen.dart';
 import '../../features/settings/presentation/delete_account_screen.dart';
 import '../../features/settings/presentation/moderation_screen.dart';
+import '../../features/settings/presentation/my_reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/upload/presentation/my_videos_screen.dart';
 import '../../features/wishlist/presentation/child_wishes_screen.dart';
 import '../../features/wishlist/presentation/person_profile_screen.dart';
 import '../../features/wishlist/presentation/shared_list_screen.dart';
 import '../../features/upload/presentation/upload_screen.dart';
+import '../../features/profile/presentation/manage_invite_screen.dart';
+import '../../features/profile/presentation/traits_screen.dart';
 import 'app_gate.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
@@ -104,6 +109,11 @@ GoRouter appRouter(Ref ref) {
             JoinGroupScreen(token: state.pathParameters['token']!),
       ),
       GoRoute(
+        path: '/m/:token',
+        builder: (_, state) =>
+            ManageInviteScreen(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
         path: '/groups/:id',
         builder: (_, state) =>
             GroupScreen(groupId: state.pathParameters['id']!),
@@ -122,6 +132,16 @@ GoRouter appRouter(Ref ref) {
             path: 'moderation',
             builder: (_, _) => const ModerationScreen(),
           ),
+          GoRoute(path: 'reports', builder: (_, _) => const MyReportsScreen()),
+          // Creator-Bereich hinter dem Zahnrad
+          GoRoute(
+            path: 'creator/apply',
+            builder: (_, _) => const CreatorApplyScreen(),
+          ),
+          GoRoute(
+            path: 'creator/earnings',
+            builder: (_, _) => const CreatorEarningsScreen(),
+          ),
           GoRoute(
             path: 'delete-account',
             builder: (_, _) => const DeleteAccountScreen(),
@@ -129,11 +149,18 @@ GoRouter appRouter(Ref ref) {
         ],
       ),
       GoRoute(
+        path: '/traits/:id',
+        builder: (_, state) =>
+            TraitsScreen(profileId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/u/:id',
         builder: (_, state) =>
             PersonProfileScreen(profileId: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+      // Hochladen: ＋ oben links in Entdecken (nicht mehr in der Leiste)
+      GoRoute(path: AppRoutes.upload, builder: (_, _) => const UploadScreen()),
       GoRoute(
         path: '/product/:id',
         builder: (_, state) =>
@@ -151,14 +178,6 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.feed,
                 builder: (_, _) => const FeedScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.upload,
-                builder: (_, _) => const UploadScreen(),
               ),
             ],
           ),

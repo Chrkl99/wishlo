@@ -338,7 +338,7 @@ final class GroupQuoteProvider
     with $FutureModifier<GroupQuote>, $FutureProvider<GroupQuote> {
   GroupQuoteProvider._({
     required GroupQuoteFamily super.from,
-    required (int, int) super.argument,
+    required (int, int, {int members}) super.argument,
   }) : super(
          retry: null,
          name: r'groupQuoteProvider',
@@ -364,8 +364,8 @@ final class GroupQuoteProvider
 
   @override
   FutureOr<GroupQuote> create(Ref ref) {
-    final argument = this.argument as (int, int);
-    return groupQuote(ref, argument.$1, argument.$2);
+    final argument = this.argument as (int, int, {int members});
+    return groupQuote(ref, argument.$1, argument.$2, members: argument.members);
   }
 
   @override
@@ -379,10 +379,14 @@ final class GroupQuoteProvider
   }
 }
 
-String _$groupQuoteHash() => r'ce31725ae83dd7eeafc5739154c4a92176773ee4';
+String _$groupQuoteHash() => r'19d6f1d7445c806a6fbc7a0677ea505af0ca2db0';
 
 final class GroupQuoteFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<GroupQuote>, (int, int)> {
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<GroupQuote>,
+          (int, int, {int members})
+        > {
   GroupQuoteFamily._()
     : super(
         retry: null,
@@ -392,8 +396,11 @@ final class GroupQuoteFamily extends $Family
         isAutoDispose: true,
       );
 
-  GroupQuoteProvider call(int giftCents, int bufferCents) =>
-      GroupQuoteProvider._(argument: (giftCents, bufferCents), from: this);
+  GroupQuoteProvider call(int giftCents, int bufferCents, {int members = 1}) =>
+      GroupQuoteProvider._(
+        argument: (giftCents, bufferCents, members: members),
+        from: this,
+      );
 
   @override
   String toString() => r'groupQuoteProvider';
@@ -438,7 +445,7 @@ final class GiftGroupActionsProvider
   }
 }
 
-String _$giftGroupActionsHash() => r'67c751bf26341b5f43404957c392b775217384fc';
+String _$giftGroupActionsHash() => r'9d6345843ce4bbc5e8bb844be811ab7db7e111c6';
 
 /// Alle Aktionen rund um Gruppen und Geld. keepAlive, damit ein Aufruf nicht
 /// abbricht, wenn der Bildschirm dabei geschlossen wird.

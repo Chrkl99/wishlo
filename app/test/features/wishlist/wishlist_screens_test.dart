@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wishlo/core/router/app_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wishlo/core/errors/app_failure.dart';
 import 'package:wishlo/features/profile/domain/friend.dart';
@@ -90,13 +92,21 @@ FakeWishlistRepository repo() => FakeWishlistRepository(
 );
 
 Future<void> openProfile(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.card_giftcard_outlined));
+  await tester.tap(find.byKey(const Key('nav-profile')));
+  await tester.pumpAndSettle();
+}
+
+/// Kopf etwas hochschieben, damit die erste Reihe Wünsche sichtbar ist.
+Future<void> scrollToWishes(WidgetTester tester) async {
+  await tester.drag(find.byType(NestedScrollView), const Offset(0, -200));
   await tester.pumpAndSettle();
 }
 
 Future<void> openCarla(WidgetTester tester) async {
   await openProfile(tester);
-  await tester.tap(find.byKey(const Key('open-friends')));
+  // Freundesliste hinter dem Zähler "Freunde"; ohne Zähler direkt öffnen
+  GoRouter.of(tester.element(find.byKey(const Key('profile-section'))))
+      .push(AppRoutes.friends);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Carla'));
   await tester.pumpAndSettle();
@@ -104,6 +114,9 @@ Future<void> openCarla(WidgetTester tester) async {
 
 Future<void> openBen(WidgetTester tester) async {
   await openProfile(tester);
+  // Kinderprofile über den kleinen Knopf oben rechts
+  await tester.tap(find.byKey(const Key('open-children')));
+  await tester.pumpAndSettle();
   final ben = find.text('Ben');
   await tester.ensureVisible(ben);
   await tester.pumpAndSettle();
@@ -126,16 +139,17 @@ const carlaFriend = FriendSummary(
 );
 
 void main() {
-  testWidgets('Eigenes Profil: Wünsche ohne Status, Aufrufe, Tabs', (
+  testWidgets('Eigenes Profil: Wünsche ohne Status, ohne Aufrufe, Tabs', (
     tester,
   ) async {
     await pumpWishlo(tester, wishes: repo());
     await openProfile(tester);
+    await scrollToWishes(tester);
 
     expect(find.text('Espressomaschine'), findsOneWidget);
     expect(find.byKey(const Key('wish-status-i-a1')), findsNothing);
-    expect(find.byKey(const Key('profile-views')), findsOneWidget);
-    expect(find.textContaining('7'), findsWidgets);
+    // Aufrufe stehen nicht mehr im eigenen Profil
+    expect(find.byKey(const Key('profile-views')), findsNothing);
 
     await tapVisible(tester, find.text('Hab ich schon'));
     expect(find.text('Kopfhörer'), findsOneWidget);
@@ -155,6 +169,7 @@ void main() {
     final wishes = repo();
     await pumpWishlo(tester, wishes: wishes);
     await openProfile(tester);
+    await scrollToWishes(tester);
 
     await tapVisible(tester, find.byKey(const Key('wish-i-a1')));
     expect(find.byKey(const Key('wish-edit-status')), findsNothing);
@@ -174,6 +189,7 @@ void main() {
     final wishes = repo();
     await pumpWishlo(tester, wishes: wishes);
     await openProfile(tester);
+    await scrollToWishes(tester);
 
     await tapVisible(tester, find.byKey(const Key('wish-i-a2')));
     await tapVisible(tester, find.byKey(const Key('wish-remove')));

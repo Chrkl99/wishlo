@@ -253,3 +253,18 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .pill.warn { background: #ffe6da; color: #8a3a12; }
 .btn-danger { background: #b3261e; }
 .admin-error { color: #b3261e; margin: 0; }
+
+/* Admin: Video-Prüfung und Creator */
+.admin-section { display: flex; flex-direction: column; gap: 10px; }
+.admin-section h2 { margin: 8px 0 0; font-size: 1.1rem; }
+.admin-sub { margin: 6px 0 0; font-size: 0.95rem; }
+.admin-review-grid { display: grid; grid-template-columns: minmax(180px, 270px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 700px) { .admin-review-grid { grid-template-columns: 1fr; } }
+.admin-review-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.admin-video { width: 100%; aspect-ratio: 9 / 16; background: #111; border-radius: 12px; object-fit: contain; display: flex; align-items: center; justify-content: center; }
+.admin-links { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.admin-links td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; word-break: break-word; }
+.admin-links td.num { text-align: right; white-space: nowrap; }
+.admin-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.admin-row .grow { flex: 1; min-width: 200px; }
+.admin select { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }

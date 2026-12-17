@@ -89,7 +89,10 @@ insert into public.products (id, title, brand, gtin, category_slug, age_group) v
   ('c0000000-0000-4000-8000-000000000004', 'Klemmbaustein-Feuerwehr',      'Bauklotz',    '4000000000044', 'toys',    'age_6_9'),
   ('c0000000-0000-4000-8000-000000000005', 'Kinder-Fernglas',              'Entdecker',   '4000000000051', 'outdoor', 'age_6_9');
 
-insert into public.offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
+-- Shop-Preise der Seed-Videos (werden unten zu shop_links der Videos)
+create temp table seed_offers (product_id uuid, merchant text, price_cents int, shipping_cents int,
+                               delivery_time text, url text, affiliate_url text);
+insert into seed_offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
   ('c0000000-0000-4000-8000-000000000001', 'Shop Nord',  12999,   0, '1–2 Tage', 'https://example.com/a1', 'https://example.com/aff/a1'),
   ('c0000000-0000-4000-8000-000000000001', 'Shop Süd',   12499, 495, '3–5 Tage', 'https://example.com/a2', 'https://example.com/aff/a2'),
   ('c0000000-0000-4000-8000-000000000002', 'Shop Nord',   9999,   0, '1–2 Tage', 'https://example.com/b1', 'https://example.com/aff/b1'),
@@ -128,7 +131,7 @@ insert into public.products (id, title, brand, gtin, category_slug, age_group) v
   ('c0000000-0000-4000-8000-000000000013', 'Bausatz Roboterarm',          'Tüftler',    '4000000000136', 'tech',    'age_10_13'),
   ('c0000000-0000-4000-8000-000000000014', 'Sofortbildkamera',            'Moment',     '4000000000143', 'tech',    null);
 
-insert into public.offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
+insert into seed_offers (product_id, merchant, price_cents, shipping_cents, delivery_time, url, affiliate_url) values
   ('c0000000-0000-4000-8000-000000000006', 'Shop Nord',   7999,   0, '1–2 Tage', 'https://example.com/f1', 'https://example.com/aff/f1'),
   ('c0000000-0000-4000-8000-000000000007', 'Wohnwerk',    3499, 495, '2–4 Tage', 'https://example.com/g1', 'https://example.com/aff/g1'),
   ('c0000000-0000-4000-8000-000000000008', 'Spielwelt',   1499, 299, '1–2 Tage', 'https://example.com/h1', 'https://example.com/aff/h1'),
@@ -170,7 +173,7 @@ join public.profiles p on p.handle = v.handle;
 update public.videos set created_at = coalesce(published_at, now()) - interval '1 day';
 
 -- ---------------------------------------------------------------------------
--- Reaktionen (Likes füllen per Trigger die Standard-Wunschliste)
+-- Reaktionen (Wünsche füllen per Trigger die Standard-Wunschliste)
 -- ---------------------------------------------------------------------------
 insert into public.reactions (profile_id, product_id, type, video_id)
 select p.id, r.product::uuid, r.t::public.reaction_type, r.video::uuid
@@ -187,6 +190,10 @@ join public.profiles p on p.handle = r.handle;
 insert into public.reactions (profile_id, product_id, type, video_id) values
   ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000004', 'like', 'd0000000-0000-4000-8000-000000000004'),
   ('b0000000-0000-4000-8000-0000000000b1', 'c0000000-0000-4000-8000-000000000005', 'like', null);
+
+-- Bisherige Likes sind zugleich Wünsche (füllen per Trigger die Standard-Wunschliste)
+insert into public.reactions (profile_id, product_id, type, video_id)
+select profile_id, product_id, 'wish', video_id from public.reactions where type = 'like';
 
 update public.wishlist_items wi set priority = 2, note = 'Am liebsten in Schwarz'
 from public.wishlists w join public.profiles p on p.id = w.profile_id
@@ -314,11 +321,24 @@ insert into public.reports (reporter_profile_id, target_type, target_id, reason)
 select id, 'video', 'd0000000-0000-4000-8000-000000000002', 'Werbung nicht gekennzeichnet?'
 from public.profiles where handle = 'carla';
 
--- Preisvergleich: Stand der Seed-Angebote (sonst gälten sie als nie abgerufen)
-insert into public.offer_fetches (product_id, country, status, started_at, finished_at, fetched_at)
-select product_id, country, 'ok', max(fetched_at), max(fetched_at), max(fetched_at)
-from public.offers group by product_id, country
-on conflict do nothing;
+-- Shop-Links der Seed-Videos (Preise wie heute abgerufen). Werbe-Videos sind
+-- gesponsert: Marke = Produktmarke, ein Link ohne Preis.
+update public.videos v set kind = 'sponsored', brand = coalesce(pr.brand, 'Partner')
+from public.products pr where pr.id = v.product_id and v.is_ad;
+
+insert into public.shop_links (video_id, position, original_url, normalized_url, host, merchant, title,
+                               price_cents, currency, availability, fetch_status, fetched_at, last_attempt_at)
+select x.video_id, x.pos, x.url, x.url, 'example.com', x.merchant, x.title,
+       case when x.kind = 'wishlo' then x.price_cents end, case when x.kind = 'wishlo' then 'EUR' end,
+       'in_stock', 'ok', now(), now()
+from (
+  select v.id as video_id, v.kind, o.url, o.merchant, o.price_cents, pr.title,
+         row_number() over (partition by v.id order by o.price_cents, o.url)::smallint as pos
+  from public.videos v
+  join seed_offers o on o.product_id = v.product_id
+  join public.products pr on pr.id = v.product_id
+) x
+where x.kind = 'wishlo' or x.pos = 1;
 
 -- ---------------------------------------------------------------------------
 -- Admin (Melde-Warteschlange unter web /admin)
@@ -326,3 +346,34 @@ on conflict do nothing;
 update public.accounts set is_admin = true where id = 'a0000000-0000-4000-8000-0000000000ad';
 update public.profiles set visibility = 'friends', onboarded_at = now()
 where account_id = 'a0000000-0000-4000-8000-0000000000ad';
+
+-- ---------------------------------------------------------------------------
+-- Creator-Programm: Eva ist angenommene Creatorin, David hat sich beworben
+-- (offen, für die Admin-Warteschlange). Anna und Carla sind normale Nutzerinnen.
+-- ---------------------------------------------------------------------------
+insert into public.creator_applications (id, profile_id, display_name, social_url, follower_count, description,
+                                         guidelines_version, terms_version, status, decided_at)
+select 'ca000000-0000-4000-8000-000000000001', id, 'Eva schenkt', 'https://www.instagram.com/eva.schenkt',
+       12400, 'Ich zeige jede Woche Geschenkideen unter 50 € für Familie und Freunde.',
+       '2026-12-15', '2026-12-15', 'accepted', now()
+from public.profiles where handle = 'eva';
+insert into public.creators (profile_id, display_name, commission_bp, application_id)
+select id, 'Eva schenkt', 7000, 'ca000000-0000-4000-8000-000000000001' from public.profiles where handle = 'eva';
+
+insert into public.creator_applications (id, profile_id, display_name, social_url, follower_count, description,
+                                         guidelines_version, terms_version)
+select 'ca000000-0000-4000-8000-000000000002', id, 'Davids Gadgets', 'https://www.tiktok.com/@davidsgadgets',
+       3100, 'Technik-Gadgets und Outdoor-Kram, ehrlich getestet.', '2026-12-15', '2026-12-15'
+from public.profiles where handle = 'david';
+
+-- ---------------------------------------------------------------------------
+-- Steckbriefe (für Vorschläge an Profile ohne App)
+-- ---------------------------------------------------------------------------
+insert into public.profile_traits (profile_id, trait)
+select p.id, t from public.profiles p,
+  unnest(array['age:30_49', 'leisure:cozy', 'style:classic', 'social:quiet', 'gift:useful', 'topic:cooking']) t
+where p.handle in ('carla', 'david')
+union all
+select p.id, t from public.profiles p,
+  unnest(array['age:30_49', 'leisure:active', 'style:modern', 'social:outgoing', 'gift:experience']) t
+where p.handle = 'eva';

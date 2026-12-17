@@ -19,7 +19,7 @@ class Offer {
   final String? deliveryTime;
   final DateTime fetchedAt;
 
-  /// Älter als der Zwischenspeicher gilt (6 h).
+  /// Nicht von heute (die App zeigt dann „Stand: Datum“).
   final bool isStale;
 
   int get totalCents => priceCents + shippingCents;
@@ -65,7 +65,7 @@ class OfferList {
 
   final OffersStatus status;
 
-  /// Nach Gesamtpreis inkl. Versand sortiert.
+  /// Nach Preis sortiert (ohne Versand).
   final List<Offer> offers;
 
   bool get isStale => offers.any((o) => o.isStale);

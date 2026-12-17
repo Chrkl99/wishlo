@@ -2,6 +2,10 @@
 -- Adresse, Chat, Videos und vom Backend verwaltete Felder.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- Seit Schritt 3 ist begin_video_upload intern (App nutzt begin_creator_upload).
+-- Die allgemeinen Upload-Regeln werden hier weiter direkt getestet.
+grant execute on function public.begin_video_upload(uuid, integer, integer, integer, integer, text, text, text,
+  public.occasion[], public.age_group[], public.price_range, text[], boolean) to authenticated;
 select plan(31);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
@@ -23,8 +27,8 @@ select is((select count(*)::int from public.save_folders), 1, 'Carla sieht ihren
 select is((select count(*)::int from public.earmarks), 1, 'Carla sieht ihre Vormerkung "für Anna"');
 select is((select count(*)::int from public.reactions where type = 'not_interested'), 0,
   '"Nicht mein Ding" von David ist für Carla unsichtbar');
-select is((select count(*)::int from public.reactions where profile_id = pg_temp.pid('anna') and type = 'like'), 2,
-  'Carla sieht Annas Wünsche (befreundet)');
+select is((select count(*)::int from public.reactions where profile_id = pg_temp.pid('anna') and type = 'like'), 0,
+  'Annas Likes sind privat, auch für Freunde');
 select is((select count(*)::int from public.reactions where profile_id = pg_temp.pid('anna') and type = 'owned'), 1,
   'Carla sieht Annas "hab ich schon"');
 select is((select count(*)::int from public.profile_addresses where profile_id = pg_temp.pid('anna')), 1,

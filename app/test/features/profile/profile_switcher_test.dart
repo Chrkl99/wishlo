@@ -17,6 +17,9 @@ void main() {
     );
     expect(find.byKey(const Key('kid-mode-frame')), findsNothing);
 
+    // Profil wechseln geht über das Profil (Titel "@anna ▾")
+    await tester.tap(find.byKey(const Key('nav-profile')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-switcher')));
     await tester.pumpAndSettle();
     expect(find.text('Für wen likst du?'), findsOneWidget);

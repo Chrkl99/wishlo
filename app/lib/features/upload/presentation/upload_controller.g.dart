@@ -41,7 +41,7 @@ final class UploadControllerProvider
   }
 }
 
-String _$uploadControllerHash() => r'bdfd54dafa78e84f8be2d5cf18bb191bfbd91d6f';
+String _$uploadControllerHash() => r'86747e177647545792e67999d13df897832675e1';
 
 abstract class _$UploadController extends $Notifier<UploadState> {
   UploadState build();
@@ -109,90 +109,4 @@ abstract class _$MyVideos extends $AsyncNotifier<List<MyVideo>> {
             >;
     return element.handleCreate(ref, build);
   }
-}
-
-/// Produktsuche im Katalog (Titel, Marke, EAN). Unter 2 Zeichen keine Suche.
-
-@ProviderFor(productSearch)
-final productSearchProvider = ProductSearchFamily._();
-
-/// Produktsuche im Katalog (Titel, Marke, EAN). Unter 2 Zeichen keine Suche.
-
-final class ProductSearchProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<UploadProduct>>,
-          List<UploadProduct>,
-          FutureOr<List<UploadProduct>>
-        >
-    with
-        $FutureModifier<List<UploadProduct>>,
-        $FutureProvider<List<UploadProduct>> {
-  /// Produktsuche im Katalog (Titel, Marke, EAN). Unter 2 Zeichen keine Suche.
-  ProductSearchProvider._({
-    required ProductSearchFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'productSearchProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$productSearchHash();
-
-  @override
-  String toString() {
-    return r'productSearchProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $FutureProviderElement<List<UploadProduct>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<UploadProduct>> create(Ref ref) {
-    final argument = this.argument as String;
-    return productSearch(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is ProductSearchProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$productSearchHash() => r'0de135046e8db584868ad6ec423a0bc6d8f8cdbd';
-
-/// Produktsuche im Katalog (Titel, Marke, EAN). Unter 2 Zeichen keine Suche.
-
-final class ProductSearchFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<UploadProduct>>, String> {
-  ProductSearchFamily._()
-    : super(
-        retry: null,
-        name: r'productSearchProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// Produktsuche im Katalog (Titel, Marke, EAN). Unter 2 Zeichen keine Suche.
-
-  ProductSearchProvider call(String query) =>
-      ProductSearchProvider._(argument: query, from: this);
-
-  @override
-  String toString() => r'productSearchProvider';
 }

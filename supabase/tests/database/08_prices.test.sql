@@ -1,7 +1,8 @@
--- Meilenstein 6: Preisvergleich (Cache, Abrufsperre, Limit, Klicks, Rechte)
+-- Preise aus den Shop-Links (Creator-Programm Schritt 4): täglicher Abruf,
+-- nie alter Preis, Preisband, Angebotsliste, Klicks, Rechte
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(40);
 
 create function pg_temp.login(p_account uuid) returns void language plpgsql as $$
 begin
@@ -15,6 +16,12 @@ begin
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
   execute 'set local role anon';
 end $$;
+create function pg_temp.as_service() returns void language plpgsql as $$
+begin
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('role', 'service_role')::text, true);
+  execute 'set local role service_role';
+end $$;
 create function pg_temp.logout() returns void language plpgsql as $$
 begin
   execute 'reset role';
@@ -23,142 +30,150 @@ end $$;
 create function pg_temp.pid(p_handle text) returns uuid language sql security definer as $$
   select id from public.profiles where handle = p_handle
 $$;
+-- Abrufstand künstlich altern lassen (Stunden)
+create function pg_temp.age(p_video uuid, p_hours int) returns void language sql security definer as $$
+  update public.shop_links set fetched_at = now() - make_interval(hours => p_hours),
+                               last_attempt_at = now() - make_interval(hours => p_hours)
+  where video_id = p_video;
+$$;
+create function pg_temp.band(p_video uuid) returns text language sql security definer as $$
+  select price_band::text from public.videos where id = p_video
+$$;
+create function pg_temp.link_id(p_url text) returns uuid language sql security definer as $$
+  select id from public.shop_links where normalized_url = p_url limit 1
+$$;
+create function pg_temp.log_count(p_outcome text) returns int language sql security definer as $$
+  select count(*)::int from public.price_fetch_log where outcome::text = p_outcome
+$$;
 
-create function pg_temp.as_service() returns void language plpgsql as $$
-begin
-  execute 'reset role';
-  perform set_config('request.jwt.claims', json_build_object('role', 'service_role')::text, true);
-  execute 'set local role service_role';
-end $$;
--- Cache eines Produkts künstlich altern lassen
-create function pg_temp.age(p_product uuid, p_hours int) returns void language sql security definer as $$
-  update public.offers set fetched_at = now() - make_interval(hours => p_hours) where product_id = p_product;
-  update public.offer_fetches set fetched_at = now() - make_interval(hours => p_hours),
-                                  started_at = now() - make_interval(hours => p_hours)
-  where product_id = p_product;
-$$;
-create function pg_temp.fetch_state(p_product uuid) returns text language sql security definer as $$
-  select status from public.offer_fetches where product_id = p_product and country = 'DE'
-$$;
+-- Seed: Video 1 (Espresso) hat zwei Links: Shop Süd 124,99 € (example.com/a2), Shop Nord 129,99 € (a1).
+--       Video 2 (E-Reader) ist gesponsert: Link ohne Preis.
 
 -- ---------------------------------------------------------------------------
--- Lesen: sortiert nach Gesamtpreis inkl. Versand, ohne Links
+-- Preisband
+-- ---------------------------------------------------------------------------
+select is(
+  array[app.price_band_for(2499), app.price_band_for(2500), app.price_band_for(4999), app.price_band_for(5000),
+        app.price_band_for(9999), app.price_band_for(10000), app.price_band_for(null)]::text[],
+  array['lt_25', 'r25_50', 'r25_50', 'r50_100', 'r50_100', 'gte_100', null],
+  'Vier Preisbänder: unter 25, 25–50, 50–100, über 100 €');
+select is(pg_temp.band('d0000000-0000-4000-8000-000000000001'), 'gte_100', 'Espresso: über 100 €');
+select is(pg_temp.band('d0000000-0000-4000-8000-000000000002'), null, 'Gesponsert: kein Preisband');
+
+-- ---------------------------------------------------------------------------
+-- Lesen: Angebotsliste aus den Links, Preise je Video
 -- ---------------------------------------------------------------------------
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');  -- Anna
 create temp table espresso as select * from public.get_offers('c0000000-0000-4000-8000-000000000001');
-select is((select count(*)::int from espresso), 2, 'Zwei Angebote für die Espressomaschine');
-select is((select merchant from espresso limit 1), 'Shop Süd',
-  'Günstigster Gesamtpreis zuerst (124,99 € + 4,95 € Versand < 129,99 € frei Haus)');
-select is((select total_cents from espresso limit 1), 12994, 'Gesamtpreis in Cent');
-select is((select bool_or(is_stale) from espresso), false, 'Frisch abgerufen: nicht veraltet');
-select is(public.request_offer_refresh('c0000000-0000-4000-8000-000000000001'), 'fresh',
-  'Gültiger Cache: kein neuer Abruf');
-select throws_ok($$ select public.request_offer_refresh('c0000000-0000-4000-8000-0000000000ff') $$,
-  'WL404', null, 'Unbekanntes Produkt');
-select throws_ok($$ select public.request_offer_refresh('c0000000-0000-4000-8000-000000000001', 'D1') $$,
-  '22023', null, 'Ungültiges Land');
+select is((select count(*)::int from espresso), 2, 'Zwei Shops für die Espressomaschine');
+select is((select merchant || ':' || total_cents from espresso limit 1), 'Shop Süd:12499',
+  'Niedrigster Preis zuerst (ohne Versand)');
+select is((select bool_or(is_stale) from espresso), false, 'Heute abgerufen: nicht veraltet');
+select is((select count(*)::int from public.get_offers('c0000000-0000-4000-8000-000000000002')), 0,
+  'Gesponsertes Video liefert keine Preise');
+
+select is(
+  (select string_agg(link_position || ':' || merchant || ':' || coalesce(price_cents::text, '-') || ':' || is_today,
+                     ' | ' order by link_position)
+   from public.get_video_prices('d0000000-0000-4000-8000-000000000001')),
+  '1:Shop Süd:12499:true | 2:Shop Nord:12999:true', 'Preise je Video mit "von heute"');
+select is(
+  (select string_agg(coalesce(price_cents::text, '-'), ',') from public.get_video_prices('d0000000-0000-4000-8000-000000000002')),
+  '-', 'Gesponsertes Video: Link ohne Preis');
+select is((select count(*)::int from public.get_video_prices('d0000000-0000-4000-8000-000000000005')), 0,
+  'Video in Prüfung: fremde Links unsichtbar');
+
+select is(
+  (select price_from_cents || ':' || price_merchant || ':' || price_is_today || ':' || price_band
+   from public.get_feed(pg_temp.pid('anna'), 'for_you', 30) where video_id = 'd0000000-0000-4000-8000-000000000001'),
+  '12499:Shop Süd:true:gte_100', 'Feed: "ab"-Preis mit Shop, Stand und Preisband');
+select is(
+  (select array_agg(distinct price_band::text) from public.get_feed(pg_temp.pid('anna'), 'for_you', 30,
+                                                                     p_budget => '{lt_25}')),
+  array['lt_25'], 'Budget-Filter: nur Videos unter 25 €');
 
 -- ---------------------------------------------------------------------------
--- Abgelaufener Cache: genau ein Abruf, Preis ab bleibt sichtbar
+-- Alter Preis wird nie gezeigt
 -- ---------------------------------------------------------------------------
-select pg_temp.age('c0000000-0000-4000-8000-000000000001', 7);
+select pg_temp.age('d0000000-0000-4000-8000-000000000001', 30);
 select is((select bool_and(is_stale) from public.get_offers('c0000000-0000-4000-8000-000000000001')), true,
-  'Nach 7 Stunden gelten die Angebote als veraltet');
+  'Gestern abgerufen: "Stand: <Datum>" statt "von heute"');
+select is((select bool_or(is_today) from public.get_video_prices('d0000000-0000-4000-8000-000000000001')), false,
+  'Video-Preise: nicht von heute');
+select pg_temp.age('d0000000-0000-4000-8000-000000000001', 40);
+select is((select count(*)::int from public.get_offers('c0000000-0000-4000-8000-000000000001')), 0,
+  'Älter als 36 Stunden: kein Preis mehr');
+select is((select price_from_cents from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
+           where video_id = 'd0000000-0000-4000-8000-000000000001'), null, 'Feed zeigt keinen alten Preis');
 select is((select total_cents from public.product_best_prices
-           where product_id = 'c0000000-0000-4000-8000-000000000001'), 12994,
-  '"Preis ab" zeigt weiter den zuletzt bekannten Preis');
-select is(public.request_offer_refresh('c0000000-0000-4000-8000-000000000001'), 'claimed',
-  'Anna löst die Aktualisierung aus');
-select pg_temp.login('a0000000-0000-4000-8000-000000000003');  -- David
-select is(public.request_offer_refresh('c0000000-0000-4000-8000-000000000001'), 'busy',
-  'Gleichzeitige Anfrage von David wartet auf den laufenden Abruf');
+           where product_id = 'c0000000-0000-4000-8000-000000000001'), null, '"Preis ab" verschwindet ebenso');
 
--- Nur das Backend speichert Angebote
-select throws_ok($$ select public.store_offers('c0000000-0000-4000-8000-000000000001', 'DE', 'mock', '[]') $$,
-  '42501', null, 'Die App kann keine Angebote speichern');
+-- Nur das Backend schreibt
+select throws_ok($$ select * from public.price_refresh_claim(10) $$, '42501', null, 'App kann keinen Abruf starten');
+select throws_ok($$ select public.price_refresh_store('https://example.com/a2', 'ok', 1, 'EUR') $$,
+  '42501', null, 'App kann keine Preise speichern');
+select throws_ok($$ update public.shop_links set price_cents = 1 $$, '42501', null, 'Auch nicht direkt');
 select throws_ok($$ insert into public.offers (product_id, merchant, price_cents, url)
                     values ('c0000000-0000-4000-8000-000000000001', 'Fake', 1, 'https://x.example') $$,
-  '42501', null, 'Auch nicht direkt in die Tabelle');
+  '55000', null, 'Angebote sind eine reine Lese-Sicht');
+select is((select count(*)::int from public.price_fetch_log), 0, 'Abrufprotokoll nur für Admins');
 select throws_ok($$ select * from public.offer_clicks $$, '42501', null, 'Klickzähler sind nicht lesbar');
-select throws_ok($$ select * from public.offer_fetches $$, '42501', null, 'Abrufstand ist nicht lesbar');
 
 -- ---------------------------------------------------------------------------
--- Speichern (Service-Rolle): prüft, ersetzt, merkt sich Fehler
+-- Täglicher Abruf (Service-Rolle)
 -- ---------------------------------------------------------------------------
 select pg_temp.as_service();
-select throws_ok($$ select public.store_offers('c0000000-0000-4000-8000-000000000001', 'DE', 'mock',
-  '[{"merchant":"Shop","price_cents":100,"url":"http://unsicher.example/p"}]') $$,
-  '22023', null, 'Nur https-Links');
-select throws_ok($$ select public.store_offers('c0000000-0000-4000-8000-000000000001', 'DE', 'mock',
-  '[{"merchant":"Shop","price_cents":-5,"url":"https://shop.example/p"}]') $$,
-  '22023', null, 'Keine negativen Preise');
-select throws_ok($$ select public.store_offers('c0000000-0000-4000-8000-000000000001', 'DE', 'mock',
-  (select jsonb_agg(jsonb_build_object('merchant', 'S' || g, 'price_cents', g, 'url', 'https://s.example/' || g))
-   from generate_series(1, 31) g)) $$,
-  '22023', null, 'Höchstens 30 Angebote je Produkt');
-select is(public.store_offers('c0000000-0000-4000-8000-000000000001', 'DE', 'mock', '[
-  {"merchant":"Kaffeewelt","price_cents":11999,"shipping_cents":0,"currency":"EUR","delivery_time":"1–2 Tage",
-   "url":"https://kaffeewelt.example/p/1","affiliate_url":"https://partner.example/c?id=1"},
-  {"merchant":"Shop Nord","price_cents":12999,"shipping_cents":0,"url":"https://nord.example/p/1"},
-  {"merchant":"Shop Süd","price_cents":11899,"shipping_cents":495,"url":"https://sued.example/p/1"}
-]'), 3, 'Drei neue Angebote gespeichert');
-select is(pg_temp.fetch_state('c0000000-0000-4000-8000-000000000001'), 'ok', 'Abrufstand: ok');
+create temp table due on commit drop as select * from public.price_refresh_claim(500);
+select ok((select count(*) from due where url = 'https://example.com/a2') = 1,
+  'Fälliger Link (gestern versucht) wird geholt');
+select is((select count(*)::int from due where url = 'https://example.com/b1'), 0,
+  'Gesponserte Links werden nicht abgerufen');
+select is((select count(*)::int from due where url = 'https://example.com/e1'), 0,
+  'Links von Videos in Prüfung werden nicht abgerufen');
+select is((select count(*)::int from due), (select count(distinct url)::int from due), 'Jede Adresse nur einmal');
+select is((select count(*)::int from public.price_refresh_claim(500) where url = 'https://example.com/a2'), 0,
+  'Am selben Tag kein zweiter Abruf');
+
+select is(public.price_refresh_store('https://example.com/a2', 'ok', 11999, 'EUR', 'in_stock', null, 'page', 420), 1,
+  'Neuer Preis für einen Link gespeichert');
+select is(public.price_refresh_store('https://example.com/a1', 'failed', null, null, 'unknown', 'timeout', 'page', 8000), 1,
+  'Fehler wird gespeichert');
+select is((select pg_temp.log_count('ok')) || '/' || (select pg_temp.log_count('failed')), '1/1',
+  'Beides steht im Abrufprotokoll');
 
 select pg_temp.login('a0000000-0000-4000-8000-000000000001');
-create temp table espresso2 as select * from public.get_offers('c0000000-0000-4000-8000-000000000001');
-grant select on espresso2 to anon;
-select is((select count(*)::int from espresso2), 3, 'Alte Angebote wurden ersetzt');
-select is((select merchant from espresso2 limit 1), 'Kaffeewelt', 'Neuer Bestpreis 119,99 €');
-select is((select bool_or(is_stale) from espresso2), false, 'Wieder frisch');
-select is((select total_cents from public.product_best_prices
-           where product_id = 'c0000000-0000-4000-8000-000000000001'), 11999, '"Preis ab" folgt dem neuen Bestpreis');
+select is(
+  (select string_agg(link_position || ':' || coalesce(price_cents::text, '-') || ':' || is_today, ' | ' order by link_position)
+   from public.get_video_prices('d0000000-0000-4000-8000-000000000001')),
+  '1:11999:true | 2:-:false', 'Fehlgeschlagener Link: Preis ausgeblendet');
+select is((select price_from_cents from public.get_feed(pg_temp.pid('anna'), 'for_you', 30)
+           where video_id = 'd0000000-0000-4000-8000-000000000001'), 11999, 'Feed zeigt den neuen Preis');
+select is(pg_temp.band('d0000000-0000-4000-8000-000000000001'), 'gte_100', 'Preisband aktualisiert');
 
--- Fehler beim nächsten Abruf: alte Angebote bleiben
+-- Nicht lieferbar: Preis weg, Preisband weg
 select pg_temp.as_service();
-select is(public.store_offers('c0000000-0000-4000-8000-000000000001', 'DE', 'mock', null, 'timeout'), 0,
-  'Fehler wird vermerkt');
-select is(pg_temp.fetch_state('c0000000-0000-4000-8000-000000000001'), 'error', 'Abrufstand: error');
-select pg_temp.login('a0000000-0000-4000-8000-000000000001');
-select is((select count(*)::int from public.get_offers('c0000000-0000-4000-8000-000000000001')), 3,
-  'Nach einem Fehler bleiben die letzten Angebote sichtbar');
+select is(public.price_refresh_store('https://example.com/a2', 'unavailable', 11999, 'EUR', 'out_of_stock'), 1,
+  'Nicht lieferbar gespeichert');
+select is(pg_temp.band('d0000000-0000-4000-8000-000000000001'), null, 'Ohne aktuellen Preis kein Preisband');
+select is(public.price_refresh_release(array['https://example.com/a1']), 1, 'Nicht geschaffte Links freigeben');
 
 -- ---------------------------------------------------------------------------
--- Limit je Konto und Stunde
--- ---------------------------------------------------------------------------
-select pg_temp.logout();
-update public.app_settings set value = '1'::jsonb where key = 'offer_refreshes_per_hour';
-select pg_temp.age('c0000000-0000-4000-8000-000000000003', 7);
-select pg_temp.login('a0000000-0000-4000-8000-000000000001');
-select throws_ok($$ select public.request_offer_refresh('c0000000-0000-4000-8000-000000000003') $$,
-  'WL429', null, 'Über dem Stundenlimit gibt es keinen weiteren Abruf');
-
--- ---------------------------------------------------------------------------
--- Klick auf ein Angebot: Link + anonymer Zähler (auch aus der Web-Ansicht)
+-- Klick auf ein Angebot: läuft seit Schritt 6 nur noch über die Edge Function
 -- ---------------------------------------------------------------------------
 select pg_temp.as_anon();
-select is(public.open_offer((select id from espresso2 where merchant = 'Kaffeewelt'), 'web'),
-  'https://partner.example/c?id=1', 'Gast bekommt den Affiliate-Link');
-select pg_temp.login('a0000000-0000-4000-8000-000000000003');
-select is(public.open_offer((select id from espresso2 where merchant = 'Shop Nord')),
-  'https://nord.example/p/1', 'Ohne Affiliate-Link der normale Link');
-select throws_ok($$ select public.open_offer(gen_random_uuid()) $$, 'WL404', null, 'Ersetztes Angebot: WL404');
-select throws_ok($$ select public.open_offer((select id from espresso2 limit 1), 'bot') $$,
-  '22023', null, 'Unbekannte Quelle');
-select pg_temp.logout();
-select is((select sum(clicks)::int from public.offer_clicks
-           where product_id = 'c0000000-0000-4000-8000-000000000001'), 2,
-  'Zwei Klicks gezählt, ohne Konto oder Profil');
-
--- Anonym keine Angebote; angemeldet nennt die geteilte Liste den günstigsten Händler
-select pg_temp.as_anon();
+select throws_ok($$ select public.open_offer(pg_temp.link_id('https://example.com/a2'), 'web') $$,
+  '42501', null, 'Alter Klickweg ist geschlossen');
 select throws_ok($$ select * from public.get_offers('c0000000-0000-4000-8000-000000000001') $$,
   '42501', null, 'Anonym gibt es keine Angebotsliste');
+select pg_temp.logout();
+
+-- Geteilte Liste nennt den Shop mit dem niedrigsten aktuellen Preis
 select pg_temp.login('a0000000-0000-4000-8000-000000000003');
 select is(
   (select i -> 'best_offer' ->> 'merchant'
    from jsonb_array_elements(public.get_shared_wishlist('seed-share-token-ben-birthday-2027-0123456789abcdef') -> 'items') i
    where i -> 'product' ->> 'id' = 'c0000000-0000-4000-8000-000000000004'),
-  'Spielwelt', 'Geteilte Liste nennt den günstigsten Händler');
+  'Spielwelt', 'Geteilte Liste nennt den Shop');
 
 select * from finish();
 rollback;

@@ -21,7 +21,7 @@ class WishloTheme extends ThemeExtension<WishloTheme> {
     kidModeFrame: AppColors.kidModeFrame,
     adLabel: AppColors.adLabel,
     kidModeFrameWidth: 4,
-    cardRadius: 20,
+    cardRadius: 16,
   );
 
   static WishloTheme of(BuildContext context) =>

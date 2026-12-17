@@ -163,7 +163,7 @@ void main() {
       items: {'l-anna': []},
     );
     await pumpWishlo(tester, wishes: wishes);
-    await tester.tap(find.byIcon(Icons.card_giftcard_outlined));
+    await tester.tap(find.byKey(const Key('nav-profile')));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const Key('share-my-list')));

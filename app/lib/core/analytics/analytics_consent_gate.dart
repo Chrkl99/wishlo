@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/profile/presentation/my_profiles_controller.dart';
 import '../i18n/generated/app_localizations.dart';
 import 'analytics.dart';
+import 'consent_sync.dart';
 
 /// Fragt einmalig nach der Einwilligung zur Analyse und meldet den App-Start
 /// sowie das Profil (pseudonyme ID, keine Namen) an die Analyse.
@@ -20,6 +21,19 @@ class AnalyticsConsentGate extends ConsumerStatefulWidget {
 
 class _AnalyticsConsentGateState extends ConsumerState<AnalyticsConsentGate> {
   var _opened = false;
+  bool? _synced;
+
+  /// Stand der Einwilligung an den Server melden (einmal pro Wert und Sitzung,
+  /// sobald ein Konto angemeldet ist). Fehler: beim nächsten Start erneut.
+  void _sync() {
+    final consent = ref.read(analyticsConsentProvider);
+    if (consent == null || consent == _synced || !mounted) return;
+    if (ref.read(myProfilesControllerProvider).value?.main == null) return;
+    _synced = consent;
+    ref.read(consentSyncProvider)(consent).catchError((_) {
+      if (_synced == consent) _synced = null;
+    });
+  }
 
   @override
   void initState() {
@@ -54,6 +68,7 @@ class _AnalyticsConsentGateState extends ConsumerState<AnalyticsConsentGate> {
       );
       await ref.read(analyticsConsentProvider.notifier).set(allowed ?? false);
     }
+    _sync();
     _track();
   }
 
@@ -69,8 +84,12 @@ class _AnalyticsConsentGateState extends ConsumerState<AnalyticsConsentGate> {
   @override
   Widget build(BuildContext context) {
     // Profil kann nach dem ersten Frame kommen; Einwilligung kann später kommen
-    ref.listen(myProfilesControllerProvider, (_, _) => _track());
+    ref.listen(myProfilesControllerProvider, (_, _) {
+      _sync();
+      _track();
+    });
     ref.listen(analyticsConsentProvider, (_, allowed) {
+      _sync();
       if (allowed == true) {
         _opened = false;
         _track();

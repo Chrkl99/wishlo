@@ -9,8 +9,8 @@ import '../analytics/analytics_consent_gate.dart';
 import '../i18n/generated/app_localizations.dart';
 import '../push/push_service.dart';
 
-/// Grundgerüst mit unterer Navigation (Entdecken, Teilen, Chats, Gruppen,
-/// Profil). Einstellungen liegen hinter dem Zahnrad im Profil.
+/// Grundgerüst mit unterer Navigation (Entdecken, Chats, Gruppen, Profil).
+/// Hochladen steckt oben links im Entdecken-Bildschirm (＋). Einstellungen liegen hinter dem Zahnrad im Profil.
 class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
@@ -25,48 +25,55 @@ class AppShell extends ConsumerWidget {
     final unread = kid ? 0 : ref.watch(unreadChatsProvider);
     return Scaffold(
       body: AnalyticsConsentGate(child: KidModeFrame(child: shell)),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.play_circle_outline),
-            selectedIcon: const Icon(Icons.play_circle),
-            label: l10n.navFeed,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline),
-            selectedIcon: const Icon(Icons.add_circle),
-            label: l10n.navUpload,
-          ),
-          NavigationDestination(
-            key: const Key('nav-chats'),
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.forum_outlined),
+      // Feine Linie statt Schatten über der unteren Leiste
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-            selectedIcon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.forum),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (index) => shell.goBranch(
+            index,
+            initialLocation: index == shell.currentIndex,
+          ),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.explore_outlined),
+              selectedIcon: const Icon(Icons.explore),
+              label: l10n.navFeed,
             ),
-            label: l10n.navChats,
-          ),
-          NavigationDestination(
-            key: const Key('nav-groups'),
-            icon: const Icon(Icons.groups_outlined),
-            selectedIcon: const Icon(Icons.groups),
-            label: l10n.navGroups,
-          ),
-          NavigationDestination(
-            key: const Key('nav-profile'),
-            icon: const Icon(Icons.card_giftcard_outlined),
-            selectedIcon: const Icon(Icons.card_giftcard),
-            label: l10n.navProfile,
-          ),
-        ],
+            NavigationDestination(
+              key: const Key('nav-chats'),
+              icon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text('$unread'),
+                child: const Icon(Icons.chat_bubble_outline_rounded),
+              ),
+              selectedIcon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text('$unread'),
+                child: const Icon(Icons.chat_bubble_rounded),
+              ),
+              label: l10n.navChats,
+            ),
+            NavigationDestination(
+              key: const Key('nav-groups'),
+              icon: const Icon(Icons.diversity_3_outlined),
+              selectedIcon: const Icon(Icons.diversity_3),
+              label: l10n.navGroups,
+            ),
+            NavigationDestination(
+              key: const Key('nav-profile'),
+              icon: const Icon(Icons.person_outline_rounded),
+              selectedIcon: const Icon(Icons.person_rounded),
+              label: l10n.navProfile,
+            ),
+          ],
+        ),
       ),
     );
   }

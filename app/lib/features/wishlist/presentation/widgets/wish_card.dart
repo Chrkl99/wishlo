@@ -4,6 +4,7 @@ import '../../../../core/format/money.dart';
 import '../../../../core/i18n/generated/app_localizations.dart';
 import '../../../feed/presentation/widgets/category_visual.dart';
 import '../../domain/wish.dart';
+import 'wish_source.dart';
 
 /// Produktbild oder Kategorie-Platzhalter.
 class ProductImage extends StatelessWidget {
@@ -41,10 +42,21 @@ String wishStatusLabel(AppLocalizations l10n, Wish wish) =>
 
 /// Wunsch im Raster: Bild, Titel, "Preis ab", Markierungen.
 class WishCard extends StatelessWidget {
-  const WishCard({required this.wish, required this.onTap, super.key});
+  const WishCard({
+    required this.wish,
+    required this.onTap,
+    this.sourceOwner,
+    this.onSourceTap,
+    super.key,
+  });
 
   final Wish wish;
   final VoidCallback onTap;
+
+  /// Liste eines Profils ohne App: Name der Person; zeigt, woher der
+  /// Wunsch stammt (oder fragt danach).
+  final String? sourceOwner;
+  final VoidCallback? onSourceTap;
 
   @override
   Widget build(BuildContext context) {
@@ -67,11 +79,31 @@ class WishCard extends StatelessWidget {
                 children: [
                   Opacity(
                     opacity: wish.hidden ? 0.4 : 1,
-                    child: ProductImage(
-                      url: wish.imageUrl,
-                      categorySlug: wish.categorySlug,
-                    ),
+                    child: wish.isCustom
+                        ? ColoredBox(
+                            color: scheme.secondaryContainer,
+                            child: Icon(
+                              Icons.edit_note,
+                              size: 48,
+                              color: scheme.onSecondaryContainer,
+                            ),
+                          )
+                        : ProductImage(
+                            url: wish.imageUrl,
+                            categorySlug: wish.categorySlug,
+                          ),
                   ),
+                  if (wish.isCustom && !wish.hidden)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: _Badge(
+                        icon: Icons.edit_outlined,
+                        text: l10n.wishCustomBadge,
+                        background: scheme.surface,
+                        foreground: scheme.onSurface,
+                      ),
+                    ),
                   if (wish.isTopWish)
                     Positioned(
                       top: 6,
@@ -134,7 +166,9 @@ class WishCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     wish.priceFromCents == null
-                        ? (wish.brand ?? '')
+                        ? (wish.isCustom
+                              ? (wish.note ?? '')
+                              : (wish.brand ?? ''))
                         : l10n.feedPriceFrom(
                             formatCentsIn(
                               context,
@@ -146,7 +180,46 @@ class WishCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall,
                   ),
+                  if (sourceOwner != null) _sourceLine(context, l10n),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+extension on WishCard {
+  Widget _sourceLine(BuildContext context, AppLocalizations l10n) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = wishSourceText(l10n, wish, sourceOwner!);
+    final missing = wish.source == null;
+    final color = missing ? scheme.primary : scheme.onSurfaceVariant;
+    return InkWell(
+      key: Key('wish-source-line-${wish.itemId}'),
+      onTap: onSourceTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          children: [
+            Icon(
+              missing ? Icons.help_outline : Icons.chat_bubble_outline,
+              size: 13,
+              color: color,
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                missing && wish.addedByMe
+                    ? l10n.wishSourceMissing
+                    : (text ?? l10n.wishSourceMissing),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: color),
               ),
             ),
           ],

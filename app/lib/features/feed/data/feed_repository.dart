@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/feed_item.dart';
+import '../domain/price_band.dart';
 
 part 'feed_repository.g.dart';
 
@@ -16,6 +17,10 @@ abstract interface class FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+
+    /// Budget-Filter (leer = alle Preise).
+    Set<PriceBand> budget = const {},
+    FriendFeedMode? friendMode,
   });
 
   Future<void> setReaction({
@@ -40,6 +45,7 @@ abstract interface class FeedRepository {
     required String videoId,
     required int watchMs,
     required bool completed,
+    bool personal = false,
   });
 
   Future<void> recordShare({
@@ -68,6 +74,7 @@ abstract interface class FeedRepository {
     required ReportTarget target,
     required String targetId,
     required ReportReason reason,
+    String? details,
   });
 }
 
@@ -83,6 +90,8 @@ class SupabaseFeedRepository implements FeedRepository {
     int limit = 8,
     List<String> exclude = const [],
     String? friendId,
+    Set<PriceBand> budget = const {},
+    FriendFeedMode? friendMode,
   }) => guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'get_feed',
@@ -92,6 +101,8 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_limit': limit,
         'p_exclude': exclude,
         'p_friend_id': ?friendId,
+        if (budget.isNotEmpty) 'p_budget': [for (final b in budget) b.dbValue],
+        'p_friend_mode': ?friendMode?.dbValue,
       },
     );
     return rows
@@ -182,6 +193,7 @@ class SupabaseFeedRepository implements FeedRepository {
     required String videoId,
     required int watchMs,
     required bool completed,
+    bool personal = false,
   }) => guard(
     () => _client.rpc<void>(
       'record_view',
@@ -190,6 +202,7 @@ class SupabaseFeedRepository implements FeedRepository {
         'p_video_id': videoId,
         'p_watch_ms': watchMs,
         'p_completed': completed,
+        'p_personal': personal,
       },
     ),
   );
@@ -257,14 +270,17 @@ class SupabaseFeedRepository implements FeedRepository {
     required ReportTarget target,
     required String targetId,
     required ReportReason reason,
+    String? details,
   }) async {
+    final text = details?.trim();
     try {
       await guard(
         () => _client.from('reports').insert({
           'reporter_profile_id': reporterProfileId,
           'target_type': target.dbValue,
           'target_id': targetId,
-          'reason': reason.name,
+          'reason': reason.dbValue,
+          if (text != null && text.isNotEmpty) 'details': text,
         }),
       );
     } on ConflictFailure {

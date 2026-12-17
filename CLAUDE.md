@@ -11,7 +11,8 @@ Die vollständige Produktspezifikation liegt in `docs/SPEC.md`. Sie ist die Quel
 - **Backend:** Supabase – Postgres, Auth, Row Level Security, Storage, Realtime, Edge Functions (TypeScript/Deno). Region EU (Frankfurt).
 - **Video:** Mux (Upload, HLS-Auslieferung, Thumbnails). Player: `video_player` oder `media_kit`, die nächsten 2 Videos vorladen.
 - **Zahlungen:** Stripe Connect. Die App hält nie selbst Kundengeld.
-- **Preise:** idealo (Zugang ist freigegeben). Abruf nur über eine Edge Function mit Zwischenspeicher (Tabelle `offers`, 6 h gültig), nie direkt aus der App.
+- **Produkte und Preise:** Kein Katalog. Produkte entstehen nur aus Shop-Links, die beim Upload angegeben werden. Preise werden nie von Hand eingetragen, sondern per Edge Function von der Shop-Seite ausgelesen (Amazon über die offizielle Schnittstelle) und täglich aktualisiert; nie direkt aus der App. Preise ohne Versand, angezeigt mit „zzgl. Versand". Kein idealo.
+- **Affiliate:** Netzwerk hinter einer Abstraktion (`supabase/functions/_shared/affiliate.ts`, Skimlinks/Sovrn/Mock), Amazon mit eigenem Partner-Tag. Klicks laufen über die Edge Function `shop-click` (SubID = Klick-ID).
 - **Push:** Firebase Cloud Messaging.
 - **Web-Ansicht für geteilte Listen:** Next.js, eigener Ordner `web/`, erst ab Meilenstein 5.
 - **Analytics/Fehler:** PostHog, Sentry.
@@ -58,14 +59,27 @@ Arbeite Meilenstein für Meilenstein. Jeder endet mit lauffähiger App, grünen 
 3. **Video-Feed:** Mux-Integration, vertikaler Vollbild-Feed mit Vorladen, Reaktionen (Like, „hab ich schon", „nicht mein Ding", Speichern mit Ordnern, Teilen, „für jemanden vormerken"), Kommentare (eine Ebene Antworten, melden), Produktkarte mit „Preis ab". Tabs „Für dich" und „Freunde". Kinderprofil zeigt nur passende Altersgruppe. Einfache regelbasierte Feed-Gewichtung in Postgres.
 4. **Upload:** Aufnahme/Galerie (max. 60 s, Hochformat), kürzen, Cover, Produkt per Link verknüpfen, Tags, Werbe-Label, Status `processing → review → live`. Automatische Moderation als Stub mit klarer Schnittstelle.
 5. **Wunschprofil und Kinderliste:** Tabs Wünsche / Hab ich schon / Meine Videos / Gespeichert, Priorität + Notiz, Besucheransicht mit Filtern und Reservieren (für den Inhaber unsichtbar). Kinder-Wunschlisten, mehrere Listen pro Kind, Budget, Teilen-Link mit Token und Ablauf. Next.js-Web-Ansicht für geteilte Listen.
-6. **Preisvergleich:** idealo-Edge-Function mit Cache, Angebotsliste mit Affiliate-Links, „Wo am günstigsten?".
+6. **Preisvergleich:** Preise aus den Shop-Links (siehe Creator-Programm), Angebotsliste mit Affiliate-Links, „Wo am günstigsten?".
 7. **Geschenkgruppen und Zahlung:** Gruppe starten, einladen (App, Kontakte, Link; Gastzugang mit E-Mail), Zielbetrag + Aufteilung + Frist, Einzahlung über Stripe (Apple Pay, Google Pay, Karte, SEPA), Fortschrittsbalken (Realtime), Erinnerungen, Auszahlung an Organisator, Beleg-Upload, Rückerstattung bei Überschuss oder verfehltem Ziel. Stripe-Webhooks in einer Edge Function, idempotent.
 8. **Chat:** Einzel-, Gruppen- und Geschenkgruppen-Chat über Realtime; Text, Bilder, Videos, geteilte Feed-Videos und Produkte als Karten, Lesebestätigung, Tipp-Anzeige, löschen, blockieren, melden. Push über FCM.
 9. **Feinschliff:** Konto löschen in der App, Datenexport, Melden-Warteschlange (einfache Admin-Ansicht), PostHog-Events für die MVP-Kennzahlen aus SPEC.md, Sentry.
+
+## Creator-Programm (nach M9)
+
+Umgesetzt in 8 Schritten (Details in `docs/DECISIONS.md`, Einrichtung in `docs/TODO-keys.md`):
+
+- **Upload nur für Creator und Admin.** Creator bewerben sich; das Wishlo-Konto (Admin) lädt über denselben Weg hoch, ohne Prüfung.
+- **Videoart:** `wishlo` = Preisvergleich mit Wishlo-Affiliate-Links; `sponsored` = Kooperation des Creators, Link bleibt unverändert, kein Preisvergleich, Kennzeichnung Pflicht.
+- **Prüfung** im Web-Admin (Next.js, `web/`): freigeben oder ablehnen mit Grund; ab 3 Meldungen geht ein Video offline zurück in die Prüfung.
+- **Provision:** Creator bekommen 70 % der Netto-Provision ihrer Videos (`creators.commission_bp`), Auszahlung über Stripe Connect Express nach Rückgabefrist und Mindestbetrag. Amazon-Provision wird nicht zugeordnet.
+- **Ranking:** anonyme Verhaltensdaten je Video ergeben einen Qualitätswert; persönliche Sehhistorie und Klicks mit Profilbezug nur mit Einwilligung (serverseitig geprüft).
+- **Schreiben auf Klicks, Umsätze, Preise nur über Edge Functions (Service-Rolle).** Creator sehen nur eigene Daten.
+- **DSA:** Meldungen mit Zeitstempel, Status und Verlauf; „Meine Meldungen" in der App; Transparenzzahlen im Web-Admin.
+- Vorbereitet, nicht aktiv: KI-Prüfung, Vertrauensstufen (direkt live nach 10 problemlosen Videos, mit Stichproben), Verwarnungen.
 
 ## Qualität
 
 - Tests: RLS-Regeln (pgTAP), Geldberechnung und Gruppenlogik (Unit-Tests), wichtige Screens (Widget-Tests).
 - `flutter analyze` ohne Warnungen, `dart format`.
 - Kleine, beschreibende Commits auf Deutsch oder Englisch, einheitlich.
-- Wenn ein externer Schlüssel fehlt (Mux, Stripe, idealo, FCM): mit Mock weiterbauen und in `docs/TODO-keys.md` notieren, was ich einrichten muss.
+- Wenn ein externer Schlüssel fehlt (Mux, Stripe, Affiliate-Netzwerk, Amazon, FCM): mit Mock weiterbauen und in `docs/TODO-keys.md` notieren, was ich einrichten muss.

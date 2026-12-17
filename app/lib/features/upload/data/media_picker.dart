@@ -15,6 +15,9 @@ enum VideoOrigin { camera, gallery }
 abstract interface class MediaPicker {
   /// null, wenn der Nutzer abbricht.
   Future<PickedVideo?> pick(VideoOrigin origin);
+
+  /// Mehrere Fotos aus der Galerie; leer, wenn der Nutzer abbricht.
+  Future<List<PickedImage>> pickImages();
 }
 
 @Riverpod(keepAlive: true)
@@ -34,6 +37,12 @@ class DeviceMediaPicker implements MediaPicker {
     );
     if (file == null) return null;
     return probe(file.path);
+  }
+
+  @override
+  Future<List<PickedImage>> pickImages() async {
+    final files = await _picker.pickMultiImage(limit: UploadLimits.imagesMax);
+    return [for (final f in files) PickedImage(path: f.path)];
   }
 
   /// Liest Länge und Format mit dem Player (keine zusätzliche Bibliothek).

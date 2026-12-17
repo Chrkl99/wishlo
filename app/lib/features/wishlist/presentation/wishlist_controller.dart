@@ -102,6 +102,20 @@ class WishItems extends _$WishItems {
     ),
   );
 
+  /// Woher man von dem Wunsch weiß (Profile ohne App).
+  Future<void> setSource(String itemId, WishSource source, {String? name}) =>
+      _optimistic(
+        (items) => _replace(
+          items,
+          itemId,
+          (w) => w.copyWith(
+            source: source,
+            sourceName: source == WishSource.other ? name : null,
+          ),
+        ),
+        () => _repo.setWishSource(itemId, source, name: name),
+      );
+
   Future<void> remove(String itemId) => _optimistic(
     (items) => items.where((w) => w.itemId != itemId).toList(),
     () => _repo.removeWish(itemId),
@@ -136,13 +150,21 @@ class WishlistActions extends _$WishlistActions {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     final id = await _repo.createList(
       profileId,
       title: title,
       occasion: occasion,
       budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
+    // Gemeinsame Liste: Partnerprofile neu laden
+    for (final p in partners) {
+      ref.invalidate(wishlistsProvider(p.profileId));
+    }
     _refresh();
     return id;
   }
@@ -152,12 +174,16 @@ class WishlistActions extends _$WishlistActions {
     required String title,
     Occasion? occasion,
     int? budgetCents,
+    DateTime? eventDate,
+    List<ListPartner> partners = const [],
   }) async {
     await _repo.updateList(
       listId,
       title: title,
       occasion: occasion,
       budgetCents: budgetCents,
+      eventDate: eventDate,
+      partners: partners,
     );
     _refresh();
   }
@@ -172,6 +198,36 @@ class WishlistActions extends _$WishlistActions {
     _refresh();
     ref.invalidate(wishItemsProvider(listId, const WishFilter()));
     return n;
+  }
+
+  /// Liefert die ID des neuen Eintrags. [source]: woher man davon weiß
+  /// (Profile ohne App).
+  Future<String> addCustom(
+    String listId, {
+    required String title,
+    String? note,
+    int? priceCents,
+    WishSource? source,
+    String? sourceName,
+  }) async {
+    final id = await _repo.addCustomWish(
+      listId,
+      title: title,
+      note: note,
+      priceCents: priceCents,
+    );
+    if (source != null) {
+      await _repo.setWishSource(id, source, name: sourceName);
+    }
+    _refresh();
+    ref.invalidate(wishItemsProvider);
+    return id;
+  }
+
+  /// "Hat schon" als Text (Profile ohne App).
+  Future<void> addOwned(String title) async {
+    await _repo.addCustomOwned(profileId, title: title);
+    ref.invalidate(ownedProductsProvider(profileId));
   }
 
   Future<String> share(String listId, {DateTime? expiresAt}) async {

@@ -9,8 +9,8 @@ import '../../domain/tagging.dart';
 import '../upload_controller.dart';
 import '../upload_labels.dart';
 
-/// Schritt 4: Kategorie, Anlass, Altersgruppe, Preisspanne, Tags und die
-/// Frage nach bezahlter Partnerschaft (Label "Werbung").
+/// Schritt 4: Kategorie, Anlass, Altersgruppe und Tags. Preisspanne und
+/// Werbe-Label ergeben sich aus den Links bzw. der Videoart.
 class DetailsStep extends ConsumerStatefulWidget {
   const DetailsStep({super.key});
 
@@ -106,22 +106,6 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
           ),
         ),
         section(
-          l10n.uploadPriceRangeLabel,
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final r in PriceRange.values)
-                ChoiceChip(
-                  key: Key('price-${r.dbValue}'),
-                  label: Text(priceRangeLabel(l10n, r)),
-                  selected: draft.priceRange == r,
-                  onSelected: (on) => controller.setPriceRange(on ? r : null),
-                ),
-            ],
-          ),
-        ),
-        section(
           l10n.uploadTagsLabel,
           TextField(
             key: const Key('upload-tags'),
@@ -131,37 +115,6 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
               helperText: l10n.uploadTagsCount(draft.tags.length),
             ),
             onChanged: controller.setTags,
-          ),
-        ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.uploadAdQuestion, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text(l10n.uploadAdHint, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      key: const Key('ad-yes'),
-                      label: Text(l10n.uploadAdYes),
-                      selected: draft.isAd == true,
-                      onSelected: (_) => controller.setAd(true),
-                    ),
-                    ChoiceChip(
-                      key: const Key('ad-no'),
-                      label: Text(l10n.uploadAdNo),
-                      selected: draft.isAd == false,
-                      onSelected: (_) => controller.setAd(false),
-                    ),
-                  ],
-                ),
-              ],
-            ),
           ),
         ),
       ],

@@ -20,6 +20,9 @@ abstract interface class AccountRepository {
   Future<String> exportData();
   Future<List<ModerationNotice>> moderationNotices();
   Future<void> appeal(String actionId, String text);
+
+  /// Eigene Meldungen der letzten 12 Monate mit Bearbeitungsstand.
+  Future<List<MyReport>> myReports();
 }
 
 class SupabaseAccountRepository implements AccountRepository {
@@ -87,6 +90,14 @@ class SupabaseAccountRepository implements AccountRepository {
       params: {'p_action_id': actionId, 'p_text': text.trim()},
     ),
   );
+
+  @override
+  Future<List<MyReport>> myReports() => guard(() async {
+    final res = await _client.rpc<List<dynamic>>('get_my_reports');
+    return res
+        .map((e) => MyReport.fromJson(e as Map<String, dynamic>))
+        .toList();
+  });
 }
 
 @Riverpod(keepAlive: true)

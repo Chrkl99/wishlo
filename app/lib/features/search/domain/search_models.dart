@@ -129,37 +129,119 @@ class VideoHit {
   final int likeCount;
 }
 
-/// Wie zufrieden jemand mit etwas ist, das er schon hat.
+/// Bewertung von etwas, das jemand schon hat: 1 bis 5 Sterne.
 enum Satisfaction {
-  happy('happy'),
-  okay('okay'),
-  unhappy('unhappy');
+  one(1),
+  two(2),
+  three(3),
+  four(4),
+  five(5);
 
-  const Satisfaction(this.dbValue);
-  final String dbValue;
+  const Satisfaction(this.stars);
+  final int stars;
 
-  static Satisfaction? fromDb(String? v) {
-    for (final s in values) {
-      if (s.dbValue == v) return s;
-    }
-    return null;
-  }
+  // Frühere Dreistufen-Werte, damit bestehende Daten lesbar bleiben.
+  static const happy = five;
+  static const okay = three;
+  static const unhappy = one;
+
+  bool get isPositive => stars >= 4;
+  bool get isNegative => stars <= 2;
+
+  /// Gespeichert als '1'…'5'. Alte Werte (happy/okay/unhappy) werden
+  /// auf 5/3/1 Sterne abgebildet.
+  String get dbValue => '$stars';
+
+  static Satisfaction? fromStars(int? n) =>
+      n == null || n < 1 || n > 5 ? null : values[n - 1];
+
+  static Satisfaction? fromDb(String? v) => switch (v) {
+    null => null,
+    'happy' => five,
+    'okay' => three,
+    'unhappy' => one,
+    _ => fromStars(int.tryParse(v)),
+  };
 }
 
-/// Anonym gezählte Zufriedenheit der Besitzer (erst ab 3 Bewertungen).
-class SatisfactionSummary {
-  const SatisfactionSummary({
-    required this.happy,
-    required this.okay,
-    required this.unhappy,
+/// Rückmeldung nach "Hab ich schon": Zufriedenheit und ein kurzer Satz.
+class OwnedFeedback {
+  const OwnedFeedback({this.rating, this.comment});
+
+  final Satisfaction? rating;
+  final String? comment;
+
+  /// Negativ = "nicht zufrieden" oder ein Satz, der klar negativ klingt.
+  /// Solche Rückmeldungen senken im Feed und bei Vorschlägen das Gewicht
+  /// ähnlicher Produkte (gleiche Kategorie, gleiche Marke).
+  bool get isNegative =>
+      (rating?.isNegative ?? false) ||
+      (!(rating?.isPositive ?? false) && looksNegative(comment));
+}
+
+/// Grobe Einschätzung eines kurzen Satzes (Deutsch/Englisch). Bewusst
+/// einfach; das Backend kann das später genauer machen.
+bool looksNegative(String? text) {
+  if (text == null) return false;
+  final t = ' ${text.toLowerCase()} ';
+  const words = [
+    'schlecht', 'kaputt', 'enttäusch', 'nervt', 'nervig', 'billig', //
+    'zu laut', 'zu klein', 'zu groß', 'zu schwer', 'unbequem', 'bereue', //
+    'nie wieder', 'nicht gut', 'nicht so gut', 'nicht empfehl', 'mies', //
+    'schrott', 'murks', 'geht nicht', 'funktioniert nicht', 'liegt nur', //
+    'benutze ich nie', 'nutze ich nie', 'staubt', 'rausgeschmissen', //
+    'zurückgeschickt', 'bad', 'broken', 'disappoint', 'waste', 'never use',
+  ];
+  return words.any(t.contains);
+}
+
+/// Bewertung eines Besitzers auf der Produktseite.
+class ProductReview {
+  const ProductReview({
+    required this.name,
+    required this.rating,
+    this.comment,
+    this.avatarPreset,
+    this.isFriend = false,
+    this.createdAt,
   });
 
-  final int happy;
-  final int okay;
-  final int unhappy;
+  factory ProductReview.fromJson(Map<String, dynamic> j) => ProductReview(
+    name: j['name'] as String? ?? '',
+    rating: Satisfaction.fromDb(j['rating']?.toString()) ?? Satisfaction.three,
+    comment: j['comment'] as String?,
+    avatarPreset: j['avatar_preset'] as String?,
+    isFriend: j['is_friend'] as bool? ?? false,
+    createdAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
+  );
 
-  int get total => happy + okay + unhappy;
-  int get happyPercent => total == 0 ? 0 : (happy * 100) ~/ total;
+  final String name;
+  final Satisfaction rating;
+  final String? comment;
+  final String? avatarPreset;
+  final bool isFriend;
+  final DateTime? createdAt;
+}
+
+/// Anonym gezählte Sterne der Besitzer (erst ab 3 Bewertungen).
+class SatisfactionSummary {
+  /// `counts[0]` = Anzahl 1 Stern … `counts[4]` = Anzahl 5 Sterne.
+  const SatisfactionSummary(this.counts);
+
+  final List<int> counts;
+
+  int count(int stars) => counts[stars - 1];
+  int get total => counts.fold(0, (a, b) => a + b);
+
+  /// Durchschnitt 1,0–5,0 (0, wenn keine Bewertung).
+  double get average {
+    if (total == 0) return 0;
+    var sum = 0;
+    for (var i = 0; i < 5; i++) {
+      sum += counts[i] * (i + 1);
+    }
+    return sum / total;
+  }
 }
 
 class ProductPage {
@@ -177,6 +259,8 @@ class ProductPage {
     this.earmarked = false,
     this.satisfaction,
     this.videos = const [],
+    this.reviews = const [],
+    this.myComment,
   });
 
   factory ProductPage.fromJson(Map<String, dynamic> j) {
@@ -195,15 +279,26 @@ class ProductPage {
       earmarked: j['earmarked'] as bool? ?? false,
       satisfaction: s == null
           ? null
-          : SatisfactionSummary(
-              happy: s['happy'] as int? ?? 0,
-              okay: s['okay'] as int? ?? 0,
-              unhappy: s['unhappy'] as int? ?? 0,
-            ),
+          : s['stars'] is List
+          ? SatisfactionSummary([
+              for (final n in (s['stars'] as List).take(5)) n as int? ?? 0,
+            ])
+          : SatisfactionSummary([
+              s['unhappy'] as int? ?? 0,
+              0,
+              s['okay'] as int? ?? 0,
+              0,
+              s['happy'] as int? ?? 0,
+            ]),
       videos: [
         for (final v in (j['videos'] as List<dynamic>? ?? const []))
           VideoHit.fromJson(v as Map<String, dynamic>),
       ],
+      reviews: [
+        for (final r in (j['reviews'] as List<dynamic>? ?? const []))
+          ProductReview.fromJson(r as Map<String, dynamic>),
+      ],
+      myComment: j['my_comment'] as String?,
     );
   }
 
@@ -221,12 +316,19 @@ class ProductPage {
   final SatisfactionSummary? satisfaction;
   final List<VideoHit> videos;
 
+  /// Bewertungen der Besitzer, Freunde zuerst.
+  final List<ProductReview> reviews;
+
+  /// Mein Satz zu "Hab ich schon".
+  final String? myComment;
+
   ProductPage copyWith({
     bool? liked,
     bool? owned,
     Satisfaction? mySatisfaction,
     bool clearSatisfaction = false,
     bool? earmarked,
+    String? myComment,
   }) => ProductPage(
     id: id,
     title: title,
@@ -243,6 +345,8 @@ class ProductPage {
     earmarked: earmarked ?? this.earmarked,
     satisfaction: satisfaction,
     videos: videos,
+    reviews: reviews,
+    myComment: clearSatisfaction ? null : (myComment ?? this.myComment),
   );
 }
 
@@ -253,10 +357,22 @@ enum FitVerdict {
   good,
   maybe,
   unlikely,
-  unknown;
+  unknown,
 
-  static FitVerdict fromDb(String? v) =>
-      values.firstWhere((e) => e.name == v, orElse: () => unknown);
+  /// Profil ohne App ohne (ausreichenden) Steckbrief.
+  needsTraits,
+
+  /// Profil ohne App: Leute mit gleichem Steckbrief wünschen es sich nicht.
+  noMatch;
+
+  /// Aus dem Steckbrief statt aus Likes (Profile ohne App).
+  bool get fromTraits => this == needsTraits || this == noMatch;
+
+  static FitVerdict fromDb(String? v) => switch (v) {
+    'needs_traits' => needsTraits,
+    'no_match' => noMatch,
+    _ => values.firstWhere((e) => e.name == v, orElse: () => unknown),
+  };
 }
 
 class FitReason {
@@ -357,4 +473,61 @@ class MyEarmark {
 
   /// Gruppierung: Profil oder Name.
   String get groupKey => forProfileId ?? 'label:${forName ?? ''}';
+}
+
+/// Geschenkidee für jemanden, die nicht auf seiner Wunschliste steht.
+/// Grundlage: seine Likes, Wünsche und was er hat und mag.
+class GiftSuggestion {
+  const GiftSuggestion({
+    required this.gift,
+    required this.verdict,
+    this.reasons = const [],
+  });
+
+  final GiftHit gift;
+  final FitVerdict verdict;
+  final List<FitReason> reasons;
+}
+
+/// Nach dem Verschenken: "Hat es gefallen?" – an den Beschenkten (mit App)
+/// oder an die Pfleger eines Profils ohne App.
+class GiftFeedbackRequest {
+  const GiftFeedbackRequest({
+    required this.id,
+    required this.productId,
+    required this.productTitle,
+    required this.recipientProfileId,
+    required this.recipientName,
+    this.productImageUrl,
+    this.isMe = false,
+    this.giverName,
+    this.fromGroup = false,
+  });
+
+  factory GiftFeedbackRequest.fromJson(Map<String, dynamic> j) =>
+      GiftFeedbackRequest(
+        id: j['id'] as String,
+        productId: j['product_id'] as String,
+        productTitle: j['product_title'] as String,
+        productImageUrl: j['product_image_url'] as String?,
+        recipientProfileId: j['recipient_profile_id'] as String,
+        recipientName: j['recipient_name'] as String,
+        isMe: j['is_me'] as bool? ?? false,
+        giverName: j['giver_name'] as String?,
+        fromGroup: j['from_group'] as bool? ?? false,
+      );
+
+  final String id;
+  final String productId;
+  final String productTitle;
+  final String? productImageUrl;
+  final String recipientProfileId;
+  final String recipientName;
+
+  /// Ich selbst bin beschenkt worden (sonst: Profil ohne App, das ich pflege).
+  final bool isMe;
+  final String? giverName;
+
+  /// Gemeinsames Geschenk einer Gruppe ([giverName] = Organisator).
+  final bool fromGroup;
 }

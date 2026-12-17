@@ -341,7 +341,7 @@ final class ProductPageControllerProvider
 }
 
 String _$productPageControllerHash() =>
-    r'1042a3b5f5576dc279adff35bc34d7ed79ea85eb';
+    r'b5441a6a067442c651c74bef75e338e058a751ff';
 
 /// Produktseite für ein Profil (eigenes oder Kind). Reaktionen sofort
 /// anzeigen, bei Fehler zurücknehmen.
@@ -509,3 +509,136 @@ final class MyEarmarksProvider
 }
 
 String _$myEarmarksHash() => r'445a6ebb59945d37348c68a741ff1c304c1f8e89';
+
+/// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+
+@ProviderFor(giftFeedbackRequests)
+final giftFeedbackRequestsProvider = GiftFeedbackRequestsProvider._();
+
+/// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+
+final class GiftFeedbackRequestsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<GiftFeedbackRequest>>,
+          List<GiftFeedbackRequest>,
+          FutureOr<List<GiftFeedbackRequest>>
+        >
+    with
+        $FutureModifier<List<GiftFeedbackRequest>>,
+        $FutureProvider<List<GiftFeedbackRequest>> {
+  /// Offene Rückfragen "Hat es gefallen?" (für mich und meine Profile ohne App).
+  GiftFeedbackRequestsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'giftFeedbackRequestsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$giftFeedbackRequestsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<GiftFeedbackRequest>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<GiftFeedbackRequest>> create(Ref ref) {
+    return giftFeedbackRequests(ref);
+  }
+}
+
+String _$giftFeedbackRequestsHash() =>
+    r'1f121b12677ff1d412948c927cc9e0604c195470';
+
+/// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+
+@ProviderFor(giftSuggestions)
+final giftSuggestionsProvider = GiftSuggestionsFamily._();
+
+/// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+
+final class GiftSuggestionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<GiftSuggestion>>,
+          List<GiftSuggestion>,
+          FutureOr<List<GiftSuggestion>>
+        >
+    with
+        $FutureModifier<List<GiftSuggestion>>,
+        $FutureProvider<List<GiftSuggestion>> {
+  /// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+  GiftSuggestionsProvider._({
+    required GiftSuggestionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'giftSuggestionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$giftSuggestionsHash();
+
+  @override
+  String toString() {
+    return r'giftSuggestionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<GiftSuggestion>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<GiftSuggestion>> create(Ref ref) {
+    final argument = this.argument as String;
+    return giftSuggestions(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GiftSuggestionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$giftSuggestionsHash() => r'72a6de164b11876b70d8b21ebd44a1660c55b7cc';
+
+/// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+
+final class GiftSuggestionsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<GiftSuggestion>>, String> {
+  GiftSuggestionsFamily._()
+    : super(
+        retry: null,
+        name: r'giftSuggestionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Weitere Ideen für eine Person (Tab "Vorschläge" im Profil).
+
+  GiftSuggestionsProvider call(String profileId) =>
+      GiftSuggestionsProvider._(argument: profileId, from: this);
+
+  @override
+  String toString() => r'giftSuggestionsProvider';
+}
