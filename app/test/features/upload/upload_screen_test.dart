@@ -122,7 +122,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('upload-to-my-videos')));
     await tester.pumpAndSettle();
-    expect(find.text('Meine Videos'), findsWidgets);
+    expect(find.text('Meine Beiträge'), findsWidgets);
     expect(find.text('Mein Lieblingsgeschenk'), findsOneWidget);
     expect(find.text('Wartet auf Prüfung'), findsOneWidget);
   });

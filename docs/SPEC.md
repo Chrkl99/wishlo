@@ -93,7 +93,7 @@ Jedes Like landet automatisch im Profil; wer das Profil besucht, sieht sofort, w
 
 - **Wünsche** – alle gelikten Produkte als Raster, neueste zuerst
 - **Hab ich schon** – damit Schenkende Doppelte vermeiden
-- **Meine Videos** – selbst hochgeladene Ideen
+- **Meine Beiträge** – selbst hochgeladene Ideen (Videos und Fotos)
 - **Gespeichert** – nur für mich sichtbar
 
 **Was der Nutzer am Wunsch einstellen kann:** Priorität („wünsche ich mir sehr"), Notiz („in Blau, Größe M"), Anlass (Geburtstag, Weihnachten, egal), ausblenden, löschen.

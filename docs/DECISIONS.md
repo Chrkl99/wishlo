@@ -696,7 +696,7 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
 - **Abgleich bei jeder Idee:** Unter jeder Idee steht das Urteil mit dem wichtigsten Grund (aus `get_gift_fit`), z. B. „Passt eher nicht zu Mama · 2 Leuten mit gleichem Steckbrief hat es nicht gefallen“.
 - **Verschenkt → Rückfrage:** Im Menü einer Idee gibt es „Verschenkt“ (`mark_gift_given`). Die Idee verschwindet, und es entsteht eine Rückfrage (`gift_feedback`).
   - Profil ohne App: Es steht sofort unter „Hat Mama schon“, und der Pfleger wird gleich gefragt: „Wie kam es bei Mama an?“ (1–5 Sterne, optional ein Satz).
-  - Beschenkte mit App: Sie sehen in ihrem Profil „Wie gefällt dir …? Geschenk von Anna“. Erst ihre Antwort legt es unter „Hab ich schon“ ab. „Lieber nicht bewerten“ verwirft die Rückfrage (für Pfleger und Eltern heißt der Knopf „Weiß ich nicht“).
+  - Beschenkte mit App: Sie sehen in ihrem Profil „Wie gefällt dir …? Geschenk von Anna“. Erst ihre Antwort legt es unter „Hab ich schon“ ab. „Weiß ich nicht“ verwirft die Rückfrage.
 - **Fließt in Empfehlungen ein:**
   - Die Antwort ist eine normale „Hab ich schon“-Bewertung und zählt anonym bei „x % der Besitzer sind zufrieden“.
   - Beim Steckbrief zählen jetzt auch Profile ohne App als „Leute wie Mama“. 4–5 Sterne zählen wie ein Wunsch, 1–2 Sterne sprechen dagegen („Leuten mit gleichem Steckbrief hat es nicht gefallen“ → „Passt eher nicht“). Auch hier gilt: erst ab 2 Personen.
@@ -732,8 +732,5 @@ Alles, was der abgestimmte App-Stand bisher nur in der Demo konnte, läuft jetzt
   - Kommt nur im Hauptprofil, nicht im Kinderprofil (dort zeigt der farbige Rahmen, für wen man likt).
 - **Freunde-Tab:** Unter der Freundesauswahl steht dauerhaft „Deine Likes zählen für dich“ bzw. „Du stöberst bei Carla · deine Likes zählen für dich“.
 - **Wer eigentlich für Carla liken wollte:** Der Hinweis beim ersten Like hat den Knopf „Für Carla merken“. Er merkt die Idee direkt vor, ohne Auswahl-Sheet. Gemeint ist der ausgewählte Freund oder, bei „Alle“, der Freund, von dem das Video stammt.
-- **Rückfrage nach dem Schenken:** Statt „Nicht bekommen“ steht dort jetzt:
-  - „Lieber nicht bewerten“ für Beschenkte mit App,
-  - „Weiß ich nicht“ für Pfleger und Eltern.
-
-  Beides schließt die Rückfrage ohne Bewertung.
+- **Rückfrage nach dem Schenken:** Statt „Nicht bekommen“ steht dort für alle „Weiß ich nicht“. Das schließt die Rückfrage ohne Bewertung.
+- **Profil:** Der Tab heißt „Meine Beiträge“ statt „Meine Videos“, weil es auch Foto-Beiträge gibt. Im fremden Profil heißt er „Beiträge“.

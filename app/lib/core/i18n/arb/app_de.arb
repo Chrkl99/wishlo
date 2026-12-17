@@ -441,9 +441,9 @@
   "uploadResultLive": "Dein Video ist live!",
   "uploadResultReview": "Danke! Dein Video wartet auf Prüfung und erscheint danach im Feed.",
   "uploadResultProcessing": "Hochgeladen. Dein Video wird jetzt verarbeitet und danach geprüft.",
-  "uploadToMyVideos": "Zu meinen Videos",
+  "uploadToMyVideos": "Zu meinen Beiträgen",
   "uploadAnother": "Noch ein Video",
-  "myVideosTitle": "Meine Videos",
+  "myVideosTitle": "Meine Beiträge",
   "myVideosEmpty": "Du hast noch keine Videos geteilt.",
   "myVideosUpload": "Video teilen",
   "myVideosDelete": "Löschen",
@@ -460,11 +460,11 @@
   "moderationContent": "Unser Team schaut sich den Inhalt noch an.",
   "moderationRemoved": "Das Video verstößt gegen unsere Regeln und wurde nicht veröffentlicht.",
   "moderationFailed": "Das Video konnte nicht verarbeitet werden. Bitte lade es erneut hoch.",
-  "profileMyVideos": "Meine Videos",
+  "profileMyVideos": "Meine Beiträge",
   "wishTabWishes": "Wünsche",
   "wishTabOwned": "Hab ich schon",
-  "wishTabMyVideos": "Meine Videos",
-  "wishTabVideos": "Videos",
+  "wishTabMyVideos": "Meine Beiträge",
+  "wishTabVideos": "Beiträge",
   "wishTabSaved": "Gespeichert",
   "wishDefaultListTitle": "Wünsche",
   "wishEmptyOwn": "Noch keine Wünsche. Was du im Feed likst, landet hier.",
@@ -2582,6 +2582,5 @@
     }
   },
   "feedLikesForYou": "Deine Likes zählen für dich",
-  "giftFeedbackDontKnow": "Weiß ich nicht",
-  "giftFeedbackNoRating": "Lieber nicht bewerten"
+  "giftFeedbackDontKnow": "Weiß ich nicht"
 }

@@ -1658,7 +1658,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadToMyVideos.
   ///
   /// In de, this message translates to:
-  /// **'Zu meinen Videos'**
+  /// **'Zu meinen Beiträgen'**
   String get uploadToMyVideos;
 
   /// No description provided for @uploadAnother.
@@ -1670,7 +1670,7 @@ abstract class AppLocalizations {
   /// No description provided for @myVideosTitle.
   ///
   /// In de, this message translates to:
-  /// **'Meine Videos'**
+  /// **'Meine Beiträge'**
   String get myVideosTitle;
 
   /// No description provided for @myVideosEmpty.
@@ -1772,7 +1772,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileMyVideos.
   ///
   /// In de, this message translates to:
-  /// **'Meine Videos'**
+  /// **'Meine Beiträge'**
   String get profileMyVideos;
 
   /// No description provided for @wishTabWishes.
@@ -1790,13 +1790,13 @@ abstract class AppLocalizations {
   /// No description provided for @wishTabMyVideos.
   ///
   /// In de, this message translates to:
-  /// **'Meine Videos'**
+  /// **'Meine Beiträge'**
   String get wishTabMyVideos;
 
   /// No description provided for @wishTabVideos.
   ///
   /// In de, this message translates to:
-  /// **'Videos'**
+  /// **'Beiträge'**
   String get wishTabVideos;
 
   /// No description provided for @wishTabSaved.
@@ -6784,12 +6784,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weiß ich nicht'**
   String get giftFeedbackDontKnow;
-
-  /// No description provided for @giftFeedbackNoRating.
-  ///
-  /// In de, this message translates to:
-  /// **'Lieber nicht bewerten'**
-  String get giftFeedbackNoRating;
 }
 
 class _AppLocalizationsDelegate

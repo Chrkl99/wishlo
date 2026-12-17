@@ -879,13 +879,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hochgeladen. Dein Video wird jetzt verarbeitet und danach geprüft.';
 
   @override
-  String get uploadToMyVideos => 'Zu meinen Videos';
+  String get uploadToMyVideos => 'Zu meinen Beiträgen';
 
   @override
   String get uploadAnother => 'Noch ein Video';
 
   @override
-  String get myVideosTitle => 'Meine Videos';
+  String get myVideosTitle => 'Meine Beiträge';
 
   @override
   String get myVideosEmpty => 'Du hast noch keine Videos geteilt.';
@@ -940,7 +940,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Video konnte nicht verarbeitet werden. Bitte lade es erneut hoch.';
 
   @override
-  String get profileMyVideos => 'Meine Videos';
+  String get profileMyVideos => 'Meine Beiträge';
 
   @override
   String get wishTabWishes => 'Wünsche';
@@ -949,10 +949,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get wishTabOwned => 'Hab ich schon';
 
   @override
-  String get wishTabMyVideos => 'Meine Videos';
+  String get wishTabMyVideos => 'Meine Beiträge';
 
   @override
-  String get wishTabVideos => 'Videos';
+  String get wishTabVideos => 'Beiträge';
 
   @override
   String get wishTabSaved => 'Gespeichert';
@@ -4046,7 +4046,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get giftFeedbackDontKnow => 'Weiß ich nicht';
-
-  @override
-  String get giftFeedbackNoRating => 'Lieber nicht bewerten';
 }
